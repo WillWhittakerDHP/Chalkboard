@@ -106,9 +106,12 @@ def parse_time(text):
     return {"max_rss_mib": round(int(m[1]) / 1024) if m else None, "time_exit": int(e[1]) if e else None}
 
 
-def classify(kernel, unit, exit_code):
-    """status and verdict line. A kernel is 'accepted' only on exit 0 from a unit that finished with success."""
+def classify(kernel, unit, exit_code, tail=()):
+    """status and verdict line. A kernel is 'accepted' only on exit 0 from a unit that finished with success, and
+    'rejected' only if it ran: when Lake's own sandbox does not start, Lake says that the kernel rejected."""
     name = LAKE_NAME[kernel]
+    if exit_code not in (0, None) and any(line.startswith("bwrap: ") for line in tail):
+        return "error", f"{name} kernel never ran: its sandbox did not start: no verdict"
     res = unit.get("result")
     if res == "oom-kill" or (unit.get("code") == "killed" and unit.get("status") in ("KILL", "9") and res != "timeout"):
         return "oom-killed", f"{name} kernel was killed (out of memory): no verdict"
@@ -161,8 +164,8 @@ def run(kernel, bin_dir, export, out_dir, project=None, memory_max="13G", swap_m
         unit, exit_code = {"result": "success" if p.returncode == 0 else "exit-code"}, p.returncode
     wall = round(time.monotonic() - t0, 1)
     tm = parse_time(timef.read_text(errors="replace")) if timef.exists() else {"max_rss_mib": None}
-    status, verdict = classify(kernel, unit, exit_code)
     tail = log.read_text(errors="replace").splitlines()[-30:] if log.exists() else []
+    status, verdict = classify(kernel, unit, exit_code, tail)
     rec = {"kernel": kernel, "status": status, "verdict_line": verdict, "exit": exit_code, "wall_s": wall,
            "started": started, "command": [Path(cmd[0]).name, *cmd[1:]], "memory_max": memory_max,
            "swap_max": swap_max, "memory_peak_mib": unit.get("memory_peak_mib"),

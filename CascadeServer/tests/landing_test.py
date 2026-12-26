@@ -641,7 +641,8 @@ class Sandbox(World):
     def test_what_a_check_can_reach(self):
         ok = [f"test ! -e {self.top}/app", "test ! -e /srv/cascade", "test ! -e /etc/cascade", "test ! -e /etc/shadow", "test \"$(id -u)\" != 0",
               "! touch /usr/x 2>/dev/null", "test -z \"$(env | grep -iE 'token|secret|ghs_')\"", "git log -1 >/dev/null", "echo x > /work/new",
-              "! timeout 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' 2>/dev/null", "! git -C /work remote get-url origin 2>/dev/null"]
+              "! timeout 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' 2>/dev/null", "! git -C /work remote get-url origin 2>/dev/null",
+              "bwrap --ro-bind / / --tmpfs /home --tmpfs /root --tmpfs /run/user --tmpfs /tmp --dev /dev --proc /proc --unshare-all true"]  # as `lake check` does
         for run in ok:
             r = self.step(run); self.assertEqual(r["state"], "checked", (run, r.get("failures")))
 

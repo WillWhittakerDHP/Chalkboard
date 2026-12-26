@@ -237,7 +237,8 @@ def unit(name, argv, minutes, network=False, user=None, machine=False):
 ROOT = ["--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
         "--symlink", "usr/sbin", "/sbin", "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/localtime",
         "/etc/localtime", "--ro-bind-try", "/etc/alternatives", "/etc/alternatives", "--ro-bind", "/etc/ssl", "/etc/ssl",
-        "--ro-bind-try", "/etc/caddy", "/etc/caddy", "--proc", "/proc", "--dev", "/dev", "--dir", "/run", "--dir", "/var"]
+        "--ro-bind-try", "/etc/caddy", "/etc/caddy", "--proc", "/proc", "--dev", "/dev", "--dir", "/run", "--dir", "/var",
+        "--dir", "/root", "--dir", "/run/user"]                   # `lake check` lays its own sandbox over these
 
 
 def boxed(step, box, base, uid):

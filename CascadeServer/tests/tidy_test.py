@@ -28,6 +28,8 @@ WORLD, ASKED = Path({str(T / "world.json")!r}), Path({str(T / "asked")!r})
 class Refused(Exception):
     def __init__(self, why, code=None):
         super().__init__(why); self.code = code
+def repository(name):
+    return json.loads(Path({str(T / "landing.json")!r}).read_text())["repositories"][name]
 def token(slug, repo_id, permissions):
     with open(ASKED, "a") as f: f.write(json.dumps([slug, repo_id, permissions]) + "\\n")
     return "ghs_" + "S3cret" * 6
@@ -87,7 +89,7 @@ def refused(r, why, name):
 # ---- branches
 GITENV = {"PATH": "/usr/bin:/bin", "HOME": str(T), "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
           "GIT_COMMITTER_EMAIL": "t@t"}
-CDE, CASCADE, SCHED = "WillWhittakerDHP/Cascade-Development-Environment", "WillWhittakerDHP/Cascade", "WillWhittakerDHP/DHP_Differential_Scheduler"
+CDE, CASCADE, SCHED = "WillWhittakerDHP/Chalkboard", "WillWhittakerDHP/Cascade", "WillWhittakerDHP/Cascade-Scheduler"
 IDS = {CDE: 1511627819, CASCADE: 1511627868, SCHED: 1131224140}
 (T / "landing.json").write_text(json.dumps({"repositories": {
     "cascade": {"slug": CDE, "id": IDS[CDE], "main": "main", "protected": ["main", "atlas"], "release_refs": [], "in_use": "workspaces"},
@@ -206,6 +208,8 @@ asked = [json.loads(x) for x in (T / "asked").read_text().splitlines()]
 check(all(p == {"contents": "write"} or "write" not in p.values() for _, _, p in asked) and {i for _, i, _ in asked} == {IDS[CDE]}, "a look asks GitHub for reading only; a deletion for one repository's contents")
 src = (SERVER / "sbin/cascade-tidy").read_text()
 check("--force-with-lease={ref}:{tip}" in src and '"--force"' not in src, "a push names the exact tip and never plain force")
+world(has_pull_requests=False, over={f"/repos/{CDE}/pulls": {"refuse": "GitHub: 404", "code": 404}})
+check(tidy("branches", "cascade", "claude:1")["ok"], "a repository with pull requests switched off can be looked at")
 world(id=5)
 refused(tidy("branches", "cascade", "claude:1"), "not 1511627819", "a repository with another numeric id is not touched")
 world(default_branch="trunk"); refused(tidy("branches", "cascade", "claude:1"), "default branch", "nor one whose main is another")

@@ -129,7 +129,7 @@ elan toolchain install "$TOOLCHAIN"; elan default "$TOOLCHAIN"; lean --version""
 
 
 def kernels(op, ref):
-    r = land.hub.policy()["repositories"]["cascade-publication"]
+    r = hub.repository("cascade-publication")
     commit = find(r["slug"], ref)
     record(op, what="kernels", ref=ref, commit=commit, scripts=deployed(), state="running")
     a = Box(op, "build")
@@ -208,7 +208,7 @@ def foundation(op, fid):
 def bundle(op, fid, commit):
     if not ID.fullmatch(fid) or not land.SHA.fullmatch(commit):
         raise Stop("a foundation id and a full commit")
-    r = land.hub.policy()["repositories"]["cascade"]
+    r = hub.repository("cascade")
     repo = land.STATE / "repos/release.git"
     land.Remote(r).fetch(repo)
     if land.git(repo, "cat-file", "-t", commit, ok=(0, 128)) != "commit":
@@ -256,7 +256,7 @@ def publish(op, of):
     if wrong:
         raise Stop(f"these files are not as they were built: {', '.join(wrong)}")
     record(op, what="publish", of=of, foundation=fid, tag=tag, state="running")
-    r = land.hub.policy()["repositories"]["cascade"]
+    r = hub.repository("cascade")
     api, tok = f"/repos/{r['slug']}", land.Remote(r).token(contents="write")
     for x in hub.call("GET", f"{api}/releases?per_page=100", tok):
         if x["tag_name"] == tag and not x["draft"]:

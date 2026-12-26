@@ -19,7 +19,7 @@ from . import access as AX, core as C, oauth as O
 
 REPOS, SETUP_TTL = ("cascade", "scheduler"), 1800
 SHA_RE = re.compile(r"[0-9a-f]{40}")
-SETTINGS = ("checks-source", "actions-off")
+SETTINGS = ("checks-source", "actions-off", "name")
 STORE = C.STATE / "secrets" / "github-app-setup.json"        # digests of the links given out, until used or lapsed
 
 
@@ -134,7 +134,7 @@ def register(mcp, me, RO, run, by):
     async def ops_github(repository: str, setting: str, digest: str | None = None) -> dict:
         """One listed setting of a repository on GitHub (github; the preview needs read). setting: "checks-source": main accepts
         a commit only with the check `checks` made by this server's App; every other rule stays as it is. "actions-off":
-        GitHub Actions disabled for the repository. Without digest: the setting now, what it would become, and a digest. With that
+        GitHub Actions disabled for the repository. "name": the name the policy gives it (config/landing.json). Without digest: the setting now, what it would become, and a digest. With that
         digest: apply exactly that, then read it back. A setting that would drop or loosen a rule is refused."""
         p = me(); repo = _repo(repository)
         if setting not in SETTINGS:

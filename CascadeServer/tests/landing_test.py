@@ -42,7 +42,7 @@ class GitHub(http.server.BaseHTTPRequestHandler):
             return self.answer(201, w.new_app)
         if path == "/app":
             return self.answer(200, {"permissions": w.app_permissions})
-        if path == f"/repos/{w.slug}/installation":
+        if path == "/users/o/installation":
             return self.answer(200, {"id": 9, "permissions": w.app_permissions}) if w.installed else self.answer(404, {"message": "Not Found"})
         if path == "/app/installations/9/access_tokens":
             asked = body["permissions"]
@@ -50,12 +50,21 @@ class GitHub(http.server.BaseHTTPRequestHandler):
                 return self.answer(422, {"message": "The permissions requested are not granted to this installation."})
             t = f"ghs_{len(w.tokens)}"
             w.tokens[t] = asked
-            return self.answer(201, {"token": t, "permissions": asked})
+            return self.answer(201, {"token": t, "permissions": asked, **({"repositories": [{"id": REPO_ID, "full_name": w.slug}]} if w.says_name else {})})
         scope = w.tokens.get(auth.removeprefix("Bearer "))
         if scope is None or w.expired:
             return self.answer(401, {"message": "Bad credentials"})
+        if path == "/installation/repositories":
+            return self.answer(200, {"repositories": [{"id": REPO_ID, "full_name": w.slug}]})
+        if path == "/repos/o/taken":
+            return self.answer(200, {"id": 5})
+        if path == f"/repos/{w.slug}" and self.command == "PATCH":
+            if scope.get("administration") != "write":
+                return self.answer(403, {"message": "Resource not accessible by integration"})
+            w.slug = f"o/{body['name']}"
+            return self.answer(200, {"id": w.number, "full_name": w.slug})
         if path == f"/repos/{w.slug}":
-            return self.answer(200, {"id": w.number, "default_branch": "main"})
+            return self.answer(200, {"id": w.number, "full_name": w.slug, "default_branch": "main"})
         if self.command == "GET" and (m := re.fullmatch(rf"/repos/{w.slug}/git/ref/heads/(.+)", path)):
             sha = w.at(m[1])
             return self.answer(200, {"object": {"sha": sha}}) if sha else self.answer(404, {"message": "Not Found"})
@@ -119,7 +128,7 @@ class World(unittest.TestCase):
         self.commit("a", "1\n2\n3\n"); self.commit("ci/checks.json", json.dumps({"workflows": {"extra": ["x/**"]}}))
         self.git("push", "-q", "origin", "HEAD:main")
         self.calls, self.tokens, self.checked, self.hooks = [], {}, {}, {}
-        self.installed, self.expired = True, False
+        self.installed, self.expired, self.says_name = True, False, True
         self.app_permissions = {"contents": "write", "checks": "write", "metadata": "read"}
         srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), type("G", (self.handler,), {"w": self}))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -374,11 +383,18 @@ class Landing(World):
         c, main = self.change(); self.number = 5
         self.assertIn("names another one", self.land(c, main)["outcome"])
 
+    def test_a_name_that_changed(self):
+        """The number is the repository: the policy may name it as it was or as it will be."""
+        self.policy["repositories"]["r"]["slug"] = "o/another"; self.write_policy()
+        self.assertEqual(self.land(*self.change())["state"], "landed")
+        self.says_name = False                                     # GitHub need not name it beside the token
+        self.assertEqual(self.land(*self.change("c", branch="c"))["state"], "landed")
+
     def test_credentials(self):
         c, main = self.change(); self.expired = True
         self.assertIn("401", self.land(c, main)["outcome"])
         self.expired, self.installed = False, False
-        self.assertIn("not installed on o/r", self.land(c, main)["outcome"])
+        self.assertIn("not installed", self.land(c, main)["outcome"])
         self.installed = True; self.app_permissions = {"contents": "read", "metadata": "read", "checks": "write"}
         r = self.land(c, main)
         self.assertEqual((r["state"], self.at("main")), ("refused", main))
@@ -563,6 +579,20 @@ class Settings(World):
     def test_actions_off(self):
         p = self.H.set_repository("ann", "r", "actions-off"); self.assertTrue(self.actions)
         self.assertEqual(self.H.set_repository("ann", "r", "actions-off", p["digest"])["is"], {"enabled": False}); self.assertFalse(self.actions)
+
+    def test_the_name_the_policy_gives(self):
+        self.assertFalse(self.H.set_repository("t", "r", "name")["changed"])
+        self.policy["repositories"]["r"]["slug"] = "o/new"; self.write_policy()
+        seen = self.H.set_repository("t", "r", "name")
+        self.assertEqual((seen["now"], seen["would_be"], self.slug), ({"name": "o/r"}, {"name": "o/new"}, "o/r"))
+        self.assertEqual(self.H.status()["repositories"]["r"]["should_be_named"], "o/new")
+        self.assertTrue(self.H.set_repository("t", "r", "name", seen["digest"])["changed"])
+        self.assertEqual(self.slug, "o/new"); self.assertNotIn("should_be_named", self.H.status()["repositories"]["r"])
+        for slug, why in (("o/taken", "another repository"), ("p/new", "another account")):
+            self.policy["repositories"]["r"]["slug"] = slug; self.write_policy()
+            with self.assertRaisesRegex(self.H.Refused, why):
+                self.H.set_repository("t", "r", "name")
+        self.assertEqual(self.slug, "o/new")
 
     def test_the_policy_names_what_can_be_set(self):
         for name, setting in (("no", "actions-off"), ("r", "drop-protection")):

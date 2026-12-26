@@ -40,7 +40,7 @@ CAPABILITIES = {   # name: (what the Owner is told it allows, the resources it i
     "branches": ("delete branches after a preview", ("cascade", "cascade-publication", "scheduler")),
     "services": ("restart a listed service; clean up disk after a preview", ()),
     "commissions": ("delete a commission", ()),
-    "github": ("apply a listed repository setting that keeps or strengthens protection", ()),
+    "github": ("apply a listed repository setting: one that keeps or strengthens protection, or the name in the server's policy", ()),
 }
 KEYS = tuple(f"{c}:{r}" if r else c for c, (_, rs) in CAPABILITIES.items() for r in (rs or (None,)))
 # What a connection approved on the server itself gets (connect-code --ops, token create NAME ops).

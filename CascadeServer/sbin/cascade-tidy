@@ -138,10 +138,9 @@ def github():
     return hub
 
 
-def token_for(slug, permissions):
+def token_for(r, permissions):
     """A short-lived token for this one repository with these permissions only."""
-    known = {r["slug"]: r["id"] for r in (repository(n) for n in ("cascade", "cascade-publication", "scheduler"))}
-    return github().token(slug, known[slug], permissions)
+    return github().token(r["slug"], r["id"], permissions)
 
 
 def ask(path, token):
@@ -155,7 +154,7 @@ def repository(name):
     r = policy["repositories"].get(name)
     need(r, "repository: cascade, cascade-publication or scheduler")
     need(all(k in r for k in ("slug", "id", "main", "protected", "release_refs")), f"the landing policy of {name} is incomplete")
-    return dict(r, name=name)
+    return dict(github().repository(name), name=name)
 
 
 def git(repo, *a, token=None, ok=(0,), input=None, timeout=900):
@@ -302,7 +301,7 @@ def last_push(r, branch, token):
 
 def look(r, only=None):
     """Every branch (or those in `only`) with its verdict, from GitHub and this server as they are now."""
-    token = token_for(r["slug"], {"contents": "read", "metadata": "read", "pull_requests": "read"})
+    token = token_for(r, {"contents": "read", "metadata": "read", "pull_requests": "read"})
     me = ask(f"/repos/{r['slug']}", token)
     need(me.get("id") == r["id"], f"{r['slug']} is repository {me.get('id')} on GitHub, not {r['id']}: nothing was looked at")
     need(me.get("default_branch") == r["main"], f"the default branch of {r['slug']} is {me.get('default_branch')}, not {r['main']}")
@@ -311,7 +310,8 @@ def look(r, only=None):
     used = {}
     for b in ask(f"/repos/{r['slug']}/branches?protected=true&per_page=100", token):
         used[b["name"]] = ("protected", "GitHub protects it")
-    for pr in pages(f"/repos/{r['slug']}/pulls?state=open", token):
+    # A repository with pull requests switched off has none, and answers 404 to the question.
+    for pr in pages(f"/repos/{r['slug']}/pulls?state=open", token) if me.get("has_pull_requests", True) else ():
         if ((pr["head"].get("repo") or {}).get("id")) == r["id"]:
             used.setdefault(pr["head"]["ref"], ("in use", f"pull request {pr['number']} is open on it"))
         used.setdefault(pr["base"]["ref"], ("in use", f"pull request {pr['number']} would go into it"))
@@ -385,7 +385,7 @@ def branches_apply(pid, by):
     store, main, rows = look(r, only=asked)
     now = {x["branch"]: x for x in rows}
     deleted, refused = [], []
-    token = token_for(r["slug"], {"contents": "write"})
+    token = token_for(r, {"contents": "write"})
     for b, tip in asked.items():
         x, ref = now.get(b), f"refs/heads/{b}"
         if x is None:

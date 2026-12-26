@@ -8,11 +8,12 @@ holds the private key. The gateway gets the App's sign-in secret, which reads an
   cascade-github exchange          turn the one-time code GitHub gave the Owner's browser (on stdin) into the App's
                                    credentials; refused unless the App belongs to the Owner's account
   cascade-github status            the App, what it may do, and which repositories it is installed on (no secret)
-  cascade-github setting BY REPOSITORY checks-source|actions-off [DIGEST]
+  cascade-github setting BY REPOSITORY checks-source|actions-off|name [DIGEST]
                                    without DIGEST what the setting is and would become; with it, make exactly that change
 
-cascade-land and cascade-tidy import `token`: an installation token for ONE repository with ONLY the permissions named,
-which GitHub expires after an hour.
+The policy knows a repository by its number, and `slug` there is the name it should have. The other programs take an entry
+from `repository`, which puts in the name GitHub has for that number now, so they go on working through a rename. `token` is
+an installation token for ONE repository with ONLY the permissions named, which GitHub expires after an hour.
 """
 import base64, hashlib, json, os, pwd, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
@@ -97,17 +98,45 @@ def app_jwt():
     return (head + b"." + body + b"." + b64(signed.stdout)).decode()
 
 
-def token(slug, repo_id, permissions):
-    """An installation token for one repository, checked by its number, with only `permissions`."""
-    jwt = app_jwt()
+def installation(jwt):
+    """The App's one installation, on the Owner's account."""
     try:
-        inst = call("GET", f"/repos/{slug}/installation", jwt)
+        return call("GET", f"/users/{policy()['owner']['login']}/installation", jwt)
     except Refused as e:
         if e.code == 404:
-            raise Refused(f"the GitHub App is not installed on {slug}: the Owner adds it at {install_url()}", 404)
+            raise Refused(f"the GitHub App is not installed: the Owner adds it at {install_url()}", 404)
         raise
-    got = call("POST", f"/app/installations/{inst['id']}/access_tokens", jwt,
-               {"repository_ids": [repo_id], "permissions": permissions})
+
+
+def grant(what, repo_id, permissions):
+    """GitHub's answer to a request for a token for the repository of this number: the token, and the repository itself."""
+    jwt = app_jwt()
+    try:
+        return call("POST", f"/app/installations/{installation(jwt)['id']}/access_tokens", jwt,
+                    {"repository_ids": [repo_id], "permissions": permissions})
+    except Refused as e:
+        if e.code == 422:
+            raise Refused(f"the GitHub App was not granted {', '.join(permissions)} on {what} (repository {repo_id}), or is not "
+                          f"installed there: the Owner sets that at {install_url()}", 422)
+        raise
+
+
+def repository(name):
+    """The policy's entry, with the name GitHub has now for its number."""
+    r = policy()["repositories"].get(name)
+    if not r:
+        raise Refused(f"repository: one of {', '.join(policy()['repositories'])}")
+    got = grant(r["slug"], r["id"], {"metadata": "read"})
+    held = got.get("repositories") or call("GET", "/installation/repositories", got["token"])["repositories"]
+    now = [x["full_name"] for x in held if x["id"] == r["id"]]
+    if len(now) != 1:
+        raise Refused(f"GitHub does not say what repository {r['id']} ({r['slug']}) is called")
+    return dict(r, slug=now[0])
+
+
+def token(slug, repo_id, permissions):
+    """An installation token for one repository, asked for by its number, with only `permissions`."""
+    got = grant(slug, repo_id, permissions)
     have = got.get("permissions") or {}
     short = [k for k, v in permissions.items() if have.get(k) != v]
     if short:
@@ -145,12 +174,14 @@ def status():
     a = app()
     jwt = app_jwt()
     me = call("GET", "/app", jwt)
+    held = installation(jwt).get("permissions") or {}
+    short = sorted(k for k, v in (me.get("permissions") or {}).items() if held.get(k) != v)
     out = {"app": a["slug"], "id": a["id"], "permissions": me.get("permissions"), "install": install_url(), "repositories": {}}
     for name, r in policy()["repositories"].items():
         try:
-            inst = call("GET", f"/repos/{r['slug']}/installation", jwt)
-            short = sorted(k for k, v in (me.get("permissions") or {}).items() if (inst.get("permissions") or {}).get(k) != v)
-            out["repositories"][name] = {"installed": True, **({"waiting_for_approval": short} if short else {})}
+            slug = repository(name)["slug"]
+            out["repositories"][name] = {"installed": True, "name": slug, **({"waiting_for_approval": short} if short else {}),
+                                         **({"should_be_named": r["slug"]} if slug != r["slug"] else {})}
         except Refused as e:
             out["repositories"][name] = {"installed": False, "why": str(e)}
     return out
@@ -203,13 +234,38 @@ def actions_off(slug, repo_id, branch):
     return read(), {"enabled": False}, apply
 
 
-SETTINGS = {"checks-source": checks_source, "actions-off": actions_off}
+def name(slug, repo_id, branch):
+    """The policy's name for this repository. GitHub keeps everything in it, and sends old addresses on to the new one."""
+    want = next(r["slug"] for r in policy()["repositories"].values() if r["id"] == repo_id)
+    owner, _, new = want.partition("/")
+    if owner != slug.partition("/")[0]:
+        raise Refused(f"{slug} belongs to another account than {want}: this changes a name, never an owner")
+    tok = token(slug, repo_id, {"administration": "write"})
+    if slug != want:
+        try:
+            taken = call("GET", f"/repos/{want}", tok).get("id")
+        except Refused as e:
+            if e.code not in (403, 404):
+                raise
+            taken = None
+        if taken not in (None, repo_id):
+            raise Refused(f"{want} is another repository already ({taken})")
+    def apply():
+        call("PATCH", f"/repos/{slug}", tok, {"name": new})
+        back = call("GET", f"/repos/{want}", tok)
+        if back.get("id") != repo_id:
+            raise Refused(f"{want} is repository {back.get('id')}, not {repo_id}")
+        return {"name": back["full_name"]}
+    return {"name": slug}, {"name": want}, apply
+
+
+SETTINGS = {"checks-source": checks_source, "actions-off": actions_off, "name": name}
 
 
 def set_repository(by, name, setting, digest=None):
-    r = policy()["repositories"].get(name)
-    if not r or setting not in SETTINGS:
-        raise Refused(f"a repository of the policy, and one of {', '.join(SETTINGS)}")
+    if setting not in SETTINGS:
+        raise Refused(f"setting: one of {', '.join(SETTINGS)}")
+    r = repository(name)
     now, then, apply = SETTINGS[setting](r["slug"], r["id"], r["main"])
     mark = hashlib.sha256(json.dumps([name, setting, now, then], sort_keys=True).encode()).hexdigest()
     seen = {"repository": r["slug"], "setting": setting, "now": now, "would_be": then}

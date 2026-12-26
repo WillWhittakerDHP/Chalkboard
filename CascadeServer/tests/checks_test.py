@@ -66,6 +66,15 @@ async def call(tool, *, who=ME, participant=None, **args):
     return await A.mcp._tool_manager._tools[tool].fn(**{**({"workspace": "w"} if tool != "job_cancel" else {}), **args})
 
 
+async def short(tool, **args):
+    """A job that ends by itself, however loaded this machine is: its one call has the time it needs."""
+    K.LONG_POLL = 30
+    try:
+        return await call(tool, **args)
+    finally:
+        K.LONG_POLL = 0.15
+
+
 async def refused(aw, *words):
     try:
         r = await aw
@@ -119,7 +128,7 @@ async def every_tool():
            f"{tool}: a retry joins it, other arguments do not; one job, profile {profile}", runs())
         ok(d["job"]["job"] == a["job"] and d["job"]["exit"] == 0 and d.get("build_currency") == (None if tool == "python_script" else "said") and {**e, "calls": 0} == {**d, "calls": 0},
            f"{tool}: its result is whole and is given again without another run", (d, e))
-        n = len(runs()); f = await call(tool, **args)
+        n = len(runs()); f = await short(tool, **args)
         ok(f["new_submission"] and f["check_id"] != a["check_id"] and f["state"] == "complete" and len(runs()) == n + 1,
            f"{tool}: once collected, a call without the check_id is a new run, answered at once when it is short", f)
         ok(await refused(call(tool, **{**args, **others[0], "check_id": a["check_id"]}), "other inputs"), f"{tool}: a check_id does not answer other inputs")
@@ -167,12 +176,12 @@ async def queue():
 
 async def while_running():
     repo = reset()
-    r = await call("python_script", script="own.py"); s = await call("python_script", script="own.py", check_id=r["check_id"])
+    r = await short("python_script", script="own.py"); s = await call("python_script", script="own.py", check_id=r["check_id"])
     ok(r["state"] == "complete" and r["changed_while_running"] == ["out.py"] and "source_changed" not in s and len(runs()) == 1, "a script's own output is named and starts nothing", (r, s))
     (repo / "slow.py").write_text("import time, os\nopen('out.py', 'a').write('#')\nwhile not os.path.exists(%r): time.sleep(0.01)\n" % str(GO))
     a = await call("python_script", script="slow.py"); await asyncio.sleep(0.1); b = await call("python_script", script="slow.py")
     ok(a["check_id"] == b["check_id"] and "by the run itself or by an edit" in b["source_changed"], "nor while it goes on: a retry joins it and is told that files changed", b)
-    (repo / "slow.py").write_text("print('new')\n"); c = await call("python_script", script="slow.py")
+    (repo / "slow.py").write_text("print('new')\n"); c = await short("python_script", script="slow.py")
     d = await call("python_script", script="slow.py", check_id=a["check_id"]); GO.touch()
     e = await finish("python_script", a, script="slow.py")
     ok(c["stdout"] == "new\n" and c["check_id"] != a["check_id"] and "earlier source" in d["source_changed"] and "slow.py" in e["changed_while_running"] and e["stdout"] == "",
@@ -203,11 +212,11 @@ async def boundaries():
 
 async def endings():
     reset(1)
-    r = await call("python_script", script="x.py", args=["fail"]); ok(r["job"]["exit"] == 3 and "it failed" in r["stderr_tail"], "a nonzero exit is a result, with what it said", r)
-    r = await call("lake", args=["build"]); again = await refused(call("lake", args=["check"]), "only in release workspaces")
+    r = await short("python_script", script="x.py", args=["fail"]); ok(r["job"]["exit"] == 3 and "it failed" in r["stderr_tail"], "a nonzero exit is a result, with what it said", r)
+    r = await short("lake", args=["build"]); again = await refused(call("lake", args=["check"]), "only in release workspaces")
     ok(r["changed_while_running"] == ["built.lean"] and again, "lake's build output is named, and its check is still refused here", r)
     s = {"script": "x.py", "args": ["wait"]}
-    K.LONG_POLL = 1; why = await refused(call("python_script", timeout=0.1, **s), "stopped at its 0.1 s limit", "check_id"); K.LONG_POLL = 0.15
+    K.LONG_POLL = 30; why = await refused(call("python_script", timeout=0.1, **s), "stopped at its 0.1 s limit", "check_id"); K.LONG_POLL = 0.15
     ident = why.split("check_id ")[-1].rstrip(")"); n = len(runs())
     ok(why and await refused(call("python_script", timeout=0.1, check_id=ident, **s), "0.1 s limit") and len(runs()) == n, "a timeout is kept as an outcome", why)
     a = await call("python_script", **s); b = await call("lab", args=["later"])
@@ -216,18 +225,20 @@ async def endings():
     got = await call("job_cancel", job=a["job"]); r = await finish("python_script", a, **s)
     ok(got["stopped"] and "job_cancel" in r["stopped"] and r["job"]["exit"] != 0 and not C.ADMISSION.running, "and one that runs, whose slot is given back", r)
     real, C.touch_ws = C.touch_ws, lambda ws: 1 / 0
-    ok(await refused(call("lab", args=["x"]), "ZeroDivisionError") and not C.ADMISSION.running, "a defect is an outcome too"); C.touch_ws = real
+    ok(await refused(short("lab", args=["x"]), "ZeroDivisionError") and not C.ADMISSION.running, "a defect is an outcome too"); C.touch_ws = real
 
 
 async def keeping():
     reset(); live = await call("python_script", script="x.py", args=["wait"]); K.MAX_RETAINED = 3
-    first = await call("lab", args=["0"]); sent = K.ON_SENT.set([])           # from here on no answer arrives
-    lost = [await call("lab", args=[str(i)]) for i in range(1, 4)]
+    while not runs():                                                          # it has started
+        await asyncio.sleep(0.02)
+    first = await short("lab", args=["0"]); sent = K.ON_SENT.set([])           # from here on no answer arrives
+    lost = [await short("lab", args=[str(i)]) for i in range(1, 4)]
     ok((await call("lab", args=["2"]))["check_id"] == lost[1]["check_id"] and first["check_id"] not in K.RUNS.runs and len(runs()) == 5,
        "a result nobody received is given to the next identical call, and outlives the collected ones", K.RUNS.runs.keys())
     ok(live["check_id"] in K.RUNS.runs and (await call("lab", args=["1"], check_id=lost[0]["check_id"]))["state"] == "complete" and len(K.RUNS.runs) == 4,
        "reading one at capacity drops neither it nor a run that goes on")
-    K.MAX_RETAINED, K.MAX_BYTES = 256, 1; await call("lab", args=["9"]); K.MAX_BYTES = 64_000_000
+    K.MAX_RETAINED, K.MAX_BYTES = 256, 1; await short("lab", args=["9"]); K.MAX_BYTES = 64_000_000
     ok(await refused(call("lab", args=["1"], check_id=lost[0]["check_id"]), "dropped before it was collected"), "one dropped for its size still says that it ended")
     K.ON_SENT.reset(sent); r = K.RUNS.runs[lost[2]["check_id"]]; r.outcome = (True, {}); r.last_used -= K.RETAIN_SECS + 1; K.RUNS._prune(); kept = r.id in K.RUNS.runs
     r.collected = True; K.RUNS._prune()

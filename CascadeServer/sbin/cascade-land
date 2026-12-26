@@ -4,7 +4,7 @@
 Run by cascade-ops in the operation's own unit. A caller names a repository, the commit that holds the change and the main it
 was made against. What passes the checks is what reaches main, bit for bit:
 
-  1  the repository is the one the policy names (by number), main is where the caller says, the change is on one of its branches
+  1  the repository is the one the policy names (by number, whatever GitHub calls it now), main is where the caller says, the change is on one of its branches
   2  the change becomes one commit on that main (the same inputs make the same commit)
   3  the checks it needs run in sandboxes that hold no credential; which they are, and how they run, comes from the DEPLOYED
      policy and tables, so a change cannot choose its own examiner. A check main already asks for and this server cannot run
@@ -557,8 +557,10 @@ def main_run(op, name, source, base, mode, given):
 
 
 def carry_out(run, name, r, runners, source, base, mode, given):
-    remote, repo = Remote(r), STATE / "repos" / f"{name}.git"
+    repo = STATE / "repos" / f"{name}.git"
     try:
+        r = hub.repository(name)
+        remote = Remote(r)
         remote.identify()
         now = remote.fetch(repo)
         if git(repo, "cat-file", "-t", source, ok=(0, 128)) != "commit" or not git(repo, "for-each-ref", "--contains", source, "refs/heads", "--format=%(refname)"):

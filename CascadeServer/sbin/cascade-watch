@@ -31,7 +31,7 @@ hub = module("cascade_github", Path(__file__).resolve().parent / "cascade-github
 
 def repository():
     """GitHub's REST API for this repository, as the App with leave to write issues and nothing else."""
-    r = hub.policy()["repositories"]["cascade"]
+    r = hub.repository("cascade")
     tok = hub.token(r["slug"], r["id"], {"issues": "write"})
     return lambda method, path, body=None: hub.call(method, f"/repos/{r['slug']}{path}", tok, body)
 

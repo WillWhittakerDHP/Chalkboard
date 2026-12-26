@@ -227,6 +227,7 @@ class Facts:
             self.failures[f["module"]] = {"reason": f.get("reason", "build_failed"), "diagnostic": f.get("diagnostic")}
         self.imports = imports or {}                # module -> modules it imports directly
         self._closure = {}
+        self.contexts = {}                          # declaration -> `context_digest`
         self.adopted = set()                        # modules of the adopted release, where the source says which
         self.identity = dict(identity or {})
         self.facts_digest = facts_digest or self._digest()
@@ -1227,6 +1228,29 @@ def _context_refs(d):
     return out
 
 
+def context_digest(facts, i):
+    """The digest of what declaration `i` is stated with, all the way down: every declaration of the facts that its type, or its
+    body or constructors, reach through the bodies of definitions. A proof is no part of a meaning, so a theorem met on the
+    way counts by its statement. Two facts that give one digest state it in the same terms, not only with the same names."""
+    if i not in facts.contexts:
+        seen, todo, rows = set(), [i], []
+        while todo:
+            j = todo.pop()
+            if j in seen:
+                continue
+            seen.add(j)
+            d = facts.decls[j]
+            data = d["kind"] != "theorem"
+            if j != i:
+                rows.append([d["name"], d["kind"], *([d.get(k) for k in ("td", "tc", "tn", "ts", "tns")]),
+                             *([d.get(k) for k in ("vd", "vc", "vn", "vs", "vns", "ctors")] if data else [])])
+            if j == i or data:
+                for name in _context_refs(d):
+                    todo += facts.by_name.get(name, ())
+        facts.contexts[i] = digest_obj(sorted(rows, key=lambda r: json.dumps(r, sort_keys=True, default=list)))[:32]
+    return facts.contexts[i]
+
+
 def compare(a, b, evidence=None, config=None, operation="compare"):
     """The comparison of revision `a` with revision `b` under the migration evidence between them.  `a` and `b`
     are `Facts` (or paths `load_facts` reads); `evidence` is anything `entries_of` reads.  Returns the result
@@ -1998,22 +2022,27 @@ class _Witnesses:
             return "a transformation outside the recognized set"
         if "binders" not in (w.get("old") or {}) or "binders" not in (w.get("new") or {}):
             return "the scope (complete binders) is not recorded"
+        if any(not (w.get(end) or {}).get("context") for end in ("old", "new")):
+            return "what its statements were stated with is not recorded"
+        if w.get("kind") == "definition" and any(not (w.get(end) or {}).get("value_d") for end in ("old", "new")):
+            return "the bodies it was checked for are not recorded"
         body = {k: v for k, v in w.items() if k not in ("id", "_entry")}
         if w.get("id") != digest_obj(body)[:16]:
             return "the record does not match its own digest"
         return None
 
     def _matches(self, end, d, side):
-        """Does a witness endpoint describe this declaration's facts (same structure, same constants under σ)?"""
+        """Does a witness endpoint describe this declaration's facts (same structure, same constants, and these still
+        defined as they were when it was checked)?"""
         t = end.get("type") or {}
         if t.get("d") != d.get("td"):
             return False
         if tuple(t.get("c", ())) != tuple(d.get("tc") or ()) or any(tuple(t.get(key, ())) != tuple(d.get("t" + short) or ())
                                                                   for key, short in LITERALS):
             return False                         # a witness is pinned: its endpoint names are the endpoint's own
-        if "value_d" in end and end["value_d"] is not None and d.get("vd") is not None and end["value_d"] != d["vd"]:
+        if end.get("value_d") is not None and end["value_d"] != d.get("vd"):
             return False
-        return True
+        return end.get("context") == context_digest(self.A if side == "a" else self.B, d["i"])
 
     def find(self, i, t):
         key = (i, t)
@@ -2041,7 +2070,7 @@ class _Witnesses:
                 nxt = [x for x in self.by_old.get(new.get("name"), ()) if x is not cur and x not in chain]
                 # the join: the next witness must start from exactly what this one ends at (M0/M1 alignment)
                 nxt = [x for x in nxt if (x.get("old") or {}).get("type") == new.get("type")
-                       and (x.get("old") or {}).get("binders") == new.get("binders")]
+                       and all((x.get("old") or {}).get(k) == new.get(k) for k in ("binders", "context", "value_d"))]
                 if not nxt:
                     why = {"at": cur.get("id"), "why": "the witness ends at " + str(new.get("name"))
                            + ", which is not this declaration's successor as B has it, and no recorded witness "
@@ -2053,7 +2082,7 @@ class _Witnesses:
                 why = {"why": "the chain does not end"}
             if why is None and not self._matches(chain[0].get("old") or {}, da, "a"):
                 why = {"at": chain[0].get("id"), "why": "the witness was checked against another statement of "
-                       + da["name"] + " than A has"}
+                       + da["name"] + " than A has, or where something it is stated with was defined otherwise"}
             if why is None:
                 direction = "both_ways" if all(x["direction"] == "both_ways" for x in chain) else "one_way"
                 conditional = any(x.get("constraints") for x in chain)
@@ -2309,9 +2338,11 @@ def recover(requests, a, b, evidence=None, imports=(), env=None, lean="lean", wo
         w = {"schema": WITNESS_SCHEMA, "kind": kind, "checked": True, "direction": direction,
              "transformation": trans, "constraints": cons,
              "old": {"name": old_name, "module": ra["module"], "type": {"d": ra["td"], "c": list(ra["tc"])},
-                     "value_d": ra.get("vd") if kind == "definition" else None, "binders": pr["old"].get("binders")},
+                     "value_d": ra.get("vd") if kind == "definition" else None, "context": context_digest(A, ra["i"]),
+                     "binders": pr["old"].get("binders")},
              "new": {"name": rb["name"], "module": rb["module"], "type": {"d": rb["td"], "c": list(rb["tc"])},
-                     "value_d": rb.get("vd") if kind == "definition" else None, "binders": pr["new"].get("binders")},
+                     "value_d": rb.get("vd") if kind == "definition" else None, "context": context_digest(B, rb["i"]),
+                     "binders": pr["new"].get("binders")},
              "pinned": {"revision": {"a": A.identity, "b": B.identity},
                         "facts_digest": {"a": A.facts_digest, "b": B.facts_digest}},
              "axioms": pr.get("axioms"),

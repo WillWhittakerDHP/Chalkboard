@@ -83,14 +83,20 @@ def cls(result, name):
 
 
 def witness(old_row, new_row, direction="one_way", kind="theorem", transformation=("application",), constraints=(),
-            old_name=None, new_name=None):
+            old_name=None, new_name=None, among=None):
     """A recovery witness as `compare.recover` writes it, for endpoint rows (hand-made: the Lean check itself is
-    exercised in RecoveryLeanTest)."""
+    exercised in RecoveryLeanTest), checked where the other declarations were `among`."""
+    def context(r):
+        return C.context_digest(facts([x for x in among or base_rows() if x["name"] != r["name"]] + [r]), len([x for x in among or base_rows() if x["name"] != r["name"]]))
+
+    def body(r):
+        return r["value"]["d"] if kind == "definition" else None
     w = {"schema": C.WITNESS_SCHEMA, "kind": kind, "checked": True, "direction": direction,
          "transformation": list(transformation), "constraints": list(constraints),
-         "old": {"name": old_name or old_row["name"], "type": dict(old_row["type"]), "binders": [],
-                 "value_d": None},
-         "new": {"name": new_name or new_row["name"], "type": dict(new_row["type"]), "binders": [], "value_d": None},
+         "old": {"name": old_name or old_row["name"], "type": dict(old_row["type"]), "binders": [], "value_d": body(old_row),
+                 "context": context(old_row)},
+         "new": {"name": new_name or new_row["name"], "type": dict(new_row["type"]), "binders": [], "value_d": body(new_row),
+                 "context": context(new_row)},
          "pinned": {"revision": {"a": "fixture", "b": "fixture"}}, "tools": {"recover": "fixture"}}
     w["id"] = C.digest_obj(w)[:16]
     return w
@@ -359,6 +365,35 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(cls(res, "f"), "M2")
         self.assertEqual(cls(res, "g"), "M3")
 
+    def test_a_witness_counts_only_where_its_words_mean_what_they_meant(self):
+        """The statement and the names in it are those that were checked, and a definition beneath them is another one."""
+        rows = base_rows()                                                      # thm is stated with g, and g is defined by f
+        b_rows = copy.deepcopy(rows)
+        b_rows[2]["type"] = {"d": "S1-restated", "c": ["Eq", "Nat", "g"]}
+        ask = lambda w, a=rows, b=b_rows: C.compare(facts(a), facts(b), {"kind": "restate", "witnesses": [w]})  # noqa: E731
+        self.assertEqual(cls(ask(witness(rows[2], b_rows[2])), "thm"), "M2")
+        older = copy.deepcopy(rows)
+        older[0]["value"]["d"] = "V1-as-it-was"                                 # f, two steps below the statement
+        res = ask(witness(rows[2], b_rows[2], among=older))
+        self.assertEqual((cls(res, "f"), cls(res, "g")), ("M0", "M0"))
+        self.assertEqual(cls(res, "thm"), "unresolved:recovery_chain_broken")
+        proof = copy.deepcopy(rows) + [row("lem", "theorem", ("SL", ["Nat"]), ("another proof", []))]
+        self.assertEqual(cls(ask(witness(rows[2], b_rows[2], among=proof)), "thm"), "M2")        # what it is not stated with is nothing to it
+        for end, part in (("old", "context"), ("new", "context")):
+            w = witness(rows[2], b_rows[2])
+            del w[end][part], w["id"]
+            w["id"] = C.digest_obj(w)[:16]
+            self.assertEqual(cls(ask(w), "thm"), "unresolved:recovery_chain_broken")
+        # a definition's witness is about two bodies, and says which
+        c_rows = copy.deepcopy(rows)
+        c_rows[3]["value"]["d"] = "V3-changed"
+        for body, want in (("V3-changed", "M2"), ("V9", "unresolved:recovery_chain_broken"), (None, "unresolved:recovery_chain_broken")):
+            w = witness(rows[3], c_rows[3], direction="both_ways", kind="definition", transformation=("pointwise_eq",))
+            w["new"]["value_d"] = body
+            del w["id"]
+            w["id"] = C.digest_obj(w)[:16]
+            self.assertEqual(cls(ask(w, b=c_rows), "h"), want, body)
+
     def test_proof_only_change_affects_grounding_separately(self):
         rows = base_rows()
         b_rows = copy.deepcopy(rows)
@@ -546,7 +581,7 @@ class ComparisonTest(unittest.TestCase):
         res = C.compare(facts(rows, ex), facts(b_rows, ex), ev)
         self.assertEqual(cls(res, "B_of_A"), "unresolved:migration_evidence_missing")   # not M0/M1, not M3
         self.assertEqual(rec(res, "descB")["accounting"], "replaced_by_expression")
-        w = witness(rows[2], b_rows[1], direction="both_ways", transformation=("application", "definitional"))
+        w = witness(rows[2], b_rows[1], direction="both_ways", transformation=("application", "definitional"), among=rows)
         w["bridges"] = [{"replaces": "descB", "statement": "descB = flip connects", "proof": "rfl",
                          "definitional": True}]
         w.pop("id")

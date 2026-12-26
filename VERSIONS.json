@@ -17,7 +17,7 @@
     "lock_sha256": "1527a7e869e70a5b028ecad7b114d28a96f6db90ea5ffc07c2c9d02791aae30e",
     "build_key": "4d236f2ee8f25343e8aa28c3a62ff28853ed5ebe76327e95203d4f49c7f28907",
     "release": {
-     "repository": "WillWhittakerDHP/Cascade-Development-Environment",
+     "repository": "WillWhittakerDHP/Chalkboard",
      "tag": "cascade-1.0.1-foundation-1"
     },
     "bundle_json_sha256": "aba9cb9abe95c42335d012c664972f069ebcdb973ed3b23b8b283580d2dc2613",
@@ -26,6 +26,14 @@
      "sha256": "5ce7c1845c4ec7c8bb5ea1820fb99a401b79a1b9e36efbcc350ae3c4beabe39d"
     }
    }
+  }
+ },
+ "software": {
+  "chalkboard": {
+   "name": "Chalkboard",
+   "version": "1.0.0",
+   "paths": [".claude/", "CascadeLab/", "CascadeMemory/consolidation/", "CascadeRuntime/", "CascadeServer/", "GUIDANCE/", "Lessons/", "ci/", "scripts/"],
+   "interface": {"tools": "CascadeServer/gateway/cascade_gateway/"}
   }
  },
  "lab": {

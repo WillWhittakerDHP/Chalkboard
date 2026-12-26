@@ -58,6 +58,40 @@ printf '{{"revision":"%s"}}' "$3" > "{home}/release/release.json"
         self.git('-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','-qm','fixture')
         return self.git('rev-parse','HEAD')
 
+    def test_private_projection(self):
+        import zlib
+        from unittest.mock import patch
+
+        snapshot = bytearray(260563)
+        def block(start, rows):
+            data = zlib.compress(('\n'.join('\t'.join(row) for row in rows)+'\n\\.\n\n').encode())
+            snapshot[start-4:start+len(data)] = len(data).to_bytes(4,'little')+data
+        block(204654, [['id', 'Test Ave', r'\N', 'City', 'DC', '', 'time','time','place','lat','lon']]*33)
+        block(255323, [['id','Test','Person','test@example.invalid','phone',
+                        'client' if i<26 else 'agent','login','time','time'] for i in range(68)])
+        with self.assertRaises(ValueError):
+            worker['historical_records'](snapshot)
+        archive = self.repo/'office.tgz'
+        records = self.repo/'office.tgz.records'
+        def read(root, command, *args):
+            if command == 'cat-file':
+                self.assertEqual(args, ('blob', self.tip + ':differential_scheduler_backup.dump'))
+                return snapshot
+            return self.git(command, *args).encode()
+        with patch.dict(env, RESTORE_TREE=self.git('rev-parse', self.tip+'^{tree}'),
+                        SNAPSHOT_SHA256=hashlib.sha256(snapshot).hexdigest(), git=read):
+            options = worker['restore_options']
+            self.assertEqual(options(self.repo, self.tip, True, archive), [])
+            self.assertEqual(options(self.repo, self.previous, False, archive), [])
+            self.assertFalse(records.exists())
+            self.assertEqual(options(self.repo, self.tip, False, archive), ['--restore-identities'])
+            self.assertEqual(records.stat().st_mode & 0o777, 0o600)
+            contact = ['Test','Person','test@example.invalid']
+            self.assertEqual(json.loads(records.read_bytes()), dict(buyer=[contact]*26, agent=[contact]*42,
+                             homes=[['Test Ave',None,'City','DC','']]*33))
+            with self.assertRaises(FileExistsError):
+                options(self.repo, self.tip, False, archive)
+
     def test_upgrade(self):
         deploy(self.tip)
         self.assertEqual(worker['state']()['revision'],self.tip)

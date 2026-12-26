@@ -16,6 +16,8 @@ CE-41 through CE-44 can proceed in parallel. Use fresh clones and workspaces fro
 
 ## Exploratory genealogy
 
+Include [executable composition](#executable-realizations-and-composition) in the genealogy study. Where a mathematical construction composes, ask which realizations preserve that composition, what extra premises they need and whether failures reveal missing mathematics. Keep executable evidence distinct from Lean evidence of ancestry.
+
 Continue exploratory research throughout, beginning with History. Investigate how observation, attribution and conditional assertion might contribute to Inquiry. Decompose each in turn. Test what Inquiry and Existence jointly supply to Organization and what else Organization requires. Examine inquiries over organizations and their states, transitions, History and Stress. Permit alternative roots, missing members and competing orders. Namespaces, locations and one proof’s dependencies cannot settle ancestry.
 
 Use ordinary mathematical briefs for research, including CE-45, with pinned Lean revisions and isolated trials. Use B075, compression studies and matcher trials in CE-43 and CE-44. When commit identities change, verify source digests, tool versions, build and coverage before reusing evidence. Try improvements as they become available. Develop a general capability before expanding an expensive search when it would materially improve that search.
@@ -53,7 +55,7 @@ Verify the shared evidence with CE-44 on a relocation and a breaking or unresolv
 
 ### Implementation boundaries
 
-Investigate where reusable executable realizations belong. Compare keeping them in place with a separate repository provisionally called **Cascade Implementations**. Test an example against a stated demand in the Bench. Examine database representations, competing implementations, reuse by applications, release independence and how properties and costs change under composition. Give CE-47 and CE-48 the evidence. No split, permanent parallel branch, database migration or generalization of Chalkboard to other mathematical projects is authorized.
+Use the [implementation experiments](#executable-realizations-and-composition) to compare keeping reusable realizations in place with an independently released **Cascade Implementations** repository. Consider database representations, competing implementations, costs and application reuse. Carry the findings into Phase D and edition planning. No split, permanent parallel branch, database migration or generalization of Chalkboard to other mathematical projects is authorized.
 
 ## CE-42 · Operations
 
@@ -86,6 +88,30 @@ Start with structural sweeps, opening leads, families, unfolding, statement and 
 
 **Ready for CE-45.** On a worked example, a fresh investigator using CE-43 methods can inspect a proposed relationship, verify reuse, recover an exceptional case and identify what remains open. Demonstrate that the same procedure can reject a misleading proposal. Identify where invention was needed. Complete automation and completion of CE-41 or CE-42 are unnecessary.
 
+## Executable realizations and composition
+
+**What information must survive for a given family of future operations and observations?** A component may discard information if another retains it and can supply the required evidence when needed. Test that claim across a sequence of operations. Two implementations can agree today and disagree after the next deletion.
+
+### Evidence from disposable experiments
+
+**Independent use.** The [Bench deletion trial](../../../CascadeLab/trials/counts-under-deletion/TRIAL.json) stores pairs and reports counts by first coordinate. Extracted Python adjacency sets and SQLite rows each matched an independent recount at 4,096 checkpoints, including absent and repeated deletions. Both handled signed 64-bit endpoints. SQLite rejected 2⁶³ and duplicate rows, while Python accepted the integer and collapsed duplicates. Specify the domain, set semantics and transport encoding. The [Lean model](../../../CascadeLab/trials/counts-under-deletion/grounds/CountsDelete.lean) justifies decrementing for a present pair and exhibits failure without that premise. Executable fidelity remains a separate question.
+
+**Composition.** Feeding counts directly to the other implementation failed at 2,568 of 4,608 checkpoints in each direction. Two pairs (0,0) and (0,1) yield (0,2), which the receiver counts as one pair. Expanding counts into synthetic members restored every immediate count but lost identities. Replacing {(0,1)} with {(0,0)} changes the effect of deleting (0,1). Keeping membership upstream and forwarding a deletion only when the source count fell passed 9,216 updates across both directions without consulting the reference. The experiment initialized the downstream counter internally. A public initialization interface and the cost of obtaining that evidence remain open.
+
+**Cascade Scheduler.** In synthetic tests of `settleFrequencies`, A and B shared 15 minutes and $30. Removing A and recomputing from fresh requirements transferred both to B. Reusing settled B gave zero minutes and zero fee. Two surviving settled uses could lack a required projection. This tests a proposed reuse strategy. Production use of that strategy was never established.
+
+A shared template, surviving IDs and original charge priorities matched fresh settlement at 288 checkpoints across deletion orders and fee policies. Both counting implementations predicted aggregate time and fees across 576 combined checkpoints. Even identical surviving IDs and totals allowed different representatives when priorities changed. Distinguish continued necessity, how many performances and charges remain, who owns each and which terms survive. Test differing routes, adjustments and projections before generalizing.
+
+**Independent evaluation.** The Bench detected a changed rival named directly. An unchanged adapter hid the same change in an import. A no-op deletion passed an absent-delete replay, diverged on a present deletion and failed fresh evaluation. Replaying that failure succeeded. Track the artifact and effective dependencies, exercise distinguishing inputs and report reproducibility separately from current conformance.
+
+**Application evidence.** A synthetic bank trial with a test declaration resolver preserved open premises and excluded the used family from independent evaluation after a rename. A nonexistent run reference still counted as supplied evidence while the declaration remained current. Reusing a request ID with different evidence replayed the first record. Require reviewers to resolve the execution reference and check the build, configuration, inputs and observations. Keep mathematical standing, premise support, actual execution and application adequacy separately inspectable.
+
+### Candidate commission after separate authorization
+
+Test one independently versioned package against the same demand in Chalkboard’s Laboratory Bench and a disposable Scheduler consumer. Preserve an independent reference and adverse cases. Compare an in-tree package with a separate repository on release independence, reuse and maintenance cost. Keep mathematical results in Cascade, evaluation in Chalkboard and business policy and run records with the application. Keep permitted evidence links in the case bank. Consider a dedicated Phase D store only for demonstrated needs the existing systems cannot meet.
+
+This work can begin independently of root reconstruction. Reconsider numbering and scope with CE-45–48 after the genealogy study. No commission is opened here.
+
 ## CE-45 · Root genealogy
 
 Reconstruct History systematically, then test the proposed ancestry across independent developments. Verify the search population, revision, adopted build, index freshness and omissions. Use five complementary approaches where informative.
@@ -110,7 +136,7 @@ Compare ordinary opening leads with the proposed disclosure on fresh work. Test 
 
 ## CE-47 · Phase D readiness
 
-Use CE-41’s findings to test whether the Bench can evaluate independently versioned implementations while remaining a Laboratory instrument. Trace a permitted case through evidence, premises, Lean names and digests, an executable realization and its consumer. Check observations, alternatives, unanswered questions and reproducibility. Keep application links in the case bank and preserve blind exclusions and trial isolation. Phase D is a form of inquiry. Decide repository boundaries by what must be maintained and released together. Distinguish missing engineering from guidance. Recommend a specific repair or no build.
+Use the [implementation evidence](#executable-realizations-and-composition) to test whether the Bench can evaluate independently versioned implementations while remaining a Laboratory instrument. Trace a permitted case through evidence, premises, Lean names and digests, an executable realization and its consumer. Check observations, alternatives, unanswered questions and reproducibility. Keep application links in the case bank and preserve blind exclusions and trial isolation. Phase D is a form of inquiry. Decide repository boundaries by what must be maintained and released together. Distinguish missing engineering from guidance. Recommend a specific repair or no build.
 
 After review, verify links, digests, protections, registration and session support on the reviewed build. Only Will may open Phase D. This assessment authorizes neither launch nor inverse lookup.
 

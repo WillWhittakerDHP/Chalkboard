@@ -157,7 +157,7 @@ Keep operational state in the services that own it. What the next engineer needs
 | What's in flight | pushed branches not yet on `main` (`scripts/eng-state.sh` lists them) | the branch is deleted when its change lands |
 | Work that needs doing | GitHub issues labelled **`engineering`** | closes when done |
 | A decision that is genuinely Will's (§5, *Will decides*) or an act only his accounts can perform | one GitHub issue labelled **`owner-action`** per decision, with the recommendation, or explicit numbered steps when he must act; never for undecided engineering, routine closures, retirements or relays | closes when handled |
-| A failed or stale scheduled operation | an issue labelled **`alert`**, opened and closed by the alert workflow | closes itself on recovery; an engineering session fixes the cause |
+| A failed or stale scheduled operation | an issue labelled **`alert`**, opened and closed by the server (`cascade-watch`) | closes itself on recovery; an engineering session fixes the cause |
 | An open release move | `cascade.transition` in `VERSIONS.json` | the block is deleted when its list is empty |
 | Why something was built a certain way | the commit message. Investigators are not pointed to them. | attached to the change itself |
 | What stays true (architecture, rules, traps) | this file and `OPERATIONS.md` | changes only when the system does |

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Synchronizing a workspace (sync.py) on a small repository, with Lean and Git: a workspace pinned before a
 rename, a merge of duplicates and a reuse of a name gets the right plan, nothing changes until it is applied, and the
-reused reference is reported, never rewritten.  Skips where there is no Lean.
+reused reference is reported, never rewritten.  Skips where there is no Lean.  With a second toolchain and a foundation
+compiled by it, the same sources are read on both, and nothing is synchronized from one to the other.
 
-    python3 CascadeMemory/consolidation/tests/sync_test.py
+    [SECOND_LEAN_BIN=DIR SECOND_FOUNDATION=DIR] python3 CascadeMemory/consolidation/tests/sync_test.py
 """
 import json
 import os
@@ -17,6 +18,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent.parent
 LEAN = bool(shutil.which("lean")) and os.environ.get("CASCADE_CONSOLIDATION_PORTABLE") == "1" \
     and bool(os.environ.get("CASCADE_FOUNDATION"))
+SECOND = os.environ.get("SECOND_LEAN_BIN"), os.environ.get("SECOND_FOUNDATION")
 PIN = """namespace Cascade.Pan
 def lid (n : Nat) : Nat := n + 1
 def cover (n : Nat) : Nat := n + 2
@@ -104,13 +106,13 @@ class Sync(unittest.TestCase):
         return cls.git("rev-parse", "HEAD")
 
     @classmethod
-    def read(cls, rev):
-        p = subprocess.run([sys.executable, "-B", str(cls.t / "read.py"), str(cls.tools), str(cls.readings / rev), rev],
-                           cwd=cls.repo, env=cls.env, capture_output=True, text=True)
+    def read(cls, rev, name=None, env=None):
+        p = subprocess.run([sys.executable, "-B", str(cls.t / "read.py"), str(cls.tools), str(cls.readings / (name or rev)), rev],
+                           cwd=cls.repo, env=env or cls.env, capture_output=True, text=True)
         assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-2000:]
 
-    def sync(self, *args):
-        p = subprocess.run([sys.executable, "-I", "-B", str(self.tools / "sync.py"), *map(str, args)], cwd=self.repo, env=self.env,
+    def sync(self, *args, **env):
+        p = subprocess.run([sys.executable, "-I", "-B", str(self.tools / "sync.py"), *map(str, args)], cwd=self.repo, env={**self.env, **env},
                            capture_output=True, text=True)
         line = next((x for x in p.stdout.splitlines() if x.startswith("SYNC-RESULT ")), None)
         self.assertTrue(line, p.stdout[-2000:] + p.stderr[-2000:])
@@ -141,6 +143,22 @@ class Sync(unittest.TestCase):
         (self.repo / "CascadeMemory/Stove/Bad.lean").unlink()
         # what the gateway does: merge, apply, and put it back when that fails
         self.git("merge", "-q", "--no-edit", self.main)
+        # but not on anything the plan was not made from, and then nothing is written
+        def refused(why, *a, **env):
+            code, done = self.sync("apply", "--plan", plan["id"], *a, **env)
+            self.assertEqual((code, why in done["stopped"], self.git("status", "--porcelain")), (1, True, ""), done)
+        refused("the reading of the target", "--pin", pin, "--target", pin)
+        refused("a build it does not record", "--pin", pin, "--target", target, CASCADE_BUILD_ID="1.0.1+lean4.36.0-aaaaaaaaaaaaaaaa")
+        for d in (pin, target):
+            (d / "READING.json").write_text(json.dumps({"foundation_build": "another"}))
+        refused("the reading is of another", "--pin", pin, "--target", target, CASCADE_BUILD_ID="1.0.1+lean4.36.0-aaaaaaaaaaaaaaaa")
+        code, seen = self.sync("assess", "--pin", pin, "--files", files[0], CASCADE_BUILD_ID="1.0.1+lean4.36.0-aaaaaaaaaaaaaaaa")
+        self.assertEqual((code, "the reading is of another" in seen["stopped"]), (1, True), seen)
+        with open(self.tools / "settings.json", "a") as f:
+            f.write(" ")
+        self.git("add", "-A"); self.git("commit", "-qm", "another tool")
+        refused("the tools", "--pin", pin, "--target", target)
+        self.git("reset", "-q", "--hard", "HEAD^")
         code, done = self.sync("apply", "--plan", plan["id"], "--pin", pin, "--target", target)
         self.assertEqual(code, 0, done)
         text = (self.repo / files[0]).read_text()
@@ -159,6 +177,29 @@ class Sync(unittest.TestCase):
         self.git("checkout", "-q", "--", ".")
         code, done = self.sync("apply", "--plan", "0" * 16, "--pin", pin, "--target", target)
         self.assertEqual((code, "no plan" in done["stopped"]), (1, True), done)
+
+    @unittest.skipUnless(all(SECOND), "no second toolchain here: SECOND_LEAN_BIN and SECOND_FOUNDATION")
+    def test_two_toolchains(self):
+        """One text read on two builds is two readings: no plan, no assessment and no application crosses them."""
+        self.git("checkout", "-q", "-f", "-B", "lab/y", self.pin)
+        two = {"PATH": SECOND[0] + os.pathsep + os.environ["PATH"], "CASCADE_FOUNDATION": SECOND[1], "CASCADE_CONSOLIDATION_DATA": str(self.t / "two")}
+        self.read(self.pin, "pin-two", {**self.env, **two})
+        mine = "CascadeMemory/Stove/Mine.lean"
+        self.write(mine, OWN)
+        self.commit("own work")
+        head = self.git("rev-parse", "HEAD")
+        one, other = self.readings / self.pin, self.readings / "pin-two"
+        for a, b, env in ((one, other, {}), (other, one, {}), (one, one, two), (other, other, {})):
+            code, done = self.sync("plan", "--pin", a, "--target", b, "--files", mine, **env)
+            self.assertEqual((code, "another foundation build" in done.get("stopped", "")), (1, True), done)
+        for a, env in ((other, {}), (one, two)):
+            code, done = self.sync("assess", "--pin", a, "--files", mine, **env)
+            self.assertEqual((code, "another foundation build" in done.get("stopped", "")), (1, True), done)
+        self.assertEqual((self.git("rev-parse", "HEAD"), self.git("status", "--porcelain")), (head, ""))
+        # on its own build each is as before
+        for a, env in ((one, {}), (other, two)):
+            code, done = self.sync("assess", "--pin", a, "--files", mine, **env)
+            self.assertEqual((code, done.get("verdict")), (0, "may be integrated"), done)
 
 
 if __name__ == "__main__":

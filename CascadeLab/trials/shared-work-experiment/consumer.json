@@ -1,0 +1,83 @@
+{
+ "scheduler, fresh": {
+  "agree": 106,
+  "checkpoints": 106,
+  "diverges": {}
+ },
+ "scheduler, settled": {
+  "agree": 45,
+  "checkpoints": 106,
+  "diverges": {
+   "a-charge-comes-first": "op1",
+   "move-between-groups": "op1",
+   "remove-an-absent-use": "op1 (cannot be settled)",
+   "remove-the-reporter": "op1",
+   "walk-0": "op2 (cannot be settled)",
+   "walk-1": "op1 (cannot be settled)",
+   "walk-2": "op1 (cannot be settled)",
+   "walk-3": "op8",
+   "walk-4": "op1",
+   "walk-5": "op1 (cannot be settled)"
+  }
+ },
+ "scheduler, retained": {
+  "agree": 106,
+  "checkpoints": 106,
+  "diverges": {}
+ },
+ "package members, settled": {
+  "agree": 106,
+  "checkpoints": 106,
+  "diverges": {}
+ },
+ "package counts, totals": {
+  "agree": 81,
+  "checkpoints": 106,
+  "diverges": {
+   "add-the-same-use-again": "op2",
+   "remove-an-absent-use": "op2",
+   "terms-disagree": "op1",
+   "walk-3": "op1",
+   "walk-4": "op6",
+   "walk-5": "op5"
+  }
+ },
+ "package reported, totals": {
+  "agree": 71,
+  "checkpoints": 106,
+  "diverges": {
+   "a-charge-comes-first": "op1",
+   "move-between-groups": "op2",
+   "remove-an-absent-use": "op2",
+   "remove-the-reporter": "op1",
+   "terms-disagree": "op1",
+   "walk-1": "op3",
+   "walk-2": "op2",
+   "walk-3": "op12",
+   "walk-4": "op2",
+   "walk-5": "op4"
+  }
+ },
+ "package composed-all, totals": {
+  "agree": 81,
+  "checkpoints": 106,
+  "diverges": {
+   "add-the-same-use-again": "op2",
+   "remove-an-absent-use": "op2",
+   "terms-disagree": "op1",
+   "walk-3": "op1",
+   "walk-4": "op6",
+   "walk-5": "op5"
+  }
+ },
+ "package counts, totals, where requests are exact": {
+  "agree": 48,
+  "checkpoints": 48,
+  "diverges": {}
+ },
+ "package composed-changes, totals, where terms agree": {
+  "agree": 103,
+  "checkpoints": 103,
+  "diverges": {}
+ }
+}

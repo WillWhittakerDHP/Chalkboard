@@ -1,0 +1,580 @@
+{
+ "totals; any removal": {
+  "states": 125,
+  "answers_now": 4,
+  "classes": 27,
+  "summaries": {
+   "the answer alone": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 2904,
+    "for_example": {
+     "states": [
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "b",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "remove",
+       "b"
+      ]
+     ]
+    }
+   },
+   "counts per group": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 744,
+    "for_example": {
+     "states": [
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "b",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "remove",
+       "b"
+      ]
+     ]
+    }
+   },
+   "ids per group": {
+    "suffices": true
+   },
+   "ids per group and the reporting use": {
+    "suffices": true
+   },
+   "ids per group and priorities": {
+    "suffices": true
+   }
+  }
+ },
+ "totals; a removal of a present use, told its group only": {
+  "states": 125,
+  "answers_now": 4,
+  "classes": 10,
+  "summaries": {
+   "the answer alone": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 2160
+   },
+   "counts per group": {
+    "suffices": true
+   },
+   "ids per group": {
+    "suffices": true
+   },
+   "ids per group and the reporting use": {
+    "suffices": true
+   },
+   "ids per group and priorities": {
+    "suffices": true
+   }
+  }
+ },
+ "totals; any removal, any addition": {
+  "states": 125,
+  "answers_now": 4,
+  "classes": 27,
+  "summaries": {
+   "the answer alone": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 2904,
+    "for_example": {
+     "states": [
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "b",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "remove",
+       "b"
+      ]
+     ]
+    }
+   },
+   "counts per group": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 744,
+    "for_example": {
+     "states": [
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "b",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "remove",
+       "b"
+      ]
+     ]
+    }
+   },
+   "ids per group": {
+    "suffices": true
+   },
+   "ids per group and the reporting use": {
+    "suffices": true
+   },
+   "ids per group and priorities": {
+    "suffices": true
+   }
+  }
+ },
+ "settled; any removal": {
+  "states": 125,
+  "answers_now": 13,
+  "classes": 47,
+  "summaries": {
+   "the answer alone": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 492,
+    "for_example": {
+     "states": [
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "b",
+        "g",
+        15,
+        30,
+        0
+       ],
+       [
+        "c",
+        "g",
+        15,
+        30,
+        1
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "remove",
+       "c"
+      ]
+     ]
+    }
+   },
+   "counts per group": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 36,
+    "for_example": {
+     "states": [
+      [
+       [
+        "b",
+        "g",
+        15,
+        30,
+        0
+       ],
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "a",
+        "g",
+        15,
+        30,
+        0
+       ],
+       [
+        "b",
+        "g",
+        15,
+        30,
+        1
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "remove",
+       "b"
+      ]
+     ]
+    }
+   },
+   "ids per group": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 10,
+    "for_example": {
+     "states": [
+      [
+       [
+        "a",
+        "g",
+        15,
+        30,
+        0
+       ],
+       [
+        "b",
+        "g",
+        15,
+        30,
+        0
+       ],
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "a",
+        "g",
+        15,
+        30,
+        1
+       ],
+       [
+        "b",
+        "g",
+        15,
+        30,
+        0
+       ],
+       [
+        "c",
+        "g",
+        15,
+        30,
+        1
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "remove",
+       "a"
+      ]
+     ]
+    }
+   },
+   "ids per group and the reporting use": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 10,
+    "for_example": {
+     "states": [
+      [
+       [
+        "a",
+        "g",
+        15,
+        30,
+        0
+       ],
+       [
+        "b",
+        "g",
+        15,
+        30,
+        0
+       ],
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "a",
+        "g",
+        15,
+        30,
+        1
+       ],
+       [
+        "b",
+        "g",
+        15,
+        30,
+        0
+       ],
+       [
+        "c",
+        "g",
+        15,
+        30,
+        1
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "remove",
+       "a"
+      ]
+     ]
+    }
+   },
+   "ids per group and priorities": {
+    "suffices": true
+   }
+  }
+ },
+ "settled; a removal of a present use, told its group only": {
+  "states": 125,
+  "answers_now": 13,
+  "classes": 47,
+  "summaries": {
+   "the answer alone": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 492
+   },
+   "counts per group": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 36
+   },
+   "ids per group": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 10
+   },
+   "ids per group and the reporting use": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 10
+   },
+   "ids per group and priorities": {
+    "suffices": true
+   }
+  }
+ },
+ "settled; any removal, any addition": {
+  "states": 125,
+  "answers_now": 13,
+  "classes": 125,
+  "summaries": {
+   "the answer alone": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 660,
+    "for_example": {
+     "states": [
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        1
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "add",
+       "a",
+       "g",
+       15,
+       30,
+       0
+      ]
+     ]
+    }
+   },
+   "counts per group": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 204,
+    "for_example": {
+     "states": [
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        1
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "add",
+       "a",
+       "g",
+       15,
+       30,
+       0
+      ]
+     ]
+    }
+   },
+   "ids per group": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 178,
+    "for_example": {
+     "states": [
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        1
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "add",
+       "a",
+       "g",
+       15,
+       30,
+       0
+      ]
+     ]
+    }
+   },
+   "ids per group and the reporting use": {
+    "suffices": false,
+    "pairs_alike_now_that_part_later": 178,
+    "for_example": {
+     "states": [
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        0
+       ]
+      ],
+      [
+       [
+        "c",
+        "g",
+        15,
+        30,
+        1
+       ]
+      ]
+     ],
+     "then": [
+      [
+       "add",
+       "a",
+       "g",
+       15,
+       30,
+       0
+      ]
+     ]
+    }
+   },
+   "ids per group and priorities": {
+    "suffices": true
+   }
+  }
+ }
+}

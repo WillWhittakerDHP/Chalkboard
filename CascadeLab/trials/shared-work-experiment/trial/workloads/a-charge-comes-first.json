@@ -1,0 +1,1 @@
+{"schema": "CASCADELAB-TRIAL-WORKLOAD-1", "initial": [["a", "g", 15, 30, 0], ["b", "g", 15, 30, 1]], "ops": [["remove", "b", "g"], ["add", "b", "g", 15, 30, 0], ["remove", "a", "g"]]}

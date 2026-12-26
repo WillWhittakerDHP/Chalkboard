@@ -1,0 +1,190 @@
+{
+ "schema": "CASCADELAB-TRIAL-1",
+ "capability": "shared-work",
+ "title": "Shared work while uses come and go",
+ "demands": {
+  "totals": {
+   "statement": "minutes and fee of the shared work of the present uses",
+   "lawful_inputs": "uses with distinct ids",
+   "reads": "the first uses, then each request",
+   "operations": [
+    "add",
+    "remove"
+   ],
+   "continuations": "after every request",
+   "success": {
+    "by": "equal"
+   },
+   "query": "totals"
+  },
+  "totals-agreeing": {
+   "statement": "the same, where uses of one group agree on its terms",
+   "lawful_inputs": "uses with distinct ids",
+   "reads": "the first uses, then each request",
+   "operations": [
+    "add",
+    "remove"
+   ],
+   "continuations": "after every request",
+   "success": {
+    "by": "equal"
+   },
+   "query": "totals",
+   "precondition": "agreeing",
+   "extends": "totals"
+  },
+  "totals-exact": {
+   "statement": "the same, where also a removal names a present use and an addition a new one",
+   "lawful_inputs": "uses with distinct ids",
+   "reads": "the first uses, then each request",
+   "operations": [
+    "add",
+    "remove"
+   ],
+   "continuations": "after every request",
+   "success": {
+    "by": "equal"
+   },
+   "query": "totals",
+   "precondition": "exact",
+   "extends": "totals"
+  },
+  "settled": {
+   "statement": "the totals and which use reports each group",
+   "lawful_inputs": "uses with distinct ids",
+   "reads": "the first uses, then each request",
+   "operations": [
+    "add",
+    "remove"
+   ],
+   "continuations": "after every request",
+   "success": {
+    "by": "equal"
+   },
+   "query": "settled"
+  }
+ },
+ "reference": {
+  "file": "reference.py"
+ },
+ "alternatives": {
+  "members": {
+   "versions": {
+    "1": {
+     "file": "alternatives/members.py",
+     "demand": "settled",
+     "source": {
+      "repository": "https://example.invalid/disposable/shared-work",
+      "commit": "2580c7cf9f8629b8919f39ba9af4b093cadbc184",
+      "checkout": "SHARED_WORK"
+     }
+    },
+    "2": {
+     "file": "alternatives/members.py",
+     "demand": "totals",
+     "source": {
+      "repository": "https://example.invalid/disposable/shared-work",
+      "commit": "2580c7cf9f8629b8919f39ba9af4b093cadbc184",
+      "checkout": "SHARED_WORK"
+     }
+    }
+   }
+  },
+  "counts": {
+   "versions": {
+    "1": {
+     "file": "alternatives/counts.py",
+     "demand": "totals",
+     "source": {
+      "repository": "https://example.invalid/disposable/shared-work",
+      "commit": "2580c7cf9f8629b8919f39ba9af4b093cadbc184",
+      "checkout": "SHARED_WORK"
+     }
+    },
+    "2": {
+     "file": "alternatives/counts.py",
+     "demand": "totals-exact",
+     "source": {
+      "repository": "https://example.invalid/disposable/shared-work",
+      "commit": "2580c7cf9f8629b8919f39ba9af4b093cadbc184",
+      "checkout": "SHARED_WORK"
+     }
+    }
+   }
+  },
+  "reported": {
+   "versions": {
+    "1": {
+     "file": "alternatives/reported.py",
+     "demand": "totals",
+     "source": {
+      "repository": "https://example.invalid/disposable/shared-work",
+      "commit": "2580c7cf9f8629b8919f39ba9af4b093cadbc184",
+      "checkout": "SHARED_WORK"
+     }
+    },
+    "2": {
+     "file": "alternatives/reported.py",
+     "demand": "totals-exact",
+     "source": {
+      "repository": "https://example.invalid/disposable/shared-work",
+      "commit": "2580c7cf9f8629b8919f39ba9af4b093cadbc184",
+      "checkout": "SHARED_WORK"
+     }
+    }
+   }
+  },
+  "composed-all": {
+   "versions": {
+    "1": {
+     "file": "alternatives/composed-all.py",
+     "demand": "totals",
+     "source": {
+      "repository": "https://example.invalid/disposable/shared-work",
+      "commit": "2580c7cf9f8629b8919f39ba9af4b093cadbc184",
+      "checkout": "SHARED_WORK"
+     }
+    },
+    "2": {
+     "file": "alternatives/composed-all.py",
+     "demand": "totals-exact",
+     "source": {
+      "repository": "https://example.invalid/disposable/shared-work",
+      "commit": "2580c7cf9f8629b8919f39ba9af4b093cadbc184",
+      "checkout": "SHARED_WORK"
+     }
+    }
+   }
+  },
+  "composed-changes": {
+   "versions": {
+    "1": {
+     "file": "alternatives/composed-changes.py",
+     "demand": "totals-agreeing",
+     "source": {
+      "repository": "https://example.invalid/disposable/shared-work",
+      "commit": "2580c7cf9f8629b8919f39ba9af4b093cadbc184",
+      "checkout": "SHARED_WORK"
+     }
+    }
+   }
+  }
+ },
+ "workloads": [
+  "workloads/remove-the-reporter.json",
+  "workloads/remove-an-absent-use.json",
+  "workloads/add-the-same-use-again.json",
+  "workloads/a-charge-comes-first.json",
+  "workloads/terms-disagree.json",
+  "workloads/move-between-groups.json",
+  "workloads/walk-0.json",
+  "workloads/walk-1.json",
+  "workloads/walk-2.json",
+  "workloads/walk-3.json",
+  "workloads/walk-4.json",
+  "workloads/walk-5.json"
+ ],
+ "regressions": [],
+ "grounds": [],
+ "limits": "three groups, six ids"
+}

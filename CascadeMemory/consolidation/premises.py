@@ -110,7 +110,19 @@ open Lean Meta Elab Term Tactic
 
 namespace PremisesProbe
 
-def tactics : TacticM Syntax := `(tacticSeq| first | omega | grind | simp_all | aesop | exact?)
+/-- The general tactics, with the definitions of this library that the statement names open to them. -/
+def tactics (ty : Expr) : TermElabM Syntax := do
+  let env ← getEnv
+  let mine := ty.getUsedConstants.filter fun n =>
+    !n.hasMacroScopes && !isPrivateName n && (env.find? n matches some (.defnInfo _)) && !isInstanceCore env n &&
+    match env.getModuleIdxFor? n with
+    | some i => ROOTS.contains env.header.moduleNames[i.toNat]!.getRoot
+    | none => false
+  let named := ", ".intercalate (mine.toList.map toString)
+  let more := if named.isEmpty then "| simp_all" else s!"| grind [{named}] | simp_all [{named}]"
+  match Parser.runParserCategory env `tactic s!"first | omega | grind {more} | aesop | exact?" with
+  | .ok stx => return stx
+  | .error e => throwError e
 
 /-- A kernel-checked proof of the closed statement by general automation, within the budget. -/
 def close (ty : Expr) (lps : List Name) (beats : Nat) : TermElabM Bool := do
@@ -118,7 +130,7 @@ def close (ty : Expr) (lps : List Name) (beats : Nat) : TermElabM Bool := do
   let r ← tryCatchRuntimeEx (do
       withTheReader Core.Context (fun c => { c with maxHeartbeats := beats * 1000 }) <| withCurrHeartbeats do
         let m ← mkFreshExprSyntheticOpaqueMVar ty
-        let gs ← Tactic.run m.mvarId! (do evalTactic (← tactics))
+        let gs ← Tactic.run m.mvarId! (evalTactic (← tactics ty))
         unless gs.isEmpty do return false
         let v ← instantiateMVars m
         if v.hasExprMVar || v.hasLevelMVar || v.hasSorry then return false
@@ -188,12 +200,14 @@ def vary(names, file=None, seconds=20):
         if p.returncode not in (0, 1) or bad:
             raise SystemExit(f"does not compile: {bad} " + (p.stdout + p.stderr)[-1500:])
     env["LEAN_PATH"] = os.pathsep.join([str(tree.OUT), *paths])
+    foundation_roots = {p.name.split(".")[0] for p in pathlib.Path(paths[0]).iterdir()}
+    roots = "[" + ", ".join(quoted(r) for r in sorted({tree.SETTINGS["tree_root"], *foundation_roots})) + "]"
     out = []
     with tempfile.TemporaryDirectory() as td:
         for n in names:
             src = pathlib.Path(td) / "Probe.lean"
-            src.write_text("import Mathlib.Tactic\nimport Lean\n" + "".join(f"import {m}\n" for m in sorted(mods)) + LEAN +
-                           f"\nset_option maxHeartbeats 0 in\nrun_cmd liftTermElabM (PremisesProbe.probe {quoted(at.get(n, n))} {max(1, seconds) * 1000})\n", encoding="utf-8")
+            src.write_text("import Mathlib.Tactic\nimport Lean\n" + "".join(f"import {m}\n" for m in sorted(mods)) + LEAN.replace("ROOTS", roots) +
+                           f"\nset_option maxHeartbeats 0 in\nrun_cmd Command.liftTermElabM (PremisesProbe.probe {quoted(at.get(n, n))} {max(1, seconds) * 1000})\n", encoding="utf-8")
             p = subprocess.run(["lean", str(src)], env=env, capture_output=True, text=True, cwd=td, timeout=3000)
             got = [json.loads(x[9:]) for x in p.stdout.splitlines() if x.startswith("PREMISES ")]
             if len(got) != 1:

@@ -120,6 +120,22 @@ def prefixes(name):
 
 
 def from_dump(dump):
+    """The graph of a dump, kept beside it under the digests of what it was read from and by."""
+    dump = pathlib.Path(dump)
+    key = tree.digest_obj([tree.file_sha(dump / "INDEX.json"), *(tree.file_sha(HERE / n) for n in ("dependencies.py", "families.py"))])
+    kept = dump.parent / "dependencies.json"
+    old = tree.read_json(kept)
+    if old.get("key") == key:
+        return Graph(old["names"], old["rows"], [{int(j): b for j, b in es.items()} for es in old["out"]], old["about"])
+    g = read_dump(dump)
+    try:
+        tree.write_json(kept, {"key": key, "names": g.names, "rows": g.rows, "out": g.out, "about": g.about})
+    except OSError:
+        pass                                    # a read-only place: read again next time
+    return g
+
+
+def read_dump(dump):
     import families
     an = families.Analysis(dump)
     pop, D = an.pop, an.pop.decls
@@ -996,9 +1012,11 @@ def cmd_controls(g, a):
     out = {}
     for x, v in seen.items():
         vals = sorted(d[x] for d in draws)
-        ge = sum(1 for w in vals if w >= v)
+        ge, le = sum(1 for w in vals if w >= v), sum(1 for w in vals if w <= v)
         out[x] = {"observed": str(v), "dealt": {"least": str(vals[0]), "median": str(vals[len(vals) // 2]), "most": str(vals[-1])} if vals else None,
-                  "at_least_as_many": ge, "fraction": round((ge + 1) / (len(vals) + 1), 4) if vals else None}
+                  "dealt_with_as_many_or_more": ge, "dealt_with_as_many_or_fewer": le,
+                  "fraction_as_many_or_more": round((ge + 1) / (len(vals) + 1), 4) if vals else None,
+                  "fraction_as_many_or_fewer": round((le + 1) / (len(vals) + 1), 4) if vals else None}
     ok, why = standing(g)
     return {"question": a.word or f"returns to {a.returning}", "labels": about, "shuffle": a.shuffle, "seed": a.seed,
             "draws": len(draws), "draws_asked": a.draws, "complete": ok and len(draws) == a.draws,

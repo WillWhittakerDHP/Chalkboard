@@ -74,7 +74,12 @@ COMMAND = re.compile(r"(@\[|/--|/-!|(private|protected|noncomputable|unsafe|part
                      r"inductive|example|opaque|axiom|variable|open|namespace|end|section|attribute|set_option|notation|infix[lr]?|prefix|"
                      r"postfix|macro|macro_rules|syntax|elab|elab_rules|deriving|mutual|universe|export|import|omit|include|run_cmd|initialize)\b|#)")
 IN = re.compile(r"\s*(open|set_option|variable|omit|include|attribute|local|scoped)\b.*\bin\s*$")
-AUTOMATION = "by\n  first\n  | omega\n  | grind\n  | simp_all\n  | aesop\n  | exact?\n"
+
+
+def automation(defs):
+    """The general tactics a broken proof is offered, with the definitions its statement names open to them."""
+    named = ", ".join(sorted(defs))
+    return "by\n  first\n  | omega\n  | grind\n" + (f"  | grind [{named}]\n  | simp_all [{named}]\n" if named else "  | simp_all\n") + "  | aesop\n  | exact?\n"
 
 
 class Refused(SystemExit):
@@ -506,7 +511,10 @@ class Run:
         end = statement_end(text)
         if end is None:
             return False
-        f.ops[name] = text[:end].rstrip() + " := " + (AUTOMATION if how == "attempt" else "sorry")
+        g = self.base.g
+        out = {g.names[i] for i in self.plan["gone"]} | set(self.cut)
+        defs = {g.names[j] for j, b in g.out[g.at[name]].items() if b & 1 and g.rows[j]["kind"] in ("definition", "abbrev")} - out
+        f.ops[name] = text[:end].rstrip() + " := " + (automation(n for n in defs if not n.startswith("_private")) if how == "attempt" else "sorry")
         return True
 
     def round(self):

@@ -442,7 +442,9 @@ def check(name, planted=False, where=None):
     away = fallback(room / "reader")
     res = {**summary(room, key), "leaks": [{"how": h, "where": w, "what": x} for h, w, x in found[:50]], "leak_count": len(found),
            "reached_outside_when_asked_to": away, "clean": not found and not away}
-    if planted:
+    if planted and not out:
+        res["planted"] = "nothing is withheld here, so there is nothing to plant"
+    elif planted:
         res["planted"] = plant(room, key, base, keep, out)
         res["planted_all_caught"] = all(res["planted"].values())
     return res

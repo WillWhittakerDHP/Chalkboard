@@ -31,6 +31,7 @@ theorem turned {R : Nat → Nat → Prop} {x y : Nat} (h : Meets R x y) : Meets 
   obtain ⟨z, a, b⟩ := h
   exact ⟨z, b, a⟩
 theorem small (n : Nat) (_h : 0 < n) : n ≤ n + 1 := by omega
+theorem self (n : Nat) (_h : 0 < n) : Meets (· = ·) n n := ⟨n, rfl, rfl⟩
 theorem strict (a b : Nat) (h : a < b) (_k : a ≠ 7) : a ≤ b := by omega
 end Zz
 """,
@@ -40,8 +41,8 @@ namespace Zz
 theorem both {R : Nat → Nat → Prop} {x y : Nat} (h : Meets R x y) : Meets R y x ∧ Meets R x y := ⟨h.symm, h⟩
 theorem back {R : Nat → Nat → Prop} {x y : Nat} (h : Meets R x y) : Meets R x y := (both h).2
 /-- Does not need it: the search finds another way. -/
-theorem searched {R : Nat → Nat → Prop} {x y : Nat} (h : Meets R x y) : Meets R y x := by
-  first | exact Meets.symm h | exact turned h
+theorem searched {R : Nat → Nat → Prop} {x y : Nat} (h : Meets R x y) : Meets R y x ∨ x = 0 := by
+  first | exact .inl (Meets.symm h) | exact .inl (turned h)
 theorem apart (n : Nat) : Meets (· ≤ ·) n n := ⟨n, le_rfl, le_rfl⟩
 attribute [local simp] Meets.symm
 abbrev Pair (R : Nat → Nat → Prop) := {p : Nat × Nat // Meets R p.1 p.2}
@@ -124,10 +125,11 @@ class WithLean(unittest.TestCase):
         self.assertEqual((res["control"]["differences"], len(by)), (0, 3))
 
     def test_variants_of_a_theorem(self):
-        r = json.loads(tool(self.home, "premises.py", "vary", "Zz.small", "Zz.strict", "--file", "CascadeMemory/Zz/Base.lean", "--seconds", "5"))
+        r = json.loads(tool(self.home, "premises.py", "vary", "Zz.small", "Zz.strict", "Zz.self", "--file", "CascadeMemory/Zz/Base.lean", "--seconds", "5"))
         got = {(t["name"], v["variant"], v["about"]["premise"]): (v["state"], v["about"]["this_proof_uses_it"]) for t in r["theorems"] for v in t["variants"]}
         self.assertEqual(got[("Zz.small", "without", "0 < n")], ("proved", False))
         self.assertEqual(got[("Zz.small", "converse", "0 < n")][0], "refuted")
+        self.assertEqual(got[("Zz.self", "without", "0 < n")], ("proved", False))          # by opening `Meets`
         self.assertEqual(got[("Zz.strict", "without", "a < b")], ("refuted", True))
         self.assertEqual(got[("Zz.strict", "without", "a ≠ 7")], ("proved", False))
         self.assertEqual(got[("Zz.strict", "converse", "a < b")][0], "refuted")

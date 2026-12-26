@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import zlib
 
 HOME = Path('/srv/dhp-office')
 DELIVERY = Path('/etc/dhp/delivery')
@@ -32,9 +33,10 @@ MIGRATIONS = 'server/src/db/migrations'
 LOCK = Path('/run/cascade-deploy.lock')
 # The installer runs as root. Changing it requires a separate Cascade review.
 # An upgrade needs the first of these. Going back runs the earlier release's own, which must be one of them.
-# The hosted development installer checks /demo is gone, seeds masked records
+# The hosted development installer checks /demo is gone, initializes records
 # on the isolated upgrade copy and checks authenticated reads before cutover.
-INSTALLERS = ('1ee70db681ed28871f1508b63fc1cea857319d6fe8ab05da623a61b9b1446245',
+INSTALLERS = ('99a1f76d16f78c3e5e07661b504251ed671c0242d92050d09e3df27676cd808f',
+              '1ee70db681ed28871f1508b63fc1cea857319d6fe8ab05da623a61b9b1446245',
               '7e81580c5bc903fe9c9f1bc1d7101ee2ccbd228ab1ada45b8a7e989f84df10c6',
               'b6b7699d0d4a2268d27b664a151dea2eb892e85d8ea9545ae9734190aa0097a0')
 SHA = re.compile('[0-9a-f]{40}')
@@ -184,6 +186,46 @@ def before_this():
                 'look at Admin and the Wizard afterwards')
 
 
+# Only this reviewed Scheduler revision receives the historical projection.
+# Going back and later upgrades keep the database as it stands.
+RESTORE_TREE = '396abe7f4c4c7edfd6b1f9833376e57c5bc2faaf'
+SNAPSHOT_SHA256 = 'ba22b02ca35b288cb92650f3ca26b80a7ed3466fe186734f734e497159ef1009'
+
+
+def historical_records(snapshot):
+    """Read just two COPY blocks from the exact PG17 archive. Never execute SQL."""
+    if hashlib.sha256(snapshot).hexdigest() != SNAPSHOT_SHA256:
+        raise ValueError('Unknown Scheduler development snapshot')
+
+    def rows(offset, count, columns):
+        # Offsets and order are specific to the digest above. Each block is
+        # a single compressed chunk. The selected text has no COPY escapes.
+        size = int.from_bytes(snapshot[offset-4:offset], 'little')
+        data = zlib.decompress(snapshot[offset:offset+size]).decode().splitlines()
+        records = [line.split('\t') for line in data if '\t' in line]
+        if len(records) != count or any(len(row) != columns for row in records):
+            raise ValueError('Unexpected Scheduler snapshot layout')
+        return records
+
+    users = rows(255323, 68, 9)
+    addresses = rows(204654, 33, 11)
+    fields = dict(buyer=[row[1:4] for row in users if row[5] == 'client'],
+                  agent=[row[1:4] for row in users if row[5] == 'agent'],
+                  homes=[[None if x == r'\N' else x for x in row[1:6]] for row in addresses])
+    return json.dumps(fields, separators=(',', ':'), ensure_ascii=False).encode()
+
+
+def restore_options(root, revision, back, archive):
+    if back or git(root, 'rev-parse', revision + '^{tree}').decode().strip() != RESTORE_TREE:
+        return []
+    # A new root-only temporary directory for each operation. Never put
+    # records in a release member, the build cache, argv or the log.
+    data = historical_records(git(root, 'cat-file', 'blob', revision + ':differential_scheduler_backup.dump'))
+    with os.fdopen(os.open(str(archive) + '.records', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as f:
+        f.write(data)
+    return ['--restore-identities']
+
+
 def deploy(revision, back=False):
     if not SHA.fullmatch(revision):
         raise ValueError('Expected full Scheduler commit')
@@ -197,12 +239,13 @@ def deploy(revision, back=False):
         root = Path(tmp)
         print('Verifying', 'the earlier release' if back else 'the tip of main and ancestry', revision, flush=True)
         archive = package(root, revision, before['revision'], back)
+        options = restore_options(root, revision, back, archive)
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
         if current() != before['revision'] or not back and tip(root) != revision:
             raise ValueError('Release changed during staging')
         print('Starting Office build and private checks', flush=True)
         # Installer diagnostics stay private. No magic links, cookies or build output enter ops logs.
-        subprocess.run(['/bin/bash', str(root/'installer'), str(archive), digest, revision, '--upgrade'],
+        subprocess.run(['/bin/bash', str(root/'installer'), str(archive), digest, revision, '--upgrade', *options],
                        cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                        stderr=subprocess.DEVNULL, check=True)
         if current() != revision or (HOME/'upgrade-pending').exists():

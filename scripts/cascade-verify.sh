@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One verification entry point, used by GitHub Actions AND runnable in any session (same commands, same output).
+# One verification entry point, used by the server's landing and release checks AND runnable in any session (same commands, same output).
 #   scripts/cascade-verify.sh routine [--foundation ID]
 #       cached integration: verified runtime artifacts → provision (no compile) → Lab selftest --lean →
 #       directory build/check → post-run source integrity

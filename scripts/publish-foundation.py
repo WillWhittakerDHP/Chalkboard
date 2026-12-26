@@ -3,8 +3,8 @@
 
     publish-foundation.py ID ARCHIVE STAGED_LOCK OUT TAG
 
-Release job only (.github/workflows/foundation-publish.yml, on a hosted runner, which may reach the official Lean
-release, Lake's pinned package fetch and Mathlib's cache).
+Run by sbin/cascade-release (`ops_release` bundle), in a box that may reach the official Lean release, Lake's pinned
+package fetch and Mathlib's cache.
 
   1. extract ARCHIVE (its digest must equal the lock's) and verify every native file against the lock (check_project);
   2. `cascade-runtime --lock L --network provision` (full): the official Lean archive (digest from the lock), the

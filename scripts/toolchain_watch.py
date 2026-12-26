@@ -2,7 +2,8 @@
 """Has Lean published a stable release that Mathlib matches and VERSIONS.json does not have?  (runbook Routine 6)
 
     python3 scripts/toolchain_watch.py            say what is there (nothing is written)
-    python3 scripts/toolchain_watch.py --record   and open the issue that is the event, once for each pair
+
+The server runs it each day (sbin/cascade-watch toolchain) and opens the issue that is the event, once for each pair.
 
 Reads the tags of the two repositories with git. The answer is one of
     event      a stable Lean release newer than every registered toolchain, with Mathlib's tag of the same name
@@ -103,15 +104,11 @@ def record(found, call):
     raise RuntimeError("too many issues to say whether this pair has one")
 
 
-def main(argv):
+def main():
     found = look(json.loads((REPO / "VERSIONS.json").read_text()))
-    if "--record" in argv and found["state"] == "event":
-        sys.path.insert(0, str(REPO / "scripts"))
-        import alerts_to_issues
-        found["issue"] = record(found, alerts_to_issues.gh)
     print(json.dumps(found, indent=1))
     return 2 if found["state"] == "unknown" else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

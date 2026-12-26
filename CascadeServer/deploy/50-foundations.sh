@@ -10,11 +10,15 @@ snap="$CASCADE_ROOT/shared/mirror/deploy-src"
 rm -rf "$snap"; install -d -o cascade-lean -g cascade-lean "$snap"
 git -C "$REPO_DIR" archive HEAD VERSIONS.json scripts sources CascadeServer/deploy | tar -x -C "$snap"
 git -C "$REPO_DIR" rev-parse HEAD > "$snap/COMMIT"; chown -R cascade-lean: "$snap"
+CAPPED=(systemd-run --scope --quiet --collect -p MemoryMax=28G -p MemorySwapMax=2G -p OOMPolicy=continue -p CPUWeight=50)
 for n in $names; do
   if [ -L "$store/$n" ] && [ -z "${CASCADE_FORCE:-}" ]; then log "$n present: $(readlink "$store/$n")"; continue; fi
   log "building $n (this compiles the foundation; Mathlib comes from its official cache)"
+  # What an interrupted attempt at this build left behind, and a ceiling of its own: under another Lean one proof can take all
+  # the memory there is, and then that module fails and is recorded, and the services beside it keep running.
+  rm -rf "$store"/.stage-"$n"-*
   rc=0
-  sudo -u cascade-lean env ELAN_HOME="$ELAN_HOME" HOME="$CASCADE_ROOT/shared" CASCADE_REPO_COMMIT="$(cat "$snap/COMMIT")" \
+  "${CAPPED[@]}" sudo -u cascade-lean env ELAN_HOME="$ELAN_HOME" HOME="$CASCADE_ROOT/shared" CASCADE_REPO_COMMIT="$(cat "$snap/COMMIT")" \
     python3 -I -B "$snap/CascadeServer/deploy/foundation_build.py" "$snap" "$n" "$store" ${CASCADE_FORCE:+--force} || rc=$?
   case $rc in 0) log "$n verified";; 2) log "$n published as INCOMPATIBLE (see identity.json)";; *) die "$n build failed ($rc)";; esac
 done
@@ -31,7 +35,7 @@ for n in $names; do
   w="$CASCADE_ROOT/scratch/lake-check/$(basename "$d")"; umount "$w/merged" 2>/dev/null || true; rm -rf "$w"
   install -d -m 0700 "$w/work"; install -d -o cascade-lean -g cascade-lean "$w/upper" "$w/merged" "$w/out"
   mount -t overlay overlay -o "lowerdir=$d/project,upperdir=$w/upper,workdir=$w/work,redirect_dir=off,metacopy=off" "$w/merged"
-  rc=0; sudo -u cascade-lean env ELAN_HOME="$ELAN_HOME" HOME="$CASCADE_ROOT/shared" \
+  rc=0; "${CAPPED[@]}" sudo -u cascade-lean env ELAN_HOME="$ELAN_HOME" HOME="$CASCADE_ROOT/shared" \
     python3 -I -B "$snap/CascadeServer/deploy/foundation_build.py" --lake-check "$w/merged" "$w/out/lake-check.json" || rc=$?
   umount "$w/merged" || true
   if [ -s "$w/out/lake-check.json" ]; then

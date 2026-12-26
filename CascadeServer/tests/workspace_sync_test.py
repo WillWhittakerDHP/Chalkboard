@@ -5,6 +5,7 @@ Real Git; the job is a stand-in that answers as CascadeMemory/consolidation/sync
 import asyncio
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -59,16 +60,26 @@ C.git(ws, "checkout", "-q", "-b", "lab/w1")
 commit({MINE: "def mine := lid\n"}, at=repo)
 target = commit({A: "def cover := 1\n"})
 git("push", "-q", str(C.MIRROR), "main")
-META = {"ws": ws, "branch": "lab/w1", "kind": "research"}
+X, Y = "1.0.1+lean4.36.0-aaaaaaaaaaaaaaaa", "1.0.1+lean4.37.1-bbbbbbbbbbbbbbbb"      # two foundation builds
+META = {"ws": ws, "branch": "lab/w1", "kind": "research", "commission": "CE-90", "created_at": "one", "build_id": X}
 C.get_ws = lambda w, *a: META
 who = C.Principal("t", "tester", ["lean"])
 b = {"commission": "CE-90", "participant_id": "lead", "role": "lead"}
 
 
-def kept(rev, lean):
-    d = T / "corpus/readings" / rev
-    d.mkdir(parents=True)
-    (d / "READING.json").write_text(json.dumps({"revision": rev, "lean": lean, "at": rev}))
+def kept(rev, lean, build=X, name=None, edition="one"):
+    d = T / "corpus/readings" / (name or rev)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "READING.json").write_text(json.dumps({"revision": rev, "lean": lean, "at": rev, "foundation_build": build, "edition": edition}))
+    (d / "reading.json.gz").write_text(rev + build)
+
+
+def dropped(name):
+    shutil.rmtree(T / "corpus/readings" / name)
+
+
+def serve(rev):
+    (ed / "EDITION.json").write_text(json.dumps({"schema": SY.ED.SCHEMA, "revision": rev, "n": len(CALLS)}))
 
 
 ed = T / "corpus/editions/one"
@@ -106,9 +117,31 @@ async def refused(co):
 async def main():
     head = C.git(ws, "rev-parse", "HEAD").strip()
     ok("no reading to compare" in await refused(SY.examine(ws, "plan", b)), "no reading of the served corpus: said")
+    # one text on two builds: neither the same Lean nor the same revision makes the workspace up to date
+    same = SY.lean_digest(ws, later)
+    kept(later, same, build=Y); serve(later)
+    for what, meta in (("the same revision, read on another build", X), ("a workspace that records no build", None)):
+        META["build_id"] = meta
+        r = await refused(SY.examine(ws, "plan", b))
+        ok("NOT REFUSED" not in r and "workspace_create" in r, what + ": refused, with the way to carry the work over", r)
+    META["build_id"] = X
+    kept(pin, same, build=Y)
+    serve(pin)
+    ok(Y in await refused(SY.examine(ws, "plan", b)), "the same Lean at another commit, read on another build: refused")
+    ok(not CALLS and C.git(ws, "rev-parse", "HEAD").strip() == head and not C.git(ws, "status", "--porcelain") and not (SY.PLANS / "w1.json").exists(),
+       "with nothing run, planned or changed")
+    r = await refused(SY.examine(ws, "assess", b))
+    ok("no reading is kept" in r and Y in r, "an assessment is not made on another build's reading of the pin either", r)
+    kept(later, same, name=f"{later}-{X[-8:]}")
+    r = await SY.examine(ws, "assess", b)
+    ok(CALLS[-1][2] == f"/lab/corpus/readings/{later}-{X[-8:]}" and r["since"] == later, "it is on the one this build has, which another build's does not replace", CALLS)
+    kept(pin, same); dropped(later); dropped(f"{later}-{X[-8:]}")
+    r = await SY.examine(ws, "plan", b)
+    ok(r.get("up_to_date") and r["build"] == X, "the same Lean on the same build is up to date", r)
+    dropped(pin); serve(target)
     kept(target, "t")
-    ok("no reading is kept" in await refused(SY.examine(ws, "plan", b)), "nor of the pin")
-    kept(pin, SY.lean_digest(ws, later))
+    ok("no reading is kept" in await refused(SY.examine(ws, "plan", b)), "no reading of the pin: said")
+    kept(pin, same)
     r = await SY.examine(ws, "plan", b)
     ok(r["plan"] == "plan1" and r["from"] == later and r["to"] == target and r["your_files"] == [MINE], "a plan, on the reading of a revision with the same Lean", r)
     ok(CALLS[-1][1:5] == ["--pin", "/lab/corpus/readings/" + pin, "--target", "/lab/corpus/readings/" + target], "and what the job was given", CALLS)
@@ -116,6 +149,24 @@ async def main():
     ok("not this workspace's last plan" in await refused(SY.apply(who, ws, "other", b)), "another plan is refused")
     ok("back at" in await refused(SY.apply(who, ws, "plan1", b)) and C.git(ws, "rev-parse", "HEAD").strip() == head
        and (repo / MINE).read_text() == "def mine := lid\n" and (repo / A).read_text() == "def lid := 1\n", "a failure puts the workspace back")
+    # a plan rests on more than two commits, and each part of it is looked at again
+    async def changed(what, do, undo):
+        do(); r = await refused(SY.apply(who, ws, "plan1", b)); undo()
+        ok(what in r and "Nothing was changed" in r and C.git(ws, "rev-parse", "HEAD").strip() == head, "since the plan, another one of: " + what, r)
+    n = len(CALLS)
+    await changed("the reading of its start", lambda: (T / "corpus/readings" / pin / "reading.json.gz").write_text("again"), lambda: kept(pin, same))
+    await changed("the reading of the served corpus", lambda: (T / "corpus/readings" / target / "reading.json.gz").write_text("again"), lambda: kept(target, "t"))
+    await changed("the workspace", lambda: META.update(created_at="two"), lambda: META.update(created_at="one"))
+
+    def tools(to):
+        def go():
+            (T / "corpus/current").unlink(); (T / "corpus/current").symlink_to(T / "corpus/editions" / to); kept(target, "t", edition=to)
+        return go
+    shutil.copytree(ed, T / "corpus/editions/two")
+    await changed("the tools", tools("two"), tools("one"))
+    r = []
+    kept(target, "t", build=Y); r.append(await refused(SY.apply(who, ws, "plan1", b))); kept(target, "t")
+    ok(Y in r[0] and len(CALLS) == n, "and a corpus read on another build since is refused before anything runs", r)
     (repo / MINE).write_text("def mine := lid -- more\n")
     ok("uncommitted" in await refused(SY.apply(who, ws, "plan1", b)) and "more" in (repo / MINE).read_text(), "uncommitted work is never merged over")
     C.git(ws, "checkout", "-q", "--", MINE)
@@ -129,6 +180,9 @@ async def main():
     ok(json.loads(C.ws_meta_path(ws).read_text()).get("cut_owed") is True, "the store could not be cut after it: owed, and the merge stands")
     ok(r["was"] == head and (repo / MINE).read_text() == "def mine := cover\n" and (repo / A).read_text() == "def cover := 1\n"
        and not C.git(ws, "status", "--porcelain") and C.git(ws, "merge-base", "HEAD", target).strip() == target, "applied, as one merge commit", r)
+    META["build_id"] = Y
+    ok(X in await refused(SY.examine(ws, "plan", b)), "a workspace on another build is not up to date at the served revision itself")
+    META["build_id"] = X
     ok("up_to_date" in await SY.examine(ws, "plan", b), "and then there is nothing to do")
     r = await SY.examine(ws, "assess", b)
     ok(r["questions_kept"] == ["Q-" + "a" * 16] and Q.outstanding("CE-90")["unsettled"] == 1 and Q.outstanding("CE-91") is None,
@@ -138,10 +192,14 @@ async def main():
     new = commit({A: "def cover := 2\n"})
     git("push", "-q", str(C.MIRROR), "main")
     kept(new, "n")
-    (ed / "EDITION.json").write_text(json.dumps({"schema": SY.ED.SCHEMA, "revision": new, "x": 1}))
+    serve(new)
     r = await SY.examine(ws, "plan", b)
     ok(r["text_conflicts"] == [A] and "Settle text_conflicts" in r["next"] and "settle them" in await refused(SY.apply(who, ws, "plan1", b)),
        "a conflict in the text is the investigator's to settle first", r)
+    A2 = (repo / A).read_text()
+    commit({MINE: "def mine := 4\n"}, at=repo)
+    r = await refused(SY.apply(who, ws, "plan1", b))
+    ok("settle them" in r and (repo / A).read_text() == A2, "and nothing is merged over it", r)
 
 
 asyncio.run(main())

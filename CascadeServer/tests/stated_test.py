@@ -75,7 +75,7 @@ async def main():
     texts = ST.statements(["T.main"], f)
     for v, want in (("oneSource g", 1), ("h : oneSource  g", 1), ("h1", 1), ("calibrated g", 1), ("T.other", 1), ("oneSource", 1), ("oneSourc", 0), ("g :: h", 0), ("", 0), (7, 0), *((r, 0) for r in REMARKS)):
         ok(ST.hypothesis(v, f, texts) == bool(want), f"hypothesis of T.main: {v!r} is {'' if want else 'not '}one")
-    for v, want in (("T.main", 1), ("A002", 1), ("RR-13", 1), (head, 1), ("companion/Pan.lean", 1), ("companion", 1), ("companion/", 0), ("companion/None.lean", 0), ("--help", 0), ("", 0), (None, 0), *((r, 0) for r in REMARKS)):
+    for v, want in (("T.main", 1), ("A002", 1), ("RR-13", 1), (head, 1), ("0" * 40, 0), (head[:39] + ("0" if head[39] != "0" else "1"), 0), ("companion/Pan.lean", 1), ("companion", 1), ("companion/", 0), ("companion/None.lean", 0), ("--help", 0), ("", 0), (None, 0), *((r, 0) for r in REMARKS)):
         ok(ST.reference(v, f) == bool(want), f"reference: {v!r} is {'' if want else 'not '}one")
     for v in ("a\0b", "\ud800"):
         done, r = await call("review_declaration", {"commission": "B9-A01", "participant_id": "lead", "declarations": [dict(ROWS["T.main"]["digests"], name="T.main")], "verdict": "stands", "claim_source": v})

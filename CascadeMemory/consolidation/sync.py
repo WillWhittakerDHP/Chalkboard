@@ -14,10 +14,13 @@ a name since used for something else, a declaration changed or removed, a declar
 main has taken.  `apply` follows a plan after the gateway has merged the target into the working tree: it rewrites the
 sites, elaborates the files again and compares.  Every declaration of the workspace must still say what it said, up to
 the renaming; a file with a reference the plan could not rewrite may fail to elaborate, and is named.  Anything else
-is a failure, and the gateway puts the workspace back.  Exit 0 done, 1 refused or failed (the JSON says why).
+is a failure, and the gateway puts the workspace back.  Both readings and the workspace must be of one foundation build:
+the same text can mean something else on another.  A plan is bound to its readings, tools and build, and `apply` refuses
+it before it writes anything when one of them is different.  Exit 0 done, 1 refused or failed (the JSON says why).
 """
 import argparse
 import json
+import os
 import pathlib
 import pickle
 import re
@@ -41,7 +44,33 @@ def reading(d):
     d = pathlib.Path(d)
     if not (d / "reading.json.gz").is_file():
         raise Stop(f"no reading of that revision is kept ({d.name})")
-    return C.load_facts(d / "reading.json.gz")
+    got = C.load_facts(d / "reading.json.gz")
+    got.registered = tree.read_json(d / "READING.json").get("foundation_build")
+    return got
+
+
+def one_build(*readings, own=None):
+    """Refuse readings of different foundation builds, or of another than this workspace is on (`own`: what was
+    elaborated here).  A build is known by the digest of its compiled inputs, and on the server by its registered name."""
+    first = readings[0].identity
+    for r in readings[1:]:
+        if not first.get("foundation") or r.identity.get("foundation") != first["foundation"]:
+            raise Stop("main has moved to another foundation build since the pin: open a new workspace, which starts on it")
+    here = os.environ.get("CASCADE_BUILD_ID")
+    for r in readings:
+        if here and r.registered != here:
+            raise Stop(f"this workspace is on the build {here}, and the reading is of {r.registered or 'a build it does not record'}: "
+                       "open a new workspace, which starts on the present build")
+    mine = own.identity if own is not None else {}
+    if mine.get("lean") and (mine["lean"] != first.get("lean")
+                 or mine.get("foundation_kind") == first.get("foundation_kind") and mine.get("foundation") != first.get("foundation")):
+        raise Stop("this workspace's files were elaborated on another foundation build than the reading's")
+
+
+def bound(pin, target):
+    return {"the reading of the pin": pin.facts_digest, "the reading of the target": target.facts_digest,
+            "the tools": C.digest_obj({f.name: C.file_sha(f) for f in sorted(HERE.iterdir()) if f.suffix in (".py", ".lean", ".json")}),
+            "the build": [pin.identity.get("foundation"), os.environ.get("CASCADE_BUILD_ID")]}
 
 
 def own(files):
@@ -52,7 +81,7 @@ def own(files):
     if not rels:
         return state, [], C.Facts(), set()
     import finder
-    env, paths, foundation, project, exe, key = R.lean_ready()
+    env, paths, foundation, project, exe, key = R.lean_ready(os.environ.get("CASCADE_BUILD_ID"))
     tree.build(state.root, state.out, jobs=3, only=rels, quiet=True)
     rows = tree.read_json(state.out / "STATUS.json")
     wanted = {state.module_of(r) for r in rels}
@@ -140,9 +169,9 @@ def import_changes(state, rels, main, target):
 
 def plan(pin_dir, target_dir, files, deleted):
     pin, target = reading(pin_dir), reading(target_dir)
-    if pin.identity.get("foundation") != target.identity.get("foundation"):
-        raise Stop("main has moved to another foundation build since the pin: open a new workspace, which starts on it")
+    one_build(pin, target)
     state, rels, got, mods = own(files)
+    one_build(pin, target, own=got)
     ws = laid_over(pin, got, mods, modules_of(deleted))
     p = C.synchronization_plan(pin, ws, target)
     if p["execution"]["status"] != "completed":
@@ -157,7 +186,7 @@ def plan(pin_dir, target_dir, files, deleted):
            "main_since_the_pin": p["main"], "workspace": p["workspace"], "declarations_reused_by_main": p["sigma"].get("reused")}
     doc["id"] = C.digest_obj([doc["id"], edits, imports])[:16]
     WORK.mkdir(parents=True, exist_ok=True)
-    keep = {"plan": doc, "own": sorted(mods)}
+    keep = {"plan": doc, "own": sorted(mods), "bound": bound(pin, target)}
     (WORK / f"{doc['id']}.json").write_text(json.dumps(keep, ensure_ascii=False), encoding="utf-8")
     with open(WORK / f"{doc['id']}.own", "wb") as f:       # read back only by `apply`, in this workspace's own sandbox
         pickle.dump(got, f)
@@ -170,6 +199,11 @@ def apply(pid, pin_dir, target_dir):
     except OSError:
         raise Stop(f"no plan {pid} was made in this workspace; ask for the plan first")
     p = kept["plan"]
+    pin, target = reading(pin_dir), reading(target_dir)
+    one_build(pin, target)
+    moved = [k for k, v in bound(pin, target).items() if (kept.get("bound") or {}).get(k) != v]
+    if moved:
+        raise Stop(f"since the plan was made these are different: {', '.join(moved)}; ask for the plan again")
     by_file = {}
     for e in p["edits"]:
         by_file.setdefault(e["file"], []).append(e)
@@ -188,8 +222,8 @@ def apply(pid, pin_dir, target_dir):
                               lambda m, i=i: "\n".join(m.group(1) + x for x in i["becomes"]), text)
         path.write_text(text, encoding="utf-8")
     # verified by the engine: the workspace as the plan read it, on its pin, against the workspace now, on the target
-    pin, target = reading(pin_dir), reading(target_dir)
     state, rels, got, mods = own(p["files"])
+    one_build(pin, target, own=got)
     with open(WORK / f"{pid}.own", "rb") as f:
         was = pickle.load(f)
     before = laid_over(pin, was, set(kept["own"]), modules_of(p["deleted"]))
@@ -218,7 +252,9 @@ def apply(pid, pin_dir, target_dir):
 
 def assess(pin_dir, files, deleted):
     pin = reading(pin_dir)
+    one_build(pin)
     _, _, got, mods = own(files)
+    one_build(pin, own=got)
     return A.judge(pin, laid_over(pin, got, mods, modules_of(deleted)), historical=A.historical_module())[0]
 
 

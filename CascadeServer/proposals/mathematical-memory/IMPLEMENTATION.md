@@ -17,6 +17,7 @@ Use fresh clones and workspaces from the current repositories. Coordinate shared
 | [CE-49](#ce-49--phase-d-readiness) | Assess readiness for applications | Explore what evidence an application would require |
 | [CE-50](#ce-50--mathematical-unification-and-first-unified-edition) | Mathematical unification and first unified edition | Reassess timing and design after the study |
 | Phase C | Judge the unified candidate | Separate commission after candidate verification |
+| [Atlas and Explorer](#atlas-and-explorer) | Map Lean dependencies and read the mathematics by subject | After the post-JC-1 engineering program |
 
 ## Exploratory genealogy
 
@@ -198,6 +199,16 @@ Compare ordinary opening leads with the proposed disclosure on fresh work. Test 
 Which boundaries would support reliable applications? Use CE-41’s application trace and CE-46’s independent evidence checks. On a permitted case, verify that a fresh investigator can follow observations and outstanding premises through Lean declarations, a Bench trial, an implementation and its consumer. Test what the evidence warrants, how it survives change and what remains inaccessible. Preserve blind exclusions and trial isolation. Decide repository boundaries by what must be maintained and released together. Distinguish missing engineering from guidance. Recommend a specific repair or no build.
 
 After review, verify links, digests, protections, registration and session support on the reviewed build. Only Will may open Phase D. This assessment authorizes neither launch nor inverse lookup.
+
+## Atlas and Explorer
+
+Schedule this work after the engineering commissions that follow JC-1, currently provisionally CE-47 through CE-50. Carry that ordering through replanning. Leave the commission number open.
+
+**Atlas.** Let readers follow actual dependencies between Lean declarations or see groups (“globs”) of connected declarations at a glance. Expand a group to see its members and inspect the precise references behind a connection. Distinguish statement references from proof uses. Keep module imports, computed groupings and any proposed mathematical ancestry distinguishable. Use the study’s findings to decide how to group and reveal the mathematics.
+
+**Explorer.** Replace Books on the landing page with Explorer. Model the generated subject reader on [Support, exclusion and withdrawal](https://claude.ai/artifact/3xqjF3yxVyPPw5VyDSGKxk). Begin with a question. Lead the reader through the objects, results, exact hypotheses, limits, counterexamples and a worked inquiry. Provide section navigation, search and expandable Lean statements and proofs. Keep open investigations, evidence and reference lists separately accessible. Use the model’s recovery view to check coverage of the current subject without bringing back inherited card histories.
+
+Generate each subject from the selected Lean edition and its associated evidence. Derive statements, dependencies and links mechanically. Distinguish explanatory readings and stipulated premises from verified results. Link both ways between a passage and its Atlas location in the same edition. Test the generator on withdrawal, including the shower and stain, then on a different subject to show what generalizes. Rebuilding after a change should expose stale or missing material without requiring a separately maintained book.
 
 ## Rules for every commission
 

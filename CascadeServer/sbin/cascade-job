@@ -310,7 +310,7 @@ def tc_bin(ident):
 
 
 CORPUS_KEY_RE = re.compile(r"^corpus--[A-Za-z0-9._+-]{1,120}$")
-READINGS_RE = re.compile(r"^[0-9a-f]{40}(,[0-9a-f]{40}){0,3}$")
+READINGS_RE = re.compile(r"^[0-9a-f]{40}(-[0-9a-f]{8})?(,[0-9a-f]{40}(-[0-9a-f]{8})?){0,3}$")
 
 
 def corpus_binds(edition=None, readings=()):
@@ -622,7 +622,7 @@ def main(a):
     if c == "run" and len(a) >= 4: return run(a[1], a[2], a[3], a[4:])
     if c == "run-with" and len(a) >= 5:                 # the readings a sync compares, named by the gateway
         if not READINGS_RE.match(a[1]):
-            die("run-with takes up to four full revisions, separated by commas")
+            die("run-with takes up to four readings, each a full revision or one with its build's last digits, separated by commas")
         return run(a[2], a[3], a[4], a[5:], a[1].split(","))
     if c == "cancel" and len(a) == 2: return cancel(a[1])
     if c == "usage" and len(a) == 2: return usage(a[1])

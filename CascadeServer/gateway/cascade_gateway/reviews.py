@@ -29,7 +29,7 @@ import asyncio
 import hashlib
 import re
 
-from . import core as C, edition as ED, facts as F, library as L, research as R, stated as ST
+from . import core as C, edition as ED, executions as EX, facts as F, library as L, research as R, stated as ST
 
 VERDICTS = ("stands", "narrowed", "fails")
 DURING_READING = {"first_reading", "lab_status"}         # what a participant may call with a first reading open
@@ -344,6 +344,8 @@ def check_application(declarations, outstanding):
                 raise C.GatewayError("premises: each is {premise, evidence}, and premise is a hypothesis as its declaration "
                                      "writes it, its name, or a declaration that states it")
             premises[-1].append(p["premise"])
+            if EX.named(p.get("evidence")) and (EX.resolve(p["evidence"]) or {}).get("state") == "unreadable":
+                raise C.GatewayError(f"evidence: {p['evidence']} is no saved run of a trial on main, so no execution supplies this premise")
             if _supplies(p.get("evidence"), f):
                 named.append(p["evidence"])
     if outstanding and not (isinstance(outstanding, list) and all(ST.hypothesis(x, f, every) for x in outstanding)):
@@ -372,6 +374,11 @@ def show_application(a):
             v = p.pop("supplied_by", None)
             if _supplies(v, f):
                 p["evidence"] = v
+                if run := EX.resolve(v):
+                    p["execution"] = run
+            elif EX.named(v):                            # a run that main no longer holds: said, so it is not taken for one that stands
+                p["execution"] = {"state": "unreadable"}
+                held += 1
             else:
                 held += v is not None
     open_ = [x for x in a.get("outstanding") or [] if checked or ST.hypothesis(x, f, every)]
@@ -435,8 +442,10 @@ def conclusion(app, evidence, judged):
     elif not good:
         missing.append("review: none from another line of work stands at the declarations' present digests "
                        "(review_declaration with application=" + app["application_id"] + ")")
+    conditional = [p["premise"] for d in app.get("declarations") or [] for p in d.get("premises") or []
+                   if p.get("status") == "outstanding" and p.get("premise")] + list(app.get("outstanding") or [])
     return {k: v for k, v in {
-        "standing": "provisional" if missing else "concluded", "missing": missing, "evidence": counted,
+        "standing": "provisional" if missing else "concluded", "conditional_on": conditional, "missing": missing, "evidence": counted,
         "evidence_not_counted": left_out, "reviews": [r["id"] for r in good],
         "narrowed_to": [r["scope"] for r in good if r["verdict"] == "narrowed" and r.get("scope")]}.items() if v}
 

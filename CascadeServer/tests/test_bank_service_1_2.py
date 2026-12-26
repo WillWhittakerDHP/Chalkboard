@@ -120,6 +120,21 @@ class Service(unittest.TestCase):
         r = S.apply_(body)
         self.assertEqual((r["outstanding"], S.apply_(body)["replayed"]), (1, True))
         self.refused(S.apply_, {**body, "request_id": "apply-0002", "declarations": [{"premises": []}]}, "declaration")
+        # the same id with another observation is refused; cut off after the ledger moved, it resumes, on the digest it recorded
+        with self.assertRaises(S.Conflict):
+            S.apply_({**body, "outstanding": ["oneSource g"]})
+        rf = S.REQ / "apply-0001.json"
+        cut = {k: v for k, v in json.loads(rf.read_text()).items() if k not in ("result", "completed_at")}
+        rf.write_text(json.dumps(dict(cut, stage="accepted")))
+        table(self.root / "table" / "resolver.json", statement="e")
+        again = S.apply_(body)
+        self.assertEqual((again["application_id"], again["declarations"]), (r["application_id"], ["New.name@" + "d" * 32]))
+        rf.unlink()                       # the request's own record lost: the ledger still tells a retry from another request
+        self.refused(S.apply_, {**body, "outstanding": ["oneSource g"]}, "request_id")
+        self.assertEqual(S.apply_(body)["application_id"], r["application_id"])
+        self.assertEqual(len(S.cites()["applications"]), 1)
+        table(self.root / "table" / "resolver.json")
+        S.resolver()
         q = {"declaration": "New.name@" + "d" * 32, "commission": "C2", "participant_id": "critic"}
         a = S.applications(q)["applications"][0]["declarations"][0]
         self.assertEqual((a["declaration"], a["standing"]), ("New.name@" + "d" * 32, "current"))

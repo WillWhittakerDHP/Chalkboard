@@ -1560,7 +1560,17 @@ class ClaimsFollowTheLean(unittest.TestCase):
         r = self.A.record(self.wd, cid, decls, "lead", "C-1", relation="built-from", request_id="app-1",
                           digests={self.OLD: dict(self.Moves.digests)})
         self.assertEqual((r["supplied"], r["outstanding"]), (1, 1))
-        self.assertTrue(self.A.record(self.wd, cid, decls, "lead", "C-1", request_id="app-1")["replayed"])
+        k = dict(relation="built-from", request_id="app-1")
+        again = self.A.record(self.wd, cid, decls, "lead", "C-1", **k, digests={self.OLD: dict(self.Moves.digests, gloss="later")})
+        self.assertEqual((again["replayed"], again["declarations"], again["application_id"]), (True, [self.OLD], r["application_id"]))
+        # one id is one request: another observation, premise, declaration, relation or reader is no retry of it
+        other = json.loads(json.dumps(decls)); other[0]["premises"][0]["evidence"] = "the log says otherwise"
+        open_ = json.loads(json.dumps(decls)); del open_[0]["premises"][0]["evidence"]
+        for changed in ((other, k), (open_, k), ([{"declaration": self.NEW, "premises": decls[0]["premises"]}], k),
+                        (decls, dict(k, relation="application")), (decls, dict(k, outstanding=["nothing else changed"])),
+                        (decls, dict(k, replaces=r["application_id"]))):
+            with self.subTest(changed=changed), self.assertRaisesRegex(SystemExit, "^request_id: "):
+                self.A.record(self.wd, cid, changed[0], "lead", "C-1", **changed[1])
         # used to build the result: no independent evidence for it, elsewhere and under its later name
         self.assertIn(f, bank.authored_for(self.s(), self.NEW, "critic", "C-9"))
         self.assertNotIn(f, bank.authored_for(self.s(), self.OTHER, "critic", "C-9"))

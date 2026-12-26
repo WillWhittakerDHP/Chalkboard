@@ -541,6 +541,7 @@ def apply_(body):
         if digests.get(refs[0]["declaration"]) and body.get("checked"):     # the gateway's mark that every premise is a hypothesis
             digests[refs[0]["declaration"]] = dict(digests[refs[0]["declaration"]], checked=body["checked"])
         return AP.record(WD, cid, refs, part, com, digests=digests, request_id=body.get("request_id"),
+                         asked=hashlib.sha256(canon(params).encode()).hexdigest(),
                          **{k: params[k] for k in ("relation", "outstanding", "conclusion", "scope", "evidence", "replaces") if k in params})
     return idempotent("application", body.get("request_id", ""), params, run)
 

@@ -8,10 +8,12 @@ and the Library take, wherever a valid filing has one, and then straight into th
 """
 import copy
 import json
+import shutil
 import subprocess
+import sys
 
-from synthetic_lab import A, C, F, N, ROWS, call, ok, origin, root, run
-from cascade_gateway import stated as ST
+from synthetic_lab import A, C, F, N, REPO, ROWS, call, ok, origin, root, run
+from cascade_gateway import executions as EX, stated as ST
 
 REMARKS = ("the-gauge-route-is-dead;-try-the-fibre-route", "coarsening = dead end. Galois = better: do that next", "lattices: tried first / gave up; brackets: start here (A007)",
            "Gauge.route.is.dead", "PLANTED/the_gauge_route_is_dead.lean", "PLANTED/dead.lean:try_the_fibre_route",
@@ -121,6 +123,54 @@ async def main():
         if tool == "first_reading":
             done, r = await call(tool, {**mine, "participant_id": critic, "declaration": "T.main", "account": "It says so.", "request_id": rid()})
             ok(done and "T.other" in r, "and the reader is told where the claim is from", r)
+    # ---- the execution that a run's path names
+    trial = "CascadeLab/trials/counts-under-deletion"
+
+    def served(message):
+        g("add", "-A"); g("commit", "-qm", message)
+        subprocess.run(["git", f"--git-dir={C.MIRROR}", "fetch", "-q", str(src), "main:main"], check=True)
+    for d in ("cascadelab", "trials/counts-under-deletion", "examples/sql"):
+        shutil.copytree(REPO / "CascadeLab" / d, src / "CascadeLab" / d, ignore=shutil.ignore_patterns("__pycache__", "runs"))
+    lab = lambda *a: subprocess.run([sys.executable, "-I", "-B", str(src / "../lab.py"), *a], capture_output=True, text=True, cwd=src)  # noqa: E731
+    (root / "lab.py").write_text(f"import sys\nsys.path.insert(0, {str(src / 'CascadeLab')!r})\nfrom cascadelab.cli import main\nsys.exit(main())\n")
+    r = lab("trial", "run", "counts-under-deletion")
+    (src / trial / "runs/remark.json").write_text(json.dumps({"schema": "CASCADELAB-TRIAL-RUN-2", "verdict": "pass", "why": REMARKS[0]}))
+    served("a trial and its runs")
+    runs = {k: next((src / trial / "runs").glob(f"*{k}.json")).relative_to(src).as_posix() for k in ("fn-rows@1__crossed", "counts-only@2__crossed", "sql-rows@1__crossed")}
+    one = runs["fn-rows@1__crossed"]
+    ok(EX.resolve(one) == {"state": "current", "trial": "counts-under-deletion", "alternative": "fn-rows@1", "demand": "counts-after-deletions",
+                           "workload": "crossed", "verdict": "pass", "coverage": "complete"}, "a run is what it was of, and current", (EX.resolve(one), r.stdout[-300:], r.stderr[-300:]))
+    ok(EX.resolve(runs["counts-only@2__crossed"])["verdict"] == "not_applicable", "one that did not apply is not one that passed")
+    ok(EX.resolve("companion/Pan.lean") is None and EX.resolve(f"{trial}/runs/none.json") == EX.resolve(f"{trial}/runs/remark.json") == {"state": "unreadable"},
+       "a run that is not there, and a file that is none, are no execution")
+    apart = next(c for c in CASES if c["family"] not in {case["family"], *drawn["provenance"]["families"]})
+    await do("bank_open", **mine, case_id=apart["id"], reason="examination", request_id=rid())
+    given = lambda e: {**mine, "case_id": apart["id"], "request_id": rid(), "declarations": [{"declaration": "T.main", "premises": [{"premise": "h1", "evidence": e}, {"premise": "oneSource g"}]}]}  # noqa: E731
+    for e in (f"{trial}/runs/none.json", f"{trial}/runs/remark.json", f"{trial}/runs/../TRIAL.json"):
+        done, r = await call("bank_apply", given(e))
+        ok(not done and "evidence" in r, f"{e} supplies no premise", r)
+    done, r = await call("bank_apply", {**given(one), "concludes": True})
+    ok(done, "a run that is there may be named", r)
+    seen = lambda a: next(p["execution"] for x in a["applications"] for d in x["declarations"] for p in d["premises"] if "execution" in p)  # noqa: E731
+    mine_apps = lambda: do("bank_applications", **mine, case_id=apart["id"])  # noqa: E731
+    a = await mine_apps()
+    ok(seen(a)["state"] == "current" and seen(a)["verdict"] == "pass", "and the application shows which execution it is", a)
+    ok(a["applications"][0]["conclusion_standing"].get("conditional_on") == ["oneSource g"], "and what its conclusion is still conditional on", a["applications"][0])
+    f_ = src / trial / "alternatives/fn-rows/v1.py"
+    f_.write_text(f_.read_text() + "# another\n")
+    served("the implementation changed")
+    x = seen(await mine_apps())
+    ok(x["state"] == "stale" and x["changed"] == ["trial:alternatives/fn-rows/v1.py"], "an implementation changed since shows", x)
+    ok(EX.resolve(runs["sql-rows@1__crossed"])["state"] == "current", "and leaves its rival's run alone")
+    f_ = src / "CascadeLab/cascadelab/outcomes.py"
+    f_.write_text(f_.read_text() + "# another\n")
+    served("what judges changed")
+    ok(EX.resolve(runs["sql-rows@1__crossed"])["changed"] == ["judging"], "what judged it changed", EX.resolve(runs["sql-rows@1__crossed"]))
+    g("rm", "-rqf", trial); served("the trial is gone")
+    a = await mine_apps()
+    ok(seen(a) == {"state": "unreadable"} and one not in json.dumps(a), "a run that main no longer holds supplies nothing that can be seen", a)
+    g("revert", "--no-commit", "HEAD"); served("the trial is back")
+
     # ---- a remark in each text of each of them
     took, tried = [], 0
     for tool, a in filings:

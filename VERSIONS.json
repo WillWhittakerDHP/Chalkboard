@@ -78,7 +78,8 @@
     "repository": "WillWhittakerDHP/Cascade",
     "tag": "v1.0.1",
     "builds": [
-     "1.0.1+lean4.36.0"
+     "1.0.1+lean4.36.0",
+     "1.0.1+lean4.37.1"
     ],
     "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution",
     "ordinary_build": "1.0.1+lean4.36.0",
@@ -94,6 +95,15 @@
     "adaptation": "none: the release's own pins (lean-toolchain, lakefile, manifest) exactly as merged",
     "status": "verified",
     "evidence": "research server 4 Dec 2026: lake build 3852/3852, lake check exit 0 (CascadeServer NOTES V-7); release job cascade-1.0.1-foundation-1: fresh compile, lake check exit 0, runtime smoke ok (FOUNDATION_RECEIPT.json)"
+   },
+   "1.0.1+lean4.37.1": {
+    "release": "1.0.1",
+    "toolchain": "lean4.37.1",
+    "mathlib_rev": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+    "mathlib_tag": "v4.37.1",
+    "adaptation": "lean-toolchain and the lakefile's Mathlib rev; the manifest by Lake; no .lean file",
+    "status": "candidate",
+    "evidence": "registered for a trial build (issue #3); not reviewed, never selected"
    }
   }
  },
@@ -115,6 +125,24 @@
     "leanexport"
    ],
    "release_tarball": "lean-4.36.0-linux.tar.zst (607,649,028 bytes; digest re-computed 5 Dec 2026: matches)"
+  },
+  "lean4.37.1": {
+   "elan": "leanprover/lean4:v4.37.1",
+   "lean_commit": "6be762c4573d467cf3159beda61a8e74cc269a36",
+   "release_tarball_sha256": "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1",
+   "bundles": [
+    "lean-beam",
+    "lean-beam-mcp",
+    "beam-daemon",
+    "leanchecker",
+    "leanchecker-paranoid",
+    "lean4lean",
+    "nanoda_bin",
+    "con-leche",
+    "con-ron",
+    "leanexport"
+   ],
+   "release_tarball": "lean-4.37.1-linux.tar.zst (661,235,214 bytes)"
   }
  }
 }

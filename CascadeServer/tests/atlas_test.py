@@ -9,7 +9,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 T = Path(tempfile.mkdtemp(prefix="atlas-test-"))
 HOST = "atlas.test"
-os.environ.update(CASCADE_ROOT=str(T / "root"), CASCADE_GW_STATE=str(T / "gw"), CASCADE_LESSONS_HOSTNAME=HOST,
+os.environ.update(CASCADE_ROOT=str(T / "root"), CASCADE_REPO_SNAPSHOT=str(REPO), CASCADE_GW_STATE=str(T / "gw"), CASCADE_LESSONS_HOSTNAME=HOST,
                   CASCADE_LESSONS_SOCKET=str(T / "lessons.sock"), CASCADE_RESEARCH_SOCKET=str(T / "no.sock"),
                   CASCADE_ATLAS_SOURCE_URL=(T / "origin.git").as_uri())
 P = F = 0
@@ -83,7 +83,9 @@ try:
     client.cookies.clear()
     inv = run(A.LS.op_invite(OWNER, "create", label="Will", code="willword"))
     w = client.get("/_lesson/word")
-    check(w.status_code == 200 and "/_lesson/enter" in w.text, "any other path: the invitation-word page")
+    check(w.status_code == 200 and "/_lesson/enter" in w.text and "Page not found" in w.text, "any other path: the invitation-word page, which says when there is no such page")
+    v = client.get("/_lesson/versions").json()
+    check(v["adopted"].count(".") == 2 and "developing" in v, "the versions that the front page names", v)
     r = client.post("/_lesson/enter", json={"token": "willword"})
     check(r.status_code == 200 and client.cookies.get("cascade_reader") == "willword", "an invitation word names its reader")
     client.post("/_lesson/answer", json=dict(LESSON, station="s2", answer="mostly"), headers=hdr)

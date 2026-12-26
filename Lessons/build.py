@@ -10,9 +10,10 @@ of its source files, so answers stay comparable across deploys that leave the le
 Each lesson directory holds a lesson.json naming its shell, styles, engine (models, UI) and content (stations,
 questions, and the cases it teaches with: each original with its sha256).
 """
-import argparse, hashlib, html, json, pathlib, subprocess, sys
+import argparse, os, hashlib, html, json, pathlib, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+REPO = pathlib.Path(os.environ.get("CASCADE_LESSONS_REPO") or HERE.parent)   # VERSIONS.json
 
 
 def die(msg):
@@ -89,7 +90,8 @@ def main():
         built.append({"id": lesson["id"], "path": lesson["path"], "version": version,
                       "teaches": lesson["teaches"]["foundation"],
                       "sha256": hashlib.sha256(page.encode("utf-8")).hexdigest()})
-    (a.out / "index.html").write_bytes((HERE / "home.html").read_bytes())
+    adopted = json.loads((REPO / "VERSIONS.json").read_text(encoding="utf-8"))["cascade"]["active_release"]
+    (a.out / "index.html").write_text((HERE / "home.html").read_text(encoding="utf-8").replace("{{ADOPTED}}", adopted, 1), encoding="utf-8")
     books = a.out / "books"
     books.mkdir(exist_ok=True)
     (books / "index.html").write_bytes((HERE / "books.html").read_bytes())

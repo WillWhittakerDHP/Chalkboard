@@ -27,22 +27,40 @@ VISITORS = 20                                # anonymous readers made per client
 _misses: dict[str, collections.deque] = {}
 _visitors: dict[str, collections.deque] = {}
 
-WORD = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+WORD = r"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
-<title>Cascade</title></head><body>
+<title>Cascade</title>
+<style>
+body { margin:0; background:#f6f6f0; color:#172f2c; font:16px/1.5 system-ui,sans-serif }
+main { width:min(540px,90%); margin:clamp(48px,16vh,160px) auto }
+h1 { margin:0 0 12px; font:normal clamp(36px,6vw,52px)/1.1 Georgia,serif; letter-spacing:-.045em }
+a { color:#106756; font-weight:600; margin-right:20px }
+</style>
 <script>
 /* A path that isn't a page: if it is an invitation word (cascadelab.dev/teacher), remember it so this reader's answers
-   carry their name; either way, go on to the lessons. */
+   carry their name, and go on to the front page. Otherwise say that there is no such page. */
 (async function () {
-  var word = decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g, ''));
-  if (word && word.indexOf('/') < 0 && word.length <= 200) {
-    try { await fetch('/_lesson/enter', { method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: word }) }); } catch (e) {}
+  var root = document.documentElement, word = location.pathname.replace(/^\/+|\/+$/g, ''), status = 404;
+  root.hidden = true;
+  if (/^[\w-]{3,200}$/.test(word)) {
+    try { status = (await fetch('/_lesson/enter', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: word }) })).status; } catch (e) { status = 0; }
   }
-  location.replace('/');
+  if (status === 200) { location.replace('/'); return; }
+  document.title = 'Page not found · Cascade';
+  root.hidden = false;
 })();
-</script><noscript><a href="/">Cascade lessons</a></noscript></body></html>"""
-
+</script>
+</head>
+<body><main>
+<h1>Page not found</h1>
+<p>There is nothing at this address. If it came from an invitation, the invitation may have been withdrawn; you can read everything without one.</p>
+<p><a href="/">Front page</a><a href="/atlas/lean/">Atlas</a><a href="/slides/">Slides</a></p>
+</main></body>
+</html>"""
 
 
 async def request(method, path, body=None, timeout=30):
@@ -177,8 +195,17 @@ async def word(r: Request):
     return HTMLResponse(WORD, headers={"Cache-Control": "no-store"})
 
 
+async def versions(r: Request):
+    """The line under the site's name: the adopted version of Cascade, and the one that is being developed, if it has a number."""
+    if not _ours(r):
+        return Response(status_code=404)
+    from . import identity
+    return JSONResponse({"adopted": C.versions()["cascade"]["active_release"], "developing": (identity.prospective() or {}).get("number")},
+                        headers={"Cache-Control": "public, max-age=300"})
+
+
 ROUTES = [Route("/_lesson/check", check, methods=["GET", "HEAD"]), Route("/_lesson/enter", enter, methods=["POST"]),
-          Route("/_lesson/word", word, methods=["GET"]),
+          Route("/_lesson/word", word, methods=["GET"]), Route("/_lesson/versions", versions, methods=["GET"]),
           Route("/_lesson/state", state, methods=["GET"]), Route("/_lesson/answer", answer, methods=["POST"])]
 PUBLIC_PREFIX = "/_lesson/"
 

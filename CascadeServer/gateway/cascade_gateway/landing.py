@@ -26,10 +26,10 @@ STORE = C.STATE / "secrets" / "github-app-setup.json"        # digests of the li
 def manifest():
     """The App as this server wants it. Root compares what GitHub made with the same lines of the policy."""
     app = json.loads((C.REPO_SNAPSHOT / "CascadeServer/config/landing.json").read_text())["app"]
-    return {"name": "Cascade Ops", "url": O.ISSUER, "public": False, "default_permissions": app["permissions"], "default_events": app["events"],
+    return {"name": "Chalkboard Ops", "url": O.ISSUER, "public": False, "default_permissions": app["permissions"], "default_events": app["events"],
             "hook_attributes": {"url": f"{O.ISSUER}/healthz", "active": False}, "redirect_url": f"{O.ISSUER}/ops/setup/done",
             "callback_urls": [f"{O.ISSUER}/ops/access/callback"], "setup_url": f"{O.ISSUER}/ops/access",
-            "description": "Checks changes on the Cascade server, lands them on main, and signs the Owner in to Cascade Ops."}
+            "description": "Checks changes on the Cascade server, lands them on main, and signs the Owner in to Chalkboard Ops."}
 
 
 def _links():
@@ -63,10 +63,10 @@ async def setup_page(request: Request):
     if O._h(n) not in _links():
         return AX.shell("This link has lapsed", "<p>Ask your agent for a new one (ops_setup).</p>", 400)
     site = json.loads(AX.GITHUB.read_text())["new_app"]
-    return AX.shell("Set up Cascade Ops on GitHub", f"""<p>This makes a private GitHub App in your account. With it the server lands
+    return AX.shell("Set up Chalkboard Ops on GitHub", f"""<p>This makes a private GitHub App in your account. With it the server lands
 changes it has checked, and you sign in here to decide what each agent may do.</p><div class="box"><b>1.</b> GitHub shows the App. Tap
 <i>Create GitHub App</i>.<br><b>2.</b> GitHub asks where to install it. Choose <i>Only select repositories</i> and pick
-Cascade-Development-Environment, Cascade and DHP_Differential_Scheduler.</div>
+Chalkboard, Cascade and Cascade-Scheduler.</div>
 <form method="post" action="{html.escape(site + '?state=' + n)}">
 <input type="hidden" name="manifest" value="{html.escape(json.dumps(manifest()))}"><button class="go">Continue on GitHub</button></form>
 <p><small>No key or password is shown or typed. The App's key stays on the server, readable by root alone.</small></p>""",
@@ -101,7 +101,7 @@ def register(mcp, me, RO, run, by):
     @mcp.tool()
     async def ops_land(repository: str, source: str, expected_main: str, message: str = "", check_only: bool = False) -> dict:
         """Put a pushed change on main after the server has checked it (land; check_only=true needs only check, and stops after the
-        checks). repository: "cascade" (Cascade-Development-Environment) or "scheduler" (DHP_Differential_Scheduler). source: the
+        checks). repository: "cascade" (the Chalkboard repository) or "scheduler" (Cascade-Scheduler). source: the
         full commit that holds the change, on any ordinary branch. expected_main: the full commit of main you made it against
         and looked at; if main is elsewhere nothing starts. What stands between main and source becomes ONE commit
         (message: needed when source is several commits ahead). The checks come from the deployed policy, run on the

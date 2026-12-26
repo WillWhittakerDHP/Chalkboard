@@ -84,7 +84,7 @@ def issue(found):
     return {"title": f"{TITLE}Lean and Mathlib {p['release']}", "labels": [LABEL],
             "body": f"Lean {p['release']} is out (`{p['lean_commit']}`) and Mathlib has the tag for it "
                     f"(`{p['mathlib_commit']}`). The newest toolchain in `VERSIONS.json` is {found['registered']}.{skipped}\n\n"
-                    "Next: Routine 1 of [the migration runbook](https://github.com/WillWhittakerDHP/Cascade-Development-Environment"
+                    "Next: Routine 1 of [the migration runbook](https://github.com/WillWhittakerDHP/Chalkboard"
                     "/blob/main/.claude/specialists/MIGRATION_RUNBOOK.md): a trial build with Cascade's source unchanged, and the "
                     "comparison with the present build. Nothing has been built, deployed or adopted.\n\n"
                     "_Opened by `scripts/toolchain_watch.py`, once for each pair._"}

@@ -39,7 +39,7 @@ Phase B develops discoveries into coherent mathematical theory in the corpus: a 
 - **Give results their homes.** One home per declaration, in a module tree organized by mathematics. Distinguish mathematical dependence, software imports and the order that best teaches; the last is a generated presentation. Make operations legible in their statements: inputs, outputs, what changes, what is preserved, and what premises an application must supply. Before removing an apparently redundant result, compare it with its sources.
 - **Verify what the revision claims.** Choose checks that address the actual change. Restoring a verified cache, freshly elaborating new research, rebuilding the foundation and replaying proofs are different checks; name the one you did. A passing check against the adopted foundation does not verify a changed candidate. A negative control that failed to compile tested nothing.
 
-For depth on any of these, read the relevant section of `GUIDANCE/PHASE_B.md` in Cascade-Development-Environment rather than the whole guide tree.
+For depth on any of these, read the relevant section of `GUIDANCE/PHASE_B.md` in Chalkboard rather than the whole guide tree.
 
 **What Phase B is not.** It is not a place to settle questions by fiat. Open statements can stay open in a coherent theory. A rival that development reopens gets reopened, not quietly dropped. Green CI and a status in a view do not change the foundation.
 

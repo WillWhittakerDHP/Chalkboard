@@ -13,6 +13,7 @@ it is not, why. A failed or deferred refresh leaves the served edition in place;
 from __future__ import annotations
 
 import contextvars
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -92,6 +93,12 @@ def refresh_state():
     return _why_not(_read(home() / "refresh.json"), _read(home() / "wanted.json"))
 
 
+def generator(doc):
+    """One digest of the programs and settings that made an edition's artifacts: with the revision and the build, all its views depend on."""
+    made = {s: {k: r.get(k) for k in ("code", "config")} for s, r in (doc.get("stages") or {}).items()}
+    return hashlib.sha256(json.dumps(made, sort_keys=True).encode()).hexdigest()[:16] if made else None
+
+
 def stamp(build_id=None):
     """Revision, build, generation time and currency of the served edition. `build_id`: the active foundation build."""
     d, doc = served()
@@ -113,7 +120,7 @@ def stamp(build_id=None):
         return {"state": "absent", "current": False,
                 "why": "no corpus edition is served yet; " + _why_not(run, wanted)}
     out = {"state": "served", "edition": d.name, "revision": doc.get("revision"),
-           "foundation_build": doc.get("foundation_build"), "generated_at": doc.get("built_at")}
+           "foundation_build": doc.get("foundation_build"), "generator": generator(doc), "generated_at": doc.get("built_at")}
     why = []
     if build_id and doc.get("foundation_build") != build_id:
         why.append(f"it was made on foundation build {doc.get('foundation_build')}, not the active {build_id}")

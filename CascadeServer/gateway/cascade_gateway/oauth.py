@@ -36,7 +36,7 @@ from . import access as AX, core as C
 HOST = os.environ.get("CASCADE_HOSTNAME", "api.cascadelab.dev")
 ISSUER = f"https://{HOST}"
 RESOURCE = f"{ISSUER}/mcp"
-OPS_RESOURCE = f"{ISSUER}/ops/mcp"   # the Cascade Ops connector: ops tools only, ops-only grants (ENGINEERING.md §4)
+OPS_RESOURCE = f"{ISSUER}/ops/mcp"   # the Chalkboard Ops connector: ops tools only, ops-only grants (ENGINEERING.md §4)
 GRANTABLE = ["inspect", "source", "experiment", "lean", "bank", "memory", "library"]
 ACCESS_TTL, REFRESH_TTL, CODE_TTL = 3600, 90 * 86400, 300
 # A rotated refresh token keeps working for this long, so a renewal whose response never reached the client (a
@@ -112,12 +112,12 @@ def _err(code, desc, status=400):
 
 def protected_resource(request: Request):
     return JSONResponse({"resource": RESOURCE, "authorization_servers": [ISSUER], "scopes_supported": GRANTABLE,
-                         "bearer_methods_supported": ["header"], "resource_name": "Cascade Lab"})
+                         "bearer_methods_supported": ["header"], "resource_name": "Chalkboard"})
 
 
 def protected_resource_ops(request: Request):
     return JSONResponse({"resource": OPS_RESOURCE, "authorization_servers": [ISSUER], "scopes_supported": ["ops"],
-                         "bearer_methods_supported": ["header"], "resource_name": "Cascade Ops"})
+                         "bearer_methods_supported": ["header"], "resource_name": "Chalkboard Ops"})
 
 
 def is_ops_resource(resource) -> bool:
@@ -276,7 +276,7 @@ OWNER_GRANTABLE = GRANTABLE + ["release"]          # offered only to the Owner s
 def _page(req_token, r, client, error=""):
     """The approval page. Signed in, the Owner chooses permissions; otherwise the page offers signing in or a code from the server."""
     ops_only, s, esc = bool(r.get("ops_only")), r.get("session"), html.escape
-    what = "Cascade Ops" if ops_only else "Cascade Lab"
+    what = "Chalkboard Ops" if ops_only else "Chalkboard"
     top = (f"<p>{AX.who_is(client['client_name'], client['client_id'], [urllib.parse.urlparse(r['redirect_uri']).netloc])}</p>"
            f"<p>asks to use <b>{what}</b> at {esc(HOST)}. Approve only what you started yourself just now: after you approve, it goes "
            "to the address above.</p>" + (f'<p class="err">{esc(error)}</p>' if error else ""))
@@ -355,7 +355,7 @@ def _spend_code(d, changed, form, ops_only):
         return None, "That connection code is not valid."
     if ops_only and not rec.get("ops"):     # the Ops connector takes only a server-made --ops code; not spent
         d["failures"].append(now); changed()
-        return None, "This is the Cascade Ops connector: it needs a code made with connect-code --ops."
+        return None, "This is the Chalkboard Ops connector: it needs a code made with connect-code --ops."
     return rec, None
 
 

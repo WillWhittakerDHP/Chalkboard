@@ -34,7 +34,7 @@ class Problem(Exception):
 
 class Repo:
     def __init__(self, path):
-        self.path, self.trees, self.diffs = str(path), {}, {}
+        self.path, self.trees, self.diffs, self.held = str(path), {}, {}, None
 
     def git(self, *a, check=True):
         p = subprocess.run(["git", "-C", self.path, *a], capture_output=True)
@@ -43,6 +43,11 @@ class Repo:
         return p.stdout.decode(errors="surrogateescape") if p.returncode == 0 else None
 
     def commit(self, ref):
+        # Asked for an object it lacks, a partial clone goes to GitHub, and the log names many commits that are not here.
+        if re.fullmatch(r"[0-9a-f]{40}", ref):
+            if self.held is None:
+                self.held = set(self.git("rev-list", "--all", "HEAD").split())
+            return ref if ref in self.held else None
         out = self.git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False)
         return out.strip() if out else None
 

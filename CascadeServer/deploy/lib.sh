@@ -12,7 +12,6 @@ CASCADE_ENV=/etc/cascade/server.env
 : "${CASCADE_LIBRARY_ROOT:=/srv/cascade-library}"  # library records + restricted texts (cascade-library only)
 : "${CASCADE_OPT:=/opt/cascade}"             # deployed code (root-owned, read-only to services)
 : "${CASCADE_HOSTNAME:=}"                    # empty until DNS exists; HTTPS is then not served publicly
-: "${CASCADE_REPO_URL:=https://github.com/WillWhittakerDHP/Cascade-Development-Environment}"
 : "${CASCADE_LESSONS_ROOT:=/srv/cascade-lessons}"  # built lesson site + private case texts (step 67)
 : "${CASCADE_LESSONS_HOSTNAME:=}"            # e.g. cascadelab.dev; empty = lessons built but not served
 : "${CASCADE_MEMORY_ROOT:=/srv/cascade-research}"   # the commission service's home and request journal (cascade-research only)

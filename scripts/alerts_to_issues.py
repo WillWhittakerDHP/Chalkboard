@@ -11,7 +11,7 @@ itself the alert `server-unreachable`. Uses the workflow's GITHUB_TOKEN through 
 import json, os, sys, urllib.request, urllib.error
 
 URL = os.environ.get("CASCADE_ALERTS_URL", "https://api.cascadelab.dev/status/alerts")
-REPO = os.environ.get("GITHUB_REPOSITORY", "WillWhittakerDHP/Cascade-Development-Environment")
+REPO = os.environ.get("GITHUB_REPOSITORY", "WillWhittakerDHP/Chalkboard")
 API = f"https://api.github.com/repos/{REPO}"
 LABEL = "alert"
 

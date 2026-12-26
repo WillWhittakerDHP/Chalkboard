@@ -70,6 +70,7 @@ def declaration(name):
     limits = [n for n in users["statement"] + users["proof"] if "limit" in row(n).get("roles", ())]
     out = {"kind": r["kind"], "statement": r.get("sig"), "value": r.get("value"), "parts": r.get("parts"), "doc": r.get("doc"),
            "home": f"{r['file']}:{r['line']}", "module": r["module"], "tier": r["tier"],
+           "since": ("in" if r["tier"] == "foundation" else "added since") + f" the adopted release {C.versions()['cascade']['active_release']}",
            "file_opens": f.headers.get(r["file"]),
            "established": r["established"] if r["kind"] == "theorem" else None, "axioms": r.get("axioms"),
            "roles": r.get("roles"), "assumes_open": {w: f.wanted[w]["state"] for w in r.get("assumes", ()) if w in f.wanted},

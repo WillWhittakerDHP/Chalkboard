@@ -183,7 +183,7 @@ rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "clead-fresh", "
 ok(o is None, "a fresh C session is not stopped")
 rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp-c-text", "prompt": "Compare C001-style numbering with A001."})
 ok(o is None, "C001 in prose without a commission line: nothing")
-# 9. In a Phase C session, commission-scoped Cascade Lab calls must name the session's own commission.
+# 9. In a Phase C session, commission-scoped Chalkboard calls must name the session's own commission.
 g_lead = transcript("g-lead.jsonl", "Commission: CT-05\n\nReconstruct.")
 for tool, ti, want in (("mcp__Cascade_Lab__sweep_candidates", {"kind": "duplicate"}, "deny"),
                        ("mcp__Cascade_Lab__sweep_candidates", {"kind": "duplicate", "commission": "CT-05"}, None),

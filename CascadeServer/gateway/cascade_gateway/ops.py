@@ -2,7 +2,7 @@
 backup restore drill, so no
 one needs the Owner's Mac to run the server. SSH stays for break-glass and recovery.
 
-These tools are on the Cascade Ops connector (/ops/mcp) and on REST. The `ops` scope reaches them; what a connection may
+These tools are on the Chalkboard Ops connector (/ops/mcp) and on REST. The `ops` scope reaches them; what a connection may
 do with them is granted to it capability by capability, by the Owner (access.py), and every tool asks for its own:
 NEEDS says which. ops_access and ops_access_request need only the scope: they show, ask and give up, and grant nothing.
 
@@ -60,7 +60,7 @@ def _step_args(steps: list[str] | None) -> list[str]:
 
 
 def register(mcp, me, RO):
-    """Add the ops tools to the Cascade Ops server; returns the REST operations."""
+    """Add the ops tools to the Chalkboard Ops server; returns the REST operations."""
 
     async def op_health():
         AX.require(me(), "read"); return await _ops("health", timeout=150)
@@ -228,14 +228,14 @@ def register(mcp, me, RO):
     # ---- access: what this connection may do, asking for more, and whether the client's tool list is current
     @mcp.tool(annotations=RO)
     async def ops_capabilities(my_tools: list[str] | None = None) -> dict:
-        """Is your tool list current, and what may you do (read)? Pass my_tools, the Cascade Ops tools your client lists (a tool
+        """Is your tool list current, and what may you do (read)? Pass my_tools, the Chalkboard Ops tools your client lists (a tool
         as name(param, ...) compares its parameters too): the answer names what this server offers that you do not see,
         what has gone, and how to refresh Claude or ChatGPT. `needs` gives the capability each tool asks for; `access`
         what this connection holds. A new permission needs no refresh and no reconnection."""
         from .app import tool_list
         p = me()
         AX.require(p, "read")
-        out = tool_list(mcp, "Cascade Ops", my_tools)
+        out = tool_list(mcp, "Chalkboard Ops (api.cascadelab.dev/ops/mcp)", my_tools)
         return {**out, "needs": {n: NEEDS.get(n) or "an ops connection" for n in out.pop("offered")}, "access": AX.describe(p)}
 
     @mcp.tool()

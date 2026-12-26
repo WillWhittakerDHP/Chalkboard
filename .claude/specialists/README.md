@@ -58,7 +58,7 @@ A proof establishes its formal statement under its hypotheses. Whether a researc
 
 ## Working conditions
 
-**Identity and tools.** Use the Cascade Lab tools the client actually exposes. `lab_status(my_tools=…)` compares them with the gateway’s list and permissions. Carry `commission` and the issued `participant_id` on every call that accepts them. Without both, pause protected or writing calls and report the missing identity. Never borrow the dispatcher’s identity.
+**Identity and tools.** Use the Chalkboard tools the client actually exposes. `lab_status(my_tools=…)` compares them with the gateway’s list and permissions. Carry `commission` and the issued `participant_id` on every call that accepts them. Without both, pause protected or writing calls and report the missing identity. Never borrow the dispatcher’s identity.
 
 **Workspace.** Keep Lean, corpus edits and experiments in a server workspace. Changes to the corpus go in the [commission’s revision](CORPUS.md). Keep scratch and independent experiments in another research workspace, on the current build: `workspace_create` with a free name (`cascade-research-2` and on; a refusal lists them). The names are shared by every commission, so take one only when your files would get in the way of the revision. To resume your own work, find the workspace with `workspace_list`, check its build, and take it up with `workspace_create`. A workspace takes Lean, instruments and data, not prose files. `lean_snippet` imports the foundation and Mathlib but no corpus module: to test a statement about the corpus, write a file. A `lean_check` of it elaborates every corpus module it imports and can take minutes, so send complete attempts.
 

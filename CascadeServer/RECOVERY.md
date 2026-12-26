@@ -10,7 +10,7 @@ records arrived intact. What stays true lives here. Current sizes, drill results
 | Data | Authoritative home | Copies | Comes back by |
 | --- | --- | --- | --- |
 | Adopted mathematics | GitHub `Cascade` (tags) | Owner's optional mirror | clone |
-| Environment, server code, lessons source, guidance | GitHub `Cascade-Development-Environment` | Owner's optional mirror | clone; `apply.sh` |
+| Environment, server code, lessons source, guidance | GitHub `Chalkboard` | Owner's optional mirror | clone; `apply.sh` |
 | Commissions (numbers, titles, states, participants, briefs of open ones, reviews, first readings, former case identifiers) | server `/srv/cascade-commissions/repo`, a Git repository of its own without a remote; `ACTIVE` marks it | sealed `commissions/` archive (bundle, HEAD, refs, request journal); the drill restores the bundle and checks its recorded HEAD | [below](#restoring-on-a-fresh-host-the-server-is-gone) |
 | Case bank (ledger, protected artifacts, requests, packets, inputs) | server `/srv/cascade-bank` | sealed `bank/` archive (+ `HEAD.txt` checkpoint) | `cascadelab bank restore --trust HEAD` |
 | Library registry and restricted texts | server `/srv/cascade-library` | sealed `library/` archive (the `inbox` is not sealed: it holds uploads not yet registered) | unpack |

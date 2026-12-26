@@ -38,6 +38,10 @@ check(N.classify("lean4lean", {"result": "success", "code": "exited", "status": 
       == ("accepted", "lean4lean kernel accepts the solution"), "exit 0 accepts, with Lake's verdict wording")
 check(N.classify("lean4lean", {"result": "exit-code"}, 0)[0] != "accepted", "exit 0 from a unit that failed is not accepted")
 check(N.classify("lean4lean", {}, None)[0] == "error", "no exit status: error, never accepted")
+unstarted = ["Running Lean default kernel on solution", "bwrap: Can't mkdir /root: Read-only file system",
+             "Lean default kernel rejected the solution"]
+check(N.classify("lean", {"result": "exit-code"}, 1, unstarted)[0] == "error", "a sandbox that did not start is no rejection")
+check(N.classify("lean", {"result": "exit-code"}, 1, unstarted[::2])[0] == "rejected", "a kernel that ran and refused rejects")
 check(N.mib("512.0M") == 512 and N.mib("7K") == round(7 / 1024, 1) and N.mib("bogus") is None, "sizes")
 
 # ---- the plan: verified kernels first, nanoda last and skipped by default

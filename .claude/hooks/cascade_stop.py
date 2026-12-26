@@ -666,7 +666,7 @@ def first_prompt(inp):
     sessionstart(dict(inp, source="startup"), event="UserPromptSubmit")
 
 
-# In a Phase C session, the Cascade Lab tools that read or write commission-scoped state must name the session's own
+# In a Phase C session, the Chalkboard tools that read or write commission-scoped state must name the session's own
 # commission: the gateway answers such a call from the commission's corpus revision, while a call naming none would
 # reach production. Tools without a commission parameter are not listed.
 C_SCOPED = re.compile(r"__(?:sweep_\w+|bank_(?!status$)\w+|workspace_(?:create|publish|retire|sync)"
@@ -676,7 +676,7 @@ C_SCOPED = re.compile(r"__(?:sweep_\w+|bank_(?!status$)\w+|workspace_(?:create|p
 
 
 def phase_c_guard(inp):
-    """Deny a commission-scoped Cascade Lab call from a Phase C session unless it names the session's own commission.
+    """Deny a commission-scoped Chalkboard call from a Phase C session unless it names the session's own commission.
     Any other would attribute this session's work to it (or, naming none, reach production)."""
     name = inp.get("tool_name") or ""
     if "Cascade_Lab__" not in name or not C_SCOPED.search(name):

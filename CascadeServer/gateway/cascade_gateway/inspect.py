@@ -1250,8 +1250,8 @@ def pinned_git(source, rel, link_kind="blob"):
                 break
         else:
             raise C.NotFound(f"no single commit {short} in the local mirror or deployment checkout; use "
-                             f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/{link_kind}/{short}/{rel}")
-    url = f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/{link_kind}/{commit}/{rel}"
+                             f"{C.REPO_URL}/{link_kind}/{short}/{rel}")
+    url = f"{C.REPO_URL}/{link_kind}/{commit}/{rel}"
     for db in source_git_stores(commit):
         argv = ["git", f"--git-dir={db}", "-c", "core.hooksPath=/dev/null", "--literal-pathspecs"]
         result = subprocess.run([*argv, "cat-file", "-t", commit], env=env, capture_output=True, timeout=15)

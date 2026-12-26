@@ -1,5 +1,5 @@
 [Unit]
-Description=Cascade Lab gateway (authenticated MCP + REST)
+Description=Chalkboard gateway (authenticated MCP + REST)
 After=network-online.target cascade-bank.service cascade-research.service cascade-library.service cascade-lessons.service
 Wants=network-online.target
 

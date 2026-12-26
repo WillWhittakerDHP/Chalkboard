@@ -1,4 +1,4 @@
-"""Cascade Lab gateway: authenticated MCP (Streamable HTTP at /mcp) and REST (/api/v1/…) over the same operations.
+"""Chalkboard gateway: authenticated MCP (Streamable HTTP at /mcp) and REST (/api/v1/…) over the same operations.
 
 Run: uvicorn cascade_gateway.app:app --host 127.0.0.1 --port 8471   (Caddy terminates TLS in front of it)
 Every request must carry `Authorization: Bearer <token>` except GET /healthz, OAuth, and the lesson site's
@@ -20,7 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import TextContent, ToolAnnotations
 
 from . import access as AX, atlas as AT, brief as BR, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
-from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, facts as FA, leads as LE, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
+from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, facts as FA, identity as ID, leads as LE, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -117,7 +117,7 @@ def tool_list(server, connector: str, my_tools: list[str] | None = None) -> dict
 def capabilities(my_tools: list[str] | None = None) -> dict:
     """What this server offers and what this connection may use, for lab_status: compare your own tool list."""
     p = me()
-    out = tool_list(mcp, "Cascade Lab", my_tools)
+    out = tool_list(mcp, "Chalkboard (api.cascadelab.dev/mcp)", my_tools)
     names = out.pop("offered")
     need = {n: tool_scope(n) for n in names}
     lacking = sorted(n for n, sc in need.items() if sc != "any" and not C.has(p, sc))
@@ -126,7 +126,7 @@ def capabilities(my_tools: list[str] | None = None) -> dict:
         missing.setdefault("source", []).append("inspect_experimental")
     out["needs_permissions_you_lack"] = missing
     out["how_to_refresh"]["missing permissions"] = ("reconnect; the Owner ticks the permissions on the approval page. Server operations "
-                                                    "are on the Cascade Ops connector")
+                                                    "are on the Chalkboard Ops connector")
     return out
 
 
@@ -159,7 +159,7 @@ def op_status(my_tools: list[str] | None = None, commission: str | None = None, 
     du = shutil.disk_usage(str(C.ROOT))
     load = os.getloadavg()
     mem = dict(line.split(":", 1) for line in open("/proc/meminfo").read().splitlines()[:3])
-    return {"cascade": C.foundations_summary(), "workspaces": len([w for w in C.list_ws() if not w.get("retired_at")]),
+    return {"identity": ID.identity(deployed_commit()), "cascade": C.foundations_summary(), "workspaces": len([w for w in C.list_ws() if not w.get("retired_at")]),
             "disk_free_gb": round(du.free / 1e9, 1), "load": [round(x, 2) for x in load],
             "mem": {k: v.strip() for k, v in mem.items()}, "principal": me().name, "scopes": me().scopes,
             "structural_index": _structural_status(), **({"questions": asked} if asked else {}),
@@ -792,8 +792,8 @@ class RecordedMCP(MCPServer):
             U.record("mcp", name, arguments, PRINCIPAL.get(), outcome, err, time.time() - t0)
 
 
-mcp = RecordedMCP("cascade-lab", instructions=(
-    "Cascade's research server. landscape shows what mathematics there is, development(name) opens "
+mcp = RecordedMCP("cascade-lab", title="Chalkboard", instructions=(
+    "Chalkboard, Cascade's research server. landscape shows what mathematics there is, development(name) opens "
     "one part of it and inspect_definition one declaration, all from the current corpus. For work, start with "
     "lab_status, then workspace_create (or "
     "workspace_list to resume). Edit with file_write, elaborate with lean_check, interact with Lean through "
@@ -823,7 +823,8 @@ mcp = RecordedMCP("cascade-lab", instructions=(
 
 @mcp.tool(annotations=RO)
 def lab_status(my_tools: list[str] | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
-    """Server health, the active Cascade release and its builds, your token's scopes, and `capabilities`: the deployed
+    """What is in use (`identity`: the adopted mathematics, main as it develops, the served corpus and what it has done to the
+    adopted release so far, the software's version), server health, the builds, your token's scopes, and `capabilities`: the deployed
     commit, the server's tool count and digest, and the tools your permissions don't cover. Clients cache tool lists,
     so pass `my_tools` (the Cascade tool names your client lists) to learn whether your copy is current and which
     tools you are missing; write a tool as name(param, ...) with the parameters your client shows for it to learn
@@ -878,8 +879,11 @@ def workspace_status(workspace: str, commission: str | None = None, participant_
     and uncommitted-change flag. `last_known_upstream` is the locally cached commit for its remote branch (null
     if never recorded). `changed_on_main_since` names files of yours that main changed too and that stand here as main
     has them. This call uses local Git state, so it can be used offline. Ignored files are omitted from
-    the uncommitted-change flag. Requires lean permission."""
-    return C.workspace_status(me(), workspace)
+    the uncommitted-change flag. `main` is the commit of main it stands on and how far main has gone since. Requires lean permission."""
+    out = C.workspace_status(me(), workspace)
+    if out.get("kind") == "research" and (pin := ID.pin(workspace.partition(":")[0])):
+        out["main"] = pin
+    return out
 
 
 @mcp.tool()
@@ -988,7 +992,8 @@ async def sweep_candidates(kind: str | None = None, query: str | None = None, li
     claim from the same premises), each with what Lean's kernel made of the reuse and the proof sizes; same_goal (one
     conclusion reached from different premises: alternatives to compare), fewer_premises (a theorem's conclusion reached
     from fewer of its premises), fields_unused (laws of a structure this proof does not use).
-    query filters by declaration or module name; offset reads on. Each candidate has a fingerprint (its kind and its
+    query filters by declaration or module name; offset reads on (`next_offset`), with a kind from proofs also into the leads
+    past those tried in Lean. `coverage` gives for each kind how many were detected, retained, reachable, tried and verified. Each candidate has a fingerprint (its kind and its
     members' statements). A lead is never a finding."""
     C.require(me(), "inspect")
     return CA.list_candidates(kind, query, limit, offset)
@@ -1446,11 +1451,15 @@ async def bank_close(batch: str, outcome: str, commission: str, participant_id: 
 # ---------------------------------------------------------------- inspection, sources, versions (read-only)
 
 @mcp.tool(annotations=RO)
-def get_active_foundation() -> dict:
-    """The adopted Cascade release (the one authoritative pointer), its source identity, and its computational
-    builds with their status on this server."""
+def get_active_foundation(changes: str | None = None, offset: int = 0, limit: int = 50) -> dict:
+    """The adopted Cascade release (the one authoritative pointer), its source identity and builds, and `prospective`: the
+    edition that the mathematics developed since would make, with its label, how every adopted declaration fared (M0 to M3 or
+    unresolved) and the number that calls for, or a lower bound while something is unresolved. changes: "all", or a
+    development's name, gives the table of changes instead, a page at a time (`next_offset`), each with its digests."""
     C.require(me(), "inspect")
-    return C.foundations_summary()
+    if changes is not None:
+        return ID.changes(changes, offset, limit)
+    return {**C.foundations_summary(), **({"prospective": p} if (p := ID.prospective()) else {})}
 
 
 @mcp.tool(annotations=RO)
@@ -1991,17 +2000,17 @@ LIBRARY_REST = L.register(mcp, me, RO)
 LESSONS_REST = LS.register(mcp, me, RO)
 ATLAS_REST = AT.register(mcp, me, RO)
 
-# The Cascade Ops connector (/ops/mcp): the ops tools alone, for a connector of its own whose OAuth grant is ops-only
+# The Chalkboard Ops connector (/ops/mcp): the ops tools alone, for a connector of its own whose OAuth grant is ops-only
 # (oauth.OPS_RESOURCE). Research connections never list them.
-ops_mcp = RecordedMCP("cascade-ops", instructions=(
-    "Cascade server operations. ops_status and ops_deploy_log before anything else (other agents deploy too), "
+ops_mcp = RecordedMCP("cascade-ops", title="Chalkboard Ops", instructions=(
+    "Chalkboard Ops, operations of the Cascade server. ops_status and ops_deploy_log before anything else (other agents deploy too), "
     "ops_land to check a change and put it on main, ops_deploy_plan for what a commit needs, ops_deploy for a commit on main (e2e follows), ops_e2e, ops_health, "
     "ops_backup_drill, ops_native_check, and ops_release for a release checked from its sources. ops_diagnose reads a service's log and ops_restart restarts it; ops_branches and ops_disk "
     "show what can be cleared and give a plan for the deletion; ops_recover goes back to the last release that passed its "
     "checks; ops_commission_delete removes a commission opened by mistake. Each tool needs "
     "a capability that the Owner grants to this connection: ops_access shows yours, and when a call is refused "
     "ops_access_request gives a link for the Owner to approve on a phone. If a tool named here is not in your list, "
-    "ops_capabilities says how to refresh it. Research tools are on the Cascade Lab connector."), version="1.0.0")
+    "ops_capabilities says how to refresh it. Research tools are on the Chalkboard connector."), version="1.0.0")
 OPS_REST = OPS.register(ops_mcp, me, RO)
 RELEASE_REST = RL.register(mcp, me, RO, R.bind)
 

@@ -144,7 +144,7 @@ def require(p: C.Principal, capability: str, resource: str | None = None) -> dic
     key = key_of(capability, resource)
     if not C.has(p, "ops") or not p.connection:
         _log("refused", p.connection, p.name, key, why="no ops scope")
-        raise C.Forbidden(f"'{key}' needs an ops connection, and this one has no ops scope: connect to Cascade Ops "
+        raise C.Forbidden(f"'{key}' needs an ops connection, and this one has no ops scope: connect to Chalkboard Ops "
                           "(https://api.cascadelab.dev/ops/mcp)")
     g = _load()["connections"].get(p.connection, {}).get("grants", {}).get(key)
     if g is None or _live(g) is None:
@@ -225,7 +225,7 @@ def plain(text, most=300) -> str:
 def ask(p: C.Principal, capabilities, resources=None, hours=None, reason="") -> dict:
     from . import oauth as O
     if not C.has(p, "ops") or not p.connection:
-        raise C.Forbidden("only an ops connection can ask: connect to Cascade Ops (https://api.cascadelab.dev/ops/mcp)")
+        raise C.Forbidden("only an ops connection can ask: connect to Chalkboard Ops (https://api.cascadelab.dev/ops/mcp)")
     lists = lambda v: isinstance(v, list) and v and all(isinstance(x, str) for x in v)  # noqa: E731
     if not lists(capabilities) or not (resources is None or lists(resources)):
         raise C.GatewayError("capabilities and resources: lists of names; leave resources out for all a capability has")
@@ -390,7 +390,7 @@ def disconnect(conn: str, by: str):
 # --------------------------------------------------------------------------------------------- the Owner's sign-in
 
 SETUP = ("The Cascade GitHub App has not been set up on this server, so the Owner cannot sign in here yet and nothing can be granted "
-         "from this page. Ask an agent on Cascade Ops to start the App's setup; until then connections are approved on the server "
+         "from this page. Ask an agent on Chalkboard Ops to start the App's setup; until then connections are approved on the server "
          "with `cascade-admin connect-code --ops`.")
 _SESSIONS: dict = {}       # digest of the cookie → {expires, csrf, login}; a restart signs the Owner out
 _SPENT: dict = {}          # digest of a used sign-in state → when it would have lapsed
@@ -625,7 +625,7 @@ def _overview(s, focus=None, note="", error="", status=200):
             f'; renewed {html.escape(str(c["seen"] or "unknown"))}</small></p><button class="stop" name="do" value="disconnect">Disconnect</button></form>'
             for c in others) + "</details>")
     out.append(f'<form method="post" action="/ops/access">{_hidden(s)}<button name="do" value="signout">Sign out</button></form>')
-    return shell("Cascade Ops permissions", "".join(out), status)
+    return shell("Chalkboard Ops permissions", "".join(out), status)
 
 
 async def page(request: Request):
@@ -634,7 +634,7 @@ async def page(request: Request):
         return shell("Setup needed", f"<p>{html.escape(SETUP)}</p>", 503)
     s = session(request)
     if s is None:                       # nothing about a request is shown before its reader is known
-        return shell("Cascade Ops permissions", "<p>Only the server's Owner can see or change what agents may do.</p>"
+        return shell("Chalkboard Ops permissions", "<p>Only the server's Owner can see or change what agents may do.</p>"
                      f'<p><a class="button go" href="{html.escape(signin_link(here))}">Sign in with GitHub</a></p>')
     return _overview(s, request.query_params.get("request"))
 

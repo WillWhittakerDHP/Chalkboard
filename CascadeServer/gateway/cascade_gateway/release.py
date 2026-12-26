@@ -426,9 +426,9 @@ def publish(principal: C.Principal, ws: str, message: str) -> dict:
             if fp.is_file() and not fp.is_symlink() and any(k in fp.open("rb").read(1_000_000) for k in C.PROTECTED_MARKERS):
                 C.git(ws, "reset", "-q")
                 raise C.Forbidden(f"{rel} looks like protected case-bank material; it was not committed")
-        C.git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
+        C.git(ws, "-c", f"user.name={principal.name} (Chalkboard {ws})", "-c",
               "user.email=cascade-lab@users.noreply.github.com", "commit", "-q",
-              f"--author={principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>", "-m",
+              f"--author={principal.name} via Chalkboard <cascade-lab@users.noreply.github.com>", "-m",
               message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Release-Toolchain: {m.get('toolchain')}\n"
               f"Cascade-Lab-Mathlib-Shelf: {m.get('shelf')}\nCascade-Research-Via: informal")
         committed = C.git(ws, "rev-parse", "HEAD").strip()

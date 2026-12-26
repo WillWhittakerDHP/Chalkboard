@@ -172,7 +172,7 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     resolver = DATA / "resolver" / "resolver.json"
     leads = DATA / "leads" / "leads.json"
     comparison = DATA / "comparison"
-    reasoning = [DATA / "reasoning" / "out" / n for n in ("leads.json", "uses.json")]
+    reasoning = [DATA / "reasoning" / "out" / n for n in ("leads.json", "more.json", "uses.json")]
     results = {"tree": [tree.OUT / "BUILD.json"], "dump": [DATA / "dump" / "INDEX.json"],
                "families": [DATA / "families" / "families.json"],
                "index": [index_tmp],

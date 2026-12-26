@@ -99,7 +99,13 @@ def from_proofs(decls):
     if not got:
         failed = (((doc or {}).get("stages") or {}).get("reasoning") or {}).get("failed")
         return [], {"absent": failed or "the served edition has no reading of proofs"}
-    by_name = {r["name"]: r for r in decls}
+    out = _proof_rows(got, {r["name"]: r for r in decls})
+    meta = got["meta"]
+    return out, {"digest": doc["stages"]["reasoning"]["output"], **{k: meta[k] for k in ("read", "found", "kept", "trials")},
+                 "left_out": len(meta["left_out"]), "theorems_left_out": len(meta["theorems_left_out"])}
+
+
+def _proof_rows(got, by_name):
     out = []
     for x in got["leads"]:
         trial = (x.get("trial") or {}).get("result")
@@ -111,9 +117,43 @@ def from_proofs(decls):
         out.append({"kind": x["kind"], "fingerprint": x["id"], "members": members,
                     "score": round((1 if trial == "refused" else SW.PROOF_WEIGHT[x["kind"]]) + min(x["score"], 2000) / 1000, 2),
                     "detail": {k: v for k, v in x.items() if k not in ("id", "kind", "names", "score", "concl", "prem")}})
-    meta = got["meta"]
-    return out, {"digest": doc["stages"]["reasoning"]["output"], **{k: meta[k] for k in ("read", "found", "kept", "trials")},
-                 "left_out": len(meta["left_out"]), "theorems_left_out": len(meta["theorems_left_out"])}
+    return out
+
+
+def _beyond(run, kind):
+    """The leads from proofs past those a run keeps (the edition's `reasoning/more.json`), best first; [] when the edition
+    served now is not the one the run read."""
+    d, doc = ED.served()
+    digest = (((doc or {}).get("stages") or {}).get("reasoning") or {}).get("output")
+    if not d or not digest or digest != (run["inputs"].get("proofs") or {}).get("digest"):
+        return []
+    path = d / "reasoning/more.json"
+    rows = _BEYOND.get(str(path))
+    if rows is None:
+        _BEYOND.clear()
+        got = ED._read(path)
+        rows = _BEYOND[str(path)] = _proof_rows(got, {}) if got else []
+    return [c for c in rows if c["kind"] == kind]
+
+
+_BEYOND: dict = {}
+
+
+def coverage(run, kinds):
+    """For each kind: how many leads were detected, how many the run keeps, how many a call can reach, and of the proposed
+    reuses how many Lean tried, accepted, refused or found circular (those are counted and not listed)."""
+    proofs, out = run["inputs"].get("proofs") or {}, {}
+    for k in kinds:
+        if k in SW.PROOF_WEIGHT and "absent" in proofs:
+            out[k] = {"absent": proofs["absent"]}
+            continue
+        mine = sum(c["kind"] == k for c in run["candidates"])
+        tried = (proofs.get("trials") or {}).get(k)
+        out[k] = {"detected": run["counts"].get(k, 0), "retained": mine,
+                  "reachable": mine + (len(_beyond(run, k)) if k in SW.PROOF_WEIGHT else 0),
+                  **({"tried": sum(n for v, n in tried.items() if v != "not tried"), "verified": tried.get("kernel", 0),
+                      "refused": tried.get("refused", 0), "circular": tried.get("circular", 0)} if tried is not None else {})}
+    return out
 
 
 def _inputs(ident):
@@ -198,8 +238,15 @@ def list_candidates(kind=None, query=None, limit=20, offset=0):
     limit = max(1, min(int(limit or 20), 100))
     offset = max(0, int(offset or 0))
     rows = [c for c in run["candidates"] if (kind is None or c["kind"] == kind) and _matches(c, query)]
+    if kind in SW.PROOF_WEIGHT:                          # past what the run keeps, untried: `offset` reads on into them
+        rows += [c for c in _beyond(run, kind) if _matches(c, query)]
+    cover = coverage(run, [kind] if kind else list(kinds))
+    absent = sorted(k for k, c in cover.items() if "absent" in c)
     return {"run": run["run"], "at": run["at"], "inputs": run["inputs"], "edition": ED.stamp(run["inputs"].get("build_id")),
-            "kind": kind, "total": len(rows), "offset": offset,
+            "kind": kind, "coverage": cover, "total": len(rows), "offset": offset,
+            **({"next_offset": offset + limit} if offset + limit < len(rows) else {}),
+            **({"not_looked_for": f"{', '.join(absent)}: the reading of proofs is absent from this edition, so nothing here says there are none"} if absent else {}),
+            **({"empty": "no lead of this sweep matches; that is no evidence that nothing relates"} if not rows else {}),
             "results": [{**c, "members": [{k: v for k, v in m.items() if v is not None} for m in c["members"]]}
                         for c in rows[offset:offset + limit]],
             "note": NOTE}

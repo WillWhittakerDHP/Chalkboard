@@ -18,9 +18,9 @@ from cascade_gateway import inspect as I  # noqa: E402
 fails = 0
 
 
-def check(cond, label):
+def check(cond, label, seen=""):
     global fails
-    print(("PASS " if cond else "FAIL ") + label)
+    print(("PASS " if cond else "FAIL ") + label + ("" if cond else f"\n     {str(seen)[:900]}"))
     fails += 0 if cond else 1
 
 
@@ -225,13 +225,15 @@ with tempfile.TemporaryDirectory() as tmp:
     (ed / "reasoning").mkdir(parents=True)
     lead = lambda i, kind, names, **k: {"id": i, "kind": kind, "score": 90, "names": names, "concl": "c", "prem": [], **k}  # noqa: E731
     (ed / "reasoning/leads.json").write_text(json.dumps({
-        "meta": {"read": {"modules": 2, "theorems": 9}, "found": {"proved_inside": 3, "fields_unused": 1}, "kept": {}, "trials": {},
+        "meta": {"read": {"modules": 2, "theorems": 9}, "found": {"proved_inside": 4, "fields_unused": 1}, "kept": {},
+                 "trials": {"proved_inside": {"kernel": 1, "refused": 1, "circular": 1}},
                  "left_out": [{"file": "x.lean", "why": "failed"}], "theorems_left_out": []},
         "modules": {"P.big": "P", "Q.small": "Q"},
         "leads": [lead("k1", "proved_inside", ["P.big", "Q.small"], trial={"result": "kernel", "size": [90, 20]}),
                   lead("r1", "proved_inside", ["P.big", "Q.near"], trial={"result": "refused", "why": "no premises"}),
                   lead("z1", "proved_inside", ["P.big", "P.after"], trial={"result": "circular"}),
                   lead("f1", "fields_unused", ["Q.small"], structures=[])]}))
+    (ed / "reasoning/more.json").write_text(json.dumps({"modules": {}, "leads": [lead("m1", "proved_inside", ["P.big", "Q.far"])]}))
     served, stages = CA.ED.served, {"reasoning": {"output": "one"}}
     CA.ED.served = lambda: (ed, {"stages": stages})
     try:
@@ -241,10 +243,18 @@ with tempfile.TemporaryDirectory() as tmp:
               "proofs: an edition's leads are candidates, a circular reuse is not, and what was left out is counted")
         check(got["r1"]["score"] < got["f1"]["score"] < got["k1"]["score"] and got["r1"]["detail"]["trial"]["why"] == "no premises",
               "proofs: a refused reuse comes last, with the reason")
-        check(CA.list_candidates(kind="proved_inside")["total"] == 2, "proofs: listed by kind")
+        r = CA.list_candidates(kind="proved_inside", limit=2); c = r["coverage"]["proved_inside"]
+        check(r["total"] == 3 and r["next_offset"] == 2 and (c["detected"], c["retained"], c["reachable"]) == (4, 2, 3), "proofs: listed by kind, and what lies past those kept is counted", r)
+        check([c[k] for k in ("tried", "verified", "refused", "circular")] == [3, 1, 1, 1], "proofs: detected, tried and verified are told apart", c)
+        r = CA.list_candidates(kind="proved_inside", limit=2, offset=2)
+        check([x["fingerprint"] for x in r["results"]] == ["m1"] and "next_offset" not in r and CA.list_candidates(kind="proved_inside", query="Q.far")["total"] == 1,
+              "proofs: offset and query reach a lead past them", r)
+        check("empty" in CA.list_candidates(kind="same_goal") and "empty" not in r, "an empty page says that it is no evidence")
         stages["reasoning"] = {"failed": "Lean stopped"}
         (ed / "reasoning/leads.json").unlink()
         check(run(CA.run_sweep())["inputs"]["proofs"] == {"absent": "Lean stopped"}, "proofs: an edition made without them says why")
+        r = CA.list_candidates(kind="proved_inside")
+        check(r["coverage"]["proved_inside"] == {"absent": "Lean stopped"} and "proved_inside" in r["not_looked_for"], "proofs: a page without them says they were not looked for", r)
     finally:
         CA.ED.served = served
     try:

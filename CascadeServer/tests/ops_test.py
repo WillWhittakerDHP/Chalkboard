@@ -1,4 +1,4 @@
-"""Server operations over the gateway: the ops scope, the --ops connect code, the tools of the Cascade Ops connector
+"""Server operations over the gateway: the ops scope, the --ops connect code, the tools of the Chalkboard Ops connector
 and cascade-ops' argument checks. What each connection may do is access_test's.  python3 CascadeServer/tests/ops_test.py   (needs the gateway's requirements)
 No root, no systemd: cascade-ops runs in its test mode (CASCADE_OPS_TEST=1), which records operations but starts
 nothing; the gateway's tools are pointed at it with CASCADE_OPS_CMD.
@@ -228,10 +228,10 @@ check(native()["started"], "without the build's identity nothing is reused")
 
 # ---- the ops scope
 Path(T, "gw").mkdir(parents=True, exist_ok=True)
-check("ops" in C.SCOPES and "ops" not in O.OWNER_GRANTABLE, "ops is a permission, never a box on Cascade Lab's approval page")
+check("ops" in C.SCOPES and "ops" not in O.OWNER_GRANTABLE, "ops is a permission, never a box on Chalkboard's approval page")
 tools = A.ops_mcp._tool_manager._tools
 check(set(tools) == set(gateway_ops.NEEDS) == set(A.OPS_REST), "every ops tool says which capability it asks for, and is on REST", set(tools) ^ set(gateway_ops.NEEDS))
-check(not any(n.startswith("ops_") for n in A.mcp._tool_manager._tools), "Cascade Lab lists none of them")
+check(not any(n.startswith("ops_") for n in A.mcp._tool_manager._tools), "Chalkboard lists none of them")
 check(all(k in A.REST for k in ("ops_deploy", "ops_status", "ops_scheduler_status", "ops_scheduler_deploy")), "ops tools are REST operations too")
 
 
@@ -407,7 +407,7 @@ try:
 except Exception:
     check(True, "a code is single use")
 
-# ---- the Cascade Ops connector (/ops/mcp): ops tools only; its OAuth grant is ops-only and needs an --ops code
+# ---- the Chalkboard Ops connector (/ops/mcp): ops tools only; its OAuth grant is ops-only and needs an --ops code
 def connect_ops(code):
     v = "w" * 50
     ch = base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).rstrip(b"=").decode()
@@ -426,7 +426,7 @@ def connect_ops(code):
 
 plain = O.new_connect_code(5)
 page, body, t7 = connect_ops(plain)
-check("Connect to Cascade Ops" in page and 'name="scope"' not in page, "the Ops approval page offers no permission boxes", page[:200])
+check("Connect to Chalkboard Ops" in page and 'name="scope"' not in page, "the Ops approval page offers no permission boxes", page[:200])
 check(t7 is None and "needs a code made with connect-code --ops" in body, "the Ops connector refuses an ordinary code", body[:200])
 _, _, t8 = connect_ops(O.new_connect_code(5, ops=True))
 check(t8 and t8["scope"].split() == ["ops"], "an --ops code gives the Ops connector ops and nothing else, whatever is asked", t8)

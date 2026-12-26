@@ -150,7 +150,7 @@ async def apply(principal, ws, plan, b):
         now = await asyncio.to_thread(_where, ws)
         if head != p["head"] or now["target"] != p["target"]:
             raise C.GatewayError("the workspace or the served corpus has moved since the plan; make it again")
-        who = ("-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c", "user.email=cascade-lab@users.noreply.github.com")
+        who = ("-c", f"user.name={principal.name} (Chalkboard {ws})", "-c", "user.email=cascade-lab@users.noreply.github.com")
         try:
             await asyncio.to_thread(_merge, ws, who, head, now["pin"], p["target"],
                                     f"Bring {ws} up to the corpus at {p['target'][:12]}\n\nCascade-Lab-Sync-Plan: {plan}")

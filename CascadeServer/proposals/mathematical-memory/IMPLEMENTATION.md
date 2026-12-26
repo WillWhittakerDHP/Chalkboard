@@ -29,39 +29,56 @@ Use ordinary mathematical briefs for research, including CE-45, with pinned Lean
 <a id="ce-41--environment-names"></a>
 ## CE-41 · Environment identity, versioning and releases
 
-Deliver each part as it is ready. Repository cutovers can proceed while comparison tools are under development.
+Deliver each part as it is ready.
 
 ### Names and ownership
 
-Name the research suite **Chalkboard** and its connectors **Chalkboard** and **Chalkboard Ops**. Rename the existing repositories in place under the same owner.
+**Chalkboard** is the research suite, reached through the Chalkboard and Chalkboard Ops connectors. **Cascade Scheduler** is an application, configured for District Home Pro, whose brand, addresses, settings and data are its own.
 
-| Current repository | Target | Responsibility |
-|---|---|---|
-| `Cascade-Development-Environment` | `Chalkboard` | Research tools, investigators and services |
-| `DHP_Differential_Scheduler` | `Cascade-Scheduler` | Cascade Scheduler, configured for District Home Pro |
-| `Cascade` | Unchanged | Mathematics and editions |
+| Repository | Responsibility |
+|---|---|
+| `Chalkboard` | Research tools, investigators and services |
+| `Cascade-Scheduler` | Cascade Scheduler |
+| `Cascade` | Mathematics and editions |
 
-Generate the affected callers from live interfaces and configuration. Check repository identity, grants, landing and deployment targets, connectors, remotes, citations, workspaces and release pins before and after each switch. Preserve active branches and operational identifiers. Verify fresh and resumed access without redirects. Preserve DHP branding, customer links, settings, data and integrations.
+`CascadeServer/config/landing.json` is the one place the server takes a repository's name from, beside the number that identifies it. A connector's label is set in each client, and only the Owner can change it.
 
 ### Releases and compatibility
 
-Release Chalkboard and Cascade Scheduler independently. Give a component a separate version when it has an independent consumer or compatibility boundary. Specify how changes affect each proposed version. Derive manifests, closure checks and release tables from authoritative sources including `VERSIONS.json`. Reuse CE-42’s deployment plans and checks to compare intended and observed versions. Identify the deployed commit and build even between releases. Keep office configuration revisions separate.
+Chalkboard and Cascade Scheduler are released independently. `software` in `VERSIONS.json`, and `release.json` in the Scheduler, hold each component's version, its paths and what others depend on. A release is the commit that sets the version. [`scripts/releases.py`](../../../scripts/releases.py) computes the version that the changes since then call for, refuses a lower one, and prints the table of releases. A component gets a version of its own when it has an independent consumer or compatibility boundary. Office configuration keeps its own revisions.
 
-Show investigators the adopted edition, developing revision, served corpus, workspace pin and tools in use. Generate Lean reference views keyed by revision, build and generator. Show changes against the adopted edition and link to declarations and evidence. Respect independent first readings and the limits on historical material.
+`lab_status` answers what is in use under `identity`: the adopted release, `main` as it develops, the served corpus with what it has done to the adopted release so far, and the deployed software with how far `main` is ahead of it. `workspace_status` says the same of a workspace.
 
-Implement [comparison and migration](#editions-comparison-and-automatic-migration) on the existing trees. Produce migration evidence and preview synchronization, conflicts and toolchain effects. Check pins again before applying authorized changes. For incomplete comparisons report coverage, unresolved evidence and the supported lower bound. Propose a mathematical version only after full classification. Assess the feasibility of ordinary releases before unification without changing the adoption gate.
+The [comparison](#editions-comparison-and-automatic-migration) runs on the existing trees at each refresh. `get_active_foundation` names the **prospective edition** it describes. While every adopted declaration is classified the label carries the number the changes call for (`1.1.0-dev.<revision>`), otherwise the adopted number and a lower bound. `changes="all"`, or a development's name, pages through its table: what changed in the adopted release, then every declaration added, with digests. A label is an identity for work in progress and adopts nothing. `releases.py manifest` lists the modules such an edition would hold and refuses one that is not closed under import.
 
-Make all existing discovery results accessible through the current instruments. Distinguish candidates detected, retained, served, tried and verified. Show population, limits, omissions, freshness and fallback. Allow paging or reproducible regeneration beyond display and sampling limits. A missing stage or empty page cannot establish absence.
+The generated Lean reference is `landscape`, `development` and `inspect_definition`, with the Atlas for reading in a browser. Each answer names its revision, build and generator, and each declaration says whether it is in the adopted release or added since.
+
+`sweep_candidates` pages through every lead, and its `coverage` tells detected, retained, reachable, tried and verified apart.
+
+A missing stage or an empty page cannot establish absence, and the answer says so.
 
 Use CE-44’s delivered tools and Lean witnesses directly. Share source and build pins, declaration digests, evidence and unresolved cases across discovery and revision comparison. Test a relocation and a breaking or unresolved change through both. Also demonstrate a software-only release and detection of a stale workspace or deployment. Keep the naming work independent of these trials.
 
+**Ordinary releases before unification** are mechanically possible. Every declaration of 1.0.1 is classified as unchanged and the corpus only adds, which calls for 1.1.0. Such an edition would hold the corpus as a second library beside the present ones, with its module root as it is, because its declarations already carry their final names. The module moves then come later as verified migrations. Whether to do this, and whether to lift the transition gate for it, is Will's decision.
+
 ### Implementation boundaries
 
-Investigate where reusable executable realizations belong. Compare keeping them in place with a separate repository provisionally called **Cascade Implementations**. Test an example against a stated demand in the Bench. Examine database representations, competing implementations, reuse by applications, release independence and how properties and costs change under composition. Use the evidence when replanning application readiness and unification. No split, permanent parallel branch, database migration or generalization of Chalkboard to other mathematical projects is authorized.
+The recommended boundary, for the replanning of application readiness and unification to test and Will to settle. No split is authorized. Keep each realization where what it must agree with is maintained:
+
+| What | Home | Because |
+|---|---|---|
+| A Lean implementation with a theorem about that code | The mathematics | The proof is about the program itself, and both change together |
+| A contract: the demand, its reference, workloads, and its premises by declaration and digest | The Bench | It judges implementations, so it can't live with one of them |
+| Any other implementation, a database representation included | The application that uses it | Its data, schema and releases are the application's |
+| Evidence about a case, and what was applied to it | The case bank | Exposure and blind reading are kept there |
+
+Extract a library when a second independent consumer needs the same contract in the same language. Name it for the contract. A repository of all implementations would tie unrelated languages and releases together, and nothing consumes one today. A permanent branch would be an unsynchronized copy.
+
+Correct parts do not make a correct whole. Whether they do depends on what the interface between them forgets: intersecting two warranted answers is exact, joining them loses answers, and reading "not warranted" as "warranted not" is false. Two exact ranges lose an error their sources share. Two transactions, each right alone, can leave a wrong count when they interleave. So a composition is an implementation of its own, tried against its own contract.
 
 ## CE-42 · Operations
 
-Check runbooks against deployed services. Coordinate repository resolution with CE-41 so server checks, landing and deployment keep selecting the intended project through each rename. Where recurring work remains, share callable operations for reconciliation, deployment planning, upstream and pin checks, and candidate evidence. Derive affected callers mechanically. Reuse evidence bound to the revision and tool digests. Bind plans to inputs, reject stale applications and check authority at execution. Return the Migration Assistant’s attention to mathematics affected by change as routine work becomes reliable.
+Check runbooks against deployed services. Where recurring work remains, share callable operations for reconciliation, deployment planning, upstream and pin checks, and candidate evidence. Derive affected callers mechanically. Reuse evidence bound to the revision and tool digests. Bind plans to inputs, reject stale applications and check authority at execution. Return the Migration Assistant’s attention to mathematics affected by change as routine work becomes reliable.
 
 Check that the landing path assesses the exact candidate against its current base, repeats checks after a base change and refreshes the server after landing. Measure archive growth during a real end-to-end run and limit retained checkouts per slot to the recent ones needed.
 
@@ -134,7 +151,7 @@ Compare ordinary opening leads with the proposed disclosure on fresh work. Test 
 
 ## CE-47 · Phase D readiness
 
-Which boundaries would support reliable applications? Use CE-41’s findings to test whether the Bench can evaluate independently versioned implementations while remaining a Laboratory instrument. Trace a permitted case through evidence, premises, Lean names and digests, an executable realization and its consumer. Check observations, alternatives, unanswered questions and reproducibility. Keep application links in the case bank and preserve blind exclusions and trial isolation. Phase D is a form of inquiry. Decide repository boundaries by what must be maintained and released together. Distinguish missing engineering from guidance. Recommend a specific repair or no build.
+Which boundaries would support reliable applications? The Bench already runs an implementation kept in another repository at a pinned commit. Repair what makes its verdicts unsafe there: a verdict depends on the one file named, so `trial status` still says `pass` after a file that implementation loads has changed. Record the digests of everything loaded, the implementation's repository and commit, and the premises of a ground by declaration and digest. Let a trial's demand be about a composition. Show in `bank_applications` which evidence meets which premise, which it withholds for the applications of CE-40, and let an application cite the trial run it used. Trace a permitted case through evidence, premises, Lean names and digests, an executable realization and its consumer. Check observations, alternatives, unanswered questions and reproducibility. Keep application links in the case bank and preserve blind exclusions and trial isolation. Phase D is a form of inquiry. Decide repository boundaries by what must be maintained and released together. Distinguish missing engineering from guidance. Recommend a specific repair or no build.
 
 After review, verify links, digests, protections, registration and session support on the reviewed build. Only Will may open Phase D. This assessment authorizes neither launch nor inverse lookup.
 
@@ -205,7 +222,7 @@ The proposed design includes discovery in the preparation of **every candidate**
 
 **Acceptance.** Exercise the normal preparation path twice, including a later edition with an unchanged duplicate pair, a new cross-module equivalent, a genuine distinction and a plausible but unproved generalization. Demonstrate discovery, caller migration, preservation and correct retention. Show that skipping the pass or changing a relevant input invalidates readiness, and that an unchanged rerun introduces no further edits. Verify the checks on the full candidate before Phase C.
 
-**Foundation-dependent families ([#2](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/2)).** Carry the checked `foundation-plan.json` mapping through the edition machinery. Keep the families that wait on the foundation visible in residuals until a part of the foundation that they need is reopened. Recompute on that revision, verify any consolidations and dependent migrations with the comparison, and account for remaining distinctions. No change to adopted mathematics follows from scheduling this work.
+**Foundation-dependent families ([#2](https://github.com/WillWhittakerDHP/Chalkboard/issues/2)).** Carry the checked `foundation-plan.json` mapping through the edition machinery. Keep the families that wait on the foundation visible in residuals until a part of the foundation that they need is reopened. Recompute on that revision, verify any consolidations and dependent migrations with the comparison, and account for remaining distinctions. No change to adopted mathematics follows from scheduling this work.
 
 **Three distinct acts**
 
@@ -303,7 +320,7 @@ While anything is unresolved, no number is calculated. The report gives the lowe
 
 ### Automatic migration assessment
 
-Changes to the mathematics are assessed whatever kind of commission made them, by two observers. In Chalkboard both run now, and after the unifying edition they run in `Cascade`.
+Changes to the mathematics are assessed whatever kind of commission made them, by two observers. In this repository both run now, and after the unifying edition they run in `Cascade`.
 
 - **Before integration**, a required check on every change into `main`. Compare the exact proposed commit with the main revision it would advance. Recompute on a changed base and bind the comparison record to both inputs.
 - **After integration**, the server's refresh on any of these:

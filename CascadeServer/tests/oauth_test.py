@@ -315,12 +315,12 @@ check(all(v["expires_at"] > time.time() - 86400 for v in O._load()["connect_code
 
 # ---------------------------------------------------------------- the ops connector's separate grant
 
-print("\nThe Cascade Ops connector still needs a code made on the server")
+print("\nThe Chalkboard Ops connector still needs a code made on the server")
 q = urllib.parse.urlencode({"client_id": CID, "redirect_uri": CB, "response_type": "code",
                             "code_challenge": CHALLENGE, "code_challenge_method": "S256",
                             "resource": O.OPS_RESOURCE})
 page = asyncio.run(O.authorize_get(request("/oauth/authorize", None, query=q)))
-check(b"Connect to Cascade Ops" in bytes(page.body), "the ops connector gets its own approval page")
+check(b"Connect to Chalkboard Ops" in bytes(page.body), "the ops connector gets its own approval page")
 rt_ops = bytes(page.body).split(b'name="req" value="', 1)[1].split(b'"', 1)[0].decode()
 plain = O.new_connect_code(15, note="not-ops")
 r = asyncio.run(O.authorize_post(request("/oauth/authorize", {"req": rt_ops, "code": plain})))

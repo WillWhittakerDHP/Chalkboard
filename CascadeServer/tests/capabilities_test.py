@@ -26,7 +26,7 @@ check(c["missing_from_your_client"] == ["bank_find", "review_declaration"] and c
       and c["current"] is False, "compares the client's own list: missing and stale tools", c)
 check(A.capabilities(names)["current"] is True, "a current client is told so")
 check("Refresh" in c["how_to_refresh"]["ChatGPT"], "says how to refresh")
-check("Refresh tools list" in c["how_to_refresh"]["Claude"] and "Do not reconnect" in c["how_to_refresh"]["Claude"] and "Cascade Lab" in c["how_to_refresh"]["Claude"],
+check("Refresh tools list" in c["how_to_refresh"]["Claude"] and "Do not reconnect" in c["how_to_refresh"]["Claude"] and "Chalkboard" in c["how_to_refresh"]["Claude"],
       "Claude: the connector's own refresh, never a reconnection")
 check(not any(n.startswith("ops_") for n in names), "the Lab connector lists no operations tool")
 # CE-21 L0: current names, obsolete parameters. A client that lists every tool but holds find_related_mathlib_results

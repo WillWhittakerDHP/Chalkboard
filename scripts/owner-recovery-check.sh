@@ -27,7 +27,7 @@ set -uo pipefail
 KEY=${1:?usage: owner-recovery-check.sh KEYFILE [DIR]}; DIR=${2:-$HOME/CascadeRecovery}
 GH=${CASCADE_RECOVERY_GITHUB:-git@github.com:WillWhittakerDHP}
 BACKUP_REPO=${CASCADE_RECOVERY_BACKUP_REPO:-$GH/Cascade-Case-Bank.git}
-REPOS=${CASCADE_RECOVERY_REPOS-"Cascade Cascade-Development-Environment"}
+REPOS=${CASCADE_RECOVERY_REPOS-"Cascade Chalkboard"}
 REQUIRE=" ${CASCADE_RECOVERY_REQUIRE:-bank commissions library lessons lab retired} "   # kinds that must be present
 [ -r "$KEY" ] || { echo "cannot read $KEY"; exit 2; }
 for b in git age zstd sqlite3 tar python3; do command -v $b >/dev/null || { echo "missing: $b (brew install age zstd)"; exit 2; }; done

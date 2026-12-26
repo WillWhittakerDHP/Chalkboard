@@ -33,7 +33,7 @@ BOUNDARY = {"ENGINEERING.md", "CascadeServer/OPERATIONS.md", "CascadeServer/RECO
 CLOSED = ("RESEARCH/", "COMMISSIONS/", "RECOVERIES/", "CascadeServer/proposals/", "CascadeServer/research/")
 CLOSED_NAME = re.compile(r"(^|/)(DECISIONS?|DESIGN)[^/]*\.md$")
 # The repositories a text may lead to. A new one is a change to this file.
-REPOSITORIES = {"willwhittakerdhp/cascade", "willwhittakerdhp/cascade-development-environment", "leanprover/lean4",
+REPOSITORIES = {"willwhittakerdhp/cascade", "willwhittakerdhp/chalkboard", "leanprover/lean4",
                 "leanprover-community/mathlib4", "nomeata/loogle"}
 # Any host of GitHub's, or before the owner's name; with or without a scheme.
 ADDRESS = re.compile(r"(?:((?:[\w-]+\.)*github\w*\.[a-z]+|[\w.-]+\.[a-z]+(?=[/:]+WillWhittakerDHP/))\.?[/:\\]+|(?<![\w/.-])(?=WillWhittakerDHP/))"
@@ -47,7 +47,7 @@ GIT = (r"(?:log|shortlog|show|show-ref|show-branch|for-each-ref|blame|annotate|r
        r"|revert|bisect|bundle|fast-export|cat-file|ls-remote|fetch|clone|archive|checkout|switch|restore)\b")
 PAST = re.compile(rf"\bgit\s+(?:-\S+\s+(?:(?!{GIT}|-)(?:\"[^\"]*\"|'[^']*'|\S+)\s+)?)*{GIT}|\bgit\b[^\n`]*\b[0-9a-f]{{7,40}}\b" r"|\b(?:HEAD|main|master)[~^@]"
                   r"|\b(?:commit|revision)\s+`?[0-9a-f]{7,40}\b", re.I)
-HERE = "cascade-development-environment"
+HERE = "chalkboard"
 # Still registered in the gateway, or only just gone; no instruction may name them.
 REMOVED = {"return_file", "return_mark", "handoff_post", "commission_transcript", "commission_preservation",
            "commission_covers", "search_history", "library_rebuild", "library_export"}

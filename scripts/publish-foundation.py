@@ -25,7 +25,7 @@ from pathlib import Path
 fid, archive, staged, out, tag = sys.argv[1], Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve(), \
     Path(sys.argv[4]).resolve(), sys.argv[5]
 repo = Path(__file__).resolve().parents[1]
-REPO = os.environ.get("GITHUB_REPOSITORY", "WillWhittakerDHP/Cascade-Development-Environment")
+REPO = os.environ.get("GITHUB_REPOSITORY", "WillWhittakerDHP/Chalkboard")
 home = Path(os.environ["CASCADE_HOME"]).resolve()
 rt_home = home / "runtime-home"
 kit = repo / "CascadeRuntime/runtime/cascade_runtime.py"

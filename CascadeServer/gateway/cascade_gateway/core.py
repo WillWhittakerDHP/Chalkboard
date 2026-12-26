@@ -25,7 +25,19 @@ MIRROR = ROOT / "shared/mirror/repo.git"
 REPO_SNAPSHOT = Path(os.environ.get("CASCADE_REPO_SNAPSHOT", "/opt/cascade/src"))
 BANK_SOCK = os.environ.get("CASCADE_BANK_SOCKET", "/run/cascade-bank/bank.sock")
 JOB_CMD = os.environ.get("CASCADE_JOB_CMD", "sudo -n /usr/local/sbin/cascade-job").split()
-REPO_URL = os.environ.get("CASCADE_REPO_URL", "https://github.com/WillWhittakerDHP/Cascade-Development-Environment")
+
+
+def repository_url(name="cascade"):
+    """The GitHub address of a repository of the landing policy: the one place that names it."""
+    for config in (REPO_SNAPSHOT / "CascadeServer/config", Path(__file__).resolve().parents[2] / "config"):
+        try:
+            return "https://github.com/" + json.loads((config / "landing.json").read_text())["repositories"][name]["slug"]
+        except OSError:
+            continue
+    raise RuntimeError("no config/landing.json: the repository has no address")
+
+
+REPO_URL = repository_url()
 PROTECTED_BRANCHES = {"main"}
 WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 BRANCH_RE = re.compile(r"^(?!.*\.\.)(?!/)[A-Za-z0-9._/-]{1,120}(?<!/)$")
@@ -42,7 +54,7 @@ SCOPE_DESCRIPTIONS = {
     "library": "search, read and register publications in CascadeLibrary",
     "memory": "commissions and their participants, reviews of declarations and first readings",
     "lessons": "issue and revoke lesson invitations and read readers' feedback (the Owner's)",
-    "ops": "reach the operations tools (Cascade Ops); what each connection may do there is granted separately, by the "
+    "ops": "reach the operations tools (Chalkboard Ops); what each connection may do there is granted separately, by the "
            "Owner (access.py)",
     "release": "publish Cascade branches (candidate/*, port/*) from release workspaces (offered only to the Owner "
                "signed in on the approval page, or by cascade-admin: a token, or a connect code made with --release)",
@@ -573,7 +585,7 @@ def bring_forward(ws, tip, stood, main, branch, bare_dir=None):
         Path(index["GIT_INDEX_FILE"]).unlink(missing_ok=True)
     if not mine:
         return main, left
-    return run("-c", "user.name=Cascade Lab", "-c", "user.email=cascade-lab@users.noreply.github.com", "commit-tree", made, "-p", main,
+    return run("-c", "user.name=Chalkboard", "-c", "user.email=cascade-lab@users.noreply.github.com", "commit-tree", made, "-p", main,
                "-m", f"Bring {branch} to the current corpus").strip(), left
 
 
@@ -591,7 +603,7 @@ def renew(ws, m):
     if not served(main):
         raise GatewayError("the server's mirror does not have a main that investigators are served")
     git(ws, "add", "-A", "--sparse")
-    was = git(ws, "-c", "user.name=Cascade Lab", "-c", "user.email=cascade-lab@users.noreply.github.com", "commit-tree",
+    was = git(ws, "-c", "user.name=Chalkboard", "-c", "user.email=cascade-lab@users.noreply.github.com", "commit-tree",
               git(ws, "write-tree").strip(), "-p", "HEAD", "-m", "The workspace before it was renewed").strip()
     tip, left = bring_forward(ws, was, stood, main, m["branch"])
     branch = m["branch"] + "-current"
@@ -1721,8 +1733,8 @@ def publish(principal, ws, push: bool = True, bound: dict | None = None):
                 git(ws, "reset", "-q")
                 raise Forbidden(f"{rel} looks like protected case-bank material; it was not committed")
     if staged:
-        author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
-        git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
+        author = f"{principal.name} via Chalkboard <cascade-lab@users.noreply.github.com>"
+        git(ws, "-c", f"user.name={principal.name} (Chalkboard {ws})", "-c",
             "user.email=cascade-lab@users.noreply.github.com", "commit", "-q", f"--author={author}", "-m",
             change_message(ws) + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}"
             + (f"\nCascade-Lab-Commission: {bound['commission']}\nCascade-Lab-Participant: {bound['participant_id']}"

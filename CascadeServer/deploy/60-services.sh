@@ -14,6 +14,11 @@ bank_sum() { { cat "$CASCADE_OPT/bank/cascade_bank_service.py" "$CASCADE_OPT/ban
               tar -C "$CASCADE_OPT/bank-lab" --sort=name -cf - . 2>/dev/null || true; } | sha256sum; }
 log "code: gateway, bank service, bank's own Lab copy, sandbox tools, cascade-job"
 rsync -a --delete "$SERVER_DIR/gateway/" "$CASCADE_OPT/gateway/"
+# The server's copies of this repository fetch from the name the landing policy gives it.
+origin=https://github.com/$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["repositories"]["cascade"]["slug"])' "$SERVER_DIR/config/landing.json")
+for copy in "$REPO_DIR" "$CASCADE_ROOT/shared/mirror/repo.git"; do
+  [ ! -e "$copy" ] || git -C "$copy" remote set-url origin "$origin"
+done
 git -C "$REPO_DIR" rev-parse HEAD > "$CASCADE_OPT/gateway/COMMIT"      # lab_status reports the deployed commit
 install -D -m 755 "$SERVER_DIR/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/cascade_bank_service.py"
 # The shared resolver's reader, beside the service: the table it reads belongs to the served corpus edition.

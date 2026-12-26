@@ -1,6 +1,6 @@
-# Cascade Development Environment
+# Chalkboard
 
-A working home for Cascade's mathematics: exploration, the maintained Lean corpus and the tools. It makes it easier to find what is established, try ideas, develop Lean mathematics, learn from mistakes and understand what the work reveals.
+Chalkboard is a working home for Cascade's mathematics: exploration, the maintained Lean corpus and the tools. It makes it easier to find what is established, try ideas, develop Lean mathematics, learn from mistakes and understand what the work reveals.
 
 Start with the commission you were given and the advice for its phase. Follow the resources that help with that question. The guides are there for reference throughout the work.
 

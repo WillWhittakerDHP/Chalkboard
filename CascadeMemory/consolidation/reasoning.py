@@ -64,6 +64,7 @@ import population as POP  # noqa: E402
 SCHEMA = "CASCADE-REASONING-1"
 DATA = tree.DATA / "reasoning"
 KINDS = ("proved_inside", "common_part", "same_goal", "fewer_premises", "fields_unused")
+# how many of a kind stand in leads.json, the reuses among them tried in Lean; the rest are in more.json, untried
 KEPT = {"proved_inside": 2000, "common_part": 1500, "same_goal": 500, "fewer_premises": 500, "fields_unused": 2000}
 LIMIT = 2400            # seconds for one run of the program
 STRIDE = 1000            # trials in one run of the program; each run's results are kept
@@ -186,7 +187,7 @@ def by_steps(head):
 
 
 def leads_of(rows):
-    """Every lead the keys of `rows` give, best first within a kind, and how many of each there are."""
+    """Every lead the keys of `rows` give, best first within a kind: those kept, those beyond, and how many of each there are."""
     rows = [r for r in rows if "left_out" not in r]
     known = {r["name"] for r in rows}
     stated = collections.defaultdict(list)                       # conclusion -> (theorem, its premises)
@@ -261,12 +262,11 @@ def leads_of(rows):
     out.sort(key=lambda x: (KINDS.index(x["kind"]), -x["score"], x["id"]))
     counts = collections.Counter(x["kind"] for x in out)
     kept = collections.Counter()
-    rest = []
+    first, beyond = [], []
     for x in out:
         kept[x["kind"]] += 1
-        if kept[x["kind"]] <= KEPT[x["kind"]]:
-            rest.append(x)
-    return rest, {k: counts[k] for k in KINDS}
+        (first if kept[x["kind"]] <= KEPT[x["kind"]] else beyond).append(x)
+    return first, beyond, {k: counts[k] for k in KINDS}
 
 
 def job(x):
@@ -332,7 +332,7 @@ def build(out, log=print, setup=None, data=DATA):
             p.unlink()
     rows = [json.loads(x) for m in sorted(place) for x in place[m].read_text(encoding="utf-8").splitlines()]
     log(f"{len(rows)} theorems read in {time.time() - t0:.0f}s")
-    found, counts = leads_of(rows)
+    found, beyond, counts = leads_of(rows)
     home = {r["name"]: r["module"] for r in rows}
     tried = [x for x in found if x["kind"] in ("proved_inside", "common_part")]
     unit = {u["module"]: u["key"] for u in units}
@@ -367,9 +367,11 @@ def build(out, log=print, setup=None, data=DATA):
             "found": counts, "kept": dict(collections.Counter(x["kind"] for x in found)),
             "trials": {k: {v: n for (a, v), n in sorted(results.items()) if a == k} for k in ("proved_inside", "common_part")},
             "conclusion_supplied": sorted([r["name"], r["supplied"]] for r in rows if r.get("supplied") and not r.get("aux"))}
-    tree.write_json(out / "leads.json", {"meta": meta, "leads": found, "modules": {n: home[n] for x in found for n in
-                    (*x["names"], *x.get("parts_of", ()), *([x["part_of"]] if "part_of" in x else ()),
-                     *(a["part_of"] for a in x.get("alternatives", ()))) if n in home}})
+    homes = lambda leads: {n: home[n] for x in leads for n in  # noqa: E731
+                           (*x["names"], *x.get("parts_of", ()), *([x["part_of"]] if "part_of" in x else ()),
+                            *(a["part_of"] for a in x.get("alternatives", ()))) if n in home}
+    tree.write_json(out / "leads.json", {"meta": meta, "leads": found, "modules": homes(found)})
+    tree.write_json(out / "more.json", {"leads": beyond, "modules": homes(beyond)})
     tree.write_json(out / "uses.json", {f: sorted(v) for f, v in sorted(fields.items())})
     log(json.dumps({"secs": round(time.time() - t0, 1), "found": counts, "trials": meta["trials"]}))
     return meta
@@ -379,7 +381,8 @@ def made(out):
     doc = tree.read_json(out / "leads.json")
     if doc.get("meta", {}).get("schema") != SCHEMA:
         raise SystemExit(f"no leads at {out}: run reasoning.py build (after tree.py build)")
-    return doc
+    more = tree.read_json(out / "more.json")
+    return {**doc, "leads": doc["leads"] + more.get("leads", []), "modules": {**more.get("modules", {}), **doc["modules"]}}
 
 
 def stamp(meta):
@@ -397,7 +400,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("build")
     le = sub.add_parser("leads"); le.add_argument("--in", dest="where", nargs="*", default=[])
-    le.add_argument("--kind", choices=KINDS); le.add_argument("--limit", type=int, default=20)
+    le.add_argument("--kind", choices=KINDS); le.add_argument("--limit", type=int, default=20); le.add_argument("--offset", type=int, default=0)
     for name in ("try", "premises", "check", "uses", "route"):
         p = sub.add_parser(name); p.add_argument("what", nargs="+")
         if name not in ("try", "uses"):
@@ -412,7 +415,7 @@ def main(argv=None):
     if a.cmd == "leads":
         doc = made(a.out)
         got = [x for x in doc["leads"] if (not a.kind or x["kind"] == a.kind) and (not a.where or touches(x, a.where))]
-        show({"from": stamp(doc["meta"]), "matching": len(got), "leads": got[:a.limit]})
+        show({"from": stamp(doc["meta"]), "matching": len(got), "offset": a.offset, "leads": got[a.offset:a.offset + a.limit]})
         return 0
     if a.cmd == "uses":
         made(a.out)

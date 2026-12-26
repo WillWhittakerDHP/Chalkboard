@@ -52,7 +52,7 @@ def put(path, doc):
 
 async def main():
     names = {t.name for t in await A.ops_mcp.list_tools()}
-    ok("ops_commission_delete" in names and "ops_commission_delete" in A.REST, "it is on the Cascade Ops connector and over REST")
+    ok("ops_commission_delete" in names and "ops_commission_delete" in A.REST, "it is on the Chalkboard Ops connector and over REST")
 
     # ---- a mistaken commission, from preview to nothing
     await registry("/commission/open", commission="CE-49", text="# Opened by mistake")

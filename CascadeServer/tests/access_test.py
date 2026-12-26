@@ -256,7 +256,7 @@ check(st == 200 and set(r["result"]["may"]) == {"read", "check", "deploy:cascade
       "and what was chosen, for as long as was chosen", r)
 lab = authorize(own, CID, resource=O.RESOURCE, scope="inspect").text
 check('value="release"' in lab and 'value="ops"' not in lab and 'value="admin"' not in lab and not re.search(r'value="release" checked', lab),
-      "Cascade Lab is approved by the same sign-in; release is offered, unticked, and ops and admin are not", lab[-900:])
+      "Chalkboard is approved by the same sign-in; release is offered, unticked, and ops and admin are not", lab[-900:])
 r = own.post("/oauth/authorize", data={**fields(lab), "scope": ["inspect", "admin", "ops"]})
 lt = exchange(CID, r.headers["location"])
 check(lt["scope"] == "inspect" and rest(lt, "ops_status")[0] == 403, "whatever a form asks for", lt)
@@ -286,7 +286,7 @@ with TestClient(A.app, base_url=O.ISSUER) as gw:
     r = mcp(tok["access_token"], "ops_capabilities", my_tools=["mcp__Cascade_Ops__ops_status", "ops_deploy(commit)", "ops_connect_code"])
     d = r.get("structuredContent") or json.loads(r["content"][0]["text"]); d = d.get("result", d)
     check("ops_access_request" in d["missing_from_your_client"] and d["unknown_to_server"] == ["ops_connect_code"] and "steps" in str(d["stale_parameters"])
-          and d["current"] is False and "Cascade Ops" in d["how_to_refresh"]["ChatGPT"] and d["needs"]["ops_e2e"] == "check" and "read" in d["access"]["may"],
+          and d["current"] is False and "Chalkboard Ops" in d["how_to_refresh"]["ChatGPT"] and d["needs"]["ops_e2e"] == "check" and "read" in d["access"]["may"],
           "ops_capabilities compares the client's list with this connector's and says how to refresh it", d)
 p = C.authenticate("Bearer " + tok["access_token"])
 for cap, res in (("deploy", None), ("deploy", "cascade-publication"), ("read", "cascade"), ("everything", None)):
@@ -413,7 +413,7 @@ r = own.post("/oauth/authorize", data=fields(authorize(own, CID).text)); last = 
 browser().post("/oauth/revoke", data={"token": last["refresh_token"]})
 check(set(AX._load()["connections"]) == {c["id"] for c in AX.connections() if c["ops"]},
       "a client that disconnects itself leaves nothing behind")
-check(AX.actor(C.Principal("t", "oauth:Claude_Code_(Cascade Ops)", ["ops"], connection="fam_x")) == "oauth:Claude_Code__Cascade_Ops_:" + AX.short("fam_x"),
+check(AX.actor(C.Principal("t", "oauth:Claude_Code_(Chalkboard Ops)", ["ops"], connection="fam_x")) == "oauth:Claude_Code__Chalkboard_Ops_:" + AX.short("fam_x"),
       "whatever a client calls itself, an operation's record can carry it")
 
 # ===================================================================================== the server's own way in, sessions

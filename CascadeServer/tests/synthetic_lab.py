@@ -93,7 +93,7 @@ async def call(tool, args, rest=False):
 
 
 async def offered():
-    """Every tool, of both connectors: Cascade Lab and Cascade Ops."""
+    """Every tool, of both connectors: Chalkboard and Chalkboard Ops."""
     return [*await A.mcp.list_tools(), *await A.ops_mcp.list_tools()]
 
 

@@ -3,7 +3,7 @@
 The page draws the Lean corpus: every module of the adopted foundation and the research corpus, what each rests on, and
 its statements. Two things, kept apart so each can change without the other:
 
-  the page   Atlas/app/index.html on the `atlas` branch of Cascade-Development-Environment (GitHub). That branch
+  the page   Atlas/app/index.html on the `atlas` branch of Chalkboard (GitHub). That branch
              is the one authoritative source. Claude Code edits it with git; ChatGPT (or any Lab client) edits it
              in a Lab workspace made with base="atlas", previews it at /atlas/preview/<workspace>/, and accepts it
              with atlas_accept, which fast-forwards the branch. The gateway re-reads the branch at most once a
@@ -304,8 +304,8 @@ def accept(principal: C.Principal, ws: str):
     C.git(ws, "reset", "-q")
     C.git(ws, "add", "--", PAGE)
     if C.git(ws, "diff", "--cached", "--name-only").strip():
-        author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
-        C.git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
+        author = f"{principal.name} via Chalkboard <cascade-lab@users.noreply.github.com>"
+        C.git(ws, "-c", f"user.name={principal.name} (Chalkboard {ws})", "-c",
               "user.email=cascade-lab@users.noreply.github.com", "commit", "-q", f"--author={author}", "-m",
               C.change_message(ws) + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Atlas-Accepted-By: {principal.name}")
     tip = f"refs/remotes/origin/{BRANCH}"
@@ -317,7 +317,7 @@ def accept(principal: C.Principal, ws: str):
                              "(workspace_create base=\"atlas\") and redo the edit there")
     if _not_ancestor(ws, tip):
         # The branch moved since the draft began (someone else accepted, or Claude Code pushed): replay the draft.
-        p = C.git(ws, "-c", "user.name=Cascade Lab", "-c", "user.email=cascade-lab@users.noreply.github.com",
+        p = C.git(ws, "-c", "user.name=Chalkboard", "-c", "user.email=cascade-lab@users.noreply.github.com",
                   "rebase", "-q", "--autostash", tip, check=False)
         if _rebasing(ws):
             C.git(ws, "rebase", "--abort", check=False)

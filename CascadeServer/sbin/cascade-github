@@ -15,7 +15,7 @@ The policy knows a repository by its number, and `slug` there is the name it sho
 from `repository`, which puts in the name GitHub has for that number now, so they go on working through a rename. `token` is
 an installation token for ONE repository with ONLY the permissions named, which GitHub expires after an hour.
 """
-import base64, hashlib, json, os, pwd, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import base64, contextlib, fcntl, hashlib, json, os, pwd, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
 TEST = os.environ.get("CASCADE_GITHUB_TEST") == "1"            # unit tests: their own directories and a local GitHub
@@ -29,6 +29,7 @@ def setting(name, value):
 API = setting("CASCADE_GITHUB_API", "https://api.github.com")
 HOME = Path(setting("CASCADE_GITHUB_HOME", "/etc/cascade/github-app"))
 LOGIN = Path(setting("CASCADE_GITHUB_LOGIN", "/srv/cascade/state/gateway/secrets/github-app-login.json"))
+LANDINGS = Path(setting("CASCADE_LAND_STATE", "/var/lib/cascade-land"))
 POLICY = Path(setting("CASCADE_LANDING_POLICY", "/opt/cascade/src/CascadeServer/config/landing.json"))
 
 
@@ -262,6 +263,18 @@ def name(slug, repo_id, branch):
 SETTINGS = {"checks-source": checks_source, "actions-off": actions_off, "name": name}
 
 
+@contextlib.contextmanager
+def no_landing(name):
+    """Hold off landings on a repository: one that runs took its name at the start and could not finish under another."""
+    LANDINGS.mkdir(parents=True, exist_ok=True, mode=0o711)
+    with open(LANDINGS / f"{name}.lock", "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise Refused(f"a landing on {name} is running: ask again when it has ended")
+        yield
+
+
 def set_repository(by, name, setting, digest=None):
     if setting not in SETTINGS:
         raise Refused(f"setting: one of {', '.join(SETTINGS)}")
@@ -275,7 +288,8 @@ def set_repository(by, name, setting, digest=None):
         return {**seen, "digest": mark}
     if digest != mark:
         raise Refused("the setting is not what the preview showed; look again")
-    after = apply()
+    with no_landing(name) if setting == "name" else contextlib.nullcontext():
+        after = apply()
     print(json.dumps({"by": by, "at": time.strftime("%FT%TZ", time.gmtime()), "was": now, "is": after}), file=sys.stderr)
     if after != then:
         raise Refused(f"GitHub kept something else: {json.dumps(after)[:600]}")

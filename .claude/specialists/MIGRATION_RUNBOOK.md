@@ -123,7 +123,7 @@ After an adoption, list workspaces with `current_build: false` (`workspace_list`
 1. `ops_deploy_plan(commit)`: what is live, the steps the commit needs in their order, which of them restart services, whether e2e has passed on what is deployed, and why each step is needed. A failed deploy shows as the steps it left undone. No steps means nothing to deploy.
 2. Settle what `decide` names and read `unverified`. With something to decide, pass the steps you settled on.
 3. `ops_deploy(commit, plan=…)`, with the plan's digest, then `ops_status` until it is done. e2e follows by default. Report the e2e counts. Quote a failure exactly to the lead whose change caused it. Fix-forward is a new change, and you don't roll back yourself.
-4. If a call is refused for a missing permission, ask once with `ops_access_request`, give the lead its link for the Owner, and stop. If the Cascade Ops tools are missing altogether, say so and stop.
+4. If a call is refused for a missing permission, ask once with `ops_access_request`, give the lead its link for the Owner, and stop. If the Chalkboard Ops tools are missing altogether, say so and stop.
 
 ## Routine 5: the backup drill
 

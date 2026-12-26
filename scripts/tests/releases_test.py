@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""python3 scripts/tests/releases_test.py: versions from what changed, in a small repository of its own."""
+import importlib.util, json, subprocess, sys, tempfile, unittest
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location("releases", Path(__file__).resolve().parents[1] / "releases.py")
+R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)
+TOOL = "@mcp.tool()\ndef a(x, y=1): ...\n"
+
+
+class Software(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
+        self.top = Path(d.name); self.run_git("init", "-q", "-b", "main"); self.git = R.Git(self.top)
+        self.entry = {"name": "S", "version": "1.0.0", "paths": ["srv/", "db/"], "interface": {"tools": "srv", "migrations": "db"}}
+        self.first = self.commit({"srv/a.py": TOOL, "db/1.sql": "one", "other.txt": "o"})
+
+    def run_git(self, *a):
+        return subprocess.run(["git", "-C", str(self.top), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, files=(), **entry):
+        self.entry.update(entry)
+        for name, text in {**dict(files), "VERSIONS.json": json.dumps({"software": {"s": self.entry}})}.items():
+            p = self.top / name; p.parent.mkdir(exist_ok=True)
+            p.write_text(text) if text is not None else p.unlink()
+        self.run_git("add", "-A"); self.run_git("commit", "-q", "--allow-empty", "-m", "x")
+        return self.run_git("rev-parse", "HEAD")
+
+    def now(self):
+        return R.software(self.git)["s"]
+
+    def test_a_release_is_the_commit_that_set_the_version(self):
+        self.assertEqual((self.now()["is"], self.now()["released_at"], self.now()["next"]), ("1.0.0", self.first, "1.0.0"))
+        self.commit({"other.txt": "p"})
+        self.assertEqual((self.now()["is"], self.now()["level"]), ("1.0.0", "none"))              # nothing of it changed
+        c = self.commit({"srv/b.py": "b = 1"})
+        self.assertEqual((self.now()["is"], self.now()["next"]), (f"1.0.0+1.g{c[:12]}", "1.0.1"))
+
+    def test_levels(self):
+        for files, level in (({"srv/a.py": TOOL + "# said better\n"}, "patch"), ({"srv/a.py": TOOL.replace("y=1", "y=1, z=2")}, "minor"),
+                             ({"srv/b.py": TOOL.replace("def a", "async def b")}, "minor"), ({"db/2.sql": "two"}, "minor"),
+                             ({"srv/a.py": TOOL.replace("x, y=1", "x")}, "major"), ({"srv/a.py": TOOL.replace("y=1", "y")}, "major"),
+                             ({"srv/a.py": "a = 1"}, "major"), ({"db/1.sql": "uno"}, "major"), ({"db/1.sql": None}, "major")):
+            self.commit(files); self.assertEqual(self.now()["level"], level, files)
+            self.run_git("reset", "-q", "--hard", self.first)
+
+    def test_a_version_too_low_is_refused(self):
+        self.commit({"db/2.sql": "two"}, version="1.0.1"); self.assertIn("call for 1.1.0", R.check(self.git)[0])
+        self.run_git("reset", "-q", "--hard", self.first)
+        c = self.commit({"db/2.sql": "two"}, version="2.0.0")
+        self.assertEqual((R.check(self.git), [r["version"] for r in R.table(self.git)]), ([], ["2.0.0", "1.0.0"]))
+        self.assertEqual(self.now()["released_at"], c)
+
+    def test_a_malformed_component(self):
+        self.commit(version="1.0"); self.assertIn("three numbers", R.check(self.git)[0])
+
+
+class Manifest(unittest.TestCase):
+    def test_what_is_left_out_must_not_be_imported(self):
+        whole = R.manifest(); self.assertTrue(whole["closed"]); self.assertEqual(whole["over"], json.loads((R.REPO / "VERSIONS.json").read_text())["cascade"]["active_release"])
+        root = next(r for r in whole["roots"] if r.startswith("CascadeMemory."))
+        less = R.manifest([root]); self.assertTrue(less["closed"]); self.assertNotEqual(less["modules_sha256"], whole["modules_sha256"])
+        used = next(m for m in (sys.modules["tree"].module_of(d) for ds in sys.modules["tree"].graph()[0].values() for d in ds))
+        cut = R.manifest([used]); self.assertFalse(cut["closed"]); self.assertTrue(all(x["left_out"] for x in cut["unresolved_imports"]))
+        with self.assertRaises(R.Problem):
+            R.manifest(["No.Such"])
+
+
+if __name__ == "__main__":
+    unittest.main()

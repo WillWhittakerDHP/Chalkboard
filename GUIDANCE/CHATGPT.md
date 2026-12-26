@@ -67,14 +67,14 @@ Leave investigative procedure to the phase guidance and independent judgment. Do
 ```text
 Commission: [number]
 
-Claude, please begin at the Cascade repository README, load the phase skill named in commission_status("[number]"), and take up the commission recorded there.
+Claude, please begin at the Chalkboard repository README, load the phase skill named in commission_status("[number]"), and take up the commission recorded there.
 
 You may land the commission's finished revision on main with ops_land once its checks pass.
 
 /autocompact 1M
 ```
 
-Use a fresh Claude session on the verified branch with Cascade Lab connected. There are no pull requests: a lead brings finished work to `main` with [one command](README.md#landing-a-revision). ChatGPT proposes a change to these files by describing it in a commission or an `engineering` issue.
+Use a fresh Claude session on the verified branch with Chalkboard connected. There are no pull requests: a lead brings finished work to `main` with [one command](README.md#landing-a-revision). ChatGPT proposes a change to these files by describing it in a commission or an `engineering` issue.
 
 ## Inspecting the outcome
 
@@ -101,9 +101,9 @@ Keep task details in the commission. Give only the authority Will granted. Use t
 ```text
 Commission: CE-nn
 
-Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follow §1, and take up the commission recorded in commission_status("CE-nn") and canonical engineering issue #NNN.
+Claude, please begin at ENGINEERING.md in Chalkboard, follow §1, and take up the commission recorded in commission_status("CE-nn") and canonical engineering issue #NNN.
 
-You may land verified changes on main with ops_land once their checks pass, and deploy them through Cascade Ops, under ENGINEERING.md §5.
+You may land verified changes on main with ops_land once their checks pass, and deploy them through Chalkboard Ops, under ENGINEERING.md §5.
 
 /autocompact 1M
 ```

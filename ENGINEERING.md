@@ -64,12 +64,12 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 | Structural comparison | `landscape`, `development`, `existing`, `search_theorems`, `compare_unfolded`, `trace_dependencies`, `sweep_candidates` | Inspect the actual statement, hypotheses, callers and failed units. |
 | Corpus | [Corpus guide](CascadeMemory/README.md) · `migrate`, `workspace_sync` | The mathematics is the Lean. Views, leads and comparisons are generated after each integration; `lab_status` says which revision they serve. |
 | Population and consolidation | `CascadeMemory/consolidation/` (start at its `README.md`) | What the server's refresh and CI run, and what the tools `existing` and `migrate` call. `index/` is the committed family index; the served edition carries a current one. Tree root and data directory are settings, not constants. Liveness can retain several versions; check the actual pins and exclusions, and `index/META.json` for what the index was built from and what it leaves out. |
-| Versions, builds, release transitions | [VERSIONS.json](VERSIONS.json), `scripts/cascade_versions.py` | `ordinary_build` is explicit per release; `cascade.transition` lists a release move's open items until they're done |
+| Versions, builds, release transitions | [VERSIONS.json](VERSIONS.json), `scripts/cascade_versions.py` | `ordinary_build` is explicit per release; `cascade.transition` lists a release move's open items until they're done. Software versions: `software` there and [`scripts/releases.py`](scripts/releases.py), which says what changed since a release and which version that calls for. To release, land the new version. What is in use now: `lab_status` → `identity` |
 | Adopted mathematics | repo `WillWhittakerDHP/Cascade` (tag `v1.0.1`) | separate from this environment repo |
 | Case bank | `cascade-bank` service; encrypted backups in private `Cascade-Case-Bank` | tools `bank_*` |
 | Library | `cascade-library` service, server only | tools `library_*` |
 | Lessons | `cascade-lessons`, [Lessons/](Lessons/README.md) | open site at the root domain (lessons, `/slides/`, `/books/`); invitations only name readers |
-| Atlas | page: `Atlas/app/index.html` on branch **`atlas`** (its [README](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/atlas/Atlas/README.md)); serving: `gateway/cascade_gateway/atlas.py`; editions: generated with the corpus's other views | every module of the corpus on one map at `https://<lessons host>/atlas/lean/`, open to anyone. Edit the page on its branch (push; no deploy), or from a server workspace with `base="atlas"` + `atlas_accept` |
+| Atlas | page: `Atlas/app/index.html` on branch **`atlas`** (its [README](https://github.com/WillWhittakerDHP/Chalkboard/blob/atlas/Atlas/README.md)); serving: `gateway/cascade_gateway/atlas.py`; editions: generated with the corpus's other views | every module of the corpus on one map at `https://<lessons host>/atlas/lean/`, open to anyone. Edit the page on its branch (push; no deploy), or from a server workspace with `base="atlas"` + `atlas_accept` |
 | Agents and hooks | `.claude/agents/`, `.claude/hooks/cascade_stop.py`, `.claude/settings.json` | hooks run only in Claude Code sessions that start inside the clone, on `main` or a branch of it. A cloud session opened with a second repository starts in their parent folder and loads none. A `Commission:` launch line brings a notice beginning “Cascade commission”; if none came, stop on compaction yourself |
 | Migrations and releases | [.claude/specialists/MIGRATION_RUNBOOK.md](.claude/specialists/MIGRATION_RUNBOOK.md) | the `cascade-migration-assistant` agent owns release-adjacent work |
 | Engineering plan | [IMPLEMENTATION.md](CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md) | CE-41 covers Chalkboard and Cascade Scheduler identity, versioning and releases. It uses CE-42 operations and exposes CE-44 results. CE-45–48 are provisional. Replan recovery, discovery, research instruments, application readiness and unification after the genealogy hypothesis study. |
@@ -79,13 +79,13 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 
 ## 4. Access
 
-- **Normal route:** the Cascade Lab connector (`https://api.cascadelab.dev/mcp`) for research tools, and the **Cascade Ops** connector (`https://api.cascadelab.dev/ops/mcp`) for server operations. Deploys go through `ops_deploy`, never SSH.
+- **Normal route:** the Chalkboard connector (`https://api.cascadelab.dev/mcp`) for research tools, and the **Chalkboard Ops** connector (`https://api.cascadelab.dev/ops/mcp`) for server operations. Deploys go through `ops_deploy`, never SSH. Claude puts the label a connector has in its settings before each tool (`mcp__Cascade_Lab__…`, `mcp__Cascade_Ops__…`), and `.mcp.json` and the specialists' tool lists name those labels: change a label and those files together.
 - **What you may do on the server is granted to your connection, permission by permission.** `ops_access()` shows what yours holds and until when. When a call is refused, `ops_access_request(capabilities, resources, hours, reason)` returns a link; give it to the Owner once, say what waits on it, and carry on with the rest. He signs in with GitHub on his phone and decides, and the refused call then works as it is, with no reconnection. Ask for what the task needs and no longer than it needs it. No tool or token grants a permission; [OPERATIONS.md](CascadeServer/OPERATIONS.md#permissions-for-operations) describes them. The deploy guard (one deploy or e2e at a time; no service restart while research jobs run, `when_idle` to wait) protects running research.
-- **No Cascade Ops tools in your session?** It's switched off for that chat, or the session started before it was added. Ask the Owner to switch it on, then start a new session. Research sessions keep it off. If only a tool is missing, `ops_capabilities(my_tools=[…])` names it and says how to refresh your client's list.
+- **No Chalkboard Ops tools in your session?** It's switched off for that chat, or the session started before it was added. Ask the Owner to switch it on, then start a new session. Research sessions keep it off. If only a tool is missing, `ops_capabilities(my_tools=[…])` names it and says how to refresh your client's list.
 - **Other routes,** for command-line sessions or break-glass only: `cascade-admin token create NAME ops` makes a static token with read, check and deploy (keep it out of the transcript, and revoke it with `cascade-admin token revoke ID` when done), and `cascade-admin connect-code --ops` approves a connection when the Owner cannot sign in with GitHub. `scripts/eng-state.sh` reads such a token from `$CASCADE_LAB_TOKEN`, the file named by `$CASCADE_LAB_TOKEN_FILE`, or a file with "token" in its name in `~/cascade-eng/`; without one it reports what it can and tells you to use `lab_status` and `ops_status` over MCP.
 - **Trap:** claude.ai holds one connection per connector per account, shared by every chat. Reconnecting makes a new connection, with the permissions chosen while approving it. To refresh a stale tool list, use **Refresh tools list** in the connector's menu and start a new session; don't reconnect.
 - **SSH from the Owner's Mac** (`ssh cascade-lab`, as `cascadeadmin`) is break-glass only ([what stays with it](CascadeServer/OPERATIONS.md#operations-through-the-gateway)).
-- Release and proof-repair builds run on the server in release workspaces (`release_workspace_create`, `release_check`, `release_publish`). Publishing (`release_publish`, which pushes `candidate/*` and `port/*` to Cascade) needs the `release` permission, which the Owner ticks on approving a Cascade Lab connection; only the Owner's and the migration assistant's connection hold it (Owner, 6 Dec 2026).
+- Release and proof-repair builds run on the server in release workspaces (`release_workspace_create`, `release_check`, `release_publish`). Publishing (`release_publish`, which pushes `candidate/*` and `port/*` to Cascade) needs the `release` permission, which the Owner ticks on approving a Chalkboard connection; only the Owner's and the migration assistant's connection hold it (Owner, 6 Dec 2026).
 
 ## 5. Standing authority
 
@@ -125,7 +125,7 @@ Follow each change through to `main` within §5 and check the exact result there
 
 ### Landing a change
 
-There are no pull requests. Push the change to an ordinary branch, then call `ops_land` on the Cascade Ops connector with the repository (`cascade` or `scheduler`), the full commit, the `main` you based it on and a message. It returns an operation at once, and `ops_status` follows it.
+There are no pull requests. Push the change to an ordinary branch, then call `ops_land` on the Chalkboard Ops connector with the repository (`cascade` or `scheduler`), the full commit, the `main` you based it on and a message. It returns an operation at once, and `ops_status` follows it.
 
 The server makes one commit of everything between `main` and your commit, runs the checks on it in isolation and moves `main` to exactly that commit when they pass. If `main` has moved, it does so again on the new one. `check_only` runs the checks and leaves `main` alone, for work that someone else will land. The message says what changed, why, and how to verify it. Landing deploys nothing.
 
@@ -157,7 +157,7 @@ Keep operational state in the services that own it. What the next engineer needs
 | What's in flight | pushed branches not yet on `main` (`scripts/eng-state.sh` lists them) | the branch is deleted when its change lands |
 | Work that needs doing | GitHub issues labelled **`engineering`** | closes when done |
 | A decision that is genuinely Will's (§5, *Will decides*) or an act only his accounts can perform | one GitHub issue labelled **`owner-action`** per decision, with the recommendation, or explicit numbered steps when he must act; never for undecided engineering, routine closures, retirements or relays | closes when handled |
-| A failed or stale scheduled operation | an issue labelled **`alert`**, opened and closed by the server (`cascade-watch`) | closes itself on recovery; an engineering session fixes the cause |
+| A failed or stale scheduled operation | an issue labelled **`alert`**, opened and closed by the alert workflow | closes itself on recovery; an engineering session fixes the cause |
 | An open release move | `cascade.transition` in `VERSIONS.json` | the block is deleted when its list is empty |
 | Why something was built a certain way | the commit message. Investigators are not pointed to them. | attached to the change itself |
 | What stays true (architecture, rules, traps) | this file and `OPERATIONS.md` | changes only when the system does |
@@ -174,7 +174,7 @@ For unregistered engineering use the following prompt.
 
 ```
 You're doing engineering on Cascade's infrastructure this session.
-Read ENGINEERING.md in Cascade-Development-Environment and follow §1.
-You may land verified changes on main with ops_land once their checks pass, and deploy them through Cascade Ops, under ENGINEERING.md §5.
+Read ENGINEERING.md in Chalkboard and follow §1.
+You may land verified changes on main with ops_land once their checks pass, and deploy them through Chalkboard Ops, under ENGINEERING.md §5.
 Task: <task>.
 ```

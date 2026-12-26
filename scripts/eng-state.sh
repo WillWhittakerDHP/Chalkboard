@@ -21,7 +21,7 @@ ap.add_argument("--workspace", help="inspect one workspace without synchronizing
 ap.add_argument("--client-tools", type=pathlib.Path, help="JSON array of actual client tools, preferably name(arg, ...) strings")
 args = ap.parse_args(sys.argv[2:])
 as_json = args.json
-GH_REPO = "WillWhittakerDHP/Cascade-Development-Environment"
+GH_REPO = "WillWhittakerDHP/Chalkboard"
 out, notes = {}, []
 
 def token():
@@ -107,7 +107,7 @@ try:
                      "mem_available": (s.get("mem") or {}).get("MemAvailable"), "principal": s.get("principal"),
                      "scopes": scopes}
 except Exception as e:  # noqa: BLE001
-    notes.append(f"server: unavailable ({e}); use lab_status (Cascade Lab) and ops_status (Cascade Ops) over MCP instead")
+    notes.append(f"server: unavailable ({e}); use lab_status (Chalkboard) and ops_status (Chalkboard Ops) over MCP instead")
 else:
     out["server"]["token_from"] = token()[1]
     for option, operation, value in (("commission", "workspace_list", args.commission),

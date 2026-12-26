@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Fixed-target Office releases, dispatched by Cascade Ops.
+"""Fixed-target Office releases, dispatched by Chalkboard Ops.
 
   cascade-scheduler status            the live release, and whether an upgrade could start
   cascade-scheduler SHA               upgrade to the tip of the Scheduler's main, which must contain the live release
@@ -25,7 +25,8 @@ import tempfile
 
 HOME = Path('/srv/dhp-office')
 DELIVERY = Path('/etc/dhp/delivery')
-REMOTE = 'git@github.com:WillWhittakerDHP/DHP_Differential_Scheduler.git'
+POLICY = Path('/opt/cascade/src/CascadeServer/config/landing.json')
+REMOTE = None                          # tests name one; otherwise the repository the landing policy names
 BRANCH = 'refs/heads/main'
 MIGRATIONS = 'server/src/db/migrations'
 LOCK = Path('/run/cascade-deploy.lock')
@@ -112,7 +113,8 @@ def going_back(root, revision, live):
 
 def copy(root):
     git(root, 'init', '--bare', '-q')
-    git(root, 'remote', 'add', 'origin', REMOTE)
+    slug = REMOTE or json.loads(POLICY.read_text())['repositories']['scheduler']['slug']
+    git(root, 'remote', 'add', 'origin', REMOTE or f'git@github.com:{slug}.git')
     git(root, 'config', 'remote.origin.promisor', 'true')
     git(root, 'config', 'remote.origin.partialclonefilter', 'blob:none')
     git(root, 'fetch', '--no-tags', '--filter=blob:none', 'origin', BRANCH)

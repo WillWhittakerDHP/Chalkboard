@@ -4,7 +4,7 @@ keeps GitHub's own rule: a branch moves without force only to a descendant, and 
 
     landing_test.py [--sandbox]     --sandbox also runs steps in bubblewrap (needs root and the cascade-check user)
 """
-import ipaddress, http.server, importlib.machinery, importlib.util, json, os, pathlib, re, subprocess, sys, tempfile, threading, time, unittest, unittest.mock
+import fcntl, ipaddress, http.server, importlib.machinery, importlib.util, json, os, pathlib, re, subprocess, sys, tempfile, threading, time, unittest, unittest.mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 SERVER = HERE.parent
@@ -198,7 +198,7 @@ class Landing(World):
         self.assertEqual(self.at("main"), r["landed"]); self.assertEqual(r["landed"], r["commit"])
         self.assertEqual(self.git("rev-parse", f"{r['landed']}^", at=self.remote), main)
         self.assertEqual(self.git("rev-parse", f"{r['landed']}^{{tree}}", at=self.remote), self.git("rev-parse", f"{c}^{{tree}}"))
-        self.assertEqual(self.git("log", "-1", "--format=%an|%cn|%s", r["landed"], at=self.remote), "Ann|Cascade Ops|Add b [skip ci]")
+        self.assertEqual(self.git("log", "-1", "--format=%an|%cn|%s", r["landed"], at=self.remote), "Ann|Chalkboard Ops|Add b [skip ci]")
         self.assertEqual([b for b in self.git("branch", "--format=%(refname:short)", at=self.remote).split() if b.startswith("landing/")], [])
 
     def test_check_only_touches_nothing_and_a_landing_uses_its_evidence(self):
@@ -312,13 +312,15 @@ class Landing(World):
     def test_the_corpus_reading_is_copied_beside_the_change_not_into_it(self):
         victim, tree = self.top / "victim", self.L.LEAN / "loogle/corpus/build/tree"
         victim.mkdir(); tree.mkdir(parents=True); (tree / "x").write_text("x")
-        self.policy["checks"]["r"]["base"]["steps"][0]["reading"] = True; self.write_policy()
+        step = self.policy["checks"]["r"]["base"]["steps"][0]
+        step.update(reading=True, run=step["run"] + "\necho mine >> ../reading/x; grep -q mine ../reading/x"); self.write_policy()
         self.git("fetch", "-q", "origin"); self.git("checkout", "-q", "-B", "topic", "origin/main")
         for name in (".reading", "reading"):
             (self.repo / name).symlink_to(victim)
         self.git("add", "-A"); self.git("commit", "-qm", "link"); self.git("push", "-qf", "origin", "HEAD:topic")
         self.assertEqual(self.land(self.git("rev-parse", "HEAD"), self.at("main"))["state"], "landed")
         self.assertEqual(list(victim.iterdir()), [])
+        self.assertEqual((tree / "x").read_text(), "x")               # the check wrote to its copy, not to the server's
 
     def test_a_flood_of_output_is_cut_and_its_end_is_kept(self):
         self.L.LOG_BYTES = 1 << 20
@@ -586,6 +588,12 @@ class Settings(World):
         seen = self.H.set_repository("t", "r", "name")
         self.assertEqual((seen["now"], seen["would_be"], self.slug), ({"name": "o/r"}, {"name": "o/new"}, "o/r"))
         self.assertEqual(self.H.status()["repositories"]["r"]["should_be_named"], "o/new")
+        (self.top / "state").mkdir(exist_ok=True)
+        with open(self.top / "state/r.lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with self.assertRaisesRegex(self.H.Refused, "a landing on r is running"):
+                self.H.set_repository("t", "r", "name", seen["digest"])
+        self.assertEqual(self.slug, "o/r")
         self.assertTrue(self.H.set_repository("t", "r", "name", seen["digest"])["changed"])
         self.assertEqual(self.slug, "o/new"); self.assertNotIn("should_be_named", self.H.status()["repositories"]["r"])
         for slug, why in (("o/taken", "another repository"), ("p/new", "another account")):
@@ -641,7 +649,8 @@ class Sandbox(World):
     def test_what_a_check_can_reach(self):
         ok = [f"test ! -e {self.top}/app", "test ! -e /srv/cascade", "test ! -e /etc/cascade", "test ! -e /etc/shadow", "test \"$(id -u)\" != 0",
               "! touch /usr/x 2>/dev/null", "test -z \"$(env | grep -iE 'token|secret|ghs_')\"", "git log -1 >/dev/null", "echo x > /work/new",
-              "! timeout 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' 2>/dev/null", "! git -C /work remote get-url origin 2>/dev/null"]
+              "! timeout 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' 2>/dev/null", "! git -C /work remote get-url origin 2>/dev/null",
+              "bwrap --ro-bind / / --tmpfs /home --tmpfs /root --tmpfs /run/user --tmpfs /tmp --dev /dev --proc /proc --unshare-all true"]  # as `lake check` does
         for run in ok:
             r = self.step(run); self.assertEqual(r["state"], "checked", (run, r.get("failures")))
 
@@ -653,6 +662,15 @@ class Sandbox(World):
         self.policy["repositories"]["r"]["always"] = ["base", "extra"]
         self.policy["checks"]["r"]["extra"]["steps"] = [{"mode": "plain", "run": "test ! -e /work/left && test ! -e /tmp/left && test ! -e /deps/left"}]
         self.assertEqual(self.step("touch /work/left /tmp/left /deps/left")["state"], "checked")
+
+    def test_a_check_builds_on_its_own_copy_of_the_corpus_reading(self):
+        tree, real = self.L.LEAN / "loogle/corpus/build/tree", self.L.adopted
+        for d in (tree, self.L.LEAN / "elan", self.L.LEAN / "foundations"):
+            d.mkdir(parents=True)
+        (tree / "x").write_text("x"); self.L.adopted = lambda: (self.L.LEAN / "foundations", "/usr/bin"); self.addCleanup(setattr, self.L, "adopted", real)
+        self.policy["checks"]["r"]["base"]["steps"] = [{"mode": "plain", "lean": True, "reading": True, "run": "echo mine >> /reading/x && echo new > /reading/LOCK"}]
+        self.write_policy(); c, main = self.change(); r = self.land(c, main, "check")
+        self.assertEqual((r["state"], (tree / "x").read_text(), [p.name for p in tree.iterdir()]), ("checked", "x", ["x"]), r.get("failures"))
 
 
 if __name__ == "__main__":

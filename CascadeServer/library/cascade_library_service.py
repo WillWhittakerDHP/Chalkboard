@@ -107,7 +107,7 @@ HANDLE = r"hdl:\s*\d{1,9}(?:\.\d+)*/\S{1,200}"
 NUMBER = r"(?:[A-Za-z]{1,12}(?:[-/]|:? ?))?\d[\dXx ./:-]{3,40}(?:v\d+)?|[0-9a-f]{40}"
 FORMS = {"doi": re.compile(DOI, re.I), "arxiv": re.compile(ARXIV), "url": re.compile(ADDRESS)}
 CATALOGUE = re.compile("|".join((DOI, ARXIV, ADDRESS, HANDLE, NUMBER)))
-OWN = re.compile(r"willwhittakerdhp|cascade-development-environment|cascadelab\.dev|claude\.ai(?:/|$)", re.I)
+OWN = re.compile(r"willwhittakerdhp|cascadelab\.dev|claude\.ai(?:/|$)", re.I)
 
 
 def is_isbn(v):

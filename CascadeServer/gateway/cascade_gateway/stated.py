@@ -2,7 +2,8 @@
 and somebody else reads (reviews, first readings, the case bank).
 
     declaration   a declaration of the served corpus
-    reference     a declaration, a commission number, a full commit, or a path of the repository's main branch
+    reference     a declaration, a commission number, a full commit that the server's copy of the repository
+                  holds, or a path of its main branch
     hypothesis    a declaration, or text that stands in a statement being judged: a binder's name, its type, or any
                   other whole piece of the statement as Lean prints it, or of the definitions it is stated with
 
@@ -44,8 +45,13 @@ def path(v):
     return isinstance(v, str) and _mirror("ls-tree", "-z", "--name-only", "refs/heads/main", "--", v).rstrip("\0") == v != ""
 
 
+def commit(v):
+    """A full commit the server holds. A string of the right form names nothing until it is found."""
+    return isinstance(v, str) and bool(COMMIT.fullmatch(v)) and _mirror("cat-file", "-t", v).strip() == "commit"
+
+
 def reference(v, f):
-    return isinstance(v, str) and (declaration(v, f) or R.is_commission_number(v) or bool(COMMIT.fullmatch(v)) or path(v))
+    return isinstance(v, str) and (declaration(v, f) or R.is_commission_number(v) or commit(v) or path(v))
 
 
 def printed(row):

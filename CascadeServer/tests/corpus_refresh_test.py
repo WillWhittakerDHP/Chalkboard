@@ -2,7 +2,7 @@
     python3 CascadeServer/tests/corpus_refresh_test.py      (needs git and the gateway's requirements)
 The job itself runs, against a small repository whose build tools are stand-ins: what is wanted, what is rebuilt, what
 goes on being served when a run fails or is deferred, and the stamp and lab_status an investigator then reads."""
-import json, os, shutil, subprocess, sys, tempfile
+import importlib.machinery, importlib.util, json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -183,6 +183,14 @@ root = git("commit-tree", "HEAD^{tree}", "-m", "the same files, in a history of 
 reading = lambda r: json.loads((CORPUS / "readings" / r / "READING.json").read_text())  # noqa: E731
 check(code == 0 and ED.key() == key and ED.served()[1]["revision"] == root and {**reading(was), "at": 0} == {**reading(root), "at": 0, "revision": was}
       and (CORPUS / "readings" / root / "reading.json.gz").is_file(), "an edition and its reading name a commit of the branch, whatever the history they were made in", (out, ED.served()[1]))
+
+L = importlib.util.spec_from_loader("ccr", importlib.machinery.SourceFileLoader("ccr", str(JOB)))
+os.environ.update({k: str(v) for k, v in ENV.items()}); M = importlib.util.module_from_spec(L); L.loader.exec_module(M)
+kept_on = lambda: {n: r["foundation_build"] for n, r in ((p.name, reading(p.name)) for p in (CORPUS / "readings").iterdir()) if r["revision"] == root}  # noqa: E731
+again = CORPUS / "editions" / "corpus--another-build-0123456789abcdef--x"; shutil.copytree(CORPUS / "editions" / key, again)
+(CORPUS / "current").unlink(); (CORPUS / "current").symlink_to(again); M.keep_reading(root, "another-build-0123456789abcdef")
+check(kept_on() == {root: "another-build-0123456789abcdef", f"{root}-{BID[-8:]}": BID}, "a revision read on another build does not take the place of its first reading", kept_on())
+(CORPUS / "current").unlink(); (CORPUS / "current").symlink_to(CORPUS / "editions" / key); shutil.rmtree(again)
 
 st = ED.stamp("another-build")
 check(st["current"] is False and "not the active another-build" in st["why"], "another active foundation build: not current", st)

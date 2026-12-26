@@ -19,6 +19,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 TOOLS = "CascadeMemory/consolidation"
+BUILD = "1.0.1+lean4.36.0-aaaaaaaaaaaaaaaa"
 
 
 def job(root, argv):
@@ -37,11 +38,12 @@ def job(root, argv):
                     if a == "--ro-bind" and cmd[i + 2].startswith("/work"):
                         assert (root / "shared") in Path(cmd[i + 1]).parents, "what is mounted over the workspace is root's"
             run = [str(inside(x)) if x.startswith(("/work", "/lab/corpus")) else x for x in cmd[cmd.index("--") + 1:]]
-            p = subprocess.run([sys.executable, *run[1:]], cwd=inside("/work"), env={"PATH": os.environ["PATH"], "HOME": d})
+            p = subprocess.run([sys.executable, *run[1:]], cwd=inside("/work"), env={"PATH": os.environ["PATH"], "HOME": d,
+                                                                                               "CASCADE_BUILD_ID": cmd[cmd.index("CASCADE_BUILD_ID") + 1]})
             shutil.rmtree(inside("/work/" + TOOLS))                      # a mount: the workspace's own copy is untouched
             shutil.copytree(inside("/work"), root / "workspaces/w1/repo", symlinks=True, dirs_exist_ok=True)
             return p
-    ident = {"build_id": "b", "toolchain": {"elan": "leanprover/lean4:v4.36.0"}}
+    ident = {"build_id": BUILD, "toolchain": {"elan": "leanprover/lean4:v4.36.0"}}
     J.WS_ROOT, J.SHARED, J.FOUNDATIONS, J.DIRECT = root / "workspaces", root / "shared", root / "shared/foundations", True
     J.check_ws, J.ensure_overlay, J.tc_bin = lambda w: None, lambda w: ({}, ident, root / "merged"), lambda i: Path("/toolchain/bin")
     J.subprocess, J.pwd = types.SimpleNamespace(run=bwrap), types.SimpleNamespace(getpwnam=lambda u: None)
@@ -95,11 +97,11 @@ C.git("w1", "checkout", "-q", "-b", "lab/w1")
 (gd / "info/exclude").write_text(".work\n")
 target = commit({"CascadeMemory/Pan/A.lean": "def cover := 1\n"})
 subprocess.run(["git", "clone", "-q", "--mirror", str(up), str(C.MIRROR)], check=True)
-C.atomic_json(C.ws_meta_path("w1"), {"ws": "w1", "branch": "lab/w1", "kind": "research", "commission": "CE-90", "head_at_creation": pin})
+C.atomic_json(C.ws_meta_path("w1"), {"ws": "w1", "branch": "lab/w1", "kind": "research", "commission": "CE-90", "head_at_creation": pin, "build_id": BUILD})
 for rev in (pin, target):
     d = T / "shared/corpus/readings" / rev
     d.mkdir(parents=True)
-    (d / "READING.json").write_text(json.dumps({"revision": rev, "lean": rev, "at": rev}))
+    (d / "READING.json").write_text(json.dumps({"revision": rev, "lean": rev, "at": rev, "foundation_build": BUILD, "edition": "corpus--one"}))
     with gzip.open(d / "reading.json.gz", "wt") as f:
         json.dump({"rows": [], "externals": [], "imports": {}, "failures": [], "identity": {"revision": rev, "foundation": "b"}}, f)
 edition = T / "shared/corpus/editions/corpus--one"

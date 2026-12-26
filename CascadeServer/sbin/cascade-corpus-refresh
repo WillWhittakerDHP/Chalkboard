@@ -235,7 +235,8 @@ def name_revision(key, rev):
 
 def keep_reading(rev, build):
     """Keep what a comparison needs of this revision when its edition is dropped: a workspace pinned here is brought up
-    to a later corpus from it (CascadeMemory/consolidation/sync.py). About 10 MB each; the latest KEPT_READINGS stay."""
+    to a later corpus from it (CascadeMemory/consolidation/sync.py). About 10 MB each; the latest KEPT_READINGS stay.
+    A reading is of one foundation build: the same revision read on another keeps its own, under the build's last digits."""
     src, home = CORPUS / "current/comparison", CORPUS / "readings"
     edition = served_edition()                 # one for each edition: a later head with the same corpus and tools has it
     rev = (read(CORPUS / "current/EDITION.json") or {}).get("revision") or rev
@@ -251,6 +252,10 @@ def keep_reading(rev, build):
         shutil.copyfile(src / "reading.json.gz", tmp / "reading.json.gz")
     write(tmp / "READING.json", {"revision": rev, "edition": edition, "lean": keys(rev, None, None), "foundation_build": build, "at": now()})
     tmp.chmod(0o755)
+    was = (read(home / rev / "READING.json") or {}).get("foundation_build")
+    if was and was != build and not (home / f"{rev}-{was[-8:]}").exists():
+        os.replace(home / rev, home / f"{rev}-{was[-8:]}")
+    shutil.rmtree(home / rev, ignore_errors=True)
     os.replace(tmp, home / rev)
     old = sorted((d for d in home.iterdir() if (d / "READING.json").is_file()), key=lambda d: (read(d / "READING.json") or {}).get("at", ""))
     for d in old[:-KEPT_READINGS]:

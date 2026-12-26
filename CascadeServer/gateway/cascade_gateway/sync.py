@@ -4,6 +4,10 @@ A workspace stays on the revision it started from. `workspace_sync(main="plan")`
 corpus would do to its own files, and changes nothing; `main="<plan id>"` does that plan. The mathematics is the
 served corpus's own CascadeMemory/consolidation/sync.py, run in the workspace's sandbox (cascade-job, profile `sync`) on
 the readings the refresh keeps. Here are the Git half and the promise that goes with it: whatever fails, the workspace is put back at the commit it was on.
+
+A reading says what the Lean of a revision means on one foundation build. The same text on another build is another
+reading, so nothing is compared, or called up to date, unless the workspace and every reading used are on one build.
+A plan is bound to all it was made from (`_bound`), and is refused once any of it is different.
 """
 from __future__ import annotations
 
@@ -41,15 +45,45 @@ def lean_digest(ws, rev):
     return hashlib.sha256("\n".join(f"{b} {p}" for p, b in sorted(rows)).encode()).hexdigest()[:12]
 
 
-def _where(ws):
-    """The workspace's pin and the served corpus, with the reading of each."""
+def _bring_over(ws):
+    return (f"publish this workspace ({ws}), then open a fresh one on the present build for the same branch: workspace_create brings "
+            "the branch forward, and says which of its files main has changed since")
+
+
+def _bound(ws, m, served, w, target):
+    """What a plan rests on, each part under the name a refusal gives it."""
+    def reading(name):
+        d = _readings() / name
+        r = _json(d / "READING.json")
+        return [name, r.get("revision"), r.get("edition"), r.get("foundation_build"),
+                hashlib.sha256((d / "reading.json.gz").read_bytes()).hexdigest() if (d / "reading.json.gz").is_file() else None]
+    return {"the workspace": [ws, m.get("created_at"), m.get("commission"), m.get("branch")], "its build": m.get("build_id"),
+            "its head": w["head"], "its start on main": w["pin"], "the served corpus": w["target"],
+            "the reading of its start": reading(w["pin_reading"]), "the reading of the served corpus": reading(target),
+            "the tools": served.name}
+
+
+def _where(ws, target_too=True):
+    """The workspace's pin and the served corpus, with the reading of each, all on the workspace's build. An assessment
+    compares a workspace with its own pin alone (`target_too` false), which an older build does not prevent."""
     m = C.get_ws(ws)
     if (m.get("kind") or "research") != "research":
         raise C.GatewayError(f"{ws} is a {m['kind']} workspace; only a research workspace is brought up to the corpus")
     d, doc = ED.served()
     target = doc.get("revision") if d else None
-    if not target or not (_readings() / target / "READING.json").is_file():
+    served = _json(_readings() / target / "READING.json") if target else {}
+    if not served:
         raise C.GatewayError("the served corpus has no reading to compare with yet; lab_status shows its refresh")
+    build = m.get("build_id")
+    if not build:
+        raise C.GatewayError(f"{ws} records no foundation build, so no reading is known to be of its corpus; {_bring_over(ws)}")
+    if target_too:
+        if served.get("foundation_build") != build:
+            raise C.GatewayError(f"this workspace is on the build {build}, and the served corpus was read on "
+                                 f"{served.get('foundation_build') or 'a build it does not record'}: the same Lean can mean something else "
+                                 f"there, so nothing is compared and nothing was changed. To carry your work over, {_bring_over(ws)}")
+        if not ED.PIN.get() and served.get("edition") != d.name:
+            raise C.GatewayError("the served corpus was made again and its reading is not kept yet; try again after its next refresh")
     # The served corpus's own tree, one commit of it. The mirror belongs to root, and git passes no `-c` of ours to the
     # process that reads it: that one is told itself.
     if target not in C.on_main():
@@ -62,14 +96,18 @@ def _where(ws):
     pin = C.main_base(ws, head)
     if not pin:
         raise C.GatewayError("this workspace and the served corpus have no commit in common within its history")
-    kept = sorted((_json(p) for p in _readings().glob("*/READING.json")), key=lambda r: str(r.get("at")))
+    kept = sorted(({**_json(p), "name": p.parent.name} for p in _readings().glob("*/READING.json")), key=lambda r: str(r.get("at")))
     lean = lean_digest(ws, pin)
-    at = next((r["revision"] for r in kept if r.get("revision") == pin), None) or \
-        next((r["revision"] for r in kept if r.get("lean") == lean), None)
+    # the reading of that very commit, else of one with the same Lean: on this build either says what the pin says
+    here = [r for r in kept if r.get("foundation_build") == build]
+    at = next((r["name"] for r in here if r.get("revision") == pin), None) or \
+        next((r["name"] for r in here if r.get("lean") == lean), None)
     if at is None:
-        raise C.GatewayError(f"no reading is kept of the corpus this workspace started from ({pin[:12]}); open a new workspace and bring "
-                             "your files over")
-    return {"head": head, "pin": pin, "pin_reading": at, "target": target}
+        other = sorted({str(r.get("foundation_build")) for r in kept if pin == r.get("revision") or lean == r.get("lean")})
+        raise C.GatewayError(f"no reading is kept of the corpus this workspace started from ({pin[:12]}) on its build ({build})"
+                             + (f"; one on {', '.join(other)} says nothing of it" if other else "") + f". Nothing was changed: {_bring_over(ws)}")
+    w = {"head": head, "pin": pin, "pin_reading": at, "target": target}
+    return {**w, "bound": _bound(ws, m, d, w, target)} if target_too else w
 
 
 def _changed(ws, pin):
@@ -95,7 +133,7 @@ async def _job(ws, *args):
 
 
 async def examine(ws, what, b):
-    w = await asyncio.to_thread(_where, ws)
+    w = await asyncio.to_thread(_where, ws, what != "assess")
     files, gone = await asyncio.to_thread(_changed, ws, w["pin"])
     lists = ["--files", *files, *(["--deleted", *gone] if gone else [])]
     if what == "assess":
@@ -109,7 +147,7 @@ async def examine(ws, what, b):
                 **{k: doc.get(k) for k in ("verdict", "refused", "shown", "questions", "classes", "additions", "coverage")},
                 "note": "What main's check would say of these files alone. Nothing was changed or integrated."}
     if w["pin"] == w["target"] or w["pin_reading"] == w["target"]:
-        return {"up_to_date": True, "revision": w["pin"], "note": "the workspace starts from the corpus that is served"}
+        return {"up_to_date": True, "revision": w["pin"], "build": w["bound"]["its build"], "note": "the workspace starts from the corpus that is served"}
     rec, p = await _job(ws, "plan", "--pin", SEEN + w["pin_reading"], "--target", SEEN + w["target"], *lists)
     if "stopped" in p:
         raise C.GatewayError(p["stopped"])
@@ -146,10 +184,11 @@ async def apply(principal, ws, plan, b):
             raise C.GatewayError(f"the plan has {', '.join(p['stops'])}: settle them in your files and make it again")
         if (await asyncio.to_thread(C.git, ws, "status", "--porcelain")).strip():
             raise C.GatewayError("the workspace has uncommitted changes; publish them first")
-        head = (await asyncio.to_thread(C.git, ws, "rev-parse", "HEAD")).strip()
         now = await asyncio.to_thread(_where, ws)
-        if head != p["head"] or now["target"] != p["target"]:
-            raise C.GatewayError("the workspace or the served corpus has moved since the plan; make it again")
+        moved = [k for k, v in now["bound"].items() if (p.get("bound") or {}).get(k) != v]
+        if moved:
+            raise C.GatewayError(f"since the plan was made these are different: {', '.join(moved)}. Nothing was changed; make it again")
+        head = now["head"]
         who = ("-c", f"user.name={principal.name} (Chalkboard {ws})", "-c", "user.email=cascade-lab@users.noreply.github.com")
         try:
             await asyncio.to_thread(_merge, ws, who, head, now["pin"], p["target"],

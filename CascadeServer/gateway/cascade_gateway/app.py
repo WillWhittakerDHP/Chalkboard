@@ -1151,7 +1151,8 @@ async def workspace_sync(workspace: str, commission: str | None = None, particip
                          main: str | None = None) -> dict:
     """Fetch the workspace's branch from GitHub and fast-forward a clean checkout to that exact commit.
     Reports fetch failures, divergence and local commits ahead of GitHub while preserving local history.
-    With `main`, look at the workspace against the corpus instead, which only happens when you ask. main="plan": what
+    With `main`, look at the workspace against the corpus instead, which only happens when you ask, and only on the
+    foundation build the corpus was read on: from an older build, publish and open a fresh workspace. main="plan": what
     coming up to the served corpus would do to the files you changed: names it would rewrite, names since used for
     something else, declarations both sides changed. It changes nothing. main="<plan id>": do that plan; your own
     declarations are checked to say what they said, and if anything fails the workspace is put back. main="assess":

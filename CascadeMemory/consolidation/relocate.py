@@ -731,16 +731,17 @@ def read_ilean(path):
     """{constant: [(kind, line0, col0, line1, col1, container, declaring module)]} and the declaration ranges of one
     `.ilean`."""
     doc = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    refs, version, consts = doc.get("references", {}), doc.get("version"), []
+    if version == 5 and isinstance(refs, dict):              # Lean 4.36: {'{"c": {"m": MODULE, "n": NAME}}': where}
+        for key, v in refs.items():
+            k = json.loads(key).get("c")
+            consts += [(k["m"], k["n"], v)] if k else []
+    elif version == 6 and isinstance(refs, list):            # Lean 4.37: [[0, MODULE, NAME], where, …]; 1 a local variable
+        consts = [(k[1], k[2], v) for k, v in zip(refs[::2], refs[1::2]) if k[0] == 0]
+    else:
+        raise SystemExit(f"{path} is an .ilean of version {version}, whose references this tool does not know how to read")
     sites = {}
-    for key, v in doc.get("references", {}).items():
-        try:
-            k = json.loads(key)
-        except ValueError:
-            continue
-        c = (k.get("c") or {}).get("n") if isinstance(k, dict) else None
-        if not c:
-            continue
-        m = (k.get("c") or {}).get("m")            # the module declaring the constant: one name may be in two
+    for m, c, v in consts:                                   # the module declaring the constant: one name may be in two
         d = v.get("definition")
         if d:
             sites.setdefault(c, []).append(("def", d[0], d[1], d[2], d[3], d[4] if len(d) > 4 else None, m))
@@ -827,9 +828,9 @@ def foundation_decls():
     return _FOUNDATION_DECLS[key]
 
 
-def lean_ready():
+def lean_ready(expect_build=None):
     import finder
-    env, paths, foundation, project = finder.lean_setup()
+    env, paths, foundation, project = finder.lean_setup(expect_build=expect_build)
     exe, key = finder.build_tool(env, foundation)
     return env, paths, foundation, project, exe, key
 

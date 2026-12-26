@@ -65,6 +65,33 @@ class Manifest(unittest.TestCase):
         with self.assertRaises(R.Problem):
             R.manifest(["No.Such"])
 
+    def test_a_candidate_is_the_release_and_the_corpus_the_same_each_time(self):
+        made, real = [], R.manifest
+        R.manifest = lambda *a, **k: {**real(*a, **k), "clean": True}
+        self.addCleanup(setattr, R, "manifest", real)
+        with tempfile.TemporaryDirectory() as t:
+            for d in ("one", "two"):
+                made.append(R.candidate("9.9.9-rc.1", Path(t) / d))
+            one, two = (Path(t) / d for d in ("one", "two"))
+            files = {p.relative_to(one).as_posix(): p.read_bytes() for p in one.rglob("*") if p.is_file()}
+            self.assertEqual(files, {p.relative_to(two).as_posix(): p.read_bytes() for p in two.rglob("*") if p.is_file()})
+            listed = dict(reversed(x.split("  ./")) for x in files["NATIVE_MANIFEST.sha256"].decode().splitlines())
+            self.assertEqual(set(files) - {"NATIVE_MANIFEST.sha256"}, {"NATIVE/" + n for n in listed})
+            f = json.loads((R.REPO / "VERSIONS.json").read_text())["foundations"][made[0]["over"]]
+            with R.zipfile.ZipFile(R.REPO / f["archive"]) as z:                # what is adopted is carried as it is
+                self.assertEqual([n for n in z.namelist() if n.startswith("NATIVE/") and files[n] != z.read(n)], ["NATIVE/LEAN/lakefile.toml"])
+            corpus = [n for n in files if n.startswith("NATIVE/LEAN/CascadeMemory/")]
+            self.assertEqual(len(corpus), made[0]["corpus"]["modules"])
+            self.assertEqual(files["NATIVE/LEAN/CorpusAudit.lean"].decode().count("\nimport CascadeMemory."), len(corpus))
+            self.assertFalse([n for n in corpus if "/consolidation/" in n or "/Controls/" in n])
+            with self.assertRaises(R.Problem):
+                R.candidate("9.9.9-rc.1", one)
+            with self.assertRaises(R.Problem):
+                R.candidate("9.9.9", Path(t) / "three")
+        R.manifest = lambda *a, **k: {**real(*a, **k), "clean": False}
+        with tempfile.TemporaryDirectory() as t, self.assertRaises(R.Problem):
+            R.candidate("9.9.9-rc.1", Path(t) / "four")
+
 
 if __name__ == "__main__":
     unittest.main()

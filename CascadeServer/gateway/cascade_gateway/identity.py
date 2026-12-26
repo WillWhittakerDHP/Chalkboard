@@ -108,5 +108,8 @@ def pin(ws):
     """The main a workspace stands on, and how far main has gone since."""
     at = C.git(ws, "rev-parse", "-q", "--verify", "refs/remotes/origin/main", check=False).strip() or None
     n = behind(at) if at else None
+    old = C.build_currency(C.get_ws(ws))
     return None if n is None else {"stands_on": at, "main_is_ahead_by": n,
-                                   **({"to_bring_it_up": "workspace_sync shows a plan before it changes anything"} if n else {})}
+                                   **({"to_bring_it_up": "publish it, and open a fresh workspace on the present build for the same branch: "
+                                       "workspace_sync does not cross builds"} if old else
+                                      {"to_bring_it_up": "workspace_sync shows a plan before it changes anything"} if n else {})}

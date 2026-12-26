@@ -18,7 +18,7 @@ Use fresh clones and workspaces from the current repositories. Coordinate shared
 
 ## Exploratory genealogy
 
-Include [executable composition](#executable-realizations-and-composition) in the genealogy study. Where a mathematical construction composes, ask which realizations preserve that composition, what extra premises they need and whether failures reveal missing mathematics. Keep executable evidence distinct from Lean evidence of ancestry.
+Use [Executable realizations and composition](#executable-realizations-and-composition) as the shared working section for the genealogy study’s findings on executable reuse and for subsequent engineering work. Amend the analysis there as evidence changes. Where a mathematical construction composes, ask which realizations preserve that composition, what extra premises they need and whether failures reveal missing mathematics. Keep executable evidence distinct from Lean evidence of ancestry.
 
 Continue exploratory research throughout, beginning with History. Investigate how observation, attribution and conditional assertion might contribute to Inquiry. Decompose each in turn. Test what Inquiry and Existence jointly supply to Organization and what else Organization requires. Examine inquiries over organizations and their states, transitions, History and Stress. Permit alternative roots, missing members and competing orders. Namespaces, locations and one proof’s dependencies cannot settle ancestry.
 
@@ -114,7 +114,9 @@ A shared template, surviving IDs and original charge priorities matched fresh se
 
 Test one independently versioned package against the same demand in Chalkboard’s Laboratory Bench and a disposable Scheduler consumer. Preserve an independent reference and adverse cases. Compare an in-tree package with a separate repository on release independence, reuse and maintenance cost. Keep mathematical results in Cascade, evaluation in Chalkboard and business policy and run records with the application. Keep permitted evidence links in the case bank. Consider a dedicated Phase D store only for demonstrated needs the existing systems cannot meet.
 
-This work can begin independently of root reconstruction. Reconsider numbering and scope with CE-45–48 after the genealogy study. No commission is opened here.
+**After the genealogy study, resume here.** Revisit the five experiments above against the study’s proposed constructions and alternatives. For each, identify what the genealogy predicts, which premises or information must survive composition and where the existing counterexamples still apply. Rerun the cases that distinguish competing explanations. Revise the findings and open questions here before deciding the package boundary, the next experiments and the scope and numbering of future commissions.
+
+Independent trials can proceed before root reconstruction. This plan opens no commission.
 
 ## CE-45 · Root genealogy
 

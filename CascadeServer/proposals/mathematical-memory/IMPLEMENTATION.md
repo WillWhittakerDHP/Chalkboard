@@ -1,6 +1,8 @@
 # Cascade engineering plan
 
-CE-41 can proceed alongside exploratory genealogy and CE-45. Use fresh clones and workspaces from the current repositories. Coordinate shared interfaces and repository moves with active leads. Defer only conflicting changes.
+CE-41 proceeds alongside the genealogy hypothesis study. **CE-45 through CE-48 are provisional planning references.** After the study, rewrite the remaining program around its results. Reconsider scope, ownership, order, numbering and whether to combine, split or drop work. The questions and possible methods below preserve useful ideas without commissioning them or fixing acceptance criteria. Current release safeguards and Will’s authority remain in force.
+
+Use fresh clones and workspaces from the current repositories. Coordinate shared interfaces and repository moves with active leads. Defer only conflicting changes.
 
 | Commission | Outcome | Dependency |
 |---|---|---|
@@ -8,10 +10,10 @@ CE-41 can proceed alongside exploratory genealogy and CE-45. Use fresh clones an
 | [CE-42](#ce-42--operations) | Callable operations for recurring work | Confirm the work still costs time |
 | [CE-43](#ce-43--specialists) | Independent investigation and challenge | Start with current tools |
 | [CE-44](#ce-44--mathematical-tools) | Discovery, composition and proof reuse | Use the delivered instruments as the baseline |
-| [CE-45](#ce-45--root-genealogy) | Recover mathematics, test discovery and establish ancestry | Start with fresh readers and Lean checks on History |
-| [CE-46](#ce-46--genealogy-in-the-environment) | Make successful methods available in ordinary investigations | Use ancestry only where CE-45 establishes it |
-| [CE-47](#ce-47--phase-d-readiness) | Assess readiness for applications | Inventory early, validate on the reviewed build |
-| [CE-48](#ce-48--mathematical-unification-and-first-unified-edition) | Mathematical unification and first unified edition | Last by default, using CE-41 and verified CE-45 findings |
+| [CE-45](#ce-45--root-genealogy) | Recover mathematics, test discovery and establish ancestry | Possible starting point: independent History trials |
+| [CE-46](#ce-46--genealogy-in-the-environment) | Make successful methods available in ordinary investigations | Use only established ancestry |
+| [CE-47](#ce-47--phase-d-readiness) | Assess readiness for applications | Explore what evidence an application would require |
+| [CE-48](#ce-48--mathematical-unification-and-first-unified-edition) | Mathematical unification and first unified edition | Reassess timing and design after the study |
 | Phase C | Judge the unified candidate | Separate commission after candidate verification |
 
 ## Exploratory genealogy
@@ -22,7 +24,7 @@ Use ordinary mathematical briefs for research, including CE-45, with pinned Lean
 
 **Responsibility for composition.** The lead decides which differences, reverse dependencies, apparent repetitions and failed constructions deserve further work. For a consequential objection, pursue the strongest nearby construction and identify what would make it possible. Bound the attempt by its mathematical promise and cost. If work stops, distinguish a defeated claim, an obstacle to one route, a missing instrument and an unanswered question. Apply equal scrutiny to a success that may have assumed its conclusion.
 
-**When ancestry may be used.** CE-45 must establish each relationship before CE-46 or later work relies on it for organization, application or consolidation. Require a Lean construction from explicit prerequisites. Inspect definitions, instances and supplied structures for the target or a disguised reconstruction of it. Show how to supply the prerequisites independently and check that the assumptions admit the intended cases. A conditional theorem remains usable wherever its premises hold. Keep its conditions visible and preserve alternative constructions. Independent work can proceed while unrelated branches remain open.
+**When ancestry may be used.** Establish each relationship before relying on it for organization, application or consolidation. Require a Lean construction from explicit prerequisites. Inspect definitions, instances and supplied structures for the target or a disguised reconstruction of it. Show how to supply the prerequisites independently and check that the assumptions admit the intended cases. A conditional theorem remains usable wherever its premises hold. Keep its conditions visible and preserve alternative constructions. Independent work can proceed while unrelated branches remain open.
 
 <a id="ce-41--environment-names"></a>
 ## CE-41 · Environment identity, versioning and releases
@@ -55,7 +57,7 @@ Use CE-44’s delivered tools and Lean witnesses directly. Share source and buil
 
 ### Implementation boundaries
 
-Investigate where reusable executable realizations belong. Compare keeping them in place with a separate repository provisionally called **Cascade Implementations**. Test an example against a stated demand in the Bench. Examine database representations, competing implementations, reuse by applications, release independence and how properties and costs change under composition. Give CE-47 and CE-48 the evidence. No split, permanent parallel branch, database migration or generalization of Chalkboard to other mathematical projects is authorized.
+Investigate where reusable executable realizations belong. Compare keeping them in place with a separate repository provisionally called **Cascade Implementations**. Test an example against a stated demand in the Bench. Examine database representations, competing implementations, reuse by applications, release independence and how properties and costs change under composition. Use the evidence when replanning application readiness and unification. No split, permanent parallel branch, database migration or generalization of Chalkboard to other mathematical projects is authorized.
 
 ## CE-42 · Operations
 
@@ -63,7 +65,7 @@ Check runbooks against deployed services. Coordinate repository resolution with 
 
 Check that the landing path assesses the exact candidate against its current base, repeats checks after a base change and refreshes the server after landing. Measure archive growth during a real end-to-end run and limit retained checkouts per slot to the recent ones needed.
 
-Use repeated steps in investigator trials to identify useful operations. Where investigators repeatedly assemble the same calls, expose the useful operation through existing interfaces. Candidates include tracing consumers of an open proposition, comparing alternative premises and repeating a weakening experiment. CE-44 owns mathematical behavior and validation. Avoid duplicate implementations and keep CE-42 off the critical path to CE-45.
+Use repeated steps in investigator trials to identify useful operations. Where investigators repeatedly assemble the same calls, expose the useful operation through existing interfaces. Candidates include tracing consumers of an open proposition, comparing alternative premises and repeating a weakening experiment. Reuse CE-44’s mathematical operations and checks. Avoid duplicate implementations.
 
 ## CE-43 · Specialists
 
@@ -77,7 +79,7 @@ Compare similar work with equivalent revisions, access and effort. Distinguish o
 
 ## CE-44 · Mathematical tools
 
-CE-44 supplies the baseline instruments. CE-41 owns access, coverage and compatibility across revisions. CE-45 investigates discovery gaps and tests improvements. CE-46 maintains the methods that prove useful. A search hit alone cannot certify a migration.
+CE-44 supplies the baseline instruments. CE-41 owns access, coverage and compatibility across revisions. Keep discovery gaps and promising methods visible to the genealogy study. Decide their permanent home after the study. A search hit alone cannot certify a migration.
 
 Start with structural sweeps, opening leads, families, unfolding, statement and shape search, dependency inspection, Wanted analysis and Lean verification. Compare candidate improvements with existing search on the same examples. Show coverage, stale inputs, omissions and fallback behavior.
 
@@ -86,19 +88,21 @@ Start with structural sweeps, opening leads, families, unfolding, statement and 
 - Trace a `Wanted` to its consumers, assumptions of either sign, exact settlements, conditional results and equivalences. Seek shared or weaker premises, routes around them and consequences of either settlement. With background A fixed, if W suffices for H, test whether H implies W. Proving both directions characterizes the gap under A. Check proposed discharges independently of usage counts.
 - Generate candidate ancestries and questions from current Lean before seeing the proposed genealogy. Compare them with ordinary search. Separate discoveries made by the tools from suggestions supplied by investigators and constructions the tools only verified. Reveal premises, alternatives, obligations and proofs progressively.
 
-**Starting scope.** The History trials support fresh investigators checking proposed constructions, recovering exceptions and rejecting misleading claims in Lean. Discovery remains open. Begin CE-45 without waiting for release work or complete automation.
+**Starting scope.** The History trials support fresh investigators checking proposed constructions, recovering exceptions and rejecting misleading claims in Lean. Discovery remains open. Exploration can proceed without release work or complete automation.
 
 ## CE-45 · Root genealogy
 
-### CE-45.1 · Recover mathematics and test discovery
+**Open questions for the study and its successors.** These approaches may be combined or tried independently.
+
+### Recover mathematics and test discovery
 
 Recover the B075 realization and composition trials, compression and matcher examples, and Claude’s periodicity (periodization) experiments together. Locate surviving Lean, scripts, branches and workspace material. Match by content across repository replacements. Recheck the original inputs where available and replay against current Lean. Distinguish recovered results, independent reconstructions, changed assumptions and missing evidence. Preserve verified mathematics through the ordinary research revision and identify useful missing statements precisely.
 
 For returns, follow one continuous declaration path out of a subject and back. Recover the lemmas, constructions, counterexamples and exceptional cases the experiments uncovered. Trace what each crossing supplies. Extract a shared law where possible and replay its clients. Vary labels, dependency layers and hidden intermediates. Check whether apparent alternation survives without projection. Treat counts as leads. Keep source paths, proposed answers and prior trials away from independent readers until their first attempts.
 
-Compare ordinary search, CE-44’s sweep and fresh investigators on the same pinned examples. Include both missed relationships, alternative premise sets, unsampled shared arguments and weaker laws. Test translations across definitions and carriers. Separate machine discovery, human invention and machine verification. Use isolated experiments and coordinate proportionate tool improvements before scaling a costly search. CE-41 handles access defects. CE-46 takes up reusable methods.
+Compare ordinary search, CE-44’s sweep and fresh investigators on the same pinned examples. Include both missed relationships, alternative premise sets, unsampled shared arguments and weaker laws. Test translations across definitions and carriers. Separate machine discovery, human invention and machine verification. Use isolated experiments and coordinate proportionate tool improvements before scaling a costly search. CE-41 handles access defects. Identify which improvements merit permanent support.
 
-### CE-45.2 · Construct and decompose
+### Construct and decompose
 
 Reconstruct History systematically and test the proposed ancestry across independent developments. Verify the search population, revision, adopted build, index freshness and omissions. Use five complementary approaches where informative.
 
@@ -110,27 +114,27 @@ Reconstruct History systematically and test the proposed ancestry across indepen
 
 After independent attempts, revisit the History union criterion and the minimal-member argument across Family, Support and Histories. Determine what suffices for the step criterion without closure under insertion or union. Test whether varying the allowed questions in one theorem recovers Rich, ground and step criteria. Check whether sibling results or supplied structures conceal the target.
 
-### CE-45.3 · Challenge the reconstruction
+### Challenge the reconstruction
 
 Have independent investigators challenge successes and overcome serious objections. Include a plausible false ancestry, a real separation and a new objective. For a reverse dependency, isolate the consumed result, attempt an earlier derivation and examine alternative factorizations. For a special case, extract the common argument and recover the distinction. Check names and homes against mathematical content. Challenge every proposed root.
 
 For a serious objection, identify the precise claim and the evidence against it, the strongest surviving construction found and the remaining obstacle. Name a useful, precise open proposition as a `Cascade.Wanted`. Prove the conditional result where worthwhile and seek weaker or alternative premises. Only a proof of the statement or its negation settles it. Keep questions that cannot yet be formalized in the investigation.
 
-### CE-45.4 · Establish reproducibility
+### Establish reproducibility
 
-Replay on fresh examples with the proposed genealogy withheld. State which routes can be discovered, reconstructed or only checked after a hint. Give CE-46 reproducible inputs, witnesses, failure cases and limits for each successful method. Leave unsettled ancestry open.
+Replay on fresh examples with the proposed genealogy withheld. State which routes can be discovered, reconstructed or only checked after a hint. Identify reproducible inputs, witnesses, failure cases and limits for each successful method. Leave unsettled ancestry open.
 
 Distinguish derivability from independent construction. Does the proposed ancestor merely move the work into a premise, isolate a reusable part, simplify the proof or generate a further development? Check whether a prerequisite is necessary within the stated scope. Measure proof size, declaration count and recovered dependencies separately. Count verified simplification even if all declarations survive. Consolidate equivalences at their proved scope.
 
 ## CE-46 · Genealogy in the environment
 
-Turn the discovery methods validated in CE-45 into maintained instruments. Test them against held-out examples, missed relationships and misleading proposals. Reconstruct relevant ancestry at launch from current Lean. Show established routes, jointly required premises, alternatives and unresolved questions progressively. Keep suggestions distinct from verified constructions. Protect independent first readings and recompute affected relationships when sources change.
+Which methods, if any, deserve permanent instruments? Use the study to choose what to build and what to leave experimental. Test them against held-out examples, missed relationships and misleading proposals. Reconstruct relevant ancestry at launch from current Lean. Show established routes, jointly required premises, alternatives and unresolved questions progressively. Keep suggestions distinct from verified constructions. Protect independent first readings and recompute affected relationships when sources change.
 
-Compare ordinary opening leads with the proposed disclosure on fresh work. Test whether investigators recover more valid reuse, recognize misleading suggestions and extend the mathematics with reasonable effort. Use the results to improve navigation, composition, consolidation and organization. Test before reorganizing. Own ongoing instrument improvements here. Route unresolved mathematics to CE-45 or a follow-up research brief and revision or coverage defects to the release machinery. Maintain no parallel authored genealogy or archive of investigative reasoning.
+Compare ordinary opening leads with the proposed disclosure on fresh work. Test whether investigators recover more valid reuse, recognize misleading suggestions and extend the mathematics with reasonable effort. Use the results to improve navigation, composition, consolidation and organization. Test before reorganizing. Distinguish open mathematical questions from instrument gaps and revision or coverage defects when assigning follow-up work. Maintain no parallel authored genealogy or archive of investigative reasoning.
 
 ## CE-47 · Phase D readiness
 
-Use CE-41’s findings to test whether the Bench can evaluate independently versioned implementations while remaining a Laboratory instrument. Trace a permitted case through evidence, premises, Lean names and digests, an executable realization and its consumer. Check observations, alternatives, unanswered questions and reproducibility. Keep application links in the case bank and preserve blind exclusions and trial isolation. Phase D is a form of inquiry. Decide repository boundaries by what must be maintained and released together. Distinguish missing engineering from guidance. Recommend a specific repair or no build.
+Which boundaries would support reliable applications? Use CE-41’s findings to test whether the Bench can evaluate independently versioned implementations while remaining a Laboratory instrument. Trace a permitted case through evidence, premises, Lean names and digests, an executable realization and its consumer. Check observations, alternatives, unanswered questions and reproducibility. Keep application links in the case bank and preserve blind exclusions and trial isolation. Phase D is a form of inquiry. Decide repository boundaries by what must be maintained and released together. Distinguish missing engineering from guidance. Recommend a specific repair or no build.
 
 After review, verify links, digests, protections, registration and session support on the reviewed build. Only Will may open Phase D. This assessment authorizes neither launch nor inverse lookup.
 
@@ -178,7 +182,7 @@ A route none of them can close is reported as remaining exposure, not covered by
 <a id="ce-48--edition-machinery"></a>
 ## CE-48 · Mathematical unification and first unified edition
 
-**CE-48.1 · Unify the package and prepare the candidate.**
+**Proposed unification approach.** Revisit the package boundary, consolidation method and review sequence after the study. Evaluate the following design against its findings.
 
 - One Lake package of mathematics in `Cascade`, with the corpus moved in, and the prefix substitution and the foundation's σ plan applied as verified migrations.
 - Apply CE-41’s component boundaries. Verify consumer pins against the unified mathematics without assuming a separate implementation repository.
@@ -190,12 +194,12 @@ A route none of them can close is reported as remaining exposure, not covered by
 
 **Timing.** Reconcile CE-40’s return, B075 and unresolved migrations against current sources. Match the registered release to its source and foundation plan. Keep the package move, prefix substitution and verified σ migration together. Repeat full comparison on the actual candidate. Use only established ancestry for genealogy-dependent decisions.
 
-### CE-48.2 · Discovery and consolidation for every edition
+### Discovery and consolidation for every edition
 
-CE-48 builds this into the ordinary preparation of **every candidate**, including the first unified edition. The Migration Assistant starts the pass before final comparison, numbering and Phase C review. No separate commission or Owner prompt is needed. Carry the procedure into the permanent release runbook and server checks so it continues after CE-48.
+The proposed design includes discovery in the preparation of **every candidate**, including the first unified edition. The Migration Assistant starts the pass before final comparison, numbering and Phase C review. No separate commission or Owner prompt is needed. If adopted, carry the procedure into the release runbook and server checks.
 
 1. **Search the whole candidate.** Pin the source tree, dependencies, build and tool versions. Refresh the complete declaration population, family index and structural sweep. Run the whole-tree consolidation plan. Compare old with old, new with old and new with new across module boundaries, including adopted mathematics and recovered material. Reuse verified results where all inputs still match. Include leads already shown to investigators. A list of recent changes or unread notices cannot establish coverage.
-2. **Investigate the relationships.** Group related findings and refer substantive questions to mathematical investigators. Use related, shape and pattern searches, Loogle and Mathlib where relevant. Check identity after unfolding abbreviations, equivalences, special cases, common generalizations, repeated constructions, shared proofs, unnecessary hypotheses, settlements and counterexamples. Apply the validated CE-45 methods through CE-46 instruments where available. Include recovered mathematics and check coverage beyond sampled leads. Recover shared work across differences, check exceptional cases and test whether premises conceal the target. Require Lean evidence for each change. Preserve independent arguments and separating witnesses. A similarity score alone never justifies a merge.
+2. **Investigate the relationships.** Group related findings and refer substantive questions to mathematical investigators. Use related, shape and pattern searches, Loogle and Mathlib where relevant. Check identity after unfolding abbreviations, equivalences, special cases, common generalizations, repeated constructions, shared proofs, unnecessary hypotheses, settlements and counterexamples. Use methods validated by the study and any available instruments. Include recovered mathematics and check coverage beyond sampled leads. Recover shared work across differences, check exceptional cases and test whether premises conceal the target. Require Lean evidence for each change. Preserve independent arguments and separating witnesses. A similarity score alone never justifies a merge.
 3. **Consolidate and verify.** Apply supported merges in the candidate, complete warranted migrations by hand where necessary, redirect every affected caller and remove redundant definitions and obsolete bridges. Rebuild, check preservation and rerun discovery across the resulting tree until no actionable consolidation remains within scope. Keep changes requiring separate authority distinct. Recompute the comparison, migration package and edition number against the final tree. Adoption remains Will's decision.
 4. **Check completion mechanically.** Use the existing manifest and generated comparison evidence to show coverage, before-and-after counts, verified migrations, retained distinctions and open or blocked families. Keep identifiers, digests, status codes and witness references only. No investigative narratives or historical search. Refuse readiness for missing, partial or stale coverage, skipped review of a substantive family, a failed migration or an outstanding required consolidation. An examined conjecture may remain open. No quota for discoveries or reductions applies.
 
@@ -205,13 +209,13 @@ CE-48 builds this into the ordinary preparation of **every candidate**, includin
 
 **Three distinct acts**
 
-- **Implementation** of comparison and release tools belongs to CE-41. CE-48 integrates them into unification and candidate preparation.
+- **Implementation** of comparison and release tools belongs to CE-41. Their use in unification and candidate preparation is provisional.
 - **Activation** of the edition arrangements is Will's explicit decision. It ends the transition gate. Until then the gate and the existing Owner authority boundary stay in force. Once he activates, the ordinary execution that follows is authorized.
 - **Adoption** of an edition is Will's. Phase C judges the candidate and its calculated number, and folds in or withdraws pending candidates such as `1.0.2-rc.1`.
 
 ## Editions, comparison and automatic migration
 
-CE-41 implements these rules. CE-48 applies them to the unified candidate. One mechanical capability determines the relationship between two revisions of the mathematics. Versioning, migration, consolidation, synchronization and toolchain compatibility are applications of it.
+CE-41 implements these rules. The proposed unified edition would use the same rules. One mechanical capability determines the relationship between two revisions of the mathematics. Versioning, migration, consolidation, synchronization and toolchain compatibility are applications of it.
 
 ### What an edition is
 
@@ -396,6 +400,6 @@ A specialist answers with one label (deterministic remedy, judgment-dependent, p
 
 **Pins.** A Lean or Mathlib change with identical mathematical sources is a build of the same edition. A port that changes statement digests reopens the reviews it touches. The Laboratory, runtime, server and site carry component versions or deployed commits, and a change to them never produces an edition.
 
-## CE-48.3 · Handoff
+## Proposed handoff for the unified edition
 
-Give Phase C the verified candidate, comparison, coverage and open questions. Will decides activation, exceptions and adoption separately. Use the reviewed build for CE-47 validation and the review findings for CE-43 consultation.
+Give Phase C the verified candidate, comparison, coverage and open questions. Will decides activation, exceptions and adoption separately. Consider the reviewed build for application trials and the findings for specialist reassessment.

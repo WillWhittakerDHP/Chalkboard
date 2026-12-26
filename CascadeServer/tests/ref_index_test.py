@@ -247,6 +247,10 @@ with tempfile.TemporaryDirectory() as tmp:
         check(r["total"] == 3 and r["next_offset"] == 2 and (c["detected"], c["retained"], c["reachable"]) == (4, 2, 3), "proofs: listed by kind, and what lies past those kept is counted", r)
         check([c[k] for k in ("tried", "verified", "refused", "circular")] == [3, 1, 1, 1], "proofs: detected, tried and verified are told apart", c)
         r = CA.list_candidates(kind="proved_inside", limit=2, offset=2)
+        ours = next(d for d in CA._inputs(I.resolve_build(None, None)[1])[1] if d["corpus"].startswith("adopted"))
+        (ed / "reasoning/more.json").write_text(json.dumps({"modules": {}, "leads": [lead("m1", "proved_inside", [ours["name"], "Q.far"])]})); CA._BEYOND.clear()
+        far = CA.list_candidates(kind="proved_inside", limit=2, offset=2)["results"][0]["members"]
+        check([(m["corpus"], m.get("module")) for m in far] == [(ours["corpus"], ours["module"]), ("research", None)], "proofs: a lead past them says whose each member is", far)
         check([x["fingerprint"] for x in r["results"]] == ["m1"] and "next_offset" not in r and CA.list_candidates(kind="proved_inside", query="Q.far")["total"] == 1,
               "proofs: offset and query reach a lead past them", r)
         check("empty" in CA.list_candidates(kind="same_goal") and "empty" not in r, "an empty page says that it is no evidence")

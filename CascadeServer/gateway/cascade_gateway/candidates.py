@@ -132,11 +132,17 @@ def _beyond(run, kind):
     if rows is None:
         _BEYOND.clear()
         got = ED._read(path)
-        rows = _BEYOND[str(path)] = _proof_rows(got, {}) if got else []
+        rows = _BEYOND[str(path)] = _proof_rows(got, _by_name()) if got else []
     return [c for c in rows if c["kind"] == kind]
 
 
 _BEYOND: dict = {}
+
+
+def _by_name():
+    """The records a sweep reads, by name: whose each declaration is, its module and its statement."""
+    from . import inspect as I
+    return {r["name"]: r for r in _inputs(I.resolve_build(None, None)[1])[1]}
 
 
 def coverage(run, kinds):

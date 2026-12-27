@@ -1,106 +1,90 @@
-# The Cascade card atlas
+# The Atlas
 
-The inherited cards of the research memory on one map, at a public address. They were frozen when Lean became the sole
-maintained source of Cascade's mathematics (CE-40.3), and are kept as history. The same page draws the Lean corpus,
-one point a module, at `/atlas/lean/`. The cards' address:
+One page over the Lean corpus, open to anyone: **https://cascadelab.dev/atlas/lean/**
 
-**https://cascadelab.dev/atlas/**
-
-It is open: anyone can read it, with no invitation (Owner, 9 Dec 2026). Laying out an edition that hasn't been built
-yet is limited per address, which only matters to someone requesting many old commits at once.
-
-## What is where
+It draws what each declaration refers to and what refers to it, down to single references, and the same declarations in
+groups that open. Both come from the edition of the corpus the server serves, adopted and developing declarations alike.
 
 | | |
 |---|---|
-| The page | `Atlas/app/index.html` on this branch, `atlas`. This is the only copy. It is one HTML file, no build step, no libraries. |
-| The research data | An *edition* per research-memory commit, built by the research service on first request and kept unchanged (`/srv/cascade-research/atlas/editions/<commit>.json`). The page fetches it. The page holds no data. |
-| The Lean graph | A separately versioned [release index](lean/1.0.1/) fetched on demand. |
-| The serving code | `CascadeServer/gateway/cascade_gateway/atlas.py` and the atlas section of `CascadeServer/research/cascade_research_service.py`, on `main`. |
+| The page | `Atlas/app/index.html` on this branch, `atlas`. This is the only copy: one HTML file, no build step, no libraries. It holds no mathematics. |
+| The data | The served edition's declaration graph, `/atlas/lean/graph/<revision>/`, made from Lean by `CascadeMemory/consolidation/graph.py` on `main`. Only the served revision can be read. |
+| The serving code | `CascadeServer/gateway/cascade_gateway/atlas.py` on `main`. |
 
-Because the page holds no data, a data refresh never touches a visual edit, and an edit applies to every edition at
-once, old ones included.
+## Reading it
+
+The line under the title always says which revision and build is shown, what made it, how many declarations of each
+standing it holds, and whether it is stale, incomplete, or approximate in telling the layers apart. **What this shows and
+omits** gives the reasons, the omissions and the digests.
+
+**Dependencies** starts from one declaration or module. What uses it stands to the left, what it uses to the right, so
+every arrow runs from what refers to what it refers to. On a narrow screen the same columns stand one under the other.
+Choose the direction and the number of steps; a long column is folded into groups that open in place. Choosing a line or a
+name shows the reference itself: the layer it stands in, and the Lean text with the place marked. Farther away it shows one
+shortest chain of references. **Inside it** draws a module's own declarations in the order they are written, with an arc
+for each reference between them.
+
+**Groups** draws the declarations as discs, by module name (developments, their parts, modules) or by computation from
+the references (clusters, small clusters). Open a disc to see its members, down to declarations. Choosing a line lists every
+reference behind it, read from the declarations and compared with the count on the map. The panel shows how a group's
+declarations fall under each other grouping. None of the groupings is the structure of the mathematics.
+
+| Mark | Meaning |
+|---|---|
+| S, solid blue | a reference in the statement |
+| D, dashed orange | in a definition's value |
+| P, dotted green | in a proof |
+| G, thin with an open arrowhead | only in parts Lean generated for the declaration |
+| I, double line | one file imports another; not a reference |
+| disc with a whole edge, with a broken edge | group by module name, computed group |
+| circle, square, diamond, triangle | theorem; definition; structure or inductive; open statement |
+| filled, hollow | adopted, developing |
+
+Nothing is left out silently. A capped drawing gives the true number and lists the rest in the panel. "Nothing uses it" says
+whether the view is complete enough to conclude that. A file that cannot be read makes a trace incomplete, by name. An
+address of a revision that is not served says so and offers the present one.
+
+Keyboard: every control and list by Tab. On the map of groups the arrow keys move between marks, Enter selects, Space opens
+or closes, `+` and `-` zoom, `0` fits.
 
 ## Addresses
 
-- `/atlas/`: the latest memory. If the memory has moved since the last edition was built, the newest finished
-  edition opens at once, and a banner offers a refresh when the new one is laid out (a few seconds).
-- `/atlas/e/<memory commit>/`: a fixed address for one memory edition.
-- `/atlas/preview/<workspace>/`: a draft of the page from a Lab workspace (see below), shown against live data.
-- After `#`: `card=<card id>` selects a card; `view=overview|neighbourhood`; `relates=0` hides relates;
-  `all=1` draws every relation; `colour=kind`; `compare=<commit>` compares with another edition.
-  Example: `https://cascadelab.dev/atlas/e/ed7088d3a21051cd2b96a5441c0d03d3f93c1976/#card=…&view=neighbourhood`.
+`/atlas/lean/` shows the edition served now, `/atlas/lean/e/<revision>/` that revision or none. Everything selected is after
+the `#`, each value through `encodeURIComponent`. **Copy address** gives the present selection with its revision.
 
-The page also reads `/atlas/data/latest`, `/atlas/data/<commit>.json`, `/atlas/api/card?id=&at=`,
-`/atlas/api/editions`, `/atlas/api/changes?focus=` and `/atlas/api/source`.
+| | |
+|---|---|
+| `d=<declaration>` | its references; with `to=<declaration>`, the reference or chain between them |
+| `card=<module>` | the module; `to=<module>` the references between two; `inside=1` its own, with `d=` and `to=` for one of them |
+| `g=<grouping>` | `development`, `part`, `module`, `cluster` or `cluster-fine` |
+| `g=…&in=<declaration>` | the group that holds it, opened. `at=<grouping or d>` selects at that level and does not open it; `to=`, `tat=` name the other end of a connection; `open=` lists the open groups, `all=1` draws them all |
+| `l=sdpgi` | layers shown; `dir=uses` or `by`; `steps=1`, `2`, `3`, `5` or `all`; `fold=<grouping>` or `none` |
 
-## Reading a card
+A group is named by a declaration in it, never by its number. Links to the Explorer carry the same revision and declaration.
 
-Select a card on the map or from search. The four reading modes share the card selection and the map behind it. Open the expand control to read at full width. Escape or **Map** returns to the same place. A filled dot indicates material, a ring marks an empty view. Open a view for the reason. A loading or fetch failure leaves availability unresolved.
+## When the server has no declaration graph
 
-- **Cards** reads the body, connections and history. The card body and Lean list are requested together at the selected edition. Recorded changes use the existing history service.
-- **Lean** shows citations supplied by the card endpoint (up to 60). These are names. A separate prepared walkthrough can explain a specific proof and cite its adopted sources.
-- **Book** is for teaching entries limited to adopted mathematics.
-- **Slides** is for prepared teaching sequences. Neither teaching view infers missing material from card prose.
+The page then shows the modules of the served edition from `/atlas/lean/data/`, how many references join them, and their
+statements, and says that single references, layers, clusters and tracing are not available. It takes nothing from another
+edition or release.
 
-Add `&reader=lean`, `&reader=book` or `&reader=slides` to a card hash. Add `&expand=1` to open it wide. [Try the first slide sequence](https://cascadelab.dev/atlas/#card=wc6w95nz&reader=slides&expand=1). A fixed memory URL fixes the research data. Authored teaching examples identify their own source release and can change with the page.
+## A selection for an independent reader
 
-The gateway serves one HTML file. Edit the versioned sources in `Atlas/lessons/`, then run `python3 Atlas/build_lessons.py` to assemble the reader for preview. The tree-cut manifest names each revision and its source file. Link with `#lesson=tree-cut&reader=slides&expand=1` for the current lesson, or add `&revision=1` to revisit the original. Only trusted project code supplies teaching HTML. A missing teaching item leaves its tab visible.
-
-## Moving between editions
-
-The header arrows and picker navigate saved editions in order of memory commit time. **Latest** returns to the most recent completed map and watches for an announced build. A new edition is offered above the map. Opening an edition keeps the old map visible until the new data arrives. Failed requests leave it in place. The most recent choice wins if replies arrive out of order.
-
-The card map interpolates positions by card identity, including available former IDs. Other cards fade in or out. Overview uses a crossfade. The browser’s reduced-motion setting skips these transitions. A fixed address retains the edition’s data and coordinates. It still uses the current reader, group labels, Lean index and teaching content. Only editions that have been built appear in the picker.
-
-Neighbourhood membership and layout come from the service. The page ranks terms from titles and concept lists by local support and distinctiveness, counting a term once per card. A second term must add coverage. The sidebar shows how many cards mention at least one displayed term. Below 40% combined coverage the map uses a neutral group number. Numbers belong to that edition. Treat terms as browsing suggestions. Original labels remain readable in old links.
-
-## Lean relationships
-
-The **Cards / Lean** switch follows the current map, neighbourhood or card. The scope buttons let readers change scale explicitly. Every listed declaration that resolves uniquely in the indexed release starts a trace, and the diagram merges shared dependencies. Select a module to inspect its witnesses, or a starting declaration to follow one proof. Empty and unresolved scopes show their coverage. The three worked examples remain available under **Subjects**.
-
-The reader loads one immutable citation index at `/atlas/data/<full memory commit>/citations.json` when Lean is first opened. Card, neighbourhood and whole-Atlas traces share the same request. The index includes every named citation on each card in that saved edition. The 60-entry limit applies only to the individual card reader. Coverage identifies cards with no citations, names absent from the release (including those cited from experimental work), and ambiguous names. An unavailable index offers a retry. A name match identifies a declaration in the indexed release; the recorded experimental proof can belong to a different build.
-
-Use **Subjects** for the three worked examples, the namespace browser and the comparison of Amalg with join. Search includes module names, declaration names and the worked subjects’ keywords. The three examples use the original mock-up’s coordinates when all displayed links match its geometry. The page computes the links, counts and declaration witnesses from the index. Other graphs use dependency levels. In graphs of over 36 modules the drawing shows up to 12 direct neighbours. The complete direct list and full traversal counts remain available.
-
-Select a circle to inspect its module in place. The warm circle starts the traversal. The ring marks the selection. Arrows run from a user to its dependency. The core counts direct connections and the outer area counts distinct reachable modules, with a minimum and cap for visibility. **Used by** explores the reverse direction. **Compiled use** combines type and value references. **Statements** follows types. **Proofs & bodies** follows values. **Module imports** follows file imports, including when a declaration is the starting point. A declaration graph is restricted to references actually reached from that declaration, grouped by owning module. Whole-module traversal combines all declarations in each encountered module.
-
-The release index covers 281 project modules and 17,481 declaration entries in Cascade 1.0.1. Experimental Lean, Mathlib and core are outside its scope. Changing a research edition changes the selected card and its citations. The compiled graph remains tied to its own build. The page fetches the fixed public asset from GitHub on demand, verifies SHA-256 and decompresses it in the browser. No card content or query is sent. See [the generator and coverage](lean/1.0.1/README.md). When updating the index, verify any numbered focus links and examples against the new build.
-
-Add `layer=lean` to the hash, with optional `focus=d1343` (declaration) or `focus=m23` (module), `edge=type|body|imports`, `dir=up`, or `subjects=all`. These indices belong to this build.
+With `"directory": "<path>/"` in its configuration the page reads a view made by `graph.py room` as a plain directory. It
+then asks for nothing else and shows no revision, repository, or link to the Explorer.
 
 ## Editing the page
 
-There is one source, this branch. There are two ways to change it.
+**Claude Code**: `git worktree add ../atlas atlas`, edit `Atlas/app/index.html`, commit, `git push origin atlas`. The served
+page follows within a minute; no deploy is needed.
 
-**Claude Code** (has the repository):
+**ChatGPT, or any client with the Cascade Lab tools**: `workspace_create(workspace="atlas-<something>", base="atlas")`,
+edit `Atlas/app/index.html` with `file_edit` or `file_write`, open `https://cascadelab.dev/atlas/preview/atlas-<something>/`,
+then `atlas_accept(workspace="atlas-<something>")`. If the branch moved meanwhile the draft is replayed onto it, and
+conflicting edits are refused whole. Retire the workspace when done. `atlas_info` says this from inside a session.
 
-```
-git fetch origin atlas && git worktree add ../atlas atlas     # or: git checkout atlas
-# edit Atlas/app/index.html; check it against real data if you like (below)
-git commit -am "…" && git push origin atlas
-```
-
-The served page follows within a minute. No deploy is needed.
-
-**ChatGPT, or any client with the Cascade Lab tools** (workspace permission):
-
-1. `workspace_create(workspace="atlas-<something>", base="atlas")`
-2. `file_read` / `file_write` (or `file_edit`) `Atlas/app/index.html`
-3. Open the preview: `https://cascadelab.dev/atlas/preview/atlas-<something>/` (same `#card=…` hash as the live page).
-4. When it looks right: `atlas_accept(workspace="atlas-<something>", message="what changed")`. This commits the
-   workspace's `Atlas/` changes and fast-forwards this branch. The bookmark shows it on the next load, and Claude
-   Code sees it on its next `git pull`. If the branch moved meanwhile, the draft is replayed onto it. Conflicting
-   edits are refused whole, and nothing changes.
-5. Retire the workspace when done (`workspace_retire`).
-
-`atlas_info` returns all of this from inside a session.
-
-## Keeping it working
-
-- Read the server's config from `<script id="atlas-config">` (mode, edition, base, source), and fetch everything
-  else. Don't embed data.
-- Escape everything from a card before showing it. Card text is text, even when it contains markup.
-- The layout (`fr-discs/2`) is computed by the research service. Neighbourhoods are discs whose area follows card
-  count. Cards settle inside them. Each edition starts from the previous one, so persisting cards keep their place.
-  Changing the layout means changing the service on `main`, not this page.
+- Read the configuration from `<script id="atlas-config">` and fetch everything else. Put no data in the page.
+- Escape everything that comes from the corpus before showing it.
+- Ask for files with the revision and `view` of the manifest, so that a refresh in between cannot mix two editions.
+- Never show another edition's data in place of a missing file.
+- Tell layers, groupings and standings apart by shape, dash or letter as well as colour.

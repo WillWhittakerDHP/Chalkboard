@@ -155,6 +155,26 @@ async def main():
     assert not C.Admission.FILE.exists()
     quiet.start_publishing()
     assert C.Admission.FILE.exists()
+
+    # 8. a job that prints without end is stopped, and what the gateway holds of it is bounded
+    kept = {k: getattr(C, k) for k in ("lean_ws", "job_cmd", "touch_ws", "cut_if_owed", "JOB_OUTPUT")}
+    C.lean_ws = C.touch_ws = C.cut_if_owed = lambda ws: None
+    C.JOB_OUTPUT, C.ADMISSION = 1 << 20, C.Admission(1)
+    script = ["cat"]
+    C.job_cmd = lambda *a: ["sh", "-c", "exit 0"] if a[0] == "cancel" else ["sh", "-c", script[0]]
+    rec, out, err = await C.run_job("ws-f", "python", [], stdin="x" * 300000, timeout=20)
+    assert rec["exit"] == 0 and out == "x" * 300000 and err == "", (rec, len(out))
+    script[0] = "echo out; echo bad >&2; exit 3"
+    assert (await C.run_job("ws-f", "python", [], timeout=20))[1:] == ("out\n", "bad\n")
+    for script[0], said in (("yes", "printed more than 1 MiB"), ("yes >&2", "printed more than 1 MiB"), ("sleep 30", "was stopped at its 1 s limit")):
+        try:
+            await asyncio.wait_for(C.run_job("ws-f", "python", [], timeout=1 if "sleep" in script[0] else 20), 15)
+            raise AssertionError("not stopped")
+        except C.GatewayError as e:
+            assert said in str(e), e
+    assert not C.JOBS and not C.ADMISSION.running
+    for k, v in kept.items():
+        setattr(C, k, v)
     print("PASS admission: queue not refusal, cap held, class order and workspace fairness, aging, cancellation and "
           "failure release slots, lean_check receipts with positions and long poll")
 

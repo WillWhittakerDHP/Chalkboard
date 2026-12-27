@@ -275,7 +275,7 @@ def report(since=None, until=None, days=7, failures=20, repo=None, commission=No
         d = inst[cmd]
         d["runs"] += 1
         d["failed"] += 0 if j.get("exit") == 0 else 1
-        if j.get("outcome") in ("timeout", "cancelled"):
+        if j.get("outcome") in ("timeout", "cancelled", "output"):
             d.setdefault("stopped", 0)
             d["stopped"] += 1
         d["by_class"][cls] += 1

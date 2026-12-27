@@ -193,5 +193,19 @@ with tempfile.TemporaryDirectory() as tmp:
     except I.C.GatewayError as e:
         check("not the active" in str(e), "population=current with a stale population is refused, saying why")
 
+    # ---- what is held is bounded by its size, and room is made before the next is read
+    P = I.population if hasattr(I, "population") else __import__("cascade_gateway.population", fromlist=["x"])
+    P._CACHE.clear()
+    dirs = [write_population(tmp / f"held-{i}") for i in range(4)]
+    one = (dirs[0] / "structure.jsonl").stat().st_size
+    held, P.HELD = P.HELD, 2 * one + 1
+    for d in dirs:
+        P.load(d)
+    check(list(P._CACHE) == [str(d) for d in dirs[2:]], "two that fit are held, the oldest go")
+    P.HELD = one
+    P.load(dirs[0])
+    check(list(P._CACHE) == [str(dirs[0])] and P.load(dirs[0])[0] is P.load(dirs[0])[0], "one larger than the room is held alone, and read once")
+    P.HELD = held
+
 print(f"{fails} failure(s)")
 sys.exit(1 if fails else 0)

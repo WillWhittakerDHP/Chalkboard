@@ -38,4 +38,12 @@ rec = json.loads(out.read_text()) if out.exists() else {}
 check(p.returncode == 0 and rec.get("accepted") and rec.get("backfilled"), "the step-50 backfill mode writes the record", p.stderr)
 src = (REPO / "CascadeServer/deploy/50-foundations.sh").read_text()
 check("--lake-check" in src and "lowerdir=$d/project" in src and "umount" in src, "step 50 backfills on an overlay")
+
+# a compiler process that runs away is stopped alone; what it was compiling is named
+fake('python3 -c "import time; x = bytearray(80 << 20); time.sleep(60)" Runs/Away.lean; echo "module: $?"; echo built the others; exit 3')
+fb.ONE_MODULE, fb.watch.__defaults__ = 40 << 10, (40 << 10,)
+code, secs = fb.run(["lake", "build"], proj, T / "e.log", env)
+check(code == 3 and secs < 30 and "module: 137" in (T / "e.log").read_text() and "built the others" in (T / "e.log").read_text(), "a runaway module is stopped and the build goes on", (code, secs))
+check([x["source"] for x in fb.STOPPED] == ["Runs/Away.lean"], "and is named", fb.STOPPED)
+check("stopped_for_memory" in (REPO / "CascadeServer/deploy/foundation_build.py").read_text() and "tail -qn 25" in src, "the build's identity records it, and a build that ends without one shows its log")
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)

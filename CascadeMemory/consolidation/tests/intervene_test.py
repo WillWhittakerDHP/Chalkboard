@@ -32,6 +32,7 @@ theorem turned {R : Nat → Nat → Prop} {x y : Nat} (h : Meets R x y) : Meets 
   exact ⟨z, b, a⟩
 theorem small (n : Nat) (_h : 0 < n) : n ≤ n + 1 := by omega
 theorem self (n : Nat) (_h : 0 < n) : Meets (· = ·) n n := ⟨n, rfl, rfl⟩
+theorem hollow (n : Nat) (_a : n < 1) (_b : 1 < n) : n = 100 := by omega
 theorem strict (a b : Nat) (h : a < b) (_k : a ≠ 7) : a ≤ b := by omega
 end Zz
 """,
@@ -143,9 +144,11 @@ class WithLean(unittest.TestCase):
         self.assertEqual((res["control"]["differences"], len(by)), (0, 3))
 
     def test_variants_of_a_theorem(self):
-        r = json.loads(tool(self.home, "premises.py", "vary", "Zz.small", "Zz.strict", "Zz.self", "--file", "CascadeMemory/Zz/Base.lean", "--seconds", "5"))
+        r = json.loads(tool(self.home, "premises.py", "vary", "Zz.small", "Zz.strict", "Zz.self", "Zz.hollow", "--file", "CascadeMemory/Zz/Base.lean", "--seconds", "5"))
         found = {(t["name"], v["variant"], v["about"]["premise"]): v.get("counterexample") for t in r["theorems"] for v in t["variants"]}
         got = {(t["name"], v["variant"], v["about"]["premise"]): (v["state"], v["about"]["this_proof_uses_it"]) for t in r["theorems"] for v in t["variants"]}
+        self.assertEqual({t["name"]: t["vacuous"] for t in r["theorems"]}, {"Zz.small": False, "Zz.strict": False, "Zz.self": False, "Zz.hollow": True})
+        self.assertEqual({got[("Zz.hollow", "without", p)][0] for p in ("n < 1", "1 < n")}, {"refuted"})          # each looks needed
         self.assertEqual(got[("Zz.small", "without", "0 < n")], ("proved", False))
         self.assertEqual(got[("Zz.small", "converse", "0 < n")][0], "refuted")
         self.assertEqual(got[("Zz.self", "without", "0 < n")], ("proved", False))          # by opening `Meets`

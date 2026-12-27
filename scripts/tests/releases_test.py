@@ -60,15 +60,22 @@ class Manifest(unittest.TestCase):
         whole = R.manifest(); self.assertTrue(whole["closed"]); self.assertEqual(whole["over"], json.loads((R.REPO / "VERSIONS.json").read_text())["cascade"]["active_release"])
         root = next(r for r in whole["roots"] if r.startswith("CascadeMemory."))
         less = R.manifest([root]); self.assertTrue(less["closed"]); self.assertNotEqual(less["modules_sha256"], whole["modules_sha256"])
-        used = next(m for m in (sys.modules["tree"].module_of(d) for ds in sys.modules["tree"].graph()[0].values() for d in ds))
+        _, _, graph, _, _, name = R.sources(R.REPO)
+        used = next(name[d] for ds in graph.values() for d in ds)
         cut = R.manifest([used]); self.assertFalse(cut["closed"]); self.assertTrue(all(x["left_out"] for x in cut["unresolved_imports"]))
         with self.assertRaises(R.Problem):
             R.manifest(["No.Such"])
 
     def test_a_candidate_is_the_release_and_the_corpus_the_same_each_time(self):
-        made, real = [], R.manifest
-        R.manifest = lambda *a, **k: {**real(*a, **k), "clean": True}
-        self.addCleanup(setattr, R, "manifest", real)
+        made = []
+        planted = R.REPO / "CascadeMemory/PlantedByATest.lean"            # Git ignores it, so nothing says the tree is not clean
+        exclude = Path(R.Git(R.REPO)("rev-parse", "--path-format=absolute", "--git-path", "info/exclude").strip())
+        kept = exclude.read_bytes() if exclude.is_file() else None
+        self.addCleanup(lambda: exclude.unlink() if kept is None else exclude.write_bytes(kept))
+        self.addCleanup(planted.unlink)
+        exclude.parent.mkdir(parents=True, exist_ok=True)
+        exclude.write_bytes((kept or b"") + b"\n/CascadeMemory/PlantedByATest.lean\n")
+        planted.write_text("import Mathlib\n")
         with tempfile.TemporaryDirectory() as t:
             for d in ("one", "two"):
                 made.append(R.candidate("9.9.9-rc.1", Path(t) / d))
@@ -79,7 +86,7 @@ class Manifest(unittest.TestCase):
             self.assertEqual(set(files) - {"NATIVE_MANIFEST.sha256"}, {"NATIVE/" + n for n in listed})
             f = json.loads((R.REPO / "VERSIONS.json").read_text())["foundations"][made[0]["over"]]
             with R.zipfile.ZipFile(R.REPO / f["archive"]) as z:                # what is adopted is carried as it is
-                self.assertEqual([n for n in z.namelist() if n.startswith("NATIVE/") and files[n] != z.read(n)], ["NATIVE/LEAN/lakefile.toml"])
+                self.assertEqual([n for n in z.namelist() if n.startswith("NATIVE/") and files[n] != z.read(n)], ["NATIVE/BOOK/SOURCES.sha256", "NATIVE/LEAN/lakefile.toml"])
             corpus = [n for n in files if n.startswith("NATIVE/LEAN/CascadeMemory/")]
             self.assertEqual(len(corpus), made[0]["corpus"]["modules"])
             self.assertEqual(files["NATIVE/LEAN/CorpusAudit.lean"].decode().count("\nimport CascadeMemory."), len(corpus))
@@ -88,9 +95,13 @@ class Manifest(unittest.TestCase):
                 R.candidate("9.9.9-rc.1", one)
             with self.assertRaises(R.Problem):
                 R.candidate("9.9.9", Path(t) / "three")
-        R.manifest = lambda *a, **k: {**real(*a, **k), "clean": False}
-        with tempfile.TemporaryDirectory() as t, self.assertRaises(R.Problem):
-            R.candidate("9.9.9-rc.1", Path(t) / "four")
+            self.assertFalse([n for n in files if "PlantedByATest" in n])
+            other = Path(t) / "repo"
+            subprocess.run(["git", "clone", "-q", "--shared", str(R.REPO), str(other)], check=True)
+            (other / "scripts/releases.py").write_text("# another packager\n")
+            subprocess.run(["git", "-C", str(other), "-c", "user.name=F", "-c", "user.email=f@example.invalid", "commit", "-qam", "x"], check=True)
+            with self.assertRaises(R.Problem):
+                R.candidate("9.9.9-rc.1", Path(t) / "four", other)
 
 
 if __name__ == "__main__":

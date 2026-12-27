@@ -3,8 +3,8 @@
 
     premises.py sets NAME                    every theorem that reaches NAME's conclusion, or one it is an instance of: each a set of
                                              premises needed together there; the sets are alternatives to each other
-    premises.py vary NAME … [--file F.lean] [--seconds N]        in Lean: which premises this proof does not use; NAME with one premise
-                                             left out; and each converse.  Each is offered to general automation, both ways
+    premises.py vary NAME … [--using LEMMA …] [--file F.lean] [--seconds N]        in Lean: which premises this proof does not use; NAME with one premise
+                                             left out; each converse; and whether the premises contradict each other.  Each is offered to general automation, both ways
     premises.py settle WANTED --as proved|refuted        what an open statement's settlement would give, and what else each result still needs
 
 `sets` compares statements as they are written (nothing is unfolded): it misses a set stated in other words.  Parts of proofs that
@@ -16,6 +16,11 @@ reach one conclusion from different premises are `reasoning.py leads --kind same
     refuted    Lean accepted a proof of its negation, found by automation or from a small `counterexample` (numbers, truth values,
                small types): the variant is false, so with a premise left out that premise is needed for this statement as it stands
     open       neither.  This says how far this automation goes, and nothing about the mathematics
+
+`--using` offers the automation lemmas of yours as well; the answer lists them, because what they add was your idea and not the program's.
+
+Read `contradictory` first.  Where it is proved, no case meets the premises: the theorem says nothing, every bound follows from them,
+and leaving out one premise at a time still makes each look needed.  Where it is refuted, some case meets them all.
 
 `settle` separates what a settlement of either sign gives outright (`now without it`), what still waits on other open statements
 (`joint`), and what it settles itself.  It reads relations that Lean decided (facts.py); a result that holds under a hypothesis
@@ -118,34 +123,41 @@ def tactics (ty : Expr) : TermElabM Syntax := do
     match env.getModuleIdxFor? n with
     | some i => ROOTS.contains env.header.moduleNames[i.toNat]!.getRoot
     | none => false
-  let named := ", ".intercalate (mine.toList.map toString)
+  let named := ", ".intercalate ((mine ++ (USING : Array Name)).toList.map toString)
   let more := if named.isEmpty then "| simp_all" else s!"| grind [{named}] | simp_all [{named}]"
   match Parser.runParserCategory env `tactic s!"first | omega | grind {more} | aesop | exact?" with
   | .ok stx => return stx
   | .error e => throwError e
 
-/-- A proof of the closed statement by the tactic, within the budget. -/
+/-- A proof of the closed statement by the tactic, within the budget, with nothing else in view: the caller stands under the premises
+of the theorem, and a variant without one of them must not find it.  What the tactic added to the environment stays where it
+succeeds: its proof may name auxiliary lemmas. -/
 def attempt (ty : Expr) (tac : Syntax) (beats : Nat) : TermElabM (Option Expr) := do
   let s ← saveState
-  let r ← tryCatchRuntimeEx (do
+  let r ← tryCatchRuntimeEx (withLCtx {} {} do
       withTheReader Core.Context (fun c => { c with maxHeartbeats := beats * 1000 }) <| withCurrHeartbeats do
         let m ← mkFreshExprSyntheticOpaqueMVar ty
         let gs ← Tactic.run m.mvarId! (evalTactic tac)
         unless gs.isEmpty do return none
         let v ← instantiateMVars m
-        return if v.hasExprMVar || v.hasLevelMVar || v.hasSorry then none else some v)
+        return if v.hasExprMVar || v.hasLevelMVar || v.hasFVar || v.hasSorry then none else some v)
     (fun _ => pure none)
-  s.restore
+  if r.isNone then s.restore
   return r
 
-/-- Whether Lean's kernel accepts `v` as a proof of `ty`. -/
+/-- Whether Lean's kernel accepts `v` as a proof of `ty`, with standard axioms only (a lemma it names may hide a `sorry`).
+Under the `lean` command `addDecl` checks in the background and reports nothing here, so the kernel is called itself. -/
 def accepted (ty v : Expr) (lps : List Name) : TermElabM Bool := do
-  let s ← saveState
-  let r ← tryCatchRuntimeEx (do
-      addDecl (.thmDecl { name := ← mkFreshUserName `PremisesProbe.found, levelParams := lps, type := ty, value := v })
-      return true) (fun _ => pure false)
-  s.restore
-  return r
+  let env ← getEnv
+  let name := `PremisesProbe.found
+  let ok ← match env.addDeclCore 0 100000 (.thmDecl { name, levelParams := lps, type := ty, value := v }) none with
+    | .ok env' =>
+      setEnv env'
+      let axs ← collectAxioms name
+      pure (axs.all fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a)
+    | .error _ => pure false
+  setEnv env
+  return ok
 
 def close (ty : Expr) (lps : List Name) (beats : Nat) : TermElabM Bool := do
   match ← attempt ty (← tactics ty) beats with
@@ -184,6 +196,7 @@ partial def counterexample (ty : Expr) (vals : Array String) (fuel : IO.Ref Nat)
 def said (e : Expr) : MetaM String := return toString (← ppExpr e)
 
 def variant (kind : String) (about : Json) (ty : Expr) (lps : List Name) (beats : Nat) : TermElabM Json := do
+  let env ← getEnv
   let ok ← isTypeCorrect ty
   let mut state := "open"
   let mut more : List (String × Json) := []
@@ -196,9 +209,14 @@ def variant (kind : String) (about : Json) (ty : Expr) (lps : List Name) (beats 
       if ← accepted (mkNot ty) p lps then
         state := "refuted"
         more := [("counterexample", toJson vs)]
+  setEnv env
   return Json.mkObj ([("variant", Json.str kind), ("about", about), ("statement", ← said ty), ("state", state)] ++ more)
 
 def probe (n : Name) (beats : Nat) : TermElabM Unit := do
+  -- a probe that accepts nonsense must not answer
+  if (← accepted (mkConst ``False) (mkConst ``True.intro) []) || (← accepted (mkConst ``False) (mkConst `no.such) []) ||
+      (← accepted (mkConst ``False) (← mkSorry (mkConst ``False) true) []) || !(← accepted (mkConst ``True) (mkConst ``True.intro) []) then
+    throwError "the kernel is not being asked"
   let some c := (← getEnv).find? n | throwError "no declaration {n}"
   unless ← isProp c.type do throwError "{n} is not a theorem"
   let lps := c.levelParams
@@ -221,7 +239,9 @@ def probe (n : Name) (beats : Nat) : TermElabM Unit := do
         rows := rows.push (← variant "without" about (← mkForallFVars rest concl) lps beats)
         let back ← withLocalDeclD `h concl fun h => do mkForallFVars (rest.push h) ty
         rows := rows.push (← variant "converse" about back lps beats)
-    return rows
+    if rows.isEmpty then return rows
+    return rows.push (← variant "contradictory" (Json.mkObj [("premise", "all of them together"), ("position", toJson xs.size), ("this_proof_uses_it", Json.null)])
+      (← mkForallFVars xs (mkConst ``False)) lps beats)
   let doc := Json.mkObj [("name", n.toString), ("statement", ← said c.type), ("variants", Json.arr rows)]
   IO.println ("PREMISES " ++ doc.compress)
 
@@ -229,7 +249,7 @@ end PremisesProbe
 '''
 
 
-def vary(names, file=None, seconds=20):
+def vary(names, file=None, seconds=20, using=()):
     """Compile what is needed and run the probe: the variants of each theorem, each tried both ways."""
     env, paths, foundation, _ = tree.lean_env()
     if file:
@@ -255,15 +275,16 @@ def vary(names, file=None, seconds=20):
     with tempfile.TemporaryDirectory() as td:
         for n in names:
             src = pathlib.Path(td) / "Probe.lean"
-            src.write_text("import Mathlib.Tactic\nimport Lean\n" + "".join(f"import {m}\n" for m in sorted(mods)) + LEAN.replace("ROOTS", roots) +
-                           f"\nset_option maxHeartbeats 0 in\nrun_cmd Command.liftTermElabM (PremisesProbe.probe {quoted(at.get(n, n))} {max(1, seconds) * 1000})\n", encoding="utf-8")
+            src.write_text("import Mathlib.Tactic\nimport Lean\n" + "".join(f"import {m}\n" for m in sorted(mods)) + LEAN.replace("ROOTS", roots).replace("USING", "#[" + ", ".join(map(quoted, using)) + "]") +
+                           f"\nset_option Elab.async false\nset_option maxHeartbeats 0 in\nrun_cmd Command.liftTermElabM (PremisesProbe.probe {quoted(at.get(n, n))} {max(1, seconds) * 1000})\n", encoding="utf-8")
             p = subprocess.run(["lean", str(src)], env=env, capture_output=True, text=True, cwd=td, timeout=3000)
             got = [json.loads(x[9:]) for x in p.stdout.splitlines() if x.startswith("PREMISES ")]
             if len(got) != 1:
                 raise SystemExit(f"{n}: the probe gave no answer: " + (p.stdout + p.stderr)[-2000:])
-            got[0]["variants"].sort(key=lambda v: (v["variant"] != "without", RANK.get(v["state"], 3), v["about"]["position"]))
+            got[0]["vacuous"] = {"proved": True, "refuted": False}.get(next((v["state"] for v in got[0]["variants"] if v["variant"] == "contradictory"), None))
+            got[0]["variants"].sort(key=lambda v: (v["variant"] != "contradictory", v["variant"] != "without", RANK.get(v["state"], 3), v["about"]["position"]))
             out.append(got[0])
-    return {"foundation": foundation["build_id"], "automation": "omega, grind, simp_all, aesop, exact?; 64 small instances for a counterexample", "budget_each": f"{max(1, seconds) * 1000}k heartbeats", "theorems": out}
+    return {"foundation": foundation["build_id"], "supplied": list(using), "automation": "omega, grind, simp_all, aesop, exact?; 64 small instances for a counterexample", "budget_each": f"{max(1, seconds) * 1000}k heartbeats", "theorems": out}
 
 
 def quoted(name):
@@ -307,11 +328,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("sets"); p.add_argument("name"); p.add_argument("--limit", type=int, default=60)
-    p = sub.add_parser("vary"); p.add_argument("names", nargs="+"); p.add_argument("--file"); p.add_argument("--seconds", type=int, default=20)
+    p = sub.add_parser("vary"); p.add_argument("names", nargs="+"); p.add_argument("--using", nargs="+", default=[]); p.add_argument("--file"); p.add_argument("--seconds", type=int, default=20)
     p = sub.add_parser("settle"); p.add_argument("name"); p.add_argument("--as", dest="as_", choices=("proved", "refuted"), required=True)
     a = ap.parse_args(argv)
     if a.cmd == "vary":
-        res = vary(a.names, a.file, a.seconds)
+        res = vary(a.names, a.file, a.seconds, a.using)
     else:
         home = edition()
         doc = tree.read_json(home / "EDITION.json")

@@ -68,10 +68,10 @@ NOT_COMPARED = "the served edition was not compared with the adopted release, so
 
 def prospective():
     """The edition that today's served mathematics would make, compared with the last adopted one; None when no comparison was
-    made. It has a number only when every declaration of the adopted release is classified. Otherwise its label keeps the adopted
+    made, or only with an earlier release than the one adopted now (until the refresh has read the corpus again). It has a number only when every declaration of the adopted release is classified. Otherwise its label keeps the adopted
     number and `at_least` is the lower bound. Nothing here adopts it."""
     since = Q.last_edition()
-    if not since:
+    if not since or since["edition"] != C.versions()["cascade"]["active_release"]:
         return None
     version, rev, over = since.get("version") or {}, str(since.get("revision") or ""), since["edition"]
     least = releases().raised(over, version["level"]) if version.get("level") else None

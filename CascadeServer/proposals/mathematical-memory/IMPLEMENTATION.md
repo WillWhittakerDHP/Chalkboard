@@ -1,6 +1,6 @@
 # Cascade engineering plan
 
-CE-41, CE-45 and CE-46 run in parallel. The [JC-1 genealogy study](https://github.com/WillWhittakerDHP/Chalkboard/issues/10) controls its own research, baseline and disclosure. Its teams can explore independently while engineering delivers optional tools. [Work after CE-46](AFTER-CE-46.md) covers unstarted work and separates the decisions that need JC-1 from those that can proceed independently.
+CE-47 runs four parts in parallel with ongoing work under CE-41, CE-45 and CE-46. The [JC-1 genealogy study](https://github.com/WillWhittakerDHP/Chalkboard/issues/10) controls its own research, baseline and disclosure. Its teams can explore independently while engineering delivers optional tools. [Work after CE-46](AFTER-CE-46.md) distinguishes CE-47 from the decisions still open after JC-1.
 
 Use fresh clones and workspaces from the current repositories. Coordinate shared interfaces and repository moves with active leads. Defer only conflicting changes.
 
@@ -12,6 +12,7 @@ Use fresh clones and workspaces from the current repositories. Coordinate shared
 | [CE-44](#ce-44--mathematical-tools) | Discovery, composition and proof reuse | Use the delivered instruments as the baseline |
 | [CE-45](#ce-45--mathematical-experimental-instruments) | Mathematical experimental instruments | Deliver isolation, intervention and dependency access first |
 | [CE-46](#ce-46--evidence-and-verification-integrity) | Evidence and verification integrity | Challenge shared evidence and repair general defects |
+| [CE-47](#ce-47--four-parallel-parts) | Successive editions, application readiness, landing efficiency and public readers | Start together and integrate verified inputs as they arrive |
 
 ## Exploratory genealogy
 
@@ -121,6 +122,19 @@ Under [issue #14](https://github.com/WillWhittakerDHP/Chalkboard/issues/14), use
 Bind verdicts to source, effective dependencies, build, configuration, inputs, reference, observations and Lean premises. Resolve execution references and show which evidence supports each premise. Test changed imports behind an unchanged adapter, nonexistent runs, stale declarations and retries with altered evidence. Preserve blind exclusions. Separate reproducibility, current conformance, mathematical standing and application adequacy.
 
 Test independently versioned implementations and their composition against an independent reference and a disposable consumer. Include cases that agree initially and diverge after an update. Challenge release and migration evidence with changed inputs and fresh replay. Demonstrate that stale or incomplete evidence cannot pass. Work independently on fixtures while CE-41 prepares its candidate. CE-46 challenges the evidence and owns general verification repairs. Leave repository boundaries, Phase D launch, adoption and activation undecided.
+
+## CE-47 · Four parallel parts
+
+[Issue #16](https://github.com/WillWhittakerDHP/Chalkboard/issues/16) commissions one fan-out workflow. Start all four parts now, coordinate one editor per shared interface, challenge results across parts and verify the combined changes. Use disposable inputs while waiting for a specific dependency. Neither the start nor the completion of JC-1 depends on CE-47.
+
+| Part | Deliverable | Boundary |
+|---|---|---|
+| A · Successive editions | [Rehearse consolidation and migration](AFTER-CE-46.md#what-can-proceed-without-jc-1) from a pinned base to A and then A to B | Disposable copies only. CE-41 retains the real candidate, CE-45 the preview and CE-46 the verification challenge. |
+| B · Application readiness | [Assess a decision](AFTER-CE-46.md#what-can-proceed-without-jc-1) from a fresh session using the challenged application trace | Assess access and a change of premise. Leave Phase D closed. |
+| C · Landing efficiency | [Reduce waiting, repeated preparation and irrelevant checks](AFTER-CE-46.md#what-can-proceed-without-jc-1) through existing operations | Keep exact-base review, exclusive landing and examiner protections. |
+| D · Public readers | [Atlas and Explorer](AFTER-CE-46.md#atlas-and-explorer) over shared Lean facts | Develop both now. Protect the study baseline and independent readings before publication. |
+
+Return the four outcomes together, distinguishing what was demonstrated, landed, deployed and verified in fresh sessions. Leave permanent research organization and disclosure to the study and Will.
 
 ## Executable realizations and composition
 

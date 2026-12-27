@@ -1,38 +1,25 @@
 # Work after CE-46
 
-Use this plan to choose the next work. It covers unstarted proposals only. [Existing commissions, evidence and release rules](IMPLEMENTATION.md) stay in force. A proposal here neither commissions work nor changes the current research baseline.
-
-**Start with two independent questions.** Can a fresh investigator verify an application claim? Can the release process detect and preserve shared mathematics across successive candidates? These can run in parallel once their respective inputs exist. Neither requires an answer about the roots of Inquiry.
+[CE-47](IMPLEMENTATION.md#ce-47--four-parallel-parts) is underway as one commission with four parallel parts. Its [brief](https://github.com/WillWhittakerDHP/Chalkboard/issues/16) defines the work authorized now. The remaining proposals guide later decisions. [Standing rules and release safeguards](IMPLEMENTATION.md#rules-for-every-commission) apply throughout.
 
 | Decision | Earliest useful input | What it can change |
 |---|---|---|
-| [Independent follow-ups](#what-can-proceed-without-jc-1) | The relevant verified output from work already assigned | Application readiness, release rehearsal, specific operational repairs |
+| [CE-47 A–C](#what-can-proceed-without-jc-1) | Begin with disposable inputs and integrate the relevant verified outputs | Application readiness, release rehearsal, specific operational repairs |
+| [CE-47 D · Atlas and Explorer](#atlas-and-explorer) | Start now with shared Lean facts and isolated previews | Public reading and navigation, with study isolation verified before exposure |
 | [Research direction](#decisions-that-depend-on-the-study) | Challenged JC-1 findings, assessed individually | Which open constructions to pursue and which methods to test in ordinary work |
 | [Investigator design](#decide-how-investigations-should-work) | Transfer to fresh work and evidence about who benefits | Roles, coordination, tools and disclosure |
 | [Composition and applications](#composition-and-application-boundaries) | Independent executable evidence plus any specific mathematical claim being applied | Contracts, shared packages and missing mathematics |
 | [Unification](#unification-and-edition-review) | A defensible organization, verified migrations and a complete candidate | Package layout, candidate contents and review |
-| [Atlas and Explorer](#atlas-and-explorer) | Completion of the engineering work chosen after JC-1 | Public reading and navigation |
 
 The rows describe dependencies. A local proof can enter consolidation while other ancestry questions remain open. Application readiness does not gate edition preparation. An ordinary edition can be reviewed without moving the mathematics into one package.
 
 ## What can proceed without JC-1
 
-Ask whether the same result would still be useful if JC-1 found several incompatible genealogies or none. Distinguish work already assigned from decisions that still need evidence or authority.
+**A · Successive editions.** Rehearse the [two-candidate test](#discovery-and-consolidation-for-every-edition) on disposable trees. Make A the actual comparison base for B. Exercise whole-population discovery, supported merges, caller migration, rebuilds and repeated search until stable. Verify preservation, stale-input refusal, skipped review, final numbering and an unchanged rerun. Keep the [ordinary two-library candidate](IMPLEMENTATION.md#releases-and-compatibility) with CE-41. The rehearsal neither activates the edition procedure nor chooses permanent searches.
 
-Use the [current assignments](IMPLEMENTATION.md#cascade-engineering-plan) as inputs. Check what the responsible commission actually delivered before proposing another build.
+**B · Application readiness.** Audit registration and session support. A fresh reader without coaching uses CE-41’s permitted synthetic trace after CE-46’s challenge. Follow observations, premises, Lean declarations, the Bench trial, implementation and consumer. Verify links, digests, ordinary access and protections on the reviewed build. Test what remains warranted when a premise is withdrawn in an unseen synthetic variation. Identify the next useful observation. Distinguish missing guidance, evidence, engineering and field judgment. Recommend only demonstrated repairs. Keep blind exclusions. Only Will may open Phase D. No inverse lookup.
 
-| Question | What it actually needs |
-|---|---|
-| Can an ordinary edition be prepared before unification? | A complete comparison and verified candidate on the existing library roots. The manifest must close under imports. Phase C judges the candidate. Will decides exceptions, activation and adoption separately. |
-| Does candidate preparation reliably find and verify consolidation opportunities? | Exercise the ordinary preparation path on two disposable candidates, including a pair unchanged across editions. Check stale inputs, skipped review, caller migration, retained distinctions and a repeat run with no further edits. This can test mechanics before choosing discovery methods or applying changes to adopted mathematics. |
-| Can an application claim be checked independently? | After the shared trace and its challenge, have a fresh reader follow a permitted case through observations, premises, declarations, an independent Bench trial, the implementation and its consumer. Identify missing guidance, evidence or engineering. Check links, digests, registration, protections and session support on the reviewed build. This assessment needs no genealogy and grants no authority to open Phase D or enable inverse lookup. |
-| Which recurring work warrants automation? | Reproduce a recurring, settled obstruction and a deterministic remedy on unchanged inputs. Reuse existing operations. Leave mathematical judgment to the investigator. |
-
-Check operational gaps against real runs before assigning work. Examples include checking the exact base again after a concurrent landing, refreshing the served build, measuring archive growth and limiting retained checkouts. For repeated mathematical operations, first try the existing interfaces on a real obligation, alternative premises or a weakening replay.
-
-**Application readiness.** Use CE-41’s trace and CE-46’s independent challenge. Ask what survives changed evidence and what remains inaccessible. Preserve trial isolation and blind exclusions. Recommend a concrete repair only for a demonstrated gap, including a dedicated store only if the existing systems cannot meet the need. Only Will may open Phase D.
-
-**Release rehearsal.** Use the [two-candidate test](#discovery-and-consolidation-for-every-edition) on disposable inputs with known relationships. This tests the mechanics beyond a read-only preview. Keep the question of which searches to make routine for the study review. Check the [ordinary two-library option](IMPLEMENTATION.md#releases-and-compatibility) against the actual registry and fresh comparison. Preparing a candidate changes neither the adopted edition nor the transition gate.
+**C · Landing efficiency.** Measure contention and repeated preparation on actual landings. Improve the existing operations, including check selection for planning-only edits. Test mixed changes, unknown inputs, contention, retries, failed checks, moving bases and changed examiners. Preserve exclusive landing, initial base review, exact trees and the combined protections of deployed, base and candidate rules. Check the effect against earlier runs. Leave other operations alone unless recurring effort and a reproducible remedy justify work.
 
 ## Decisions that depend on the study
 
@@ -114,9 +101,9 @@ Give a separately commissioned Phase C review the verified candidate, comparison
 
 ## Atlas and Explorer
 
-Will has placed the public reading changes after the engineering work chosen following JC-1. Keep them last even if dependency data becomes available earlier. The internal study of what to show investigators can proceed independently.
+**CE-47 D starts now.** Develop both public readers in parallel on the same served revision, using CE-41 identities, CE-45 dependency access and masking, and CE-46 evidence checks. Use isolated previews. Publish when verified, including before JC-1 ends if the ordinary environment can be reproduced and independent readings protected. Test clean and deliberately leaking controls across routes, search, caches, fallbacks, generated examples and derived views. Otherwise hold affected publication in preview. JC-1 retains the question of how investigators use maps and disclosure.
 
-**Atlas.** Let readers follow actual dependencies between Lean declarations or see groups (“globs”) of connected declarations at a glance. Expand a group to see its members and inspect the precise references behind a connection. Distinguish statement references from proof uses. Keep module imports, computed groupings and any proposed mathematical ancestry distinguishable. Use the study’s findings to decide how to group and reveal the mathematics.
+**Atlas.** Let readers follow actual dependencies between Lean declarations or see groups (“globs”) of connected declarations at a glance. Expand a group to see its members and inspect the precise references behind a connection. Trace references both ways, including within modules. Separate statements, definitions, proof uses and auxiliaries. Show omissions and stale inputs. Never substitute a fixed release graph for current mathematics. Keep module imports, computed groupings and any proposed mathematical ancestry distinguishable. Offer adjustable groupings now. Reassess investigator defaults after the study.
 
 **Explorer.** Replace Books on the landing page with Explorer. Model the generated subject reader on [Support, exclusion and withdrawal](https://claude.ai/artifact/3xqjF3yxVyPPw5VyDSGKxk). Begin with a question. Lead the reader through the objects, results, exact hypotheses, limits, counterexamples and a worked inquiry. Provide section navigation, search and expandable Lean statements and proofs. Keep open investigations, evidence and reference lists separately accessible. Use the model’s recovery view to check coverage of the current subject without bringing back inherited card histories.
 

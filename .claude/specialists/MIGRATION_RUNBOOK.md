@@ -172,6 +172,6 @@ When Phase C recommends preparing an edition and Will authorizes it, the edition
 
 1. Branch the candidate from `main` at the selected revision, with the edition manifest. Lake builds its roots alone to check closure, including any exceptional exclusion Phase C recommended.
 2. Run discovery and consolidation across the whole candidate. Refer mathematical judgments to investigators. Use only established relationships for changes based on genealogy. Verify migrations, callers and coverage on the final tree. Build and check it under Routine 2 steps 3–8, including the release check, kernels, runtime bundle and registration.
-3. Produce the comparison against the last edition, the migration package (σ as the comparison computes it, with the classes) and the calculated number. Resolve required comparisons and consolidations before numbering. An examined conjecture may remain open.
+3. Produce the comparison against the last edition, the migration package (σ as the comparison computes it, with the classes) and the calculated number. Resolve required comparisons and consolidations before numbering. An examined conjecture may remain open. The candidate is ready only when `consolidate.py plan --whole-tree --review FILE` is `clean` on its final tree. Start FILE from the last edition's: what has not changed still holds.
 4. Bring the candidate, its evidence and the number to Phase C and Will. Will adopts. Routine 3 follows adoption.
 

@@ -404,8 +404,8 @@ async def of_applications(principal, apps):
 
 
 def _silent(app):
-    """{declaration: its hypotheses that the application says nothing of}. It changes no standing: a conclusion's scope is the
-    hypotheses listed with it, and this is what a reader has to know lies outside."""
+    """{declaration: its hypotheses that the application says nothing of}. They are as open as one listed without evidence:
+    leaving a hypothesis out never earns a stronger standing than listing it."""
     f, _ = F.load()
     out = {}
     for d in app.get("declarations") or []:
@@ -460,6 +460,7 @@ def conclusion(app, evidence, judged):
     conditional = [p["premise"] for d in app.get("declarations") or [] for p in d.get("premises") or []
                    if OP.unsupported(p) and p.get("premise")] + list(app.get("outstanding") or [])
     silent = _silent(app)
+    conditional += [p for ps in silent.values() for p in ps if p not in conditional]
     return {k: v for k, v in {
         "standing": "provisional" if missing else "conditional" if conditional else "concluded", "conditional_on": conditional,
         "hypotheses_not_mentioned": silent, "missing": missing, "evidence": counted,

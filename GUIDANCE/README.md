@@ -28,12 +28,16 @@ Claims about the world keep every existing protection: independence, exposure, s
 
 A theorem about the consequences of modelling premises does not show that the premises hold in the world. A model's failure to represent a situation does not invalidate a valid theorem. Where a question mixes these concerns, settle each part on its own grounds and leave whatever remains unsettled visibly open. A claim about the world asserted without its grounds is withdrawn wherever it was made. The question stays open, and the application stays conditional, with its premises as hypotheses. If the case bank or independent review is unavailable, such a conclusion stays provisional and exploration continues. The record of a conclusion about the world is kept in the case bank's ledger, with the case entry that cites the declarations it concerns by name and digest.
 
-Record one with `bank_apply(…, concludes=true, evidence=[request ids of draws])`: the first declaration it names is taken to hold of the case, and its scope is the hypotheses listed with it. The server computes its standing, and nobody asserts it. It is `provisional` until both of these hold, and then `concluded`:
+Record one with `bank_apply(…, concludes=true, evidence=[request ids of draws])`: the first declaration it names is taken to hold of the case, and its scope is the hypotheses listed with it. The server computes its standing, and nobody asserts it. It is `provisional` until both of these hold:
 
 - **A draw counts for it:** a completed draw or concluded sealed examination under its commission or one that commission continues, holding no case of the applied case's own family.
 - **A review from another line of work stands:** `review_declaration(…, application=ID)`, by a reader who has read the application, at the declarations' present digests, with none that fails.
 
-A changed declaration, a failing review or a replacement makes it provisional again. `bank_applications` shows the standing and what is missing. The server checks that the draws and the review exist and are independent. Whether they engage the claim stays a judgment for people.
+Then it is `concluded`, or `conditional` on each premise that is still open, by name.
+
+An **open premise** is to a situation what a `Wanted` is to the mathematics: a hypothesis the conclusion rests on and nobody has yet settled. It is open while nothing is named for it, or only a run that did not pass or no longer stands. Evidence about the situation settles it, never a proof, so it stays in the case bank and is not written as a `Wanted`. It is shown wherever open statements are: in the landscape, developments, declarations, searches and the Atlas. Those name the declaration and the hypothesis, and nothing of the case.
+
+A changed declaration, a failing review or a replacement makes a conclusion provisional again. `bank_applications` shows the standing and what is missing. The server checks that the draws and the review exist and are independent. Whether they engage the claim stays a judgment for people.
 
 ## Responsibility for composition
 
@@ -56,6 +60,7 @@ An equivalence anyone finds or proves is an instruction to consolidate within it
 | Definitions, constructions (models included), theorems, conditional results, limits and their witnesses, glosses: mathematics only, with no reference to any case | The corpus, through the commission's revision of the affected modules |
 | Empirical evidence, modelling correspondence, assessments of premises, applications and conclusions about the world | The case bank, whose entries cite the declarations by name and digest |
 | Open statements the corpus should keep | A `Cascade.Wanted` constant in the corpus |
+| Premises that evidence about a situation has still to supply | The case bank, as the open premises of an application, shown beside the open statements |
 | Experiments, competing constructions, unfinished proofs, `proof_wanted`, `sorry` | The commission's workspaces, free to use and not maintained |
 | Situations, their sealed claims, exposure and examinations | The case bank |
 | A result or notion from a publication | Lean, in the ordinary corpus. The publication is registered in the Library, and the module header (or a definition's docstring) says which declaration states what of it, with the edition and the place: "`Cascade.X.y` is Theorem 1 of SRC-0176 (arXiv 2012.12126v1, p. 10)"; "as reported by …" when only a secondary source was opened. |

@@ -57,7 +57,7 @@ The Teacher and Migration assistant have separate remits.
 | Model | A construction representing a kind of situation, with modelling premises as hypotheses of what is proved about it. Mathematics only: it names no case and holds no evidence. Applications live in the case bank, which cites declarations by name and digest. |
 | Interpretation | A short gloss on a primitive symbol or modelling convention |
 
-`Wanted` is the only maintained form of open mathematics. The corpus holds neither `sorry` nor an axiom beyond the standard three, and its check refuses them.
+`Wanted` is the only maintained form of open mathematics. A premise that evidence about a situation has still to supply is no `Wanted`: it is an [open premise](../../GUIDANCE/README.md#conclusions-and-resolution) in the case bank, shown beside the open statements. The corpus holds neither `sorry` nor an axiom beyond the standard three, and its check refuses them.
 
 **Not yet recordable is a result.** Some findings cannot yet be stated as mathematics. Say so in your answer, with the obstruction. A useful partial formulation can go in as declarations. Never put prose in the corpus, or manufacture a declaration, to have something to place. A declaration, a `Wanted`, a comment or a gloss is never a container for how someone thought.
 

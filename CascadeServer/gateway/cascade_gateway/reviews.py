@@ -29,7 +29,7 @@ import asyncio
 import hashlib
 import re
 
-from . import core as C, edition as ED, executions as EX, facts as F, library as L, research as R, stated as ST
+from . import core as C, edition as ED, executions as EX, facts as F, library as L, open_premises as OP, research as R, stated as ST
 
 VERDICTS = ("stands", "narrowed", "fails")
 DURING_READING = {"first_reading", "lab_status"}         # what a participant may call with a first reading open
@@ -405,7 +405,8 @@ async def of_applications(principal, apps):
 
 def conclusion(app, evidence, judged):
     """How a conclusion about the world stands: `concluded` only while a draw of its own line of
-    work counts for it, a review from another line stands at the present digests and none fails; else `provisional`,
+    work counts for it, a review from another line stands at the present digests and none fails, and no premise is open;
+    `conditional` when only a premise is, as a result that assumes a `Wanted` is conditional on it; else `provisional`,
     with what is missing. Computed whenever it is shown and never stored, so whatever changes withdraws it."""
     missing, counted, left_out = [], [], []
     names = {n for d in app.get("declarations") or [] for n in (d["declaration"].rsplit("@", 1)[0],
@@ -443,9 +444,9 @@ def conclusion(app, evidence, judged):
         missing.append("review: none from another line of work stands at the declarations' present digests "
                        "(review_declaration with application=" + app["application_id"] + ")")
     conditional = [p["premise"] for d in app.get("declarations") or [] for p in d.get("premises") or []
-                   if p.get("status") == "outstanding" and p.get("premise")] + list(app.get("outstanding") or [])
+                   if OP.unsupported(p) and p.get("premise")] + list(app.get("outstanding") or [])
     return {k: v for k, v in {
-        "standing": "provisional" if missing else "concluded", "conditional_on": conditional, "missing": missing, "evidence": counted,
+        "standing": "provisional" if missing else "conditional" if conditional else "concluded", "conditional_on": conditional, "missing": missing, "evidence": counted,
         "evidence_not_counted": left_out, "reviews": [r["id"] for r in good],
         "narrowed_to": [r["scope"] for r in good if r["verdict"] == "narrowed" and r.get("scope")]}.items() if v}
 

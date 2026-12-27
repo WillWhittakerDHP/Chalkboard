@@ -23,7 +23,7 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.routing import Route
 
-from . import core as C, edition as ED, facts as F, lessons as LS
+from . import core as C, edition as ED, facts as F, lessons as LS, open_premises as OP
 
 BRANCH = "atlas"
 PAGE = C.ATLAS_PAGE
@@ -201,8 +201,12 @@ def _corpus_data(at=None):
                          "release": str(e["build"] or "").split("+")[0], "foundation_build": e["build"]}
 
 
-def _module(at, name):
-    """A module as the reader pane shows it: its statements as Lean prints them, in the order they are written."""
+def _module(at, name, still=()):
+    """A module as the reader pane shows it: its statements as Lean prints them, in the order they are written. `still`: the
+    premises that applications to cases leave open."""
+    waits = {}
+    for x in still or ():
+        waits.setdefault(x["declaration"], []).append(x["premise"])
     e = _corpus_edition(at)
     f, why = F.load()
     if f is None or ED.key() != e["dir"].name:
@@ -221,6 +225,8 @@ def _module(at, name):
             what = "theorem" + ("" if r["established"] == "proved" else f" ({r['established']})")
         else:
             what = r["kind"]
+        if r["name"] in waits:
+            what += " · premise open in an application to a case: " + ", ".join(f"`{p}`" for p in waits[r["name"]])
         text = (r.get("sig") or r["name"]) + (" :=\n  " + r["value"].replace("\n", "\n  ") if r.get("value") else "")
         text += "".join("\n  | " + p.replace("\n", "\n    ") for p in r.get("parts") or ())
         out.append(f"**{r['name']}** · {what}\n\n" + (r["doc"].strip() + "\n\n" if r.get("doc") else "") + f"```lean\n{text}\n```\n")
@@ -241,6 +247,10 @@ async def lean_page(r: Request):
 async def lean_data(r: Request):
     at = r.path_params.get("commit")
     commit, doc = await asyncio.to_thread(_corpus_data, at and at.lower())
+    if at is None and (still := await OP.current()):         # marked open on the map, as a module with an open statement is
+        f, _ = F.load()
+        homes = {(f.get(x["declaration"]) or {}).get("module") for x in still}
+        doc["cards"] = [dict(c, s="open") if c["id"] in homes else c for c in doc["cards"]]
     raw = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
     extra = {"X-Atlas-Head": commit} if at is None else {"X-Atlas-Resolved": commit}
     return _data_response(commit, raw, extra)
@@ -261,7 +271,7 @@ async def lean_citations(r: Request):
 async def lean_card(r: Request):
     q = r.query_params
     at = (q.get("at") or "").lower() or None
-    return JSONResponse(await asyncio.to_thread(_module, at, q.get("id") or ""), headers={"Cache-Control": "private, max-age=300"})
+    return JSONResponse(await asyncio.to_thread(_module, at, q.get("id") or "", await OP.current()), headers={"Cache-Control": "private, max-age=300"})
 
 
 async def lean_editions(r: Request):

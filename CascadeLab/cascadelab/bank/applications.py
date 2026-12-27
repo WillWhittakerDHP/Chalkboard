@@ -24,6 +24,7 @@ from pathlib import Path
 from . import claims as C, shelf as SH, workflow as W
 
 RELATIONS = ("application", "built-from")
+RUN = re.compile(r"(?:CascadeLab/trials|Research/Trials)/[^/]+/runs/[^/]+\.json")        # a saved run of a Bench trial
 WITHHELD = ("Applications on cases in an open draw, reserved or retired, and on cases you are examining blind, are "
             "withheld. This answer does not say whether there are any.")
 
@@ -196,6 +197,35 @@ def record(wd, case_id, declarations, participant_id, commission, relation="appl
             **({"evidence": _draws(s, evidence, c["family"])} if conclusion is not None else {}),
             "excluded_from": "evaluation draws for any of these declarations, in every commission and under any later "
                              "name: a case used with a result is not independent evidence for it"}
+
+
+def open_premises(wd):
+    """What present applications leave open, without a word of any case: the declarations' references, the hypothesis, and,
+    where a saved run is what was named for it, that run's path, for whoever can say whether it stands.
+
+    Everybody is told the same, and a draw changes nothing in it: an application made before its family was drawn stays
+    through the draw, so that comparing two answers says nothing of what was drawn. One made while a draw holds the family,
+    or while the seal it was drawn under is unopened, is left out, with what it replaces kept, until both are over."""
+    with W._session(wd) as (wd, L):
+        s = W.state(L)
+        d = json.loads(W._coll(wd).read_text())
+        family = {c["id"]: c.get("family") for c in d["cases"] if c.get("use", "research") == "research"}
+        pending = [((s["selections"][b]["seq"],), x["families"]) for b, x in s["draws"].items()
+                   if not x["closed"] or x.get("seal_id") and x["seal_id"] not in s["unseals"]]
+        told = [e for at, e in s["applications"] if e["case_id"] in family
+                and not any(drawn < at and family[e["case_id"]] in fams for drawn, fams in pending)]
+        replaced = {e["replaces"] for e in told if e.get("replaces")}
+        apps = [_stored(wd, e) for e in told if e["application_id"] not in replaced and e.get("relation", "application") == "application"]
+    out = []
+    for a in apps:
+        refs, about = [x["declaration"] for x in a["declarations"]], {"concludes": bool(a.get("conclusion"))}
+        for x in a["declarations"]:
+            for p in x["premises"]:
+                run = p.get("evidence") if RUN.fullmatch(p.get("evidence") or "") else None
+                if p["status"] == "outstanding" or run:
+                    out.append({"declarations": [x["declaration"]], "premise": p["premise"], **about, **({"run": run} if run else {})})
+        out += [{"declarations": refs, "premise": p, **about} for p in a.get("outstanding") or ()]
+    return out
 
 
 def _stored(wd, e):

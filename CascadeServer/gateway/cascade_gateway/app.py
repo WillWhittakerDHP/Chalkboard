@@ -20,7 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import TextContent, ToolAnnotations
 
 from . import access as AX, atlas as AT, brief as BR, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
-from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, facts as FA, identity as ID, leads as LE, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
+from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, executions as EX, facts as FA, identity as ID, leads as LE, open_premises as OP, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -593,8 +593,11 @@ async def op_bank_apply(case_id: str, declarations: list, commission: str, parti
     res = dict(await bank_call("/apply", body), request_id_to_retry_with=r)
     if concludes:
         drawn = res.pop("evidence", [])
-        await conclusions([a := {"application_id": res["application_id"], "commission": b["commission"],
-                                 "concludes": True, "evidence": drawn}])
+        given = [{"declaration": str(d.get("declaration")), "premises": [
+            {"premise": p.get("premise"), "status": "supplied" if p.get("evidence") else "outstanding",
+             **({"execution": run} if (run := EX.resolve(p.get("evidence"))) else {})} for p in d.get("premises") or []]} for d in declarations]
+        await conclusions([a := {"application_id": res["application_id"], "commission": b["commission"], "declarations": given,
+                                 "outstanding": outstanding, "concludes": True, "evidence": drawn}])
         res["conclusion_standing"] = a["conclusion_standing"]
     return res
 
@@ -1043,7 +1046,8 @@ async def search_theorems(query: str, build: str | None = None, limit: int = 20,
     while state is running, repeat the call.
     Results give each declaration's name, kind and module. `consolidation`, when present, names the returned
     declarations that belong to a family of equal or proved-equivalent declarations in the consolidation index
-    (research Lean included) and says how to read the family."""
+    (research Lean included) and says how to read the family. `open_premises` names those with a hypothesis still open in
+    an application to a case."""
     C.require(me(), "inspect")
     if NP.parse(population)[0] and match not in ("loogle", "words"):
         waiting = await NP.use(me(), population, build)
@@ -1059,12 +1063,14 @@ async def search_theorems(query: str, build: str | None = None, limit: int = 20,
             raise C.GatewayError('match="words" reads the current corpus; no other population applies')
         res = await asyncio.to_thread(W.search, query, min(max(limit, 1), 100))
         CO.for_results(res)
+        await OP.for_results(res)
         return res
     res = I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match, population=population)
     if match == "name" and " " in query.strip() and isinstance(res, dict) and res.get("results") == []:
         res["next"] = 'match="name" reads names only; match="words" ranks declarations for a question in ordinary words'
     if not build:
         CO.for_results(res)
+        await OP.for_results(res)
     return res
 
 
@@ -1368,7 +1374,8 @@ async def bank_apply(case_id: str, declarations: list[dict], commission: str, pa
     `relation`: `application`, or `built-from` when a construction or witness was made from the case. `outstanding`:
     other hypotheses still open. `replaces`: an earlier application id on this case that this one corrects.
     `concludes=true`: the main declaration is taken to hold of the case, at the hypotheses listed. Its
-    standing is computed, never yours to assert: `provisional` until both hold, then `concluded`. (a) `evidence`: request ids
+    standing is computed, never yours to assert: `provisional` until both hold, then `concluded`, or `conditional` on each premise that is open, as a result that assumes
+    a `Wanted` is. An open premise is shown, without the case, wherever open statements are. (a) `evidence`: request ids
     of draws; one counts if the bank's ledger shows it completed, or a concluded sealed examination, under this
     commission or one it continues, and it holds no case of this case's family. (b) A review of this application from
     another line of work (review_declaration with application=its id) stands or narrows it at the declarations' present
@@ -1387,8 +1394,8 @@ async def bank_applications(declaration: str | None = None, case_id: str | None 
     """Where a Lean declaration has been applied to cases, or what has been applied to one case (give one of
     `declaration`, `case_id`): the hypotheses, the observations taken to satisfy them, what is outstanding, whether the
     declaration is still what was assessed, the reviews of the application, and for a conclusion its present standing
-    (`provisional` or `concluded`) with what is missing and the premises it is still conditional on. A premise is
-    `supplied` when something was named for it, which does not say that it is satisfied. Where that is a saved run of a
+    (`provisional`, `conditional` or `concluded`) with what is missing and, in `conditional_on`, the premises that are open:
+    nothing is named for them, or only a run that did not pass or no longer stands. A premise is `supplied` when something was named for it, which does not say that it is satisfied. Where that is a saved run of a
     Bench trial, `execution` gives what ran, its verdict and whether it is still about the files on main (`current`,
     `stale`, `unchecked`, `unreadable`). Reading is recorded like a bank_find reading: each family shown is
     excluded from evaluation draws by you under this commission. Cases in an open draw, reserved, or that you are
@@ -1474,7 +1481,8 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
     `consolidation`, when present, names the families of equal or proved-equivalent declarations it belongs to in
     the consolidation index (class, standing, survivor).
     `corpus` is the declaration's view in the current corpus, the research mathematics included: statement, home, what
-    it is stated with and used by, open statements it assumes, roles, limits, digests, `file_opens` (the opening
+    it is stated with and used by, open statements it assumes, `open_premises` (its hypotheses that evidence about a case has
+    still to supply), roles, limits, digests, `file_opens` (the opening
     comment of its file, with the publications it cites: library_read opens one by its id) and `reviews` (each with
     whether it still speaks of today's statement). A research declaration has only that view."""
     C.require(me(), "inspect")
@@ -1488,6 +1496,8 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
     if view:
         if rv := await RV.of(me(), [name]):
             view["reviews"] = rv
+        if still := await OP.of(name):
+            view["open_premises"] = still
         res["corpus"] = view
     if isinstance(res, dict) and not build and not release and (leads := CA.for_names([name])):
         res["structural_leads"] = leads
@@ -1499,22 +1509,23 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
 @mcp.tool(annotations=RO)
 async def landscape(detail: str = "compact", commission: str | None = None, participant_id: str | None = None) -> dict:
     """What mathematics there is: every development of the corpus (the adopted foundation and the research tree) with
-    the names of its parts and its open statements. Generated from the compiled corpus. detail="extended" gives sizes,
+    the names of its parts and its open statements, and the premises that applications to cases leave open. Generated from the compiled corpus. detail="extended" gives sizes,
     limits, the signatures of the central constructions, every link and the glosses of all types. Open one with
     development(name)."""
     C.require(me(), "inspect")
-    return await asyncio.to_thread(OR.landscape, detail)
+    return await OP.beside(await asyncio.to_thread(OR.landscape, detail))
 
 
 @mcp.tool(annotations=RO)
 async def development(name: str, detail: str = "budgeted", group: str | None = None, commission: str | None = None,
                       participant_id: str | None = None) -> dict:
     """One development in reading order (`name`: as the landscape gives it; a part such as "Settling/Parity" opens the
-    development it is in): its constructions, limits with their witnesses, open statements, the results
+    development it is in): its constructions, limits with their witnesses, open statements, premises open in applications to cases, the results
     used elsewhere and those nothing rests on, in full within a size budget; the rest by name. `group`: one of its
     constructions, for every statement about it in full. detail="full" gives the whole development (large)."""
     C.require(me(), "inspect")
-    return await asyncio.to_thread(OR.development, name, detail, group)
+    view = await asyncio.to_thread(OR.development, name, detail, group)
+    return view if group else await OP.beside(view, view["development"])
 
 
 @mcp.tool()
@@ -1865,7 +1876,7 @@ async def commission_status(commission: str, participant_id: str | None = None) 
         del res["participants"]
     if participant_id == "lead":
         try:
-            res["orientation"] = await asyncio.to_thread(OR.landscape)
+            res["orientation"] = await OP.beside(await asyncio.to_thread(OR.landscape))
         except C.GatewayError:                                       # no edition serves views: `landscape` says why
             pass
     if participant_id in (None, "lead") and (q := await Q.beside(com)):

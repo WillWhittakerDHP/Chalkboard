@@ -578,6 +578,20 @@ def cites():
     return {"citations": [{"name": CL.parse(c["declaration"])["name"], "closure": c["closure"]} for c in AP.cites(WD)], "applications": [e["application_id"] for e in rows]}
 
 
+def open_premises():
+    """The hypotheses that applications leave open, by the names their declarations have now, and nothing of a case."""
+    if AP is None:
+        return {"open": []}
+    resolver()
+    out = []
+    for r in AP.open_premises(WD):
+        now_ = [CL.now(x) for x in r["declarations"]]
+        names = [(x.get("now") or {}).get("name") for x in now_ if x["status"] == "identity"]
+        if names:
+            out.append(dict(r, declarations=[n for n in names if n]))
+    return {"open": out}
+
+
 def draw_id(body, k="request_id"):
     v = body.get(k, "")
     if not isinstance(v, str) or not ID_RE.match(v):
@@ -939,6 +953,7 @@ class Handler(BaseHTTPRequestHandler):
                   "/checkpoint": lambda: {"head": W.head(W._ledger(WD))},
                   "/seal": lambda: seal(b), "/answers": lambda: answers(b), "/unseal": lambda: unseal(b),
                   "/apply": lambda: apply_(b), "/applications": lambda: applications(b), "/application": lambda: application(b), "/cites": cites,
+                  "/open-premises": open_premises,
                   "/amend": lambda: amend(b), "/find": lambda: find(b),
                   "/catalogue": lambda: catalogue(b), "/casebook": lambda: casebook(b), "/survey": lambda: survey(b)}
         if self.path in routes:

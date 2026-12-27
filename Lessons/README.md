@@ -2,12 +2,12 @@
 
 Teaching pages for Cascade, served openly at `https://cascadelab.dev`: anyone can read the lessons, `/slides/`, `/books/` and the Atlas, the map of the current corpus, at `/atlas/lean/`, with no invitation (Owner, 9 Dec 2026). A lesson is a teaching page, not a research record.
 
-The directory at `/` links to the Lab and Scheduler. The interactive slide deck opens at `/slides/`. Root URLs with a station fragment still open that station.
+The directory at `/` (`Lessons/home.html`) links to Chalkboard and the Scheduler. It names the adopted version of Cascade, from `VERSIONS.json` when the site is built, and the one in development, which `/_lesson/versions` gives. The interactive slide deck opens at `/slides/`. Root URLs with a station fragment still open that station.
 The `/books/` page currently says “Coming soon.” Its source is `Lessons/books.html`.
 
 ## Readers
 
-No accounts, no passwords, no invitation needed to read. An invitation now only gives a reader a name: a link `https://cascadelab.dev/WORD`, where the word is one the Owner chooses (`teacher`, `ken`) or a long random one. Any path that isn't a page goes to a small page that posts the word once to `/_lesson/enter`; a valid word sets an HttpOnly cookie for 180 days, and either way the reader lands on `/`. That reader's "Did this land?" answers then carry the invitation's label. Anyone else who answers becomes an anonymous visitor (`V-#####`, in the same cookie) at their first answer; one client address can make 20 such readers an hour, and 10 wrong words an hour. Revoking an invitation only removes the name: that reader goes on as a visitor. Links of the earlier form, `/enter#TOKEN`, still work.
+No accounts, no passwords, no invitation needed to read. An invitation now only gives a reader a name: a link `https://cascadelab.dev/WORD`, where the word is one the Owner chooses (`teacher`, `ken`) or a long random one. Any path that isn't a page goes to a small page that posts the word once to `/_lesson/enter`; a valid word sets an HttpOnly cookie for 180 days and the reader lands on `/`; any other path says that there is no such page. That reader's "Did this land?" answers then carry the invitation's label. Anyone else who answers becomes an anonymous visitor (`V-#####`, in the same cookie) at their first answer; one client address can make 20 such readers an hour, and 10 wrong words an hour. Revoking an invitation only removes the name: that reader goes on as a visitor. Links of the earlier form, `/enter#TOKEN`, still work.
 
 Through the gateway (permission `lessons`, the Owner's): `lesson_invite` (`action` = `create` with a `label` and optional `code`, `list`, or `revoke` with an `id`; `list` counts visitors apart from invitations) and `lesson_feedback` (filters `station`, `version`, `reader`, `lesson`, `history`). The server's own CLI does the same and is for when the gateway is down (break-glass, over SSH):
 

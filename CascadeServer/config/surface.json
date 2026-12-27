@@ -136,6 +136,7 @@
   "/_lesson/check": {"reads": "whether a reader may read a page", "writes": "nothing", "free_text": false, "read_back": "nobody"},
   "/_lesson/enter": {"reads": "an invitation", "writes": "nothing", "free_text": false, "read_back": "nobody"},
   "/_lesson/state": {"reads": "the reader's own answers", "writes": "nothing", "free_text": false, "read_back": "nobody"},
+  "/_lesson/versions": {"reads": "the adopted version of Cascade, and the one in development", "writes": "nothing", "free_text": false, "read_back": "nobody"},
   "/_lesson/word": {"reads": "the invitation-word page", "writes": "nothing", "free_text": false, "read_back": "nobody"},
   "/api/v1/{op}": {"reads": "as the operation of that name under `tools` or `rest`", "writes": "nothing", "free_text": false, "read_back": "nobody"},
   "/atlas": {"reads": "nothing: it leads to another address", "writes": "nothing", "free_text": false, "read_back": "nobody"},

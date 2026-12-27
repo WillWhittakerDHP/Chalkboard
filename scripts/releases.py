@@ -31,11 +31,13 @@ import argparse
 import ast
 import functools
 import hashlib
+import importlib.util
 import io
 import json
 import re
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -213,8 +215,9 @@ def foundation_modules(repo=REPO):
 @functools.lru_cache(1)
 def sources(repo):
     """The adopted release's modules, the registry's row for it, and the corpus's import graph with its module names."""
-    sys.path.insert(0, str(repo / "CascadeMemory/consolidation"))
-    import tree
+    spec = importlib.util.spec_from_file_location("tree_of_this_repository", repo / "CascadeMemory/consolidation/tree.py")
+    tree = importlib.util.module_from_spec(spec)            # each repository's own: an imported one would stay the first's
+    spec.loader.exec_module(tree)
     graph, external, loose = tree.graph()
     return (*foundation_modules(repo), graph, external, loose, {rel: tree.module_of(rel) for rel in graph})
 
@@ -283,7 +286,7 @@ elab "#audit_corpus" : command => do
       | _ => #[]
     for u in ci.type.getUsedConstants ++ ((Audit.valueOf? ci).map (·.getUsedConstants)).getD #[] ++ more do
       if !seen.contains u then stack := stack.push u
-  let extra := axs.toList.filter fun a => ![``propext, ``Classical.choice, ``Quot.sound].contains a
+  let extra := axs.toList.filter fun a => !([``propext, ``Classical.choice, ``Quot.sound].contains a)
   if !extra.isEmpty then throwError m!"non-standard axioms are reached: {{extra}}"
   let (bad, pairs, partials) ← Audit.substitutionReport (inCorpus env)
   if !bad.isEmpty then throwError m!"implemented_by, extern or unsafe in the corpus: {{bad.toList}}"
@@ -306,6 +309,18 @@ name = "CorpusAudit"
 
 
 def candidate(version, out, repo=REPO):
+    """`edition` of the commit checked out in `repo`, from a clone of it: what only the working tree holds, ignored files and
+    edits Git was told to overlook included, is no part of a commit and reaches no candidate."""
+    with tempfile.TemporaryDirectory(prefix="candidate-") as t:
+        clone = Path(t) / "repo"
+        subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(repo), str(clone)], check=True)
+        subprocess.run(["git", "-C", str(clone), "checkout", "-q", "--detach", Git(repo)("rev-parse", "HEAD").strip()], check=True)
+        if Path(__file__).read_bytes() != (clone / "scripts/releases.py").read_bytes():
+            raise Problem("this packager is not the commit's: commit it, or run the commit's own")
+        return edition(version, out, clone)
+
+
+def edition(version, out, repo):
     """The sources of a candidate edition, laid down in `out`: the adopted release as its archive holds it, the corpus of this
     commit beside it under its own module root, an audit of both together, and NATIVE/EDITION.json, which pins what they are
     made and checked with. The same commit gives the same bytes. It names a number and adopts nothing."""
@@ -329,6 +344,8 @@ def candidate(version, out, repo=REPO):
                 (out / n).write_bytes(z.read(n))
     _, _, graph, _, _, name = sources(repo)
     lean = out / "NATIVE/LEAN"
+    if not graph:
+        raise Problem("the corpus holds no module")
     for rel in graph:
         if name[rel] != "CascadeMemory." + rel[:-5].replace("/", "."):
             raise Problem(f"{rel} is not a module of the corpus's own root")
@@ -342,6 +359,9 @@ def candidate(version, out, repo=REPO):
     lake = lake[:first] + LIBRARY.lstrip("\n") + "\n" + lake[first:]
     lake = lake.replace(targets[0], f'defaultTargets = [{targets[1]}, "CascadeMemory", "CorpusAudit"]')
     (lean / "lakefile.toml").write_text(lake)
+    listed = lean.parent / "BOOK/SOURCES.sha256"             # the book lists the sources beside it, as its own check reads it
+    have = {x.split("  ", 1)[1] for x in listed.read_text().splitlines()} | {f"LEAN/CascadeMemory/{r}" for r in graph} | {"LEAN/CorpusAudit.lean"}
+    listed.write_text("".join(f"{hashlib.sha256((lean.parent / n).read_bytes()).hexdigest()}  {n}\n" for n in sorted(have)))
     build = v["cascade"]["builds"][v["cascade"]["releases"][base]["ordinary_build"]]
     tool = v["toolchains"][build["toolchain"]]
     digest = lambda paths: hashlib.sha256("\n".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(repo).as_posix()}"  # noqa: E731

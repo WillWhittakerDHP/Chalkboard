@@ -20,7 +20,8 @@ for n in $names; do
   rc=0
   "${CAPPED[@]}" sudo -u cascade-lean env ELAN_HOME="$ELAN_HOME" HOME="$CASCADE_ROOT/shared" CASCADE_REPO_COMMIT="$(cat "$snap/COMMIT")" \
     python3 -I -B "$snap/CascadeServer/deploy/foundation_build.py" "$snap" "$n" "$store" ${CASCADE_FORCE:+--force} || rc=$?
-  case $rc in 0) log "$n verified";; 2) log "$n published as INCOMPATIBLE (see identity.json)";; *) die "$n build failed ($rc)";; esac
+  case $rc in 0) log "$n verified";; 2) log "$n published as INCOMPATIBLE (see identity.json)";;
+    *) tail -qn 25 "$store"/.stage-"$n"-*/build.log 2>/dev/null | cut -c1-400 || true; die "$n build failed ($rc)";; esac
 done
 # A job reads its build's Lean source (the build's own project) with the manifest that lists it: the manifest is laid
 # down beside every build a workspace can be pinned to, from the archive the build names.

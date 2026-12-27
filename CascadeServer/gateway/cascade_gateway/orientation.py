@@ -58,6 +58,15 @@ def _some(names):
     return names if len(names) <= SHOWN else names[:SHOWN] + [f"and {len(names) - SHOWN} more"]
 
 
+def _since(tier):
+    v = C.versions()
+    release = v["cascade"]["active_release"]
+    held = v.get("foundations", {}).get(v["cascade"]["releases"][release]["source"], {}).get("corpus_commit")
+    if tier == "foundation":
+        return f"in the adopted release {release}"
+    return f"developing; the adopted release {release} holds the corpus of {held}" if held else f"added since the adopted release {release}"
+
+
 def declaration(name):
     """A written declaration as the facts give it, without its proof; None when the edition has no such declaration.
     `file_opens` is the opening comment of its file, which is where the corpus names the publications it stands beside."""
@@ -70,7 +79,7 @@ def declaration(name):
     limits = [n for n in users["statement"] + users["proof"] if "limit" in row(n).get("roles", ())]
     out = {"kind": r["kind"], "statement": r.get("sig"), "value": r.get("value"), "parts": r.get("parts"), "doc": r.get("doc"),
            "home": f"{r['file']}:{r['line']}", "module": r["module"], "tier": r["tier"],
-           "since": ("in" if r["tier"] == "foundation" else "added since") + f" the adopted release {C.versions()['cascade']['active_release']}",
+           "since": _since(r["tier"]),
            "file_opens": f.headers.get(r["file"]),
            "established": r["established"] if r["kind"] == "theorem" else None, "axioms": r.get("axioms"),
            "roles": r.get("roles"), "assumes_open": {w: f.wanted[w]["state"] for w in r.get("assumes", ()) if w in f.wanted},

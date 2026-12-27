@@ -1106,8 +1106,10 @@ def _source_for(release=None, source=None):
 
 
 def served_path(rel):
-    """Of the foundation an investigator reads its Lean project. Its exposition and measurements are engineering's."""
-    return C.ENGINEERING.get() or rel.startswith("LEAN/") and not rel.endswith(".md")
+    """Of the foundation an investigator reads its Lean project, without a corpus the release holds: the corpus is read as it
+    develops. Its exposition and measurements are engineering's."""
+    return C.ENGINEERING.get() or rel.startswith("LEAN/") and not rel.endswith(".md") \
+        and not rel.startswith(("LEAN/CascadeMemory/", "LEAN/CorpusAudit.lean"))
 
 
 def _clean(path):

@@ -48,7 +48,6 @@ import sys
 import tempfile
 import time
 import urllib.request
-import zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -319,18 +318,12 @@ def text(doc):
     return "\n".join(L)
 
 
-def edition_held(repo, read=()):
-    """The adopted release's NATIVE/EDITION.json, when that release is an edition that holds the corpus (releases.py); None when
-    it holds none. The server's refresh exports the corpus without the archives: there `read`, the modules of the adopted build
-    as it was compiled, tell whether it holds the corpus, and nothing tells of which commit."""
+def edition_held(repo):
+    """The commit whose corpus the adopted release holds, as the registry says it (foundation.py checks that against the
+    archive); None when it holds none."""
     v = json.loads((pathlib.Path(repo) / "VERSIONS.json").read_text(encoding="utf-8"))
-    found = v.get("foundations", {}).get(v["cascade"]["releases"][v["cascade"]["active_release"]].get("source"), {})
-    if not found.get("archive"):
-        return None
-    if not (pathlib.Path(repo) / found["archive"]).is_file():
-        return {"corpus": {"commit": None}} if any(m.split(".")[0] == "CascadeMemory" for m in read) else None
-    with zipfile.ZipFile(pathlib.Path(repo) / found["archive"]) as z:
-        return json.loads(z.read("NATIVE/EDITION.json")) if "NATIVE/EDITION.json" in z.namelist() else None
+    release = v["cascade"]["releases"][v["cascade"]["active_release"]]
+    return v.get("foundations", {}).get(release.get("source"), {}).get("corpus_commit")
 
 
 def published(dump, out, revision, previous=None, edition=None, build=None):
@@ -344,7 +337,7 @@ def published(dump, out, revision, previous=None, edition=None, build=None):
     who = {"revision": revision, "release": release}
     C.pack(dump, out / "reading.json.gz", who)
     now = C.load_facts(out / "reading.json.gz")
-    held = edition_held(HERE.parents[1], now.adopted)
+    held = edition_held(HERE.parents[1])
     if bool(edition) and not held:
         raise SystemExit("--edition: the adopted release holds no corpus, so it is read beneath this one")
     past = historical_module()
@@ -359,10 +352,10 @@ def published(dump, out, revision, previous=None, edition=None, build=None):
     if held:
         if edition:
             base = C.load_facts(edition)
-            if base.identity.get("revision") != held["corpus"]["commit"]:
-                raise SystemExit(f"--edition: a reading of {base.identity.get('revision')}, and the adopted edition was made from {held['corpus']['commit']}")
+            if base.identity.get("revision") != held:
+                raise SystemExit(f"--edition: a reading of {base.identity.get('revision')}, and the adopted edition was made from {held}")
         else:
-            print(f"edition: not compared: {release} holds the corpus of {held['corpus']['commit'] or 'a commit its archive names, which is not here'}, and its reading was not given (--edition)")
+            print(f"edition: not compared: {release} holds the corpus of {held}, and its reading was not given (--edition)")
     elif build and build.split("+")[0] != release:
         print(f"edition: not compared: the build read is {build}, and the adopted release is {release}")
     elif now.adopted:
@@ -374,7 +367,7 @@ def published(dump, out, revision, previous=None, edition=None, build=None):
     if base:
         said["edition"] = judge(base, now, historical=past)[0]
         said["edition"]["edition"] = release
-        said["edition"]["reads"] = (f"The adopted edition is read as it was at {held['corpus']['commit']}, its corpus included." if held else
+        said["edition"]["reads"] = (f"The adopted edition is read as it was at {held}, its corpus included." if held else
                                     "The adopted release is read as the corpus stands on it. Until the unifying edition "
                                     "it is a separate, pinned source, so its own declarations cannot differ here; what "
                                     "the corpus adds is counted as additions.")

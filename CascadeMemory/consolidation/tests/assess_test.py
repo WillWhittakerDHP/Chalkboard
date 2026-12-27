@@ -9,7 +9,6 @@ import pathlib
 import sys
 import tempfile
 import unittest
-import zipfile
 from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -241,11 +240,7 @@ class Assess(unittest.TestCase):
             (repo / "CascadeMemory/consolidation").mkdir(parents=True)
 
             def release(held):
-                with zipfile.ZipFile(repo / "A.zip", "w") as z:
-                    z.writestr("NATIVE/LEAN/Adopted.lean", "")
-                    if held:
-                        z.writestr("NATIVE/EDITION.json", json.dumps({"corpus": {"commit": held}}))
-                (repo / "VERSIONS.json").write_text(json.dumps({"cascade": {"active_release": "1", "releases": {"1": {"source": "1"}}}, "foundations": {"1": {"archive": "A.zip"}}}))
+                (repo / "VERSIONS.json").write_text(json.dumps({"cascade": {"active_release": "1", "releases": {"1": {"source": "1"}}}, "foundations": {"1": {"corpus_commit": held} if held else {}}}))
 
             def number(out, revision, d, **kw):
                 A.published(t / d, t / out, revision, **kw)
@@ -265,13 +260,8 @@ class Assess(unittest.TestCase):
                 release(None)
                 with self.assertRaises(SystemExit):
                     number("none", "B", "b", edition=t / "first/reading.json.gz")
-                (repo / "A.zip").unlink()                                              # the server's refresh has no archive
-                self.assertEqual(number("exported", "A", "a")["version"], first["version"])
                 self.assertEqual(number("own", "A", "a", build="1+lean4.36.0-0")["version"], first["version"])
                 self.assertIsNone(number("early", "A", "a", build="0+lean4.36.0-0"))   # the registry is ahead of the build
-                (t / "c").mkdir()
-                dump(copy.deepcopy([dict(r, module="CascadeMemory.X") if r["name"] == ROWS[0]["name"] else r for r in ground + ROWS]), t / "c", (ADOPTED, "CascadeMemory.X"))
-                self.assertIsNone(number("exported2", "B", "c"))                       # that build holds the corpus: no number
 
     def test_a_packed_file_is_the_dump(self):
         with tempfile.TemporaryDirectory() as t:

@@ -72,6 +72,10 @@ class RuntimeTest(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "pass --expect-build"):
                 tree.lean_env()
             self.assertEqual(tree.lean_env(expect_build=alt)[2]["kind"], "server-alternate")
+            os.environ["CASCADE_BUILD_ID"] = build_id
+            (project / ".lake/build/lib/lean/CascadeMemory").mkdir()
+            with self.assertRaisesRegex(SystemExit, "holds a compiled CascadeMemory of its own"):
+                tree.lean_env()
 
     def test_cache_uses_actual_build_and_source_dependencies(self):
         (self.root / "A.lean").write_text("def a := 1\n")

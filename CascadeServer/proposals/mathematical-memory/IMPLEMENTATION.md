@@ -1,6 +1,6 @@
 # Cascade engineering plan
 
-CE-47 runs four parts in parallel with ongoing work under CE-41, CE-45 and CE-46. The [JC-1 genealogy study](https://github.com/WillWhittakerDHP/Chalkboard/issues/10) controls its own research, baseline and disclosure. Its teams can explore independently while engineering delivers optional tools. [Work after CE-46](AFTER-CE-46.md) distinguishes CE-47 from the decisions still open after JC-1.
+CE-41 prepares the release candidate and CE-46 maintains the integrity of evidence. The [JC-1 genealogy study](https://github.com/WillWhittakerDHP/Chalkboard/issues/10) controls its own research, baseline and disclosure. Its teams can explore independently while engineering delivers optional tools. [Work after CE-46](AFTER-CE-46.md) sets out the decisions still open.
 
 Use fresh clones and workspaces from the current repositories. Coordinate shared interfaces and repository moves with active leads. Defer only conflicting changes.
 
@@ -12,7 +12,7 @@ Use fresh clones and workspaces from the current repositories. Coordinate shared
 | [CE-44](#ce-44--mathematical-tools) | Discovery, composition and proof reuse | Use the delivered instruments as the baseline |
 | [CE-45](#ce-45--mathematical-experimental-instruments) | Mathematical experimental instruments | Deliver isolation, intervention and dependency access first |
 | [CE-46](#ce-46--evidence-and-verification-integrity) | Evidence and verification integrity | Challenge shared evidence and repair general defects |
-| [CE-47](#ce-47--four-parallel-parts) | Successive editions, application readiness, landing efficiency and public readers | Start together and integrate verified inputs as they arrive |
+| [CE-47](#ce-47--four-parallel-parts) | Successive editions, application readiness, landing efficiency and public readers | Delivered. What stays open is listed there |
 
 ## Exploratory genealogy
 
@@ -125,16 +125,14 @@ Test independently versioned implementations and their composition against an in
 
 ## CE-47 · Four parallel parts
 
-[Issue #16](https://github.com/WillWhittakerDHP/Chalkboard/issues/16) commissions one fan-out workflow. Start all four parts now, coordinate one editor per shared interface, challenge results across parts and verify the combined changes. Use disposable inputs while waiting for a specific dependency. Neither the start nor the completion of JC-1 depends on CE-47.
+Under [issue #16](https://github.com/WillWhittakerDHP/Chalkboard/issues/16). What each part gives, and what it leaves open:
 
-| Part | Deliverable | Boundary |
+| Part | What holds | Open |
 |---|---|---|
-| A · Successive editions | [Rehearse consolidation and migration](AFTER-CE-46.md#what-can-proceed-without-jc-1) from a pinned base to A and then A to B | Disposable copies only. CE-41 retains the real candidate, CE-45 the preview and CE-46 the verification challenge. |
-| B · Application readiness | [Assess a decision](AFTER-CE-46.md#what-can-proceed-without-jc-1) from a fresh session using the challenged application trace | Assess access and a change of premise. Leave Phase D closed. |
-| C · Landing efficiency | [Reduce waiting, repeated preparation and irrelevant checks](AFTER-CE-46.md#what-can-proceed-without-jc-1) through existing operations | Keep exact-base review, exclusive landing and examiner protections. |
-| D · Public readers | [Atlas and Explorer](AFTER-CE-46.md#atlas-and-explorer) over shared Lean facts | Develop both now. Protect the study baseline and independent readings before publication. |
-
-Return the four outcomes together, distinguishing what was demonstrated, landed, deployed and verified in fresh sessions. Leave permanent research organization and disclosure to the study and Will.
+| A · Successive editions | An edition that holds the corpus is compared whole with the edition before it, or not at all, and the next one can be packaged over it. Two editions of a small disposable corpus over the real foundation went through discovery, merges, migration and an unchanged rerun. | Neither was built with Lake, kernel-checked or registered. Before such an edition is adopted, `cascade-corpus-refresh` has to pass `--edition` with that edition's reading. Until then it gives no number. |
+| B · Application readiness | An uncoached reader reached the warranted decision on two synthetic cases. | Phase D stays closed. Opening it takes D in the registry, the gateway and the directory patterns, a start line in the hook, and two sentences of guidance: leave a binder open where the case does not establish it, and a Bench run supports the implementation, never a hypothesis. |
+| C · Landing efficiency | A landing can wait for the one before it, a retry repeats only what has not passed, and `without` in [`ci/checks.json`](../../../ci/checks.json) spares a check the files it demonstrably does not read. | Only these two plan files are spared, and only from `gateway-retrieval`. |
+| D · Public readers | The [Atlas](https://cascadelab.dev/atlas/lean/) and the [Explorer](https://cascadelab.dev/atlas/explorer/) read one graph of the served corpus, made at each refresh. | Both are open to anyone, so a reader who must not see them needs a room without network or connector. An edition links no evidence to a declaration, and most subjects have no opening question in their Lean. |
 
 ## Executable realizations and composition
 

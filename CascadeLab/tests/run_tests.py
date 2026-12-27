@@ -18,6 +18,7 @@ import tempfile
 import re
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1571,6 +1572,14 @@ class ClaimsFollowTheLean(unittest.TestCase):
                         (decls, dict(k, replaces=r["application_id"]))):
             with self.subTest(changed=changed), self.assertRaisesRegex(SystemExit, "^request_id: "):
                 self.A.record(self.wd, cid, changed[0], "lead", "C-1", **changed[1])
+        # a record from before requests kept their digest, under a statement digest that has moved since
+        e = next(e for _, e in self.s()["applications"])
+        old = {x: y for x, y in json.loads((self.wd / e["stored"]).read_text()).items() if x != "asked"}
+        later = [dict(decls[0], declaration="Old.name@" + "9" * 32)]
+        with unittest.mock.patch.object(self.A, "_stored", lambda wd, e: json.loads(json.dumps(old))):
+            self.assertTrue(self.A.record(self.wd, cid, later, "lead", "C-1", **k)["replayed"])
+            with self.assertRaisesRegex(SystemExit, "^request_id: "):
+                self.A.record(self.wd, cid, other, "lead", "C-1", **k)
         # used to build the result: no independent evidence for it, elsewhere and under its later name
         self.assertIn(f, bank.authored_for(self.s(), self.NEW, "critic", "C-9"))
         self.assertNotIn(f, bank.authored_for(self.s(), self.OTHER, "critic", "C-9"))
@@ -2712,6 +2721,48 @@ class ToolBoxAndBench(unittest.TestCase):
         r = self.trial.verify(str(d), "subject")["verified"][0]
         self.assertEqual((r["conformance"], [m.split(":")[0] for m in r["missing"]]), ("undetermined", ["delete"]))
 
+    def test_other_ways_to_a_file_are_seen_or_said(self):
+        """Each opens K, or the reference, by a way that leaves no plain `open` of its name."""
+        k = Path(tempfile.mkdtemp()) / "k.txt"
+        rows = self.ROWS.read_text()
+        ways = {"by a second name": f"import os\nos.link({str(k)!r}, 'k'); open('k').read()\n",
+                "through a link": f"import os\nos.symlink({str(k)!r}, 'k'); open('k').read()\n",
+                "relative to a directory": f"import os\nd = os.open({str(k.parent)!r}, os.O_RDONLY); os.close(os.open('k.txt', os.O_RDONLY, dir_fd=d))\n",
+                "by SQLite": f"import sqlite3\nsqlite3.connect(':memory:').execute('ATTACH DATABASE ? AS k', ({str(k) + '.db'!r},))\n",
+                "by another process": f"import subprocess\nsubprocess.run(['cat', 'k.txt'], cwd={str(k.parent)!r}, check=True, capture_output=True)\n"}
+        for how, text in ways.items():
+            k.write_text("1")
+            d = self._with(rows + text)
+            self.assertEqual(self._verdicts(d)["crossed"]["verdict"], "pass", how)
+            k.write_text("2")
+            row = self._verdicts(d, "status")["crossed"]
+            self.assertTrue(row["verdict"] == "stale" or row["coverage"] == "partial", (how, row))
+        d = self._copy("counts-under-deletion")
+        self._put(d, rows + f"import os\nos.link({str(d / 'reference.py')!r}, 'r'); open('r').read()\n")
+        self.assertEqual(self.trial.verify(str(d), "subject")["verified"][0]["conformance"], "undetermined")
+
+    def test_an_answer_is_what_it_was_when_it_was_given(self):
+        late = ("def make(i, l): return [set(map(tuple, i)), []]\n"
+                "def apply(s, o):\n    s[0].discard((o[1], o[2]))\n    [x.update(value=v) for x, v in s[1]]\n    return s\n"
+                "def observe(s, q):\n    xs = sorted({a for a, _ in s[0]}); v = [[x, sum(a == x for a, _ in s[0])] for x in xs]\n"
+                "    o = {'kind': 'determination', 'value': -1}; s[1].append((o, v)); return o\n")
+        self.assertEqual(self._verdicts(self._with(late))["crossed"]["verdict"], "fail")
+        same = ("def make(i, l):\n    s = {'kind': 'determination', 'value': []}; s['g'] = [list(p) for p in i]; return fill(s)\n"
+                "def fill(s):\n    s['value'] = [[x, sum(a == x for a, _ in s['g'])] for x in sorted({a for a, _ in s['g']})]; return s\n"
+                "def apply(s, o):\n    s['g'] = [p for p in s['g'] if p != o[1:]]; return fill(s)\ndef observe(s, q): return s\n")
+        self.assertEqual({r["verdict"] for r in self._verdicts(self._with(same)).values()}, {"pass"})
+
+    def test_ordinary_code_is_not_refused(self):
+        future = "from __future__ import annotations\n"
+        odd = ("import sys\nfrom dataclasses import dataclass\n@dataclass\nclass P:\n    x: int\n"
+               "print('said'); sys.stdout.flush(); sys.stdout.buffer.write(b'\\xff\\xfe'); sys.stdout.flush()\n")
+        d = self._with(future + odd + self.ROWS.read_text())
+        self.assertEqual({r["verdict"] for r in self._verdicts(d).values()}, {"pass"})
+        self._put(d, "def make(i, l): raise ValueError('\\ud800')\n", "surrogate")
+        self.assertEqual({r["verdict"] for r in self._verdicts(d, name="surrogate").values()}, {"error"})
+        (d / "runs/deep.json").write_text("[" * 100000)
+        self.assertEqual(len(self.trial.status(str(d))["unreadable_runs"]), 1)
+
     def test_an_implementation_of_another_repository(self):
         far = Path(tempfile.mkdtemp()) / "impl"
         far.mkdir()
@@ -2739,7 +2790,11 @@ class ToolBoxAndBench(unittest.TestCase):
                 with refused():
                     self._verdicts(d)
                 git("checkout", "-q", "."); git("clean", "-fdq")
+            git("update-index", "--assume-unchanged", "impl_y.py")
             (far / "impl_y.py").write_text(self.SHORT.read_text())
+            with refused():
+                self._verdicts(d)
+            git("update-index", "--no-assume-unchanged", "impl_y.py")
             git("commit", "-qam", "two")
             with refused():
                 self._verdicts(d)

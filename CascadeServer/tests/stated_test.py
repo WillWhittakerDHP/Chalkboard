@@ -145,6 +145,18 @@ async def main():
        "a run that is not there, and a file that is none, are no execution")
     apart = next(c for c in CASES if c["family"] not in {case["family"], *drawn["provenance"]["families"]})
     await do("bank_open", **mine, case_id=apart["id"], reason="examination", request_id=rid())
+    # a run's file, whole and with its own digest, whose every text is a remark
+    said = json.loads((src / one).read_text())
+    for k, v in (("verdict", REMARKS[0]), ("alternative", REMARKS[0]), ("version", REMARKS[0]), ("demand", REMARKS[0]), ("workload", REMARKS[0]),
+                 ("schema", "CASCADELAB-TRIAL-RUN-1"), ("keys", {**said["keys"], "limits": "0"}),
+                 ("dependencies", {"alternative": {"files": {f"trial:{REMARKS[0]}/../reference.py": "0"}, "unobserved": []}}),
+                 ("dependencies", {REMARKS[0]: {"files": {f"trial:{REMARKS[0]}": "0", REMARKS[0]: "0", "trial:../../../../../x": "0"}, "unobserved": [REMARKS[0]]}})):
+        r = {x: y for x, y in {**said, k: v}.items() if x != "record_sha256"}
+        r["record_sha256"] = EX._digest(r)
+        (src / trial / "runs/crafted.json").write_text(json.dumps(r))
+        served(f"a crafted {k}")
+        x = EX.resolve(f"{trial}/runs/crafted.json")
+        ok(x["state"] != "current" and not any(m in json.dumps(x) for m in REMARKS), f"a remark in a run's {k} reaches nobody", x)
     given = lambda e: {**mine, "case_id": apart["id"], "request_id": rid(), "declarations": [{"declaration": "T.main", "premises": [{"premise": "h1", "evidence": e}, {"premise": "oneSource g"}]}]}  # noqa: E731
     for e in (f"{trial}/runs/none.json", f"{trial}/runs/remark.json", f"{trial}/runs/../TRIAL.json"):
         done, r = await call("bank_apply", given(e))

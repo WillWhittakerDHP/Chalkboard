@@ -129,6 +129,9 @@ class Service(unittest.TestCase):
         table(self.root / "table" / "resolver.json", statement="e")
         again = S.apply_(body)
         self.assertEqual((again["application_id"], again["declarations"]), (r["application_id"], ["New.name@" + "d" * 32]))
+        rf.write_text(json.dumps(dict(cut, stage="accepted")))
+        (self.root / "table" / "resolver.json").write_text(json.dumps({"schema": "CASCADE-RESOLVER-2", "present": {}}))      # the declaration has gone
+        self.assertEqual(S.apply_(body)["application_id"], r["application_id"])
         rf.unlink()                       # the request's own record lost: the ledger still tells a retry from another request
         self.refused(S.apply_, {**body, "outstanding": ["oneSource g"]}, "request_id")
         self.assertEqual(S.apply_(body)["application_id"], r["application_id"])

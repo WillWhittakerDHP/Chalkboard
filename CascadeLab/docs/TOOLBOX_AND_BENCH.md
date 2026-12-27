@@ -77,7 +77,10 @@ was not applicable. So a changed demand, reference, alternative or import can ne
 
 **What was not seen is said.** `coverage` is `complete` when everything a run depended on was observed and `partial`
 otherwise, with the gaps in `unobserved`: another process was started, native code or the network was used, a file
-outside the run's scratch directory was written. Name what another process reads in the version's `depends_on`, and
+outside the run's scratch directory was written, a Python alternative used SQLite (which can attach a file unseen).
+`complete` is about what was opened, listed or started: whether a file exists, and its size, can be asked without a trace.
+An alternative whose reading is partly unseen may also have read what judges it: `verify` then says that it conforms, and
+only its code can say that it is independent. Name what another process reads in the version's `depends_on`, and
 its digest is kept too; the gap stays stated. The interpreter, its standard library and SQLite are kept by version:
 `run_elsewhere` in a status row says that a verdict was reached on others.
 

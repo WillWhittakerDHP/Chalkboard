@@ -83,11 +83,11 @@ def cls(result, name):
 
 
 def witness(old_row, new_row, direction="one_way", kind="theorem", transformation=("application",), constraints=(),
-            old_name=None, new_name=None, among=None):
+            old_name=None, new_name=None, among=None, externals=NAT):
     """A recovery witness as `compare.recover` writes it, for endpoint rows (hand-made: the Lean check itself is
     exercised in RecoveryLeanTest), checked where the other declarations were `among`."""
     def context(r):
-        return C.context_digest(facts([x for x in among or base_rows() if x["name"] != r["name"]] + [r]), len([x for x in among or base_rows() if x["name"] != r["name"]]))
+        return C.context_digest(facts([x for x in among or base_rows() if x["name"] != r["name"]] + [r], externals), len([x for x in among or base_rows() if x["name"] != r["name"]]))
 
     def body(r):
         return r["value"]["d"] if kind == "definition" else None
@@ -393,6 +393,14 @@ class ComparisonTest(unittest.TestCase):
             del w["id"]
             w["id"] = C.digest_obj(w)[:16]
             self.assertEqual(cls(ask(w, b=c_rows), "h"), want, body)
+        # its body has the same shape and names other constants; and an external constant has become another one
+        d_rows = copy.deepcopy(c_rows)
+        d_rows[3]["value"]["c"] = ["Eq"]
+        w = witness(rows[3], c_rows[3], direction="both_ways", kind="definition", transformation=("pointwise_eq",))
+        self.assertEqual(cls(ask(w, b=d_rows), "h"), "unresolved:recovery_chain_broken")
+        moved = [ext("Nat", d="T:other"), *NAT[1:]]
+        res = C.compare(facts(rows, moved), facts(b_rows, moved), {"kind": "restate", "witnesses": [witness(rows[2], b_rows[2])]})
+        self.assertEqual(cls(res, "thm"), "unresolved:recovery_chain_broken")
 
     def test_proof_only_change_affects_grounding_separately(self):
         rows = base_rows()
@@ -581,7 +589,7 @@ class ComparisonTest(unittest.TestCase):
         res = C.compare(facts(rows, ex), facts(b_rows, ex), ev)
         self.assertEqual(cls(res, "B_of_A"), "unresolved:migration_evidence_missing")   # not M0/M1, not M3
         self.assertEqual(rec(res, "descB")["accounting"], "replaced_by_expression")
-        w = witness(rows[2], b_rows[1], direction="both_ways", transformation=("application", "definitional"), among=rows)
+        w = witness(rows[2], b_rows[1], direction="both_ways", transformation=("application", "definitional"), among=rows, externals=ex)
         w["bridges"] = [{"replaces": "descB", "statement": "descB = flip connects", "proof": "rfl",
                          "definitional": True}]
         w.pop("id")

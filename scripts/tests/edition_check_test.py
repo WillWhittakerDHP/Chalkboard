@@ -42,7 +42,7 @@ class Edition(unittest.TestCase):
     def verdict(self, where=None, **k):
         return E.check(where or self.out, self.repo, **k)
 
-    def spoiled(self, expect, *paths, how):
+    def spoiled(self, expect, *paths, how, again=False):
         """The problems of the candidate after `how`, with a manifest written anew; then everything is put back."""
         keep = {p: p.read_bytes() if p.is_file() else None for p in (*paths, self.out / "NATIVE_MANIFEST.sha256")}
         try:
@@ -50,7 +50,7 @@ class Edition(unittest.TestCase):
             rows = sorted((p.relative_to(self.out / "NATIVE").as_posix(), hashlib.sha256(p.read_bytes()).hexdigest())
                           for p in (self.out / "NATIVE").rglob("*") if p.is_file() and not p.is_symlink())
             (self.out / "NATIVE_MANIFEST.sha256").write_text("".join(f"{d}  ./{n}\n" for n, d in rows))
-            r = self.verdict()
+            r = self.verdict(again=again)
         finally:
             for p, b in keep.items():
                 p.unlink(missing_ok=True)
@@ -61,7 +61,8 @@ class Edition(unittest.TestCase):
         return r["problems"]
 
     def test_what_the_commit_holds_is_accepted_and_says_what_it_does_not_show(self):
-        r = self.verdict(again=True)
+        self.assertIsNone(self.verdict(again=False)["holds"])
+        r = self.verdict()
         self.assertEqual(r["problems"], [])
         self.assertIn("that it builds", r["not_established"])
 
@@ -97,6 +98,12 @@ class Edition(unittest.TestCase):
         self.spoiled("Lean or Mathlib", doc, how=pin(lambda d: d["mathlib"].update(rev="0" * 40)))
         self.spoiled("not the registry's", doc, how=pin(lambda d: d["adopted"].update(archive_sha256="0" * 64)))
         self.spoiled("instrument", doc, how=pin(lambda d: d["made_with"].update(packager_sha256="0" * 64)))
+        # what only the packager can decide: its audit, its project and its pins
+        what = "made again from that commit it differs"
+        self.spoiled(what, audit, how=more(audit, "\naxiom cheat : False\n"), again=True)
+        lib = 'globs = ["CascadeMemory.+"]\n'
+        self.spoiled(what, lake, how=lambda: lake.write_text(lib + lake.read_text().replace(lib, "")), again=True)
+        self.spoiled(what, doc, how=pin(lambda d: d.update(standing="adopted")), again=True)
         self.assertEqual(self.verdict()["problems"], [])
 
     def test_a_manifest_that_was_not_written_anew_and_things_it_does_not_list(self):

@@ -1,7 +1,7 @@
 {
  "schema": "CASCADELAB-TRIAL-RUN-2",
  "capability": "counts-under-deletion",
- "alternative": "sql-rows",
+ "alternative": "counts-only",
  "version": "1",
  "demand": "counts-after-deletions",
  "demand_text": [
@@ -21,36 +21,32 @@
    }
   }
  ],
- "workload": "workloads/crossed.json",
- "fixture": {
-  "path": "CascadeLab/examples/sql/crossed.json",
-  "relation": "G",
-  "sha256": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
- },
+ "workload": "regressions/absent-pair-delete.json",
+ "fixture": null,
  "keys": {
   "demand": "d27eeb708519192139af1e96760ce575e30129a47e1a72b3777b197d3012da61",
-  "alternative": "117461402a474d14643de36f88f08bf65179d083875286e14f9d4fb32f7d2c0a",
+  "alternative": "dfbc55d5a1e6167f774fecf33a3296c3372a26a2a6de2f67b463f359ffc63623",
   "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
-  "workload": "0653a82b86cc8e505371e9ad140bf8cc8c054de389e93fb38fad45b9412df1a0",
+  "workload": "6113ba850057965b4a02ded1ca9819cef6669a5ab53eb9d2400925e93703c1d7",
   "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
-  "judging": "55d19c3318f7c6f288ba8d86c824929f9b29526c6462282fa179c96463c962c3",
+  "judging": "9c0d75f3e166d141bb2267f05ad8e8af7b87a9e479bfd40bd94205510bfb872d",
   "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "timeout": 60,
-  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6",
-  "fixture": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
+  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6"
  },
  "git_head": {
-  "commit": "e814c41cf53a421c8041ad2f55b45b65115d84a1",
+  "commit": "4a96e9f279d03ccf79756188c4d6b95579ae07ed",
   "trial_dir_uncommitted": true
  },
  "files": {
-  "alternative": "alternatives/sql-rows/v1.sql.json",
+  "alternative": "alternatives/counts-only/v1.py",
   "reference": "reference.py"
  },
  "environment": {
   "lab": "CascadeLab-1.26.0",
   "python": "3.13.18",
-  "sqlite": "3.55.0"
+  "sqlite": "3.55.0",
+  "startup": "d4135b6561c9f53225de640f83a1bf2bacbcdac4235c90aafe5d74ba2b8d47d6"
  },
  "access": {
   "passed_to_alternative": "initial and limits once (make), then each operation alone (apply), then the query name (observe); never the reference, the demand, the workload file or the source after loading",
@@ -69,7 +65,7 @@
  },
  "limits": {},
  "timeout_s": 60,
- "started": "2026-12-26T23:30:43Z",
+ "started": "2026-12-27T00:03:30Z",
  "exercised": {
   "delete": {
    "asked": 1,
@@ -77,7 +73,7 @@
   }
  },
  "applicable": true,
- "verdict": "pass",
+ "verdict": "fail",
  "checkpoints": [
   {
    "at": "initial",
@@ -88,10 +84,6 @@
      [
       0,
       1
-     ],
-     [
-      1,
-      1
      ]
     ]
    },
@@ -100,10 +92,6 @@
     "value": [
      [
       0,
-      1
-     ],
-     [
-      1,
       1
      ]
     ]
@@ -124,34 +112,21 @@
      [
       0,
       1
-     ],
-     [
-      1,
-      1
      ]
     ]
    },
    "got": {
     "kind": "determination",
-    "value": [
-     [
-      0,
-      1
-     ],
-     [
-      1,
-      1
-     ]
-    ]
+    "value": []
    },
-   "verdict": "pass",
-   "why": "equal to the reference"
+   "verdict": "fail",
+   "why": "differs from the reference"
   }
  ],
  "dependencies": {
   "alternative": {
    "files": {
-    "trial:alternatives/sql-rows/v1.sql.json": "117461402a474d14643de36f88f08bf65179d083875286e14f9d4fb32f7d2c0a"
+    "trial:alternatives/counts-only/v1.py": "dfbc55d5a1e6167f774fecf33a3296c3372a26a2a6de2f67b463f359ffc63623"
    },
    "unobserved": []
   },
@@ -163,18 +138,42 @@
   }
  },
  "shared_with_reference": [],
- "first_divergence": null,
+ "first_divergence": {
+  "checkpoint": "op1",
+  "index": 1,
+  "ops_prefix": [
+   [
+    "delete",
+    0,
+    0
+   ]
+  ],
+  "reference": {
+   "kind": "determination",
+   "value": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  "got": {
+   "kind": "determination",
+   "value": []
+  },
+  "why": "differs from the reference"
+ },
  "error": null,
  "traceback": null,
  "costs": {
   "observed": true,
-  "wall_s": 0.0611,
-  "children_max_rss_kb": 25920,
+  "wall_s": 0.0404,
+  "children_max_rss_kb": 26124,
   "state_sizes": [
-   2,
-   2
+   1,
+   1
   ],
   "note": "observed on this machine for this workload; not a bound"
  },
- "record_sha256": "b0a430911210971a83e41be7c25f04dbb0db38c4ee4429a0aeb161ecc5b3325c"
+ "record_sha256": "9fd876f13a85afb5443ad5b30a1e67eff4fb7bb2bbeebbd8a90b867fba7993d7"
 }

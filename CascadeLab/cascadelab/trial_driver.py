@@ -17,6 +17,7 @@ SQL alternative (file.sql.json, CASCADELAB-TRIAL-SQL-1):
 
 Request:  {"initial": ..., "limits": {...}, "ops": [[name, arg, ...], ...], "query": q}
            with "precondition": name    the reference also says which operation is the first unlawful one
+           {"startup": true}    nothing is loaded: the digest of what this Python loads by itself
            {"check": function, "cases": [[input, value], ...]}     each case's answer from FILE's function
 Reply:    {"checkpoints": [outcome after make, outcome after op 1, ...], "sizes": [...]?, "error": text?,
            "unlawful": index?, "answers": [...]?, "observed": what the file loaded and did (class Watch)}
@@ -61,12 +62,13 @@ class Watch:
     """What the file under trial opened, listed and started, from Python's audit events: `files` maps a path to its digest
     when it was first opened (a directory's is of its names, so a module that would shadow another shows; None: it was
     looked for and absent), and `unobserved` says what these events cannot follow.  An observation, not a confinement:
-    whether a path exists can be asked without an event.  Left out: the standard library (named by the interpreter's
+    whether a path exists, its size and its times can be asked without an event.  Left out: the standard library (named by the interpreter's
     version), the run's own scratch directory and what the driver itself loads."""
     STARTS = {"os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty", "subprocess.Popen"}
     NETWORK = {"socket.connect", "socket.getaddrinfo", "socket.sendto", "socket.gethostbyname"}
 
-    def __init__(self):
+    def __init__(self, guarded=False):
+        self.guarded = guarded
         self.on, self.files, self.wrote, self.other = False, {}, set(), set()
         self.own = threading.local()
         self.scratch = os.path.realpath(os.getcwd()) + os.sep
@@ -85,7 +87,8 @@ class Watch:
         real = os.path.realpath(p)
         if (real + os.sep).startswith(self.scratch) or _standard(real + os.sep) or real == os.devnull:
             return None
-        return os.path.abspath(p)                             # as it was named, so a link pointed elsewhere shows
+        named = os.path.abspath(p)                            # as it was named, so a link pointed elsewhere shows
+        return real if (named + os.sep).startswith(self.scratch) else named
 
     def read(self, p):
         if p := self.path(p):
@@ -109,6 +112,9 @@ class Watch:
     def event(self, event, args):
         if event == "open":
             p, mode, flags = args
+            if mode is None and isinstance(p, (str, bytes)) and not os.path.isabs(p) and not os.path.lexists(p):
+                self.other.add("opened a file by a name relative to an open directory: which one is not observed")
+                return
             writes = any(c in mode for c in "wax+") if isinstance(mode, str) else bool((flags or 0) & (os.O_WRONLY | os.O_RDWR))
             if not writes:
                 self.read(p)
@@ -120,14 +126,19 @@ class Watch:
         elif event in self.STARTS:
             program = args[0] if args else None
             argv = args[1] if len(args) > 1 and isinstance(args[1], (list, tuple)) else []
+            at = args[2] if event == "subprocess.Popen" and args[2] else os.getcwd()
             for a in (program, *argv):
-                if isinstance(a, (str, bytes, os.PathLike)) and os.path.isfile(a):
+                if isinstance(a, (str, bytes, os.PathLike)) and os.path.isfile(a := os.path.join(os.fsdecode(at), os.fsdecode(a))):
                     self.read(a)
             name = os.path.basename(os.fsdecode(program)) if isinstance(program, (str, bytes, os.PathLike)) else ""
             self.other.add(f"started another process ({event}{' ' + name if name else ''}): what it read is not observed")
         elif event in self.NETWORK:
             self.other.add(f"used the network ({event})")
+        elif event in ("os.link", "os.symlink"):              # a second name for a file, which could then be opened as the run's own
+            self.read(args[0])
         elif event == "sqlite3.connect":
+            if not self.guarded:
+                self.other.add("used SQLite, which can attach a file unseen")
             if args[0] not in (":memory:", "", b":memory:", b""):
                 self.read(args[0])
                 self.other.add(f"opened the database {os.fsdecode(args[0])}: state can outlive the run")
@@ -141,10 +152,17 @@ class Watch:
         self.on = False
         for n, m in list(sys.modules.items()):
             f = getattr(m, "__file__", None)
-            if n not in self.known and isinstance(f, str):
+            if isinstance(f, str) and n not in self.known:
                 self.read(f)
         moved = sorted(p for p, d in self.files.items() if p not in self.wrote and file_digest(p) != d)
         return {"files": self.files, "unobserved": sorted(self.other), "changed_during_run": moved}
+
+
+def startup():
+    """The digest of what the installation loads into every Python process before any file is asked for (.pth files)."""
+    files = {f for m in list(sys.modules.values()) if isinstance(f := getattr(m, "__file__", None), str)
+             and not _standard(os.path.realpath(f)) and not Path(f).resolve().is_relative_to(LAB)}
+    return hashlib.sha256("\n".join(sorted(str(file_digest(f)) for f in files)).encode()).hexdigest()
 
 
 def fresh_sources():
@@ -162,7 +180,7 @@ def fresh_sources():
 
 def python_alt(path):
     spec = importlib.util.spec_from_file_location("trial_alternative", path)
-    mod = importlib.util.module_from_spec(spec)
+    mod = sys.modules[spec.name] = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
@@ -200,18 +218,25 @@ class SqlAlt:
                    for (t,) in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall())
 
 
+def said(outcome):
+    """An outcome as it is at this moment: what the alternative does to its objects later changes nothing."""
+    text = json.dumps(outcome, ensure_ascii=False)
+    text.encode()
+    return json.loads(text)
+
+
 def play(alt, req, out):
     out.update(checkpoints=[], sizes=[])
     size, pre = getattr(alt, "size", None), req.get("precondition")
     st = alt.make(req["initial"], req.get("limits") or {})
-    out["checkpoints"].append(alt.observe(st, req["query"]))
+    out["checkpoints"].append(said(alt.observe(st, req["query"])))
     if size:
         out["sizes"].append(size(st))
     for i, op in enumerate(req.get("ops") or []):
         if pre and "unlawful" not in out and not alt.lawful(pre, st, list(op)):
             out["unlawful"] = i
         st = alt.apply(st, list(op))
-        out["checkpoints"].append(alt.observe(st, req["query"]))
+        out["checkpoints"].append(said(alt.observe(st, req["query"])))
         if size:
             out["sizes"].append(size(st))
 
@@ -232,6 +257,10 @@ def main():
     req = json.loads(sys.stdin.read())
     reply = os.fdopen(os.dup(1), "w")                         # what the file prints is no part of the reply
     os.dup2(2, 1)
+    if "startup" in req:
+        json.dump({"startup": startup()}, reply)
+        reply.flush()
+        return
     guard = None
     if path.endswith(".sql.json"):
         sys.path.insert(0, str(LAB))
@@ -239,7 +268,7 @@ def main():
         guard = Guard()
         sys.path.pop(0)
     fresh_sources()
-    out, watch = {}, Watch()
+    out, watch = {}, Watch(guard is not None)
     watch.start()
     try:
         alt = SqlAlt(path, guard) if guard else python_alt(path)
@@ -248,8 +277,9 @@ def main():
         else:
             play(alt, req, out)
     except Exception as e:                      # the alternative's own failure is data, not a runner failure
-        out["error"] = f"{type(e).__name__}: {e}"
-        out["traceback"] = traceback.format_exc()[-2000:]
+        plain = lambda t: t.encode("utf-8", "backslashreplace").decode()  # noqa: E731
+        out["error"] = plain(f"{type(e).__name__}: {e}")
+        out["traceback"] = plain(traceback.format_exc()[-2000:])
     out["observed"] = watch.report()
     if not out.get("sizes"):
         out.pop("sizes", None)

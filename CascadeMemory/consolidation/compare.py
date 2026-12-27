@@ -1230,10 +1230,10 @@ def _context_refs(d):
 
 def context_digest(facts, i):
     """The digest of what declaration `i` is stated with, all the way down: every declaration of the facts that its type, or its
-    body or constructors, reach through the bodies of definitions. A proof is no part of a meaning, so a theorem met on the
-    way counts by its statement. Two facts that give one digest state it in the same terms, not only with the same names."""
+    body or constructors, reach through the bodies of definitions, and each external constant met on the way, by its type and
+    value. Where `i` is a definition its own body counts. A proof is no part of a meaning, so a theorem counts by its statement. Two facts that give one digest state it in the same terms, not only with the same names."""
     if i not in facts.contexts:
-        seen, todo, rows = set(), [i], []
+        seen, todo, rows, outside = set(), [i], [], {}
         while todo:
             j = todo.pop()
             if j in seen:
@@ -1241,12 +1241,18 @@ def context_digest(facts, i):
             seen.add(j)
             d = facts.decls[j]
             data = d["kind"] != "theorem"
-            if j != i:
+            if j != i or data:
                 rows.append([d["name"], d["kind"], *([d.get(k) for k in ("td", "tc", "tn", "ts", "tns")]),
-                             *([d.get(k) for k in ("vd", "vc", "vn", "vs", "vns", "ctors")] if data else [])])
+                             *([d.get(k) for k in ("vd", "vc", "vn", "vs", "vns", "ind", "ctors", "fields", "ctor", "shape")] if data else [])])
             if j == i or data:
                 for name in _context_refs(d):
-                    todo += facts.by_name.get(name, ())
+                    k = facts.resolve(name, j)
+                    if k is None:
+                        x = (facts.externals or {}).get(name)
+                        outside[name] = [name, "external", *([x.get("type"), x.get("value_d")] if x else [])]
+                    else:
+                        todo += [k] if k >= 0 else facts.by_name[name]
+        rows += outside.values()
         facts.contexts[i] = digest_obj(sorted(rows, key=lambda r: json.dumps(r, sort_keys=True, default=list)))[:32]
     return facts.contexts[i]
 

@@ -1,10 +1,27 @@
 {
  "schema": "CASCADELAB-TRIAL-RUN-2",
  "capability": "counts-under-deletion",
- "alternative": "fn-rows",
- "version": "1",
- "demand": "counts-after-deletions",
+ "alternative": "counts-only",
+ "version": "2",
+ "demand": "counts-after-present-deletions",
  "demand_text": [
+  {
+   "counts-after-present-deletions": {
+    "statement": "As counts-after-deletions, but only for deletion requests that name a pair present at that moment.",
+    "lawful_inputs": "any finite set of integer pairs; deletion requests (x, y) only for pairs present when the request is made (the caller promises this; the updater is still not told)",
+    "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
+    "operations": [
+     "delete"
+    ],
+    "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
+    "query": "counts",
+    "success": {
+     "by": "equal"
+    },
+    "precondition": "present",
+    "extends": "counts-after-deletions"
+   }
+  },
   {
    "counts-after-deletions": {
     "statement": "After loading a finite family G of pairs (x, y) and applying any sequence of deletion requests, answer the current counts by x: for each x with at least one pair, the number of pairs in G with that x.",
@@ -24,28 +41,29 @@
  "workload": "regressions/absent-pair-delete.json",
  "fixture": null,
  "keys": {
-  "demand": "d27eeb708519192139af1e96760ce575e30129a47e1a72b3777b197d3012da61",
-  "alternative": "f5c0be18b246500be509b86252a0e3b781234a285da25e4305486497aca7d34c",
+  "demand": "7b63eb1d46ef28e795dbc0cb98311651c29afc86195eb2db9898f3f0f23ec1a3",
+  "alternative": "2688a161e80d0a8a57000a085fb52ec356b604dbc5d49d1fb005b66195cc8318",
   "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
   "workload": "6113ba850057965b4a02ded1ca9819cef6669a5ab53eb9d2400925e93703c1d7",
   "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
-  "judging": "55d19c3318f7c6f288ba8d86c824929f9b29526c6462282fa179c96463c962c3",
+  "judging": "9c0d75f3e166d141bb2267f05ad8e8af7b87a9e479bfd40bd94205510bfb872d",
   "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "timeout": 60,
   "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6"
  },
  "git_head": {
-  "commit": "e814c41cf53a421c8041ad2f55b45b65115d84a1",
+  "commit": "4a96e9f279d03ccf79756188c4d6b95579ae07ed",
   "trial_dir_uncommitted": true
  },
  "files": {
-  "alternative": "alternatives/fn-rows/v1.py",
+  "alternative": "alternatives/counts-only/v2.py",
   "reference": "reference.py"
  },
  "environment": {
   "lab": "CascadeLab-1.26.0",
   "python": "3.13.18",
-  "sqlite": "3.55.0"
+  "sqlite": "3.55.0",
+  "startup": "d4135b6561c9f53225de640f83a1bf2bacbcdac4235c90aafe5d74ba2b8d47d6"
  },
  "access": {
   "passed_to_alternative": "initial and limits once (make), then each operation alone (apply), then the query name (observe); never the reference, the demand, the workload file or the source after loading",
@@ -64,74 +82,20 @@
  },
  "limits": {},
  "timeout_s": 60,
- "started": "2026-12-26T23:30:43Z",
+ "started": "2026-12-27T00:03:29Z",
  "exercised": {
   "delete": {
    "asked": 1,
    "changed_the_answer": 0
   }
  },
- "applicable": true,
- "verdict": "pass",
- "checkpoints": [
-  {
-   "at": "initial",
-   "op": null,
-   "reference": {
-    "kind": "determination",
-    "value": [
-     [
-      0,
-      1
-     ]
-    ]
-   },
-   "got": {
-    "kind": "determination",
-    "value": [
-     [
-      0,
-      1
-     ]
-    ]
-   },
-   "verdict": "pass",
-   "why": "equal to the reference"
-  },
-  {
-   "at": "op1",
-   "op": [
-    "delete",
-    0,
-    0
-   ],
-   "reference": {
-    "kind": "determination",
-    "value": [
-     [
-      0,
-      1
-     ]
-    ]
-   },
-   "got": {
-    "kind": "determination",
-    "value": [
-     [
-      0,
-      1
-     ]
-    ]
-   },
-   "verdict": "pass",
-   "why": "equal to the reference"
-  }
- ],
+ "applicable": false,
+ "why": "operation 1 ['delete', 0, 0] violates the precondition 'present' (the first that does)",
+ "verdict": "not_applicable",
+ "checkpoints": [],
  "dependencies": {
   "alternative": {
-   "files": {
-    "trial:alternatives/fn-rows/v1.py": "f5c0be18b246500be509b86252a0e3b781234a285da25e4305486497aca7d34c"
-   },
+   "files": {},
    "unobserved": []
   },
   "reference": {
@@ -141,19 +105,5 @@
    "unobserved": []
   }
  },
- "shared_with_reference": [],
- "first_divergence": null,
- "error": null,
- "traceback": null,
- "costs": {
-  "observed": true,
-  "wall_s": 0.036,
-  "children_max_rss_kb": 25920,
-  "state_sizes": [
-   1,
-   1
-  ],
-  "note": "observed on this machine for this workload; not a bound"
- },
- "record_sha256": "f8cdd28b6aa185d56267f1cc8e25b7ea775a6d0959fad7e577297dbb16a67f5c"
+ "record_sha256": "c3e4e7993ed56191316b9ac33a9b2d3283324004e704be9278d7939ccfa6ccd8"
 }

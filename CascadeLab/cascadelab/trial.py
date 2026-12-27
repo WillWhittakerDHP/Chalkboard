@@ -54,6 +54,7 @@ Four questions, each answered by its own command and never by another's:
   grounds  does the Lean an alternative cites still stand?            about a model, never about the code
 """
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -220,7 +221,7 @@ def _drive(path, req, timeout, env=None):
         full = {k: os.environ[k] for k in INHERITED if k in os.environ} | {"TMPDIR": scratch} | (env or {})
         try:
             p = subprocess.run([sys.executable, "-I", "-B", str(DRIVER), str(Path(path).resolve())], input=json.dumps(req),
-                               capture_output=True, text=True, timeout=timeout, cwd=scratch, env=full)
+                               capture_output=True, text=True, errors="backslashreplace", timeout=timeout, cwd=scratch, env=full)
         except subprocess.TimeoutExpired:
             return {"timeout": True}
     try:
@@ -331,6 +332,8 @@ def source_of(vd):
         return at, f"${src['checkout']} stands at {head.strip()}, not at {src['commit']}"
     if _git(at, "status", "--porcelain", "--ignored", "--untracked-files=all").strip():
         return at, f"${src['checkout']} holds files that are not that commit's"
+    if any(r[0].islower() or r[0] == "S" for r in _git(at, "ls-files", "-v").splitlines()):
+        return at, f"${src['checkout']} tells Git not to look at some of its files (assume-unchanged or skip-worktree)"
     return at, None
 
 
@@ -517,8 +520,14 @@ def run_one(d, t, a, v, vd, wfile, timeout=60, limits=None, save_run=True):
     return _store(d, rec, save_run)
 
 
+@functools.cache
+def _startup():
+    return _drive(DRIVER, {"startup": True}, 60).get("startup")
+
+
 def runtime():
-    return {"lab": LAB_ID, "python": platform.python_version(), "sqlite": sqlite3.sqlite_version}
+    """What a run stands on that is kept by version: `startup` is the digest of what this Python installation loads by itself."""
+    return {"lab": LAB_ID, "python": platform.python_version(), "sqlite": sqlite3.sqlite_version, "startup": _startup()}
 
 
 def exercised(cps, ops):
@@ -599,7 +608,7 @@ def runs_of(d, unreadable=None):
             if r.get("schema") == RUN_SCHEMA and r.get("record_sha256") != digest({k: x for k, x in r.items() if k != "record_sha256"}):
                 raise ValueError
             out.append((p, r))
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, RecursionError):
             if unreadable is not None:
                 unreadable.append(_rel(p))
     return out

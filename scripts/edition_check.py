@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Whether a packaged candidate edition holds what it says it was made from.
 
-    edition_check.py DIR [--repo CHECKOUT] [--again]      exit 0 it does, 1 it does not, 2 it could not be checked
+    edition_check.py DIR [--repo CHECKOUT] [--read-only]      exit 0 it does, 1 it does not, 2 it could not be checked
 
 DIR is what `releases.py candidate` wrote, or a checkout of the branch it was committed to. This file shares no code with the
 packager and takes nothing from the working tree: every pin in NATIVE/EDITION.json is followed to the objects of the
 commit it names in CHECKOUT (this repository), and each file of DIR is accounted for by the adopted archive, by the corpus
-of that commit, or by one of the four files the packager writes. `--again` also runs that commit's own packager in a
-fresh clone and compares the bytes, so it executes that commit's code.
+of that commit, or by one of the four files the packager writes. What those four say is decided by running that commit's
+own packager in a fresh clone and comparing the bytes, so this executes that commit's code. `--read-only` runs nothing: it
+still finds what is wrong with everything else, and never answers that the candidate holds.
 
 `established` lists what was checked. `not_established` always says what no reading of sources can: that it builds, the
 class of any declaration, its axioms, its evaluation or its kernel check. Those are results about a build of these exact
@@ -74,7 +75,7 @@ def few(xs, n=5):
     return ", ".join(xs[:n]) + (f" and {len(xs) - n} more" if len(xs) > n else "")
 
 
-def check(where, repo, again=False):
+def check(where, repo, again=True):
     native, bad, good = where / "NATIVE", [], []
 
     def hold(ok, what, why):
@@ -172,24 +173,24 @@ def check(where, repo, again=False):
             mine = {n: sha(b) for n, b in data.items()}
             hold(bool(fresh) and fresh == mine, "that commit's packager writes the same bytes again",
                  f"made again from that commit it differs: {few([n for n in fresh.keys() | mine.keys() if fresh.get(n) != mine.get(n)]) if fresh else p.stdout[-300:] + p.stderr[-300:]}")
-    return {"holds": not bad, "version": doc["version"], "corpus_commit": commit, "native_manifest_sha256": sha((where / "NATIVE_MANIFEST.sha256").read_bytes()),
+    return {"holds": False if bad else True if again else None, "version": doc["version"], "corpus_commit": commit, "native_manifest_sha256": sha((where / "NATIVE_MANIFEST.sha256").read_bytes()),
             "problems": bad, "established": good,
-            "set_apart_by_the_commit": aside, "not_established": LATER + ([] if again else ["that its packager writes the same bytes again (--again)"])}
+            "set_apart_by_the_commit": aside, "not_established": LATER + ([] if again else ["that its audit, project and pins are what the packager writes: --read-only did not run it"])}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dir", type=Path)
     ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
-    ap.add_argument("--again", action="store_true")
+    ap.add_argument("--read-only", action="store_true")
     a = ap.parse_args(argv)
     try:
-        out = check(a.dir.resolve(), a.repo, a.again)
+        out = check(a.dir.resolve(), a.repo, not a.read_only)
     except (Unchecked, OSError, KeyError, zipfile.BadZipFile, UnicodeDecodeError) as e:
         print(json.dumps({"holds": None, "could_not_check": f"{type(e).__name__}: {e}"}, indent=1))
         return 2
     print(json.dumps(out, indent=1))
-    return 0 if out["holds"] else 1
+    return {True: 0, False: 1, None: 2}[out["holds"]]
 
 
 if __name__ == "__main__":

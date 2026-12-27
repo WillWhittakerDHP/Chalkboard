@@ -38,26 +38,21 @@
    }
   }
  ],
- "workload": "workloads/crossed.json",
- "fixture": {
-  "path": "CascadeLab/examples/sql/crossed.json",
-  "relation": "G",
-  "sha256": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
- },
+ "workload": "workloads/rectangle.json",
+ "fixture": null,
  "keys": {
   "demand": "7b63eb1d46ef28e795dbc0cb98311651c29afc86195eb2db9898f3f0f23ec1a3",
   "alternative": "2688a161e80d0a8a57000a085fb52ec356b604dbc5d49d1fb005b66195cc8318",
   "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
-  "workload": "0653a82b86cc8e505371e9ad140bf8cc8c054de389e93fb38fad45b9412df1a0",
+  "workload": "0adb44c1248ac587a0ecbae083fb5b0b3ba1a774f2d20541d88d9ef0b13de8aa",
   "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
-  "judging": "9c0d75f3e166d141bb2267f05ad8e8af7b87a9e479bfd40bd94205510bfb872d",
+  "judging": "d02d560125b0c07edc4a02da599ee173d7d6118e35f69251ec90a0f884bf4121",
   "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "timeout": 60,
-  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6",
-  "fixture": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
+  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6"
  },
  "git_head": {
-  "commit": "4a96e9f279d03ccf79756188c4d6b95579ae07ed",
+  "commit": "282027ddabac02779fb81e5246b7d305fefd98b2",
   "trial_dir_uncommitted": true
  },
  "files": {
@@ -87,20 +82,118 @@
  },
  "limits": {},
  "timeout_s": 60,
- "started": "2026-12-27T00:03:29Z",
+ "started": "2026-12-27T00:10:15Z",
  "exercised": {
   "delete": {
-   "asked": 1,
-   "changed_the_answer": 0
+   "asked": 2,
+   "changed_the_answer": 2
   }
  },
- "applicable": false,
- "why": "operation 1 ['delete', 0, 0] violates the precondition 'present' (the first that does)",
- "verdict": "not_applicable",
- "checkpoints": [],
+ "applicable": true,
+ "verdict": "pass",
+ "checkpoints": [
+  {
+   "at": "initial",
+   "op": null,
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  },
+  {
+   "at": "op1",
+   "op": [
+    "delete",
+    0,
+    0
+   ],
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  },
+  {
+   "at": "op2",
+   "op": [
+    "delete",
+    0,
+    1
+   ],
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  }
+ ],
  "dependencies": {
   "alternative": {
-   "files": {},
+   "files": {
+    "trial:alternatives/counts-only/v2.py": "2688a161e80d0a8a57000a085fb52ec356b604dbc5d49d1fb005b66195cc8318"
+   },
    "unobserved": []
   },
   "reference": {
@@ -110,5 +203,20 @@
    "unobserved": []
   }
  },
- "record_sha256": "1b0b241abad00d38a995569bb8bb47a48946ff1238c657427db5c742a7d24e46"
+ "shared_with_reference": [],
+ "first_divergence": null,
+ "error": null,
+ "traceback": null,
+ "costs": {
+  "observed": true,
+  "wall_s": 0.0366,
+  "children_max_rss_kb": 25608,
+  "state_sizes": [
+   2,
+   2,
+   2
+  ],
+  "note": "observed on this machine for this workload; not a bound"
+ },
+ "record_sha256": "badb79cf365fdad860c365533992b31435b9c67d5ba9b3aef9bf72578b01aa06"
 }

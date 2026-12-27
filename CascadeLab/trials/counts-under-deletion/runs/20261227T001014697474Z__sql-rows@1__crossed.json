@@ -21,21 +21,26 @@
    }
   }
  ],
- "workload": "workloads/rectangle.json",
- "fixture": null,
+ "workload": "workloads/crossed.json",
+ "fixture": {
+  "path": "CascadeLab/examples/sql/crossed.json",
+  "relation": "G",
+  "sha256": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
+ },
  "keys": {
   "demand": "d27eeb708519192139af1e96760ce575e30129a47e1a72b3777b197d3012da61",
   "alternative": "117461402a474d14643de36f88f08bf65179d083875286e14f9d4fb32f7d2c0a",
   "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
-  "workload": "0adb44c1248ac587a0ecbae083fb5b0b3ba1a774f2d20541d88d9ef0b13de8aa",
+  "workload": "0653a82b86cc8e505371e9ad140bf8cc8c054de389e93fb38fad45b9412df1a0",
   "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
-  "judging": "9c0d75f3e166d141bb2267f05ad8e8af7b87a9e479bfd40bd94205510bfb872d",
+  "judging": "d02d560125b0c07edc4a02da599ee173d7d6118e35f69251ec90a0f884bf4121",
   "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "timeout": 60,
-  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6"
+  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6",
+  "fixture": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
  },
  "git_head": {
-  "commit": "4a96e9f279d03ccf79756188c4d6b95579ae07ed",
+  "commit": "282027ddabac02779fb81e5246b7d305fefd98b2",
   "trial_dir_uncommitted": true
  },
  "files": {
@@ -65,11 +70,11 @@
  },
  "limits": {},
  "timeout_s": 60,
- "started": "2026-12-27T00:03:28Z",
+ "started": "2026-12-27T00:10:14Z",
  "exercised": {
   "delete": {
-   "asked": 2,
-   "changed_the_answer": 2
+   "asked": 1,
+   "changed_the_answer": 0
   }
  },
  "applicable": true,
@@ -83,11 +88,11 @@
     "value": [
      [
       0,
-      2
+      1
      ],
      [
       1,
-      2
+      1
      ]
     ]
    },
@@ -96,11 +101,11 @@
     "value": [
      [
       0,
-      2
+      1
      ],
      [
       1,
-      2
+      1
      ]
     ]
    },
@@ -123,7 +128,7 @@
      ],
      [
       1,
-      2
+      1
      ]
     ]
    },
@@ -136,35 +141,7 @@
      ],
      [
       1,
-      2
-     ]
-    ]
-   },
-   "verdict": "pass",
-   "why": "equal to the reference"
-  },
-  {
-   "at": "op2",
-   "op": [
-    "delete",
-    0,
-    1
-   ],
-   "reference": {
-    "kind": "determination",
-    "value": [
-     [
-      1,
-      2
-     ]
-    ]
-   },
-   "got": {
-    "kind": "determination",
-    "value": [
-     [
-      1,
-      2
+      1
      ]
     ]
    },
@@ -192,14 +169,13 @@
  "traceback": null,
  "costs": {
   "observed": true,
-  "wall_s": 0.0626,
-  "children_max_rss_kb": 26144,
+  "wall_s": 0.0587,
+  "children_max_rss_kb": 25608,
   "state_sizes": [
-   4,
-   3,
+   2,
    2
   ],
   "note": "observed on this machine for this workload; not a bound"
  },
- "record_sha256": "81315edc9b84e611f420f2c78fddc0e6d59f91342ad5db8f148c73b73c95a57d"
+ "record_sha256": "e27ff0becd53392d957ad0b4d1c3db253cbacae8d97f8d21ce5185623c8b65f6"
 }

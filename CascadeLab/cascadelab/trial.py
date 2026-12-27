@@ -651,7 +651,7 @@ def status(cap):
                 if last.get("shared_with_reference"):
                     row["shared_with_reference"] = last["shared_with_reference"]
                 if last.get("environment") != now:
-                    row["run_elsewhere"] = {k: [last["environment"].get(k), now[k]] for k in now if last["environment"].get(k) != now[k]}
+                    row["run_elsewhere"] = [k for k in now if last["environment"].get(k) != now[k]]
             elif mine:
                 old = mine[-1].get("keys") or {}
                 changed = sorted(k for k in set(cur) | set(old) if cur.get(k) != old.get(k))
@@ -661,6 +661,7 @@ def status(cap):
                 row.update(verdict="unrun")
             rows.append(row)
     return {"capability": t["capability"], "path": _rel(d), "status": rows, "grounds": grounds(cap)["grounds"],
+            **({"here": now} if any("run_elsewhere" in r for r in rows) else {}),
             **({"unreadable_runs": unreadable} if unreadable else {}),
             "note": "whether the files each verdict was reached on still stand; `trial verify` says whether an "
                     "alternative conforms now"}

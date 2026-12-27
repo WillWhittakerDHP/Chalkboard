@@ -21,21 +21,21 @@
    }
   }
  ],
- "workload": "workloads/rectangle.json",
+ "workload": "regressions/absent-pair-delete.json",
  "fixture": null,
  "keys": {
   "demand": "d27eeb708519192139af1e96760ce575e30129a47e1a72b3777b197d3012da61",
   "alternative": "dfbc55d5a1e6167f774fecf33a3296c3372a26a2a6de2f67b463f359ffc63623",
   "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
-  "workload": "0adb44c1248ac587a0ecbae083fb5b0b3ba1a774f2d20541d88d9ef0b13de8aa",
+  "workload": "6113ba850057965b4a02ded1ca9819cef6669a5ab53eb9d2400925e93703c1d7",
   "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
-  "judging": "9c0d75f3e166d141bb2267f05ad8e8af7b87a9e479bfd40bd94205510bfb872d",
+  "judging": "d02d560125b0c07edc4a02da599ee173d7d6118e35f69251ec90a0f884bf4121",
   "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "timeout": 60,
   "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6"
  },
  "git_head": {
-  "commit": "4a96e9f279d03ccf79756188c4d6b95579ae07ed",
+  "commit": "282027ddabac02779fb81e5246b7d305fefd98b2",
   "trial_dir_uncommitted": true
  },
  "files": {
@@ -65,15 +65,15 @@
  },
  "limits": {},
  "timeout_s": 60,
- "started": "2026-12-27T00:03:30Z",
+ "started": "2026-12-27T00:10:16Z",
  "exercised": {
   "delete": {
-   "asked": 2,
-   "changed_the_answer": 2
+   "asked": 1,
+   "changed_the_answer": 0
   }
  },
  "applicable": true,
- "verdict": "pass",
+ "verdict": "fail",
  "checkpoints": [
   {
    "at": "initial",
@@ -83,11 +83,7 @@
     "value": [
      [
       0,
-      2
-     ],
-     [
-      1,
-      2
+      1
      ]
     ]
    },
@@ -96,11 +92,7 @@
     "value": [
      [
       0,
-      2
-     ],
-     [
-      1,
-      2
+      1
      ]
     ]
    },
@@ -120,56 +112,15 @@
      [
       0,
       1
-     ],
-     [
-      1,
-      2
      ]
     ]
    },
    "got": {
     "kind": "determination",
-    "value": [
-     [
-      0,
-      1
-     ],
-     [
-      1,
-      2
-     ]
-    ]
+    "value": []
    },
-   "verdict": "pass",
-   "why": "equal to the reference"
-  },
-  {
-   "at": "op2",
-   "op": [
-    "delete",
-    0,
-    1
-   ],
-   "reference": {
-    "kind": "determination",
-    "value": [
-     [
-      1,
-      2
-     ]
-    ]
-   },
-   "got": {
-    "kind": "determination",
-    "value": [
-     [
-      1,
-      2
-     ]
-    ]
-   },
-   "verdict": "pass",
-   "why": "equal to the reference"
+   "verdict": "fail",
+   "why": "differs from the reference"
   }
  ],
  "dependencies": {
@@ -187,19 +138,42 @@
   }
  },
  "shared_with_reference": [],
- "first_divergence": null,
+ "first_divergence": {
+  "checkpoint": "op1",
+  "index": 1,
+  "ops_prefix": [
+   [
+    "delete",
+    0,
+    0
+   ]
+  ],
+  "reference": {
+   "kind": "determination",
+   "value": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  "got": {
+   "kind": "determination",
+   "value": []
+  },
+  "why": "differs from the reference"
+ },
  "error": null,
  "traceback": null,
  "costs": {
   "observed": true,
-  "wall_s": 0.0357,
-  "children_max_rss_kb": 26124,
+  "wall_s": 0.0376,
+  "children_max_rss_kb": 25876,
   "state_sizes": [
-   2,
-   2,
-   2
+   1,
+   1
   ],
   "note": "observed on this machine for this workload; not a bound"
  },
- "record_sha256": "207399ece362e796ef1a4e5569b1064fc1be3edb6699d40af611e36d934be2c9"
+ "record_sha256": "14748ff8d0bbac9dcdf1c930d1f8f08d50cca815f8be6793fe3b63e899427621"
 }

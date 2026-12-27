@@ -6,7 +6,7 @@
 DIR is what `releases.py candidate` wrote, or a checkout of the branch it was committed to. This file shares no code with the
 packager and takes nothing from the working tree: every pin in NATIVE/EDITION.json is followed to the objects of the
 commit it names in CHECKOUT (this repository), and each file of DIR is accounted for by the adopted archive, by the corpus
-of that commit, or by one of the four files the packager writes. What those four say is decided by running that commit's
+of that commit, or by one of the files the packager writes (WRITTEN). What those say is decided by running that commit's
 own packager in a fresh clone and comparing the bytes, so this executes that commit's code. `--read-only` runs nothing: it
 still finds what is wrong with everything else, and never answers that the candidate holds.
 
@@ -26,7 +26,7 @@ import zipfile
 from io import BytesIO
 from pathlib import Path, PurePosixPath
 
-WRITTEN = {"EDITION.json", "LEAN/CorpusAudit.lean", "LEAN/lakefile.toml"}         # beside NATIVE_MANIFEST.sha256
+WRITTEN = {"EDITION.json", "LEAN/CorpusAudit.lean", "LEAN/lakefile.toml", "BOOK/SOURCES.sha256"}         # beside NATIVE_MANIFEST.sha256
 IMPORT = re.compile(r"^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?([\w.«»'-]+)", re.M)
 UPSTREAM = {"Init", "Std", "Lean", "Lake", "Mathlib", "Batteries", "Aesop", "Qq", "ProofWidgets", "Plausible", "ImportGraph", "LeanSearchClient", "Cli"}
 LATER = ["that it builds", "the class of any declaration (M0-M3) and the number", "axioms, computability and evaluation", "the kernel check",
@@ -126,9 +126,9 @@ def check(where, repo, again=True):
     hold(sha(raw) == found["archive_sha256"], "the archive at that commit is the registered one", "the archive at that commit is not the registered one")
     with zipfile.ZipFile(BytesIO(raw)) as z:
         adopted = {n.removeprefix("NATIVE/"): z.read(n) for n in z.namelist() if n.startswith("NATIVE/") and not n.endswith("/")}
-    kept = {n for n in adopted if n != "LEAN/lakefile.toml"}
+    kept = adopted.keys() - WRITTEN
     differ = [n for n in kept if data.get(n) != adopted[n]]
-    hold(not differ, f"all {len(kept)} files of the adopted release are there unchanged", f"files of the adopted release are missing or changed: {few(differ)}")
+    hold(not differ, f"the {len(kept)} files of the adopted release that the packager leaves alone are there unchanged", f"files of the adopted release are missing or changed: {few(differ)}")
     tree = {p: b for p, b in blobs(repo, commit, "CascadeMemory").items() if p.endswith(".lean")}
     corpus = {n.removeprefix("LEAN/"): b for n, b in data.items() if n.startswith("LEAN/CascadeMemory/")}
     foreign = [n for n, b in corpus.items() if tree.get(n) != blob_id(b)]

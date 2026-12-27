@@ -21,21 +21,26 @@
    }
   }
  ],
- "workload": "regressions/absent-pair-delete.json",
- "fixture": null,
+ "workload": "workloads/diagonal.json",
+ "fixture": {
+  "path": "CascadeLab/examples/sql/diagonal.json",
+  "relation": "G",
+  "sha256": "6ec076d55d066eba63bc242955caa3bf6f9eaaaf450963766c77d99750578b18"
+ },
  "keys": {
   "demand": "d27eeb708519192139af1e96760ce575e30129a47e1a72b3777b197d3012da61",
   "alternative": "f5c0be18b246500be509b86252a0e3b781234a285da25e4305486497aca7d34c",
   "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
-  "workload": "6113ba850057965b4a02ded1ca9819cef6669a5ab53eb9d2400925e93703c1d7",
+  "workload": "e7c6386b95503fae6f980efb4ff8136387d9dbfb037ede49a6beb65e22a428a3",
   "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
-  "judging": "9c0d75f3e166d141bb2267f05ad8e8af7b87a9e479bfd40bd94205510bfb872d",
+  "judging": "d02d560125b0c07edc4a02da599ee173d7d6118e35f69251ec90a0f884bf4121",
   "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "timeout": 60,
-  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6"
+  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6",
+  "fixture": "6ec076d55d066eba63bc242955caa3bf6f9eaaaf450963766c77d99750578b18"
  },
  "git_head": {
-  "commit": "4a96e9f279d03ccf79756188c4d6b95579ae07ed",
+  "commit": "282027ddabac02779fb81e5246b7d305fefd98b2",
   "trial_dir_uncommitted": true
  },
  "files": {
@@ -65,11 +70,11 @@
  },
  "limits": {},
  "timeout_s": 60,
- "started": "2026-12-27T00:03:29Z",
+ "started": "2026-12-27T00:10:14Z",
  "exercised": {
   "delete": {
    "asked": 1,
-   "changed_the_answer": 0
+   "changed_the_answer": 1
   }
  },
  "applicable": true,
@@ -84,6 +89,10 @@
      [
       0,
       1
+     ],
+     [
+      1,
+      1
      ]
     ]
    },
@@ -92,6 +101,10 @@
     "value": [
      [
       0,
+      1
+     ],
+     [
+      1,
       1
      ]
     ]
@@ -110,7 +123,7 @@
     "kind": "determination",
     "value": [
      [
-      0,
+      1,
       1
      ]
     ]
@@ -119,7 +132,7 @@
     "kind": "determination",
     "value": [
      [
-      0,
+      1,
       1
      ]
     ]
@@ -148,13 +161,13 @@
  "traceback": null,
  "costs": {
   "observed": true,
-  "wall_s": 0.0357,
-  "children_max_rss_kb": 26144,
+  "wall_s": 0.0419,
+  "children_max_rss_kb": 25608,
   "state_sizes": [
-   1,
+   2,
    1
   ],
   "note": "observed on this machine for this workload; not a bound"
  },
- "record_sha256": "efb9f57e4db38da69da33a2e0a8f9956ee3c277a50b50ffef0f0de67c9847027"
+ "record_sha256": "fe9f2283e731ddfe3dd17fa8353d5a71e87bdc8137015f7d1ad292883614951a"
 }

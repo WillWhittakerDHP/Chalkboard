@@ -1,27 +1,10 @@
 {
  "schema": "CASCADELAB-TRIAL-RUN-2",
  "capability": "counts-under-deletion",
- "alternative": "counts-only",
- "version": "2",
- "demand": "counts-after-present-deletions",
+ "alternative": "sql-rows",
+ "version": "1",
+ "demand": "counts-after-deletions",
  "demand_text": [
-  {
-   "counts-after-present-deletions": {
-    "statement": "As counts-after-deletions, but only for deletion requests that name a pair present at that moment.",
-    "lawful_inputs": "any finite set of integer pairs; deletion requests (x, y) only for pairs present when the request is made (the caller promises this; the updater is still not told)",
-    "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
-    "operations": [
-     "delete"
-    ],
-    "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
-    "query": "counts",
-    "success": {
-     "by": "equal"
-    },
-    "precondition": "present",
-    "extends": "counts-after-deletions"
-   }
-  },
   {
    "counts-after-deletions": {
     "statement": "After loading a finite family G of pairs (x, y) and applying any sequence of deletion requests, answer the current counts by x: for each x with at least one pair, the number of pairs in G with that x.",
@@ -38,30 +21,25 @@
    }
   }
  ],
- "workload": "workloads/diagonal.json",
- "fixture": {
-  "path": "CascadeLab/examples/sql/diagonal.json",
-  "relation": "G",
-  "sha256": "6ec076d55d066eba63bc242955caa3bf6f9eaaaf450963766c77d99750578b18"
- },
+ "workload": "workloads/rectangle.json",
+ "fixture": null,
  "keys": {
-  "demand": "7b63eb1d46ef28e795dbc0cb98311651c29afc86195eb2db9898f3f0f23ec1a3",
-  "alternative": "2688a161e80d0a8a57000a085fb52ec356b604dbc5d49d1fb005b66195cc8318",
+  "demand": "d27eeb708519192139af1e96760ce575e30129a47e1a72b3777b197d3012da61",
+  "alternative": "117461402a474d14643de36f88f08bf65179d083875286e14f9d4fb32f7d2c0a",
   "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
-  "workload": "e7c6386b95503fae6f980efb4ff8136387d9dbfb037ede49a6beb65e22a428a3",
+  "workload": "0adb44c1248ac587a0ecbae083fb5b0b3ba1a774f2d20541d88d9ef0b13de8aa",
   "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
-  "judging": "9c0d75f3e166d141bb2267f05ad8e8af7b87a9e479bfd40bd94205510bfb872d",
+  "judging": "d02d560125b0c07edc4a02da599ee173d7d6118e35f69251ec90a0f884bf4121",
   "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "timeout": 60,
-  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6",
-  "fixture": "6ec076d55d066eba63bc242955caa3bf6f9eaaaf450963766c77d99750578b18"
+  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6"
  },
  "git_head": {
-  "commit": "4a96e9f279d03ccf79756188c4d6b95579ae07ed",
+  "commit": "282027ddabac02779fb81e5246b7d305fefd98b2",
   "trial_dir_uncommitted": true
  },
  "files": {
-  "alternative": "alternatives/counts-only/v2.py",
+  "alternative": "alternatives/sql-rows/v1.sql.json",
   "reference": "reference.py"
  },
  "environment": {
@@ -87,11 +65,11 @@
  },
  "limits": {},
  "timeout_s": 60,
- "started": "2026-12-27T00:03:29Z",
+ "started": "2026-12-27T00:10:14Z",
  "exercised": {
   "delete": {
-   "asked": 1,
-   "changed_the_answer": 1
+   "asked": 2,
+   "changed_the_answer": 2
   }
  },
  "applicable": true,
@@ -105,11 +83,11 @@
     "value": [
      [
       0,
-      1
+      2
      ],
      [
       1,
-      1
+      2
      ]
     ]
    },
@@ -118,11 +96,11 @@
     "value": [
      [
       0,
-      1
+      2
      ],
      [
       1,
-      1
+      2
      ]
     ]
    },
@@ -140,8 +118,44 @@
     "kind": "determination",
     "value": [
      [
-      1,
+      0,
       1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  },
+  {
+   "at": "op2",
+   "op": [
+    "delete",
+    0,
+    1
+   ],
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      1,
+      2
      ]
     ]
    },
@@ -150,7 +164,7 @@
     "value": [
      [
       1,
-      1
+      2
      ]
     ]
    },
@@ -161,7 +175,7 @@
  "dependencies": {
   "alternative": {
    "files": {
-    "trial:alternatives/counts-only/v2.py": "2688a161e80d0a8a57000a085fb52ec356b604dbc5d49d1fb005b66195cc8318"
+    "trial:alternatives/sql-rows/v1.sql.json": "117461402a474d14643de36f88f08bf65179d083875286e14f9d4fb32f7d2c0a"
    },
    "unobserved": []
   },
@@ -178,13 +192,14 @@
  "traceback": null,
  "costs": {
   "observed": true,
-  "wall_s": 0.0405,
-  "children_max_rss_kb": 26144,
+  "wall_s": 0.0561,
+  "children_max_rss_kb": 25608,
   "state_sizes": [
-   2,
+   4,
+   3,
    2
   ],
   "note": "observed on this machine for this workload; not a bound"
  },
- "record_sha256": "33a8c164e3ef54887aa95893d6fe755b1eb0d8893f9b8eb00c57dc52d348abf6"
+ "record_sha256": "913fda51619591b3e6cb6d61fa767f7d5fd7f51a68b405b7cf6e4be780768cd7"
 }

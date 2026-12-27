@@ -58,7 +58,7 @@ a { color:#106756; font-weight:600; margin-right:20px }
 <body><main>
 <h1>Page not found</h1>
 <p>There is nothing at this address. If it came from an invitation, the invitation may have been withdrawn; you can read everything without one.</p>
-<p><a href="/">Front page</a><a href="/atlas/lean/">Atlas</a><a href="/atlas/explorer/">Explorer</a><a href="/slides/">Slides</a></p>
+<p><a href="/">Front page</a><a href="/atlas/lean/">Atlas</a><a href="/slides/">Slides</a></p>
 </main></body>
 </html>"""
 

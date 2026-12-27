@@ -1,0 +1,42 @@
+{
+ "schema": "CASCADE-CALIBRATION-PROVENANCE-1",
+ "holds": "worked answers: not for independent readers",
+ "source_repository": "WillWhittakerDHP/cascade-development-environment-old",
+ "current": "e814c41cf53a421c8041ad2f55b45b65115d84a1",
+ "status": {
+  "original": "exact blob found",
+  "reconstructed": "made for CE-45 from a description",
+  "changed": "the corpus statement differs from the one of the experiment"
+ },
+ "blobs": [
+  {"blob": "ce6efac9eb36d129efbf2bc6026f3433a26bb6b3", "commit": "d16977b", "was": "CascadeMemory/Organization/Occupancy/VisitedRecords.lean", "here": "B075/VisitedRecords.lean", "replay": "passes unchanged"},
+  {"blob": "a6af9f4fa59a3cb0efdfefcf7b04469912131ebb", "commit": "f81c8c4", "was": "Research/GluedOrganizations.lean", "replay": "passes unchanged"},
+  {"blob": "47f74b74f25e85468d5e8e3949c88f835885820d", "commit": "f81c8c4", "was": "Research/ChangeOfUnknownOrganization.lean", "replay": "passes unchanged"},
+  {"blob": "41ec3798f767c6d4bef6813ad9985e3142a55d1f", "commit": "cb6da3e", "was": "Research/OrganizationInStates.lean", "replay": "passes unchanged"},
+  {"blob": "32f1e4d8df8d63474d7288c06cce28877880efed", "commit": "ae2cdb6", "was": "Research/ChangeOfOrganization.lean", "replay": "passes unchanged"},
+  {"blob": "3854fb708bfb5f4297aab2064d8a14487eb65b6c", "commit": "d68a2b9", "was": "CascadeMemory/Organization/Supplier/BeyondAtoms.lean", "replay": "passes unchanged"},
+  {"blob": "c09c6ee4b77e652ec7b253a33bf6fe97cd98187d", "commit": "8216944", "was": "CascadeMemory/State/Present/RecordsInModes.lean", "replay": "passes with one import renamed"},
+  {"blob": "c1dd9880920ab276f1892fe17bc2b622b2939d48", "commit": "d16977b", "was": "CascadeMemory/Organization/Occupancy/ProbedOrganizations.lean", "replay": "passes with one import renamed"},
+  {"blob": "cc425ee5aed5c448f7a5c13c00dedd888923e7ca", "commit": "1dcaf0e", "was": "CascadeMemory/Organization/Occupancy/LosingLinks.lean", "replay": "passes unchanged"},
+  {"blob": "206829dbdde8929631e5e7586fc785474ae06783", "commit": "d68a2b9", "was": "CascadeMemory/State/Present/ChangeGeneralities.lean", "replay": "passes unchanged"},
+  {"blob": "e40474c11de23e93d9ad563eb184cc82c0517ba6", "commit": "729b23e", "was": "CascadeMemory/Inquiry/ChangeVersusRevision/Removals.lean", "replay": "passes unchanged"},
+  {"blob": "7355cfe1f6fee4afae0234657f270e6f025b3105", "commit": "352bd56", "was": "CascadeMemory/State/Observation/ShortForgettingWords.lean", "replay": "passes unchanged"},
+  {"blob": "5c7e2ccfc0e4406f1f110d6839013847d18c2784", "commit": "9897524", "was": "CascadeMemory/Organization/Supplier/Splicing.lean", "replay": "passes unchanged"},
+  {"blob": "c0fa109baaf086a2ba0e5507f9cd8ae6d43a0fe0", "commit": "28abf00", "was": "CascadeMemory/Assembly/FieldLocality/TreeCut.lean", "here": "Compression/TreeCutAlternatives.lean (three theorems)", "replay": "passes unchanged"},
+  {"blob": "4f8278519d1245456bd69fce59f84760dc0d6ab8", "commit": "9897524", "was": "Research/B075Scratch.lean", "replay": "fails: Fits and exists_fits_iff have moved to Readings.lean"},
+  {"blob": "fc4bb8fd4a16c602eca76a8ab7f4ac8ede2d790b", "commit": "c284961", "was": "CascadeMemory/Organization/Supplier/UnknownOrganizationTables.lean", "replay": "fails: the corpus has other declarations under five of its names"}
+ ],
+ "reconstructed": ["B075/VisitedRecordsFromReadings.lean", "B075/SimultaneousConstructions.lean", "Matcher/MatchedApplications.lean", "Compression/LastWrites.lean", "Compression/MinimalAndDecoders.lean", "Periodicity/import_census.py", "Periodicity/returns.py", "Periodicity/one_bridge.py"],
+ "periodicity": {
+  "earlier_corpus": "f4941bd, 2312 compiled files and 2 negative controls",
+  "imports": {"reported_and_recounted": {"files": 2314, "areas": 56, "cross_lines": 649, "ordered_pairs": 293, "reciprocal": 58, "largest_component": 47, "folders": 281, "folder_component": 155, "folder_reciprocal": 82, "history_areas": 16, "history_from_inquiry": 10, "inquiry_from_history": 9},
+   "current": {"files": 2420, "areas": 56, "cross_lines": 692, "ordered_pairs": 305, "reciprocal": 62, "largest_component": 47, "folders": 282, "folder_component": 160, "folder_reciprocal": 84, "history_areas": 17, "history_from_inquiry": 11, "inquiry_from_history": 10}},
+  "returns": {"measure": "strict, generated constants hidden, foundation labelled; columns S, S+B, S+B+P",
+   "area": {"reported": [162, 331, 486], "recounted": [144, 330, 486], "current": [154, 345, 506]},
+   "own types": {"reported": [51, 129, 151], "recounted": [32, 129, 151], "current": [39, 137, 162]},
+   "own types, widely used hidden": {"reported": [16, 99, 120], "recounted": [5, 72, 88], "current": [5, 77, 94]},
+   "domain-free hidden": {"reported": [162, 273, 341], "recounted": [144, 273, 341]}},
+  "area_SB": {"reported": {"crossings": 9, "ABA": 52, "ABAB": 2}, "recounted": {"crossings": 10, "ABA": 53, "ABAB": 2}, "current": {"crossings": 10, "ABA": 53, "ABAB": 2}},
+  "controls_strict_on_earlier_corpus": {"rewired": [338, 339, 334], "file_labels": [1411, 1272, 1493], "node_labels": [6764, 6652, 6723], "reported": {"rewired": [308, 311, 320], "file_labels": [1648, 1297, 1597], "node_labels": [9712]}}
+ }
+}

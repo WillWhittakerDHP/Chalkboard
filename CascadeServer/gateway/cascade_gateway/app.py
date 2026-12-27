@@ -1368,9 +1368,9 @@ async def bank_apply(case_id: str, declarations: list[dict], commission: str, pa
     """Record that Lean declarations were applied to a case you have read. The mathematics never refers to cases;
     this is where the relationship is kept. `declarations`: [{"declaration": "Cascade.Some.name",
     "premises": [{"premise": "a hypothesis, as the statement writes it, or its name", "evidence": "the
-    observation that satisfies it, quoted from the case; or the declaration, source in the Library (SRC-…), path (a saved run
-    of a Bench trial has to be one) or commit that does"}]}], the
-    main one first; a premise without `evidence` is outstanding. A bare name is kept at its present statement digest.
+    observation that satisfies it, quoted from the case; or the declaration, source in the Library (SRC-…) or saved run
+    of a Bench trial (its path on main) that does"}]}], the
+    main one first; a premise without `evidence` is outstanding. A run that did not pass or no longer stands is refused, and so is any other file or commit. A bare name is kept at its present statement digest.
     `relation`: `application`, or `built-from` when a construction or witness was made from the case. `outstanding`:
     other hypotheses still open. `replaces`: an earlier application id on this case that this one corrects.
     `concludes=true`: the main declaration is taken to hold of the case, at the hypotheses listed. Its

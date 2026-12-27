@@ -325,8 +325,11 @@ def _premise(d, f, name=None):
 
 
 def _supplies(v, f):
-    """What satisfies a premise in place of the case's own words: something there is, or a source in the Library."""
-    return ST.reference(v, f) or isinstance(v, str) and bool(RECORD.fullmatch(v))
+    """What can satisfy a premise in place of the case's own words: a declaration, a source in the Library, or a saved run
+    that passed and still stands (Owner, 27 December 2026). No other file says what it shows, so none is taken, nor a commit,
+    which is only files. Whether what is taken bears on the premise is a reviewer's judgment, as it is of a quotation."""
+    return (ST.declaration(v, f) or isinstance(v, str) and bool(RECORD.fullmatch(v))
+            or EX.named(v) and not OP.unsupported({"execution": EX.resolve(v)}))
 
 
 def check_application(declarations, outstanding):
@@ -344,10 +347,14 @@ def check_application(declarations, outstanding):
                 raise C.GatewayError("premises: each is {premise, evidence}, and premise is a hypothesis as its declaration "
                                      "writes it, its name, or a declaration that states it")
             premises[-1].append(p["premise"])
-            if EX.named(p.get("evidence")) and (EX.resolve(p["evidence"]) or {}).get("state") == "unreadable":
-                raise C.GatewayError(f"evidence: {p['evidence']} is no saved run of a trial on main, so no execution supplies this premise")
-            if _supplies(p.get("evidence"), f):
-                named.append(p["evidence"])
+            v = p.get("evidence")
+            if _supplies(v, f):
+                named.append(v)
+            elif EX.named(v):
+                run = EX.resolve(v)
+                why = ("is no saved run of a trial on main" if run["state"] == "unreadable" else f"did not pass (its verdict: {run['verdict']})"
+                       if run["verdict"] != "pass" else "is about files that have changed since: run the trial again")
+                raise C.GatewayError(f"evidence: {v} {why}, so no execution supplies this premise. Without evidence it is recorded as open")
     if outstanding and not (isinstance(outstanding, list) and all(ST.hypothesis(x, f, every) for x in outstanding)):
         raise C.GatewayError("outstanding: hypotheses as these declarations write them, or declarations")
     return {"named": named, "checked": ST.mark(premises, outstanding or [])}
@@ -372,10 +379,12 @@ def show_application(a):
                 p.pop("premise", None)
                 held += 1
             v = p.pop("supplied_by", None)
-            if _supplies(v, f):
+            if _supplies(v, f) or ST.reference(v, f):
                 p["evidence"] = v
                 if run := EX.resolve(v):
                     p["execution"] = run
+                elif not _supplies(v, f):                # a file or a commit, filed before these were refused
+                    p["status"] = "outstanding"
             elif EX.named(v):                            # a run that main no longer holds: said, so it is not taken for one that stands
                 p["execution"] = {"state": "unreadable"}
                 held += 1

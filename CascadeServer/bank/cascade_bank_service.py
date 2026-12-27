@@ -532,7 +532,8 @@ def apply_(body):
             for p in d.get("premises") or [] if isinstance(d.get("premises") or [], list) else []:
                 if isinstance(p, dict) and p.get("evidence") is not None and p["evidence"] not in named and not is_quoted(p["evidence"], original):
                     raise Bad("evidence: the observation, in the case's own words (quoted from its text), or what supplies it: a "
-                              "declaration, a source in the Library, or a path or commit of the repository")
+                              "declaration, a source in the Library, or a saved run of a Bench trial that passed and still stands. No other "
+                              "file or commit supplies a premise; without evidence it is recorded as open")
         refs = [dict(d, declaration=claim_ref(d.get("declaration"), "declaration", True)) for d in decls]
         r, digests = resolver(), {}
         for d in refs:

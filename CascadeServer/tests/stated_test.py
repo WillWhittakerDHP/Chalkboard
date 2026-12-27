@@ -161,6 +161,11 @@ async def main():
     for e in (f"{trial}/runs/none.json", f"{trial}/runs/remark.json", f"{trial}/runs/../TRIAL.json"):
         done, r = await call("bank_apply", given(e))
         ok(not done and "evidence" in r, f"{e} supplies no premise", r)
+    done, r = await call("bank_apply", given(runs["counts-only@2__crossed"]))
+    ok(not done and "did not pass (its verdict: not_applicable)" in r, "nor does a run that did not pass, and it says why", r)
+    for e in ("companion/Pan.lean", f"{trial}/TRIAL.json", trial, g("rev-parse", "HEAD").strip(), "CE-41"):
+        done, r = await call("bank_apply", given(e))
+        ok(not done and "supplies a premise" in r, f"nor does what is there and says nothing of what it shows: {e}", r)
     done, r = await call("bank_apply", {**given(one), "concludes": True})
     ok(done, "a run that is there may be named", r)
     seen = lambda a: next(p["execution"] for x in a["applications"] for d in x["declarations"] for p in d["premises"] if "execution" in p)  # noqa: E731
@@ -173,6 +178,13 @@ async def main():
     served("the implementation changed")
     x = seen(await mine_apps())
     ok(x["state"] == "stale" and x["changed"] == ["trial:alternatives/fn-rows/v1.py"], "an implementation changed since shows", x)
+    done, r = await call("bank_apply", given(one))
+    ok(not done and "changed since" in r, "and the run is refused from then on", r)
+    code_, r = await C.bank_request("POST", "/apply", {**given("companion/Pan.lean"), "named": ["companion/Pan.lean"], "concludes": True})
+    a = next(x for x in (await mine_apps())["applications"] if x["application_id"] == r["application_id"])
+    p = a["declarations"][0]["premises"][0]
+    ok(p["status"] == "outstanding" and p["evidence"] == "companion/Pan.lean" and "h1" in a["conclusion_standing"]["conditional_on"],
+       "a file filed before files were refused is shown, and its premise is open", a)
     ok(EX.resolve(runs["sql-rows@1__crossed"])["state"] == "current", "and leaves its rival's run alone")
     f_ = src / "CascadeLab/cascadelab/outcomes.py"
     f_.write_text(f_.read_text() + "# another\n")

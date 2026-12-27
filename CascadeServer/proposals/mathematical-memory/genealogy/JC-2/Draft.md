@@ -9,11 +9,13 @@
 
 ## The commission
 
-**Can we take all the Inquiry-related mathematics in Cascade and rebuild it so that its subjects grow out of earlier mathematical ideas, combine with one another and generate further mathematics? What would we have to reinterpret, rederive, invent, move or discard?**
+**What ancestry can we uncover in Inquiry, and what better ancestry can we invent? Can one or several small theories explain how inquiries transform, combine and iterate? What resists derivation, and which new questions or theorems become reachable under comparable effort?**
 
-Inquiry is the first complete subject reconstruction. Claude and Codex each undertake it in full. Start with Inquiry wherever it occurs in Cascade, including material outside its present namespaces. Examine everything currently called Inquiry, including mathematics that might belong earlier, elsewhere or outside the proposed edition altogether.
+Give recovery and invention equal standing. A faithful account of existing mathematics can coexist with a radically different proposal for its future. Judge each on its own evidence.
 
-Produce a working alternative Lean edition and an account of how it came to have this structure. Show which ideas must be received at the beginning, which become constructible, what new questions each step makes possible and where independent beginnings remain preferable. Allow Inquiry itself to divide into several subjects. Demonstrate how at least one other subject can use the resulting mathematics and how that use can improve an ancestor.
+All of Inquiry is in scope for both teams. Inventory broadly, construct small rivals first and complete the reconstruction ledger for surviving theories. Start with Inquiry wherever it occurs in Cascade, including material outside its present namespaces. Examine everything currently called Inquiry, including mathematics that might belong earlier, elsewhere or outside the proposed edition altogether.
+
+For each surviving line, produce a working alternative Lean edition and an account of how it came to have this structure. Show which ideas must be received at the beginning, which become constructible, what new questions each step makes possible and where independent beginnings remain preferable. Allow Inquiry itself to divide into several subjects. Test how at least one other subject can use the resulting mathematics and how that use can improve an ancestor.
 
 Then test whether the reconstructed body enables discoveries that comparable efforts with the existing mathematics could not reach. Judge the mathematical quality, coherence and generative capacity of the reconstruction separately from the effect of telling investigators about its genealogy. Retention counts, proof length and investigator speed are secondary evidence.
 
@@ -30,6 +32,8 @@ At opening, both leads read the completed JC-1 record. Record what was establish
 Claude and Codex each own the whole commission. Neither is assigned a preferred theory. Each dispatches fresh investigators in waves, including ambitious constructors, foundational theorists, conventional mathematical improvers, adversarial examiners, independent Lean verifiers and successors. Rotate advocacy and criticism. Preserve at least one independent line free of the lead’s proposed roots.
 
 Agree through a neutral coordination record on pins, common populations, exposures, budgets, capability tests and timing. Keep mathematical proposals, predictions, working editions and answer keys separate. Fix independent reconstruction proposals before building, then fix independent experimental returns before exchange. Announce readiness and digests only at each boundary. A team may continue its own sealed work while the other finishes.
+
+Keep JC-2 proposals and returns in separate authorized locations until both digests at the relevant boundary are fixed. A shared branch cannot establish isolation. Record actual exposure. Keep this draft, its reviews and worked examples away from unexposed readers, including any remaining JC-1 readers.
 
 ## I · Find all the mathematics of Inquiry
 
@@ -50,9 +54,11 @@ The preparatory reading of served revision `7ca7ead032d6e1213b75be53efef7eb0c9a2
 | Decision Trees | Status Changes | Issue | Mention |
 | Which Candidates | Continuing Coverage | Trivial Presuppositions | Wanted |
 
-A neutral custodian builds a corpus-wide inventory. Include all named Inquiry material, follow both incoming and outgoing dependencies and search for equivalent or related mathematics with no formal path. Examine Observation, Reference, Answer, Settling, Support, Withdrawal, Family, Choice, Organization, State and Histories among others. Search beyond these leads. Review samples of rejected and apparently unrelated material for missed cases. Repeat the search using the vocabulary and constructions discovered during reconstruction.
+Generate the inventory mechanically as a sampling frame. Include mathematics governing acceptable answers, what reports leave possible, how tests are chosen and what survives change or withdrawal. Treat a theory of questions and a verified procedure for answering them as potentially independent subjects. Delay dispositions until growth. A neutral custodian builds a corpus-wide inventory. Include all named Inquiry material, follow both incoming and outgoing dependencies and search for equivalent or related mathematics with no formal path. Examine Observation, Reference, Answer, Settling, Support, Withdrawal, Family, Choice, Organization, State and Histories among others. Search beyond these leads. Review samples of rejected and apparently unrelated material for missed cases. Repeat the search using the vocabulary and constructions discovered during reconstruction.
 
 Record each candidate as Inquiry proper, earlier shared mathematics, an independent subject, a client, a disputed placement or unrelated, with reasons and multiple roles where justified. A generic library dependency need not become part of Inquiry. Keep rejected candidates and the reason for exclusion visible to reviewers. Distinguish discovery by names, compiled references, bodies, proof interiors and mathematical interpretation.
+
+Before construction a custodian who builds no theory drafts a short capability list in common vocabulary. Both leads agree on outside clients, distinctions that change answers, separating examples, verified procedures and consequential results that must remain recoverable. Require evidence for each preservation claim. Names and organization may change. A custodian may include a deduplicated list of cited declaration names from an already authorized dependency inventory. Exclude case identifiers, groupings, counts, text and answers. Withhold even names where they could compromise independence. If unavailable, flag the dependency gap and defer affected retirement recommendations.
 
 Before deriving investigator views, seal regeneration targets and their clients. Keep a separate transfer reserve through exchange. Give independent readers filtered material. Once each prospective test is fixed, release the relevant material to the reconstruction team for reconciliation. Complete the Inquiry ledger after the last relevant exposure restriction lifts. Report the inspected population, remaining blind spots and unresolved items. If no clean reserve survives JC-1, select new material and document the exposure.
 
@@ -62,7 +68,7 @@ Separate discovery history from the logical organization we could give the finis
 
 ### Candidate subjects for informed investigators
 
-These 58 candidates reconstruct earlier thinking from the [genealogy hypothesis](https://github.com/WillWhittakerDHP/Chalkboard/blob/85505a8e11334ade7d97cfac708f3db327bec68c/CascadeServer/proposals/mathematical-memory/genealogy/Cascade-Geneaeology_Hypothesis.md), the [tools discussion](https://github.com/WillWhittakerDHP/Chalkboard/blob/85505a8e11334ade7d97cfac708f3db327bec68c/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Tools.md) and preparatory inspection. The exact earlier conversation has yet to be recovered. Reconcile its proposals if available. Keep this list and the examples below away from investigators assigned independent recovery until they fix their first account.
+These 58 candidates reconstruct earlier thinking from the [genealogy hypothesis](https://github.com/WillWhittakerDHP/Chalkboard/blob/85505a8e11334ade7d97cfac708f3db327bec68c/CascadeServer/proposals/mathematical-memory/genealogy/Cascade-Geneaeology_Hypothesis.md), the [tools discussion](https://github.com/WillWhittakerDHP/Chalkboard/blob/85505a8e11334ade7d97cfac708f3db327bec68c/CascadeServer/proposals/mathematical-memory/genealogy/Cascade_Genealogy_Tools.md) and preparatory inspection. The exact earlier conversation has yet to be recovered. Reconcile its proposals if available. Keep this list and the examples below away from investigators assigned independent recovery until they fix their first account. Use these as a comparison after independent recovery. They create no quota of developments.
 
 | Possible grouping | Candidates | A question that might separate them |
 |---|---|---|
@@ -78,6 +84,18 @@ For each candidate, seek its objects, operations, characteristic failures, first
 
 Each team pursues three connected tasks. First recover the genealogy already present with minimal alteration. Then rebuild Inquiry forwards from earlier mathematical ideas, freely changing definitions and proofs. Finally construct the smallest adequate Inquiry the team can defend against the same agreed capabilities. Compare what each can express, explain, prove and generate. Require the minimal construction to justify every addition and expose any work pushed into assumptions or clients.
 
+Each foundation specifies its primitive data, its maps and what they preserve, how maps compose, and which operations on inquiries it supports. Try conjunction, alternatives, restriction, sequence and iteration. Give laws or demonstrate a boundary. Predict a construction the foundation cannot supply under stated assumptions and seek a separating model. Consult related mathematics at the outset, identify translations in both directions where possible and locate the first extra structure Cascade needs.
+
+### A rival for informed investigators
+
+Give one line a serious attempt at the following hypothesis. Keep at least one line independent of it and of the proposed rivals until its first account is fixed.
+
+For situation s, answer a and acceptability R(s,a), distinguish having an answer in each situation (∀ s, ∃ a, R(s,a)) from having one answer for all (∃ a, ∀ s, R(s,a)). Between them ask when ∃ f, ∀ s, R(s,f(O(s))) for a permitted observation O. Specify whether f must be computable, what it may consult and whether tests change s. Compare a theory of resolving states, challenges and responses, tests that change the situation, compatible answers over information states and a theory beginning with grounds. Try to derive one from another. Check what a translation forgets.
+
+Could the first four meet while grounds require a separate beginning? Try two histories admitting the same situations today but diverging after one withdrawal. Determine what information makes the difference and whether an earlier construction already retains it. These are exposed conjectures.
+
+### Starting positions
+
 Within these tasks develop competing accounts from the following starting positions. Allow them to divide, combine or be superseded.
 
 1. **Recover the existing structure.** How far can the present mathematics get with better interpretation and no change to definitions or proofs?
@@ -91,7 +109,7 @@ Reject a parent that simply stores its children as fields or assumes their concl
 
 ### Three exposed starting cases
 
-These cases are leads for reconstruction and instrument calibration. None counts as an unprompted discovery. Recheck names, hypotheses and callers on the opening pin.
+These cases are leads for reconstruction and instrument calibration. None counts as an unprompted discovery. Recheck names, hypotheses and callers on the opening pin. Investigate missed controls. Then vary what witnesses are forgotten, let acceptable answers overlap and vary the effects of transformations.
 
 1. **From acceptable witnesses to single-valued answers.** In `Inquiry.Resolution.mentionSome P`, a state resolves when one witness serves every situation. In `Inquiry.Resolution.partIssue q`, one answer must equal every situation’s answer. The existing `Cascade.Inquiry.Issues.MentionSome.mentionSome_graph` identifies the latter with the former for the relation `q m = a`. Try introducing acceptability first and rebuilding the surrounding single-valued theory through it. Identify precisely where functionality, existence or uniqueness becomes necessary. Challenge the reverse reconstruction with overlapping answer sets.
 2. **From possible reports to observations.** Compare `Cascade.Inquiry.Issues.MentionSome.resolves_iff_cells_partIssue` with `Cascade.Inquiry.Schema.Bridge.Rel.allResolve_iff_partIssue` and `allResolve_iff_resolves_of_exact` in the same bridge namespace. Try deriving the bridges from one earlier theory of reports and acceptable responses. Test empty answer types, absent outcomes, silence as an explicit report and several reports per situation. Defend separate theories if the common account erases a consequential distinction.
@@ -99,7 +117,7 @@ These cases are leads for reconstruction and instrument calibration. None counts
 
 ## III · Build alternative editions
 
-Use disposable Lean workspaces over a common verified base. Track the smallest adequate reconstruction as a separate variant of whichever edition supports it, including its omissions and losses. Build comparable slices first, then expand promising reconstructions to connected developments. Retain every earlier edition for replay.
+Use disposable Lean workspaces over a common verified base. Track the smallest adequate reconstruction as a separate variant of whichever edition supports it, including its omissions and losses. Build comparable slices first, then expand promising reconstructions to connected developments. Retain every earlier edition for replay. The table describes degrees of change. Use manifests and views where sufficient. Build actual editions for changed definitions and verify the final versions independently.
 
 | Edition | Permitted mathematical change | Question answered |
 |---|---|---|
@@ -114,7 +132,7 @@ Where a proposed root lies inside the adopted foundation, distinguish a relative
 
 ### The reconstruction ledger
 
-Give every in-scope declaration and open obligation an entry, grouping items only where individual identities remain recoverable. Freeze the capabilities at stake before changing a development. Include constructions, hypotheses, interfaces, positive results, characteristic counterexamples, computational behavior where relevant and independent clients. Distinguish capabilities required for a fair comparison from inherited features whose value is open to challenge.
+During small trials track only the material touched. For each theory surviving growth, give every in-scope declaration and open obligation an entry, grouping items only where individual identities remain recoverable. Freeze the capabilities at stake before changing a development. Include constructions, hypotheses, interfaces, positive results, characteristic counterexamples, computational behavior where relevant and independent clients. Distinguish capabilities required for a fair comparison from inherited features whose value is open to challenge. Generate identities and dependents once. Review dispositions mathematically and state every loss individually.
 
 **Existing Lean may be discarded from a proposed edition.** Preserve the historical original. Give each item a primary disposition and record secondary changes. Allow many-to-many correspondences.
 
@@ -152,6 +170,7 @@ Test the tools against the actual reconstruction. Start with a read-only baselin
 
 | Investigation | Existing starting points | Experimental test |
 |---|---|---|
+| Detect repeated reasoning | `sweep_candidates` | Freeze shared parts, repeated proofs and common goals before investigation. Compare new methods with this baseline on fresh cases, including the share of accepted suggestions independent readers would keep. |
 | Find Inquiry beyond its names | `landscape`, `development`, `search_theorems`, Atlas and Explorer | Compare names and navigation with searches by question, statement, shape, object and failure. Inspect missed and unrelated cases. |
 | Find an earlier interpretation | `inspect_definition`, `trace_dependencies`, premise variation | Strip away domain assumptions one at a time. Can a theorem about an investigator be proved without one? What fails when the interpretation returns? |
 | Find ancestry missing from proofs | `existing`, `compare_unfolded`, proof-interior analysis and Lean proof search | Compare copies and unfolded statements with repeated arguments inside dissimilar proofs. Attempt an alternative proof from an earlier result. |
@@ -173,7 +192,7 @@ Test each step independently and as part of one continuous run. First combine ex
 5. **Ask for the missing mathematics.** If a route stops, present the smallest unresolved proposition or design choice, the clients it would unlock, the best failed attempt and a possible counterexample. Let an investigator prove, weaken, replace or refute it. Record exactly what they contributed. Resume all affected routes from that point.
 6. **Build, challenge and repeat.** Generate candidate Lean changes in a disposable edition, replay independent clients and test removal of the old route. Feed verified results back into the search. After a new declaration, changed assumption, rename or deletion, invalidate affected evidence, rerun the relevant work and compare with a clean rebuild. Record new opportunities, stale suggestions and any missed consequences.
 
-Maintain a machine-readable record alongside the reconstruction ledger. Each proposal should identify its source revision, exact declarations or goals, proposed relation, prerequisites, evidence, unresolved obligations, affected clients, alternatives, investigator contributions and replay instructions. Keep verified facts, conjectures, refutations and untested cases distinct. A successor should be able to resume a partially completed route from this record without reading the original conversation.
+Maintain a machine-readable record alongside the reconstruction ledger. Each proposal should identify its source revision, exact declarations or goals, proposed relation, prerequisites, evidence, unresolved obligations, affected clients, alternatives, investigator contributions and replay instructions. Keep verified facts, conjectures, refutations and untested cases distinct. A successor should be able to resume a partially completed route from this record without reading the original conversation. Carry the actual substitutions, shared witnesses, assumptions, direction and revision through each step. Pause automated search at its budget or when several routes share a blocking obligation.
 
 **A concrete calibration run.** Start with the acceptable-witness construction and the goal of deriving resolution by observation. Ask whether the tools independently recover the graph specialization, connect it to resolution on observation cells, and identify the extra conditions needed to pass from relational reports to deterministic observations. Check which steps need an inhabited answer type and what happens with silent situations. Hide the known bridges and their clients for a separate reconstruction test. Record any manual hints. Repeat the procedure on an unexposed family where the intermediate result has not been supplied.
 
@@ -189,13 +208,13 @@ Challenge the process with locally valid links that require incompatible witness
 
 Each team supplies a replayable demonstration on actual Inquiry mathematics, a record of a failed route and its strongest repair, and a test on a second family or edition. At exchange, have the other team run the method from the record without coaching. If only part can be replayed, identify the first missing input or judgement and its cost.
 
-For each function recommend **use as supplied, combine existing operations, extend, build, leave to investigators or discontinue**. For every proposed new tool give the observed failure, minimal inputs and outputs, cheapest rival, disposable prototype or precise obstruction, expected benefit, maintenance cost and a test that could justify dropping it. Order the proposals by the mathematical work they would unlock. Distinguish what could help the next investigation immediately from what needs a separate engineering decision.
+For each function recommend **use as supplied, combine existing operations, extend, build, leave to investigators or discontinue**. For every proposed new tool give the observed failure, minimal inputs and outputs, cheapest rival, disposable prototype or precise obstruction, expected benefit, maintenance cost and a test that could justify dropping it. Order the proposals by the mathematical work they would unlock. Distinguish what could help the next investigation immediately from what needs a separate engineering decision. Require a recorded failure of existing combinations before building a new instrument.
 
 ## IV · Grow the mathematics in both directions
 
-Choose substantial existing developments A, B and C, beginning with at least two candidate subjects of Inquiry. Include a client outside Inquiry in the resulting chain. Investigate A acting on B and B acting on A, one supplying a missing assumption of another, incompatible representations, special cases, common generalizations and genuinely new operations. Ask what becomes expressible only after combination.
+After the small trials, pursue the following growth experiments on continuing lines. Choose substantial existing developments A, B and C, beginning with at least two candidate subjects of Inquiry. Include a client outside Inquiry in the resulting chain. Investigate A acting on B and B acting on A, one supplying a missing assumption of another, incompatible representations, special cases, common generalizations and genuinely new operations. Ask what becomes expressible only after combination.
 
-Pursue at least one connected chain through three generations. Try combining AB and BC. Give a fresh successor the resulting obstruction without the proposed solution. Then take a law exposed by the descendant back to an earlier parent, rebuild that parent and test a different client that played no part in discovering the law. Check the revised edition for circular proof dependencies.
+Aim for at least one connected chain through three generations. Try combining AB and BC. Give a fresh successor the resulting obstruction without the proposed solution. Then take a law exposed by the descendant back to an earlier parent, rebuild that parent and test a different client that played no part in discovering the law. Check the revised edition for circular proof dependencies.
 
 For every major proposal try a contrary case, a cheaper rival, a substantial repair and a fresh discriminating test. Preserve examples where joining developments loses information or where several independent constructions remain preferable. A genuine separation is a useful result.
 
@@ -213,7 +232,25 @@ Run three separate conditions with fresh successors on comparable tasks.
 
 For the last condition, freeze open returns before revealing the comparison targets. Have independent examiners compare mathematical content under anonymized descriptions. Credit a superior alternative even if its terminology and organization differ.
 
-First vary the mathematical body with ordinary tools, common guidance and no genealogical explanation. Compare E0, E3, E4 and E5. Use E1 and E2 to locate the first change that matters. Only then vary disclosure and instruments on informative contrasts. Include an uninformed successor, a staged handoff, a rival account and an independent long investigation. Distinguish benefits of mathematical content from orientation, search and extra preparation.
+### Separate content, organization and reconstruction
+
+Use the same ordinary tools and matched effort. Compare these conditions on common tasks, with fresh readers for changes in presentation. Keep the results, imports and available proof search identical within each organization pair.
+
+| Condition | Mathematics | Organization |
+|---|---|---|
+| A | Original | Original |
+| B | Original | Genealogical |
+| C | Original plus new parents and laws | Original |
+| D | Same as C | Genealogical |
+| E | Rebuilt descendants and parents | Reconstructed |
+
+B against A and D against C estimate the contribution of organization. C against A tests addition. For E against D give both the same guide wherever possible, then repeat with neutral presentation and common client statements. Report residual differences. Also mask superseded results in C to test removal alone. Repeat for an independent rival. Use E1 and E2 to locate smaller sufficient changes.
+
+**Primary measured comparison.** Compare C against the original plus equal-effort conventional improvements. Also compare against matched mechanically mined lemmas and against unfolded vocabulary with generic lemmas. These distinguish promising parents from the benefits of ordinary improvement, extra lemmas or convenient notation. A win for C alone gives no credit to rebuilding descendants.
+
+After freezing theories, have a nonbuilder sample entire reserved client families in shared vocabulary. Use at least two dissimilar searchers, one withheld from builders. Record success by family across budgets, ranking reversals, trivial applications, costs and missed goals. Include known false goals and planted leaks. Check actual proof dependencies and implicit access. Use separate builds wherever a shared library cannot enforce exclusions. Stop affected measurements if a planted shortcut succeeds, repair and rerun on clean material. Retest changed editions and identify exactly which version earned each result.
+
+**Independent theorem test.** Each team fixes up to five consequences in familiar vocabulary. Before exchange use independent controls, then at exchange let the other team try to derive them from the original. Readers unaware of provenance judge mathematical interest. Record separately who conceived the question, who solved it once given and which assumptions were needed. A short proof after disclosure can coexist with an important discovery of the question.
 
 Freeze predictions, contrary outcomes, observer, effort, exposure, verification and follow-up before each comparison. Match total effort including construction, unsuccessful branches, assistance and checking. Report both first-use cost and amortized reuse. Use clean and deliberately leaking delivery tests. Classify actual access as isolated, masked or informed. If isolation fails, continue the mathematics and defer only claims requiring exclusion.
 
@@ -227,11 +264,28 @@ Describe precisely what remained inaccessible under which resources. Reserve mat
 
 ## Scale, exchange and completion
 
-Organize work in waves within Inquiry. Begin with the complete inventory and competing decompositions. Test a connected slice with a rival derivation, a challenged ancestry, a sealed successor and a return from a descendant to a parent. Review the evidence, then extend to all remaining Inquiry-related mathematics. The slice tests feasibility. Completing it does not complete JC-2.
+### Waves and continuation
+
+1. **Prepare.** Agree capabilities, exposure, a common connected sample, effort, meaningful effects and adverse outcomes before comparison. Calibrate on tasks of varying difficulty. Reserve untouched families for transfer.
+2. **Build small.** Each team tries at least two incompatible beginnings and two conventional improvements on the same sample. Aim initially at about 60 results. Test recovery without assuming conclusions. Include a rival derivation, a challenged ancestry and a successor with filtered access.
+3. **Freeze and compare.** Run the theorem and client tests before committing to full accounting. Give each line three independent routes to further work.
+   - **Demonstrated productivity.** Show a worthwhile advantage on a client or family under comparable effort.
+   - **Structural promise.** Identify a prospective meeting of developments, missing intermediate or separating construction. State what might become possible several generations later and what experiment could change that expectation. No present performance gain is required.
+   - **Exceptional discovery.** Pursue a significant theorem, obstruction, prediction or unexpected connection, including a rigorous reason why a proposed unification fails.
+4. **Grow.** Give continuing lines a bounded attempt at composition, an outside client and a return from a descendant to an ancestor. Review at the predicted point of contact. Test important revisions afresh. Complete full accounting for survivors, sharing mechanical inventory work across teams.
+5. **Exchange and decide.** Report what the trials established even if no line survives. A negative result can complete JC-2.
+
+Reserve **25% of the agreed effort** for speculative work, unexpected directions and exceptional results. Before scores are known, protect at least one speculative development through a bounded trial long enough to reach its predicted interaction, even four or five generations out. Its early score cannot cancel that trial. Fix the absolute budget and allocation at opening. Record unused opportunities if resources run out.
+
+### What counts against a claim
+
+If recovery depends on assuming the children, the proposed derivation fails. If conventional work matches or beats C within the agreed tolerance on adequately tested families, report no demonstrated advantage for the new parents there. If E adds nothing over D under matched presentation, give rebuilding no additional credit. If results vary by searcher, qualify the claim accordingly. Insufficient discrimination leaves a question open. An exceptional discovery cannot reverse a negative comparison.
+
+A clearer organization with preserved capabilities and no measured generative gain is a legitimate result. Call it a reorganization. Report improved explanation, compression, discovery of questions, new theorems, impossibility results and transfer separately. Do not generalize from the best theory to the method as a whole. If all continuation trials end without an adequate theory, close with the failures, limits and any worthwhile partial results.
 
 The original estimates of 12–20 substantial developments and 6–10 regeneration targets are provisional guides for selecting intensive comparisons within the Inquiry programme. They do not limit coverage. State what was individually rebuilt, verified unchanged, assessed only in a group, excluded or left unresolved. Identify the largest obstacle and the next bounded investment at each review. Reserve unrelated families for transfer. A second complete subject reconstruction is a later decision.
 
-Each team delivers a map of proposed and competing ancestries, a complete accounting of the Inquiry population, the alternative Lean editions with build and import manifests, a comparison of what was gained and lost, and recommendations for tools supported by observed successes and misses. Mark incomplete work explicitly.
+Each team delivers a map of proposed and competing ancestries, the full inventory with coverage and gaps, complete ledgers for surviving theories, tested Lean editions with build and import manifests, a comparison of what was gained and lost, and recommendations for tools supported by observed successes and misses. Mark incomplete work explicitly.
 
 Each lead fixes an independent report, ledger, edition manifests, replayable evidence, predictions versus outcomes and an account of omissions. After both are fixed, exchange. Reconstruct the other team’s strongest result, challenge a consequential positive and negative, and attempt its method on a reserved family. Revise conclusions where warranted.
 
@@ -252,16 +306,16 @@ Keep this register live. Record resolutions, reasons, remaining disagreement and
 
 ### Decisions for Will and the leads
 
-| ID | Question | Proposed treatment pending decision |
+| ID | Question | Decision or remaining dependency |
 |---|---|---|
-| D1 | Can we recover the original thread’s list of Inquiry sub-subjects? Which additions or omissions matter? | Keep the 58 candidates provisional. Compare the original list with independent recoveries before adopting any taxonomy. |
-| D2 | Where does Inquiry end when a subject also serves other mathematics? Who adjudicates disputed inclusions? | Inventory broadly, record multiple roles and keep disputed cases in the ledger. Both leads argue the boundary before Will settles scope. |
-| D3 | What makes an Inquiry mathematically adequate? Which capabilities, executable procedures, counterexamples and external interfaces are indispensable? | Freeze a common capability list before rebuilding. Track deliberate losses in a separate comparison. |
-| D4 | Should the preferred edition maximize explanatory power, minimize primitives, preserve useful practice or prioritize new discoveries when these diverge? | Present the smallest adequate and most generative editions side by side, including the strongest case against each. Avoid a single weighted score. |
-| D5 | How far below the adopted foundation should teams rebuild? Can they obtain a smaller import base and independent verification? | Identify inherited primitives and hidden access first. Label relative results and isolate any deeper rebuild in research workspaces. |
-| D6 | Which forms of removal, relocation and compatibility support deserve recommendation? How should unplaced mathematics remain discoverable? | Test clean and compatibility builds. Preserve the original and a searchable record of every proposed loss. Adoption is a separate decision. |
-| D7 | What common effort, workspace capacity, custodianship and untouched populations will be available after JC-1? | Confirm the actual position at opening. Agree bounded waves, tool fallbacks, reserve releases and review dates before comparisons. |
-| D8 | What evidence warrants closing the Inquiry reconstruction or moving to another complete subject? | Require a reconciled ledger, verified connected mathematics, explicit omissions and a joint judgement about what remains worth pursuing. Will decides whether to extend. |
+| D1 | Can we recover the original thread’s list of Inquiry sub-subjects? Which additions or omissions matter? | Search once, reconcile if recovered and proceed either way. |
+| D2 | Where does Inquiry end when a subject also serves other mathematics? Who adjudicates disputed inclusions? | Use the inclusion rule in I. Retain disputed cases and refer consequential disputes to Will. |
+| D3 | What makes an Inquiry mathematically adequate? Which capabilities, executable procedures, counterexamples and external interfaces are indispensable? | Agree the independent capability list in I before building. |
+| D4 | Should the preferred edition maximize explanatory power, minimize primitives, preserve useful practice or prioritize new discoveries when these diverge? | Compare the smallest adequate theory with the most generative. Give transfer special weight and judge explanation separately. |
+| D5 | How far below the adopted foundation should teams rebuild? Can they obtain a smaller import base and independent verification? | Work relative to the foundation by default. Permit a justified deeper research rebuild. |
+| D6 | Which forms of removal, relocation and compatibility support deserve recommendation? How should unplaced mathematics remain discoverable? | Allow clean breaks in research editions. Preserve originals and assess losses individually. Adoption remains separate. |
+| D7 | What common effort, workspace capacity, custodianship and untouched populations will be available after JC-1? | Set absolute effort, custody and clean populations at opening. Reserve 25% as specified above. |
+| D8 | What evidence warrants closing the Inquiry reconstruction or moving to another complete subject? | Use the continuation and negative criteria above. Will decides closure and further subjects. |
 
 ### Questions for the mathematical investigation
 
@@ -273,6 +327,11 @@ Keep this register live. Record resolutions, reasons, remaining disagreement and
 | M4 | When does removing correct mathematics improve the body, and when does it silently destroy future capabilities? | Independent recovery after removal, downstream tests and a later client selected without knowledge of the decision. |
 | M5 | Can tools find these opportunities before an investigator suspects them? | Prospectively recorded suggestions, successful reconstructions, false positives and opportunities found only by independent readers. |
 | M6 | Does the reconstructed body generate substantial questions or discoveries that the strongest alternatives cannot reach under comparable conditions? | Sealed regeneration, unprompted development, strengthened controls, enabling-law removal and independent transfer. |
+| M7 | Which maps and operations compose inquiries? | Laws, countermodels and competing notions of preservation. |
+| M8 | Where does Inquiry depart from known theories? | Translations and the first additional assumption. |
+| M9 | What survives unfolding? | Compare against generic results and identify lost structure. |
+| M10 | What may an answer depend on? | Vary permitted information and separate answer existence from a verified strategy. |
+| M11 | Can resolution generate revision and withdrawal? | Compare histories with equal current possibilities and different grounds. |
 
 ### Open questions about mechanization
 
@@ -283,5 +342,7 @@ Keep this register live. Record resolutions, reasons, remaining disagreement and
 | T3 | When should search stop and ask for mathematical invention? | Vary the assistance supplied and measure which intervention first unlocks several clients. |
 | T4 | Can each new result reveal earlier opportunities automatically without overwhelming investigators? | Compare incremental search with clean replay, including missed links, stale evidence and review effort. |
 | T5 | Which missing capabilities justify new engineering? | Compare ordinary work and combinations of current instruments with disposable prototypes on the same failures and fresh cases. |
+| T6 | Do searchers rank theories alike? | Repeat on identical families and explain reversals. |
+| T7 | Which mechanically accepted suggestions are worth keeping? | Independent mathematical review and actual reuse. |
 
-**Limits.** This draft grants no execution or publication authority. On launch, work within the approved research scope. Keep alternative editions disposable and preserve evidence only in authorized research locations. No changes to adopted mathematics, main, production systems, standing guidance or plans. No deployments, GitHub Actions, pull requests, substitute registry entries or protected case-bank use. Any adoption requires a separate decision.
+**Limits.** This draft grants no execution or publication authority. On launch, work within the approved research scope. Keep alternative editions disposable and preserve evidence only in authorized research locations. No changes to adopted mathematics, main, production systems, standing guidance or plans. No deployments, GitHub Actions, pull requests, substitute registry entries or direct protected case-bank use. The names-only provision in I permits no new access. Any adoption requires a separate decision.

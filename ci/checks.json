@@ -1,14 +1,18 @@
 {
- "about": "Which checks a change needs before it joins main: a check runs when a changed path matches one of its patterns (`dir/**` or one file). Its steps are in CascadeServer/config/landing.json.",
+ "about": "Which checks a change needs before it joins main. `workflows`: a check runs when a changed path matches one of its patterns (`dir/**` or one file). `without`: files that a check does not depend on, although a pattern of it covers them. It runs without them, and a change that adds a pattern gets the check, so one that cannot do without such a file fails. A check that reads a file only if it is there passes all the same: look for that before you add a pattern. `elsewhere`: paths that call for none of these checks, only for those that every change gets. A path that matches nothing calls for every check. The steps are in CascadeServer/config/landing.json.",
  "workflows": {
   "backup-script": ["CascadeServer/sbin/cascade-backup", "CascadeServer/tests/backup_drill_test.sh", "CascadeServer/deploy/lib.sh", "CascadeServer/deploy/70-backups.sh"],
   "caddy": ["CascadeServer/deploy/caddy_apply.sh", "CascadeServer/deploy/caddy_fragment_check.py", "CascadeServer/deploy/files/Caddyfile.tmpl", "CascadeServer/deploy/files/lessons.caddy.tmpl", "CascadeServer/deploy/60-services.sh", "CascadeServer/deploy/67-lessons.sh", "CascadeServer/tests/caddy_apply_test.sh"],
   "cascade-integration": ["VERSIONS.json", "sources/**", "CascadeLab/**", "CascadeRuntime/**", "scripts/env.sh", "scripts/foundation.py", "scripts/cascade_versions.py", "scripts/tests/cascade_versions_test.py", "scripts/research-lean.py", "scripts/tests/research_lean_test.py", "scripts/fetch-runtime.sh", "scripts/provision-session.sh", "scripts/session-check.sh", "scripts/cascade-verify.sh", "scripts/cloud-setup.sh"],
   "commission-service": ["CascadeServer/research/**", "CascadeServer/deploy/65-research.sh", "CascadeServer/deploy/apply.sh", "CascadeServer/deploy/lib.sh"],
   "edition": ["scripts/edition_check.py", "scripts/releases.py", "scripts/tests/edition_check_test.py", "CascadeMemory/consolidation/tree.py", "CascadeMemory/consolidation/settings.json", "VERSIONS.json", "sources/**"],
-  "gateway-retrieval": ["CascadeServer/**", "CascadeMemory/consolidation/**", "CascadeLab/**", ".claude/agents/**", "scripts/**", "VERSIONS.json"],
+  "gateway-retrieval": ["CascadeServer/**", "CascadeMemory/consolidation/**", "CascadeLab/**", ".claude/agents/**", ".claude/skills/**", ".claude/specialists/**", "scripts/**", "VERSIONS.json"],
   "lessons": ["Lessons/**", "VERSIONS.json", "CascadeServer/lessons/**"],
   "memory": ["CascadeMemory/**", "VERSIONS.json", "ci/commission-labels.json", "CascadeServer/research/commission_labels.py"],
   "oauth": ["CascadeServer/gateway/cascade_gateway/oauth.py", "CascadeServer/gateway/cascade_gateway/access.py", "CascadeServer/config/github.json", "CascadeServer/gateway/cascade_gateway/ops.py", "CascadeServer/gateway/cascade_gateway/core.py", "CascadeServer/gateway/requirements.txt", "CascadeServer/tests/oauth_test.py", "CascadeServer/tests/access_test.py", "CascadeServer/sbin/cascade-admin"]
- }
+ },
+ "without": {
+  "gateway-retrieval": ["CascadeServer/proposals/mathematical-memory/AFTER-CE-46.md", "CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md"]
+ },
+ "elsewhere": [".claude/hooks/**", ".claude/settings.json", ".gitignore", ".mcp.json", "AGENTS.md", "CLAUDE.md", "ENGINEERING.md", "GUIDANCE/**", "README.md", "ci/**", "ledger/README.md"]
 }

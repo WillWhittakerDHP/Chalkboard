@@ -50,7 +50,8 @@ back to the last release that passed its checks, or the one before a failed depl
   cascade-ops land BY REPO SOURCE MAIN [--check|--server-code]
                                            check SOURCE on this server and put it on REPO's main (cascade-land), in its own
                                            unit; the message is on stdin. One at a time per repository; the same call
-                                           while it runs answers with the running operation.
+                                           while it runs answers with the running operation. One other may wait
+                                           behind it, if MAIN is the commit that main will be when it has landed.
   cascade-ops github-exchange | github-status | github-setting BY REPO SETTING [DIGEST]
                                            the server's GitHub App (cascade-github)
   cascade-ops status [OP_ID]               one operation (state, exit, log tail), or the last 20
@@ -58,7 +59,7 @@ back to the last release that passed its checks, or the one before a failed depl
 
 Output is one JSON object on stdout. Operation records and logs: /var/log/cascade/ops/<op>.{json,log}.
 """
-import hashlib, json, os, re, subprocess, sys, time
+import fcntl, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 OPS = Path(os.environ.get("CASCADE_OPS_DIR", "/var/log/cascade/ops"))
@@ -689,14 +690,39 @@ def land(by, repo, source, main, rest):
         die("land cascade|scheduler, two full commits, and at most --check or --server-code")
     message = sys.stdin.read(20000)
     asked = [repo, source, main, {"--check": "check", "--server-code": "land-server"}.get("".join(rest), "land")]
-    for now, r in running(("land",)):
-        if r.get("damaged") or r["asked"][0] == repo:
+    OPS.mkdir(parents=True, exist_ok=True)
+    with open(OPS / ".land.lock", "w") as lock:       # two calls at once do not both find the place behind a landing free
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        line = [(now, r) for now, r in running(("land",)) if r.get("damaged") or r["asked"][0] == repo]
+        for now, r in line:
             if r.get("asked") == asked and r["message"] == message:
-                out({"ok": True, "op": now, "started": False, "note": "this landing is already running; follow it with ops_status"})
-            die(f"a landing on {repo} is running: {now}; follow it with ops_status")
-    op, rec = new_op("land", by, [])
-    rec.update(argv=[LAND, "run", op, *asked], asked=asked, message=message); save(op, rec); launch(op)
-    out({"ok": True, "op": op, "started": True, "note": "minutes, or longer when the mathematics is read; follow it with ops_status"})
+                out({"ok": True, "op": now, "started": False, "note": "this landing is already running or waiting; follow it with ops_status"})
+        if line:
+            behind(repo, main, line)
+        op, rec = new_op("land", by, [])
+        rec.update(argv=[LAND, "run", op, *asked], asked=asked, message=message); save(op, rec); launch(op)
+    out({"ok": True, "op": op, "started": True, **({"behind": line[0][0]} if line else {}),
+         "note": ("it starts when that landing ends, if main is then the commit it names; " if line else "minutes, or longer when the mathematics is read; ") + "follow it with ops_status"})
+
+
+def behind(repo, main, line):
+    """Refuse a landing that comes while another runs, unless it was made for the main that the other will leave."""
+    if len(line) > 1:
+        die(f"landings on {repo}: {' and '.join(sorted(now for now, _ in line))} are running or waiting; call again when one has ended")
+    now, r = line[0]
+    try:
+        ahead = json.loads(run([LAND, "result", now])[1])
+    except (OSError, json.JSONDecodeError):
+        ahead = {}
+    stays = ahead.get("mode") == "check" or ahead.get("state") == "refused"
+    then = ahead.get("main") if stays else ahead.get("commit")
+    if not then:
+        die(f"a landing on {repo} is running: {now}; it has not made its commit yet. Call again in a minute, or follow it with ops_status")
+    if main != then:
+        if stays:
+            die(f"a landing on {repo} is running: {now}, which leaves main at {then}. To wait behind it, look at your change on that main and call with expected_main {then}")
+        die(f"a landing on {repo} is running: {now}. If it passes, main will be {then}: the change of {ahead['source']} on {ahead['main']}. To wait behind it, "
+            f"look at that change (git diff {ahead['main'][:12]}...{ahead['source'][:12]}) beside yours and call again with the same source and expected_main {then}; your branch need not be rebuilt")
 
 
 def github(*argv, stdin=None):

@@ -196,8 +196,12 @@ def table(git, rev="HEAD"):
 
 
 # --------------------------------------------------------------------------------------------------- an edition's manifest
+CORPUS = re.compile(r"NATIVE/LEAN/(?:CascadeMemory/|CorpusAudit\.lean$)|NATIVE/EDITION\.json$")
+
+
 def foundation_modules(repo=REPO):
-    """{module: its imports} of the adopted release, from the archive the registry pins, and the release's row."""
+    """{module: its imports} of the adopted release, from the archive the registry pins, and the release's row. The corpus of a
+    release that `edition` made is not among them: the next edition takes the corpus of its own commit, and only that."""
     v = json.loads((repo / "VERSIONS.json").read_text())
     f = v["foundations"][v["cascade"]["releases"][v["cascade"]["active_release"]]["source"]]
     raw = (repo / f["archive"]).read_bytes()
@@ -206,7 +210,7 @@ def foundation_modules(repo=REPO):
     out = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         for n in z.namelist():
-            if n.endswith(".lean") and "/LEAN/" in n:
+            if n.endswith(".lean") and "/LEAN/" in n and not CORPUS.match(n):
                 imports = re.findall(r"^\s*(?:public\s+|meta\s+|private\s+)*import\s+(?:all\s+)?([\w.«»'-]+)", z.read(n).decode(), re.M)
                 out[n.split("/LEAN/", 1)[1][:-5].replace("/", ".")] = imports
     return out, v["cascade"]
@@ -337,7 +341,7 @@ def edition(version, out, repo):
     f = v["foundations"][v["cascade"]["releases"][base]["source"]]
     with zipfile.ZipFile(repo / f["archive"]) as z:
         for n in z.namelist():
-            if n.startswith("NATIVE/") and not n.endswith("/"):
+            if n.startswith("NATIVE/") and not n.endswith("/") and not CORPUS.match(n):
                 if ".." in Path(n).parts:
                     raise Problem(f"unsafe path {n}")
                 (out / n).parent.mkdir(parents=True, exist_ok=True)
@@ -353,14 +357,14 @@ def edition(version, out, repo):
         to.parent.mkdir(parents=True, exist_ok=True)
         to.write_bytes((repo / "CascadeMemory" / rel).read_bytes())
     (lean / "CorpusAudit.lean").write_text(AUDIT.format(imports="\n".join(f"import {name[r]}" for r in sorted(graph))))
-    lake = (lean / "lakefile.toml").read_text()
+    lake = (lean / "lakefile.toml").read_text().replace(LIBRARY.lstrip("\n") + "\n", "").replace(', "CascadeMemory", "CorpusAudit"]', "]")
     targets = re.search(r"(?m)^defaultTargets = \[(.*)\]$", lake)
     first = lake.index("[[lean_exe]]")
     lake = lake[:first] + LIBRARY.lstrip("\n") + "\n" + lake[first:]
     lake = lake.replace(targets[0], f'defaultTargets = [{targets[1]}, "CascadeMemory", "CorpusAudit"]')
     (lean / "lakefile.toml").write_text(lake)
     listed = lean.parent / "BOOK/SOURCES.sha256"             # the book lists the sources beside it, as its own check reads it
-    have = {x.split("  ", 1)[1] for x in listed.read_text().splitlines()} | {f"LEAN/CascadeMemory/{r}" for r in graph} | {"LEAN/CorpusAudit.lean"}
+    have = {x.split("  ", 1)[1] for x in listed.read_text().splitlines() if not CORPUS.match("NATIVE/" + x.split("  ", 1)[1])} | {f"LEAN/CascadeMemory/{r}" for r in graph} | {"LEAN/CorpusAudit.lean"}
     listed.write_text("".join(f"{hashlib.sha256((lean.parent / n).read_bytes()).hexdigest()}  {n}\n" for n in sorted(have)))
     build = v["cascade"]["builds"][v["cascade"]["releases"][base]["ordinary_build"]]
     tool = v["toolchains"][build["toolchain"]]

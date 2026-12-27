@@ -6,19 +6,21 @@ was made against. What passes the checks is what reaches main, bit for bit:
 
   1  the repository is the one the policy names (by number, whatever GitHub calls it now), main is where the caller says, the change is on one of its branches
   2  the change becomes one commit on that main (the same inputs make the same commit)
-  3  the checks it needs run in sandboxes that hold no credential; which they are, and how they run, comes from the DEPLOYED
-     policy and tables, so a change cannot choose its own examiner. A check main already asks for and this server cannot run
-     is a refusal, not a gap
+  3  the checks it needs run in sandboxes that hold no credential. How they run comes from the DEPLOYED policy. Which they are is
+     what any of three tables asks for, the deployed one, main's and the change's own, so a change cannot drop its own examiner.
+     A path that no table knows calls for every check. Where all three say that a check does not depend on some files, it runs
+     without them, so that what is said is also so. A check main already asks for and this server cannot run is a refusal, not a gap
   4  the server's GitHub App records the result as `checks` on that commit and moves main to it, forward only. The commit's one
      parent is the main it was checked on, so GitHub refuses the move if main went elsewhere; then 2 to 4 start again
 
 Landing deploys nothing. Interrupted at any point, main holds either the old commit or the checked one, and the same call again
-finishes or says that main already holds the change.
+finishes or says that main already holds the change: a check that passed on exactly that commit and main in the last day is not
+repeated. One landing at a time for a repository; one that comes meanwhile waits here, and then main must be the one it names.
 
   cascade-land run OP REPOSITORY SOURCE MAIN check|land|land-server   the message is on stdin; empty: the source commit's own
   cascade-land result OP                                              what the operation recorded
 """
-import contextlib, fcntl, fnmatch, hashlib, importlib.machinery, importlib.util, json, os, pwd, re, select, shutil, subprocess, sys, threading, time
+import contextlib, fcntl, fnmatch, hashlib, importlib.machinery, importlib.util, json, os, pwd, re, select, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 TEST = os.environ.get("CASCADE_LAND_TEST") == "1"               # unit tests: their own directories, a local remote, no systemd
@@ -39,6 +41,7 @@ SANDBOX = setting("CASCADE_LAND_SANDBOX", "systemd")            # tests: `bwrap`
 POLICY = SRC / "CascadeServer/config/landing.json"
 SHA = re.compile(r"[0-9a-f]{40}")
 MOVES, EVIDENCE_HOURS, PARALLEL = 3, 24, 2
+WAIT_SECONDS, LOOK_SECONDS = 4 * 3600, 5                          # for the landing before this one: at most, and between looks
 LOG_BYTES, FREE_BYTES = 16 << 20, 8 << 30                         # what one check may print, and what it must leave of the disk
 MACHINE_IDS = "1048576:65536"                                    # a throwaway machine's root is nobody here
 GITHUB_ACTIONS_DIR = ".github/workflows/"
@@ -180,30 +183,43 @@ class Remote:
 
 # -------------------------------------------------------------------------------------------------------- selection
 def table_of(text):
-    return json.loads(text)["workflows"] if text else {}
+    """A repository's table: `workflows`, `without` and `elsewhere`, as ci/checks.json describes them."""
+    t = json.loads(text) if text else {}
+    return {"workflows": t.get("workflows", {}), "without": t.get("without", {}), "elsewhere": t.get("elsewhere", [])}
+
+
+def matches(path, patterns):
+    return any(path.startswith(q[:-2]) if q.endswith("/**") else path == q for q in patterns)
 
 
 def touches(paths, table):
-    """The checks of `table` that a change of `paths` needs."""
-    def hit(path, pattern):
-        return path.startswith(pattern[:-2]) if pattern.endswith("/**") else path == pattern
-    return [w for w, patterns in table.items() if any(hit(p, q) for p in paths for q in patterns)]
+    """The checks that a change of `paths` needs by this table. A path it does not know needs them all."""
+    asks = table["workflows"]
+    unknown = [p for p in paths if not matches(p, table["elsewhere"]) and not any(matches(p, q) for q in asks.values())]
+    return [w for w, patterns in asks.items() if unknown or any(matches(p, patterns) and not matches(p, table["without"].get(w, [])) for p in paths)]
 
 
 def needed(repo, r, runners, base, commit, paths):
-    """The checks this change needs, and what it changes about its own examination."""
+    """The checks this change needs, each with the files it is run without, and what the change alters about its own examination.
+    A check runs without what all three tables leave out of it; when the change's own table leaves out more, once more without that.
+    A change that leaves out more than main does needs that check whatever its paths: from then on those files do not call for it."""
     if r["selection"] is None:
-        return list(r["always"]), []
-    deployed = table_of((SRC / r["selection"]).read_text())
-    before, after = (table_of(show(repo, rev, r["selection"])) for rev in (base, commit))
+        return {w: [[]] for w in r["always"]}, []
+    tables = deployed, before, after = [table_of(t) for t in ((SRC / r["selection"]).read_text(), *(show(repo, rev, r["selection"]) for rev in (base, commit)))]
     want = [*r["always"]]
-    for table in (deployed, before, after):
+    for table in tables:
         want += [w for w in touches(paths, table) if w not in want]
+    want += [w for w, said in after["without"].items() if w not in want and set(said) - set(before["without"].get(w, []))]
     unknown = [w for w in want if w not in runners]
-    owed = [w for w in unknown if w in deployed or w in before]
+    owed = [w for w in unknown if w in deployed["workflows"] or w in before["workflows"]]
     if owed:
         raise Stop(f"this server cannot run {', '.join(owed)}, which the change needs: its steps belong in CascadeServer/config/landing.json")
-    return [w for w in want if w in runners], [f"{w}: added by this change; it runs from the next landing after a deploy" for w in unknown]
+    views = {}
+    for w in want:
+        said = [t["without"].get(w, []) for t in tables]
+        agreed = [q for q in said[2] if q in said[0] and q in said[1]]
+        views[w] = [agreed] + ([said[2]] if set(said[2]) - set(agreed) else [])
+    return {w: v for w, v in views.items() if w in runners}, [f"{w}: added by this change; it runs from the next landing after a deploy" for w in unknown]
 
 
 def examiners(paths):
@@ -372,9 +388,26 @@ def watched(argv, name, log, seconds, **who):
     return (124, [*tail, why]) if why else (rc, tail)
 
 
-def examine(repo, r, check, spec, commit, base, op, logs):
+def reduced(repo, commit, patterns, parents):
+    """`commit` as if the files of `patterns` were not in it, for a check that is said not to depend on them."""
+    with tempfile.TemporaryDirectory(prefix="land-") as d:
+        env = {"GIT_DIR": str(repo), "GIT_WORK_TREE": d, "GIT_INDEX_FILE": f"{d}/index"}
+        git(repo, "read-tree", commit, **env)
+        gone = [p for p in git(repo, "ls-files", "-z", **env).split("\0") if p and matches(p, patterns)]
+        git(repo, "update-index", "-z", "--force-remove", "--stdin", input="".join(f"{p}\0" for p in gone), **env)
+        tree = git(repo, "write-tree", **env)
+    who = {f"GIT_{x}_{k}": v for x in ("AUTHOR", "COMMITTER") for k, v in (("NAME", "check"), ("EMAIL", "check@localhost"), ("DATE", "2000-01-01T00:00:00Z"))}
+    new = git(repo, "commit-tree", tree, *(a for p in parents for a in ("-p", p)), "-m", "without what this check does not depend on", **who)
+    git(repo, "update-ref", f"refs/candidates/{new}", new)
+    return new
+
+
+def examine(repo, r, check, spec, commit, base, op, logs, without=()):
     """Run one check's steps in order; what failed, or None. The verdict is the sandbox's exit code."""
     began = time.monotonic()
+    if without:
+        base = reduced(repo, base, without, git(repo, "log", "-1", "--format=%P", base).split())
+        commit = reduced(repo, commit, without, [base])
     box, pw = box_for(repo, r, check, spec["steps"], commit, base, op)
     out = logs / f"{check}.log"
     try:
@@ -405,18 +438,14 @@ def digest(*parts):
     return h.hexdigest()
 
 
-def runner_digest(checks):
-    return digest(RUNNER, checks)
-
-
-def evidence(name, commit, base, runner):
-    """A pass of exactly this commit, on this main, by this runner, in the last day; else None."""
+def evidence(name, commit, base, runners):
+    """The checks that passed on exactly this commit, on this main, run as `runners` says, in the last day: {check: its pass}."""
     try:
         e = json.loads((STATE / "evidence" / f"{name}-{commit}.json").read_text())
-    except (OSError, ValueError):
-        return None
-    good = e["commit"] == commit and e["main"] == base and e["runner"] == runner and time.time() - e["passed_at"] < EVIDENCE_HOURS * 3600
-    return e if good else None
+        return {w: p for w, p in e["passed"].items() if e["commit"] == commit and e["main"] == base and p["runner"] == runners.get(w)
+                and time.time() - p["passed_at"] < EVIDENCE_HOURS * 3600}
+    except (OSError, ValueError, KeyError):
+        return {}
 
 
 def write(path, obj):
@@ -499,36 +528,43 @@ def attempt(run, name, r, runners, remote, repo, source, base, given, mode):
     if own and mode == "land":                       # what decides who may do what is changed only by who may change that
         raise Stop(f"this changes more than mathematics, guidance and lessons ({', '.join(own[:4])}{', …' if len(own) > 4 else ''}): landing it needs the permission land:server")
     want, notes = needed(repo, r, runners, base, commit, paths)
-    specs = {w: runners[w] for w in want}
-    runner = runner_digest([r, specs])
-    run.note(state="checking", main=base, commit=commit, files=len(paths), checks={w: "waiting" for w in want},
-             changed_examiners=examiners(paths), notes=notes)
-    git(repo, "update-ref", f"refs/candidates/{commit}", commit)
+    runner = {w: digest(RUNNER, [r, runners[w], views]) for w, views in want.items()}
     known = evidence(name, commit, base, runner)
+    run.note(state="checking", main=base, commit=commit, files=len(paths), checks={w: "passed" if w in known else "waiting" for w in want},
+             changed_examiners=examiners(paths), notes=notes, seconds={}, failures={})
+    git(repo, "update-ref", f"refs/candidates/{commit}", commit)
     if known:
-        run.note(checks={w: "passed" for w in want}, evidence=f"checked at {known['at']}")
-    else:
-        logs = STATE / "logs" / run.rec["op"]
-        logs.mkdir(parents=True, exist_ok=True)
+        run.note(evidence="; ".join(f"{w}: checked at {p['at']} by {p['op']}" for w, p in known.items()))
+    todo = [w for w in want if w not in known]
+    logs = STATE / "logs" / run.rec["op"]
+    logs.mkdir(parents=True, exist_ok=True)
 
-        def one(w):
-            run.rec["checks"][w] = "running"; run.note()
-            say(f"{w}: running")
-            try:
-                bad = examine(repo, r, w, specs[w], commit, base, run.rec["op"], logs)
-            except Exception as e:                   # a check that could not run has not passed
-                bad = {"step": 0, "exit": None, "tail": [f"could not run: {type(e).__name__}: {e}"[:600]]}
+    def one(w):
+        began = time.monotonic()
+        run.rec["checks"][w] = "running"; run.note()
+        say(f"{w}: running")
+        try:
+            bad = None
+            for without in want[w]:
+                bad = bad or examine(repo, r, w, runners[w], commit, base, run.rec["op"], logs, without)
+        except Exception as e:                       # a check that could not run has not passed
+            bad = {"step": 0, "exit": None, "tail": [f"could not run: {type(e).__name__}: {e}"[:600]]}
+        with run.lock:                               # each pass is kept as it comes: a failure beside it does not undo it
             run.rec["checks"][w] = "failed" if bad else "passed"
-            run.note(**({"failures": {**run.rec.get("failures", {}), w: bad}} if bad else {}))
-            say(f"{w}: {'FAILED' if bad else 'passed'}")
-            return w, bad
-        with ThreadPoolExecutor(1 if TEST else PARALLEL) as pool:
-            failed = {w: bad for w, bad in pool.map(one, want) if bad}
-        if failed:
-            run.note(state="refused", outcome=f"these checks failed: {', '.join(failed)}", failures=failed)
-            return
-        write(STATE / "evidence" / f"{name}-{commit}.json", {"commit": commit, "main": base, "runner": runner, "checks": want,
-              "passed_at": time.time(), "at": time.strftime("%FT%TZ", time.gmtime()), "op": run.rec["op"]})
+            run.rec["seconds"][w] = round(time.monotonic() - began)
+            if bad:
+                run.rec["failures"][w] = bad
+            else:
+                known[w] = {"runner": runner[w], "passed_at": time.time(), "at": time.strftime("%FT%TZ", time.gmtime()), "op": run.rec["op"]}
+                write(STATE / "evidence" / f"{name}-{commit}.json", {"commit": commit, "main": base, "passed": known})
+        run.note()
+        say(f"{w}: {'FAILED' if bad else 'passed'} after {run.rec['seconds'][w]} s")
+        return w, bad
+    with ThreadPoolExecutor(1 if TEST else PARALLEL) as pool:
+        failed = [w for w, bad in pool.map(one, todo) if bad]
+    if failed:
+        run.note(state="refused", outcome=f"these checks failed: {', '.join(failed)}")
+        return
     if mode == "check":
         run.note(state="checked", outcome="every check passed; main is untouched")
         return
@@ -548,13 +584,45 @@ def main_run(op, name, source, base, mode, given):
     run.note(repository=name, source=source, expected_main=base, mode=mode, state="starting")
     STATE.mkdir(parents=True, exist_ok=True, mode=0o711)
     with open(STATE / f"{name}.lock", "w") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            run.note(state="refused", outcome=f"another landing on {name} is running")
+        if not turn(run, name, lock):
             return run.rec
+        policy = json.loads(POLICY.read_text())      # as deployed now: it may have changed while this waited
         clear(name, op)
         return carry_out(run, name, r, policy["checks"][name], source, base, mode, given)
+
+
+def turn(run, name, lock):
+    """Hold the repository's lock, after the landing that has it now. Nothing of this change is looked at before."""
+    began = time.monotonic()
+    while True:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            break
+        except OSError:
+            if run.rec["state"] != "waiting":
+                run.note(state="waiting"); say("waiting for the landing before this one")
+            if time.monotonic() - began > WAIT_SECONDS:
+                run.note(state="refused", outcome=f"another landing on {name} is still running")
+                return False
+            time.sleep(LOOK_SECONDS)
+    if run.rec["state"] == "waiting":
+        run.note(waited_seconds=round(time.monotonic() - began), state="starting")
+        if Path(__file__).read_bytes() != RUNNER:
+            run.note(state="refused", outcome="a deploy replaced the landing program while this waited: call again with the same arguments")
+            return False
+    return True
+
+
+def stale(repo, base, now, mine):
+    """Why a change that names another main does not start, with what a second look needs. `mine`: the change as it would be on main."""
+    names = lambda a, b: [p for p in git(repo, "diff", "-z", "--name-only", "--no-renames", a, b).split("\0") if p]
+    if git(repo, "cat-file", "-t", base, ok=(0, 128)) != "commit" or not is_ancestor(repo, base, now):
+        return f"main is at {now}, not {base}, which is not in its past: look at your change on {now} and name that main", {}
+    theirs = names(base, now)
+    both = sorted(set(theirs) & set(names(now, mine)))
+    return (f"main is at {now}, not {base}. Your change merges onto it without conflict, so the branch need not be rebuilt: look at what "
+            f"changed (git diff {base[:12]} {now[:12]}), and if your change still holds, call again with the same source and expected_main {now}",
+            {"main_changed": theirs[:40], "main_changed_files": len(theirs), "changed_by_both": both[:40]})
 
 
 def carry_out(run, name, r, runners, source, base, mode, given):
@@ -567,8 +635,10 @@ def carry_out(run, name, r, runners, source, base, mode, given):
         if git(repo, "cat-file", "-t", source, ok=(0, 128)) != "commit" or not git(repo, "for-each-ref", "--contains", source, "refs/heads", "--format=%(refname)"):
             raise Stop(f"{source} is on no branch of {r['slug']}: push it to an ordinary branch first")
         for go in range(MOVES):
-            if go == 0 and now != base and make(repo, source, now, "asking") is not None:
-                raise Stop(f"main is at {now}, not {base}: bring the change up to date, look at it again and name that main")
+            if go == 0 and now != base and (mine := make(repo, source, now, "asking")) is not None:
+                why, look = stale(repo, base, now, mine)
+                run.note(look_again=look)
+                raise Stop(why)
             try:
                 attempt(run, name, r, runners, remote, repo, source, now, given, mode)
                 break

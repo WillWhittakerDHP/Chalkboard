@@ -1,7 +1,7 @@
 {
  "schema": "CASCADELAB-TRIAL-RUN-2",
  "capability": "counts-under-deletion",
- "alternative": "counts-only",
+ "alternative": "sql-rows",
  "version": "1",
  "demand": "counts-after-deletions",
  "demand_text": [
@@ -21,30 +21,25 @@
    }
   }
  ],
- "workload": "workloads/crossed.json",
- "fixture": {
-  "path": "CascadeLab/examples/sql/crossed.json",
-  "relation": "G",
-  "sha256": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
- },
+ "workload": "regressions/absent-pair-delete.json",
+ "fixture": null,
  "keys": {
   "demand": "d27eeb708519192139af1e96760ce575e30129a47e1a72b3777b197d3012da61",
-  "alternative": "dfbc55d5a1e6167f774fecf33a3296c3372a26a2a6de2f67b463f359ffc63623",
+  "alternative": "117461402a474d14643de36f88f08bf65179d083875286e14f9d4fb32f7d2c0a",
   "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
-  "workload": "0653a82b86cc8e505371e9ad140bf8cc8c054de389e93fb38fad45b9412df1a0",
+  "workload": "6113ba850057965b4a02ded1ca9819cef6669a5ab53eb9d2400925e93703c1d7",
   "support": "e97156da5035d38f7478646490b540304b425d1e63f745c0f22aa5a654a0d7b7",
-  "judging": "9c0d75f3e166d141bb2267f05ad8e8af7b87a9e479bfd40bd94205510bfb872d",
+  "judging": "d02d560125b0c07edc4a02da599ee173d7d6118e35f69251ec90a0f884bf4121",
   "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "timeout": 60,
-  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6",
-  "fixture": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
+  "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6"
  },
  "git_head": {
-  "commit": "4a96e9f279d03ccf79756188c4d6b95579ae07ed",
+  "commit": "282027ddabac02779fb81e5246b7d305fefd98b2",
   "trial_dir_uncommitted": true
  },
  "files": {
-  "alternative": "alternatives/counts-only/v1.py",
+  "alternative": "alternatives/sql-rows/v1.sql.json",
   "reference": "reference.py"
  },
  "environment": {
@@ -70,7 +65,7 @@
  },
  "limits": {},
  "timeout_s": 60,
- "started": "2026-12-27T00:03:30Z",
+ "started": "2026-12-27T00:10:14Z",
  "exercised": {
   "delete": {
    "asked": 1,
@@ -78,7 +73,7 @@
   }
  },
  "applicable": true,
- "verdict": "fail",
+ "verdict": "pass",
  "checkpoints": [
   {
    "at": "initial",
@@ -89,10 +84,6 @@
      [
       0,
       1
-     ],
-     [
-      1,
-      1
      ]
     ]
    },
@@ -101,10 +92,6 @@
     "value": [
      [
       0,
-      1
-     ],
-     [
-      1,
       1
      ]
     ]
@@ -125,10 +112,6 @@
      [
       0,
       1
-     ],
-     [
-      1,
-      1
      ]
     ]
    },
@@ -136,19 +119,19 @@
     "kind": "determination",
     "value": [
      [
-      1,
+      0,
       1
      ]
     ]
    },
-   "verdict": "fail",
-   "why": "differs from the reference"
+   "verdict": "pass",
+   "why": "equal to the reference"
   }
  ],
  "dependencies": {
   "alternative": {
    "files": {
-    "trial:alternatives/counts-only/v1.py": "dfbc55d5a1e6167f774fecf33a3296c3372a26a2a6de2f67b463f359ffc63623"
+    "trial:alternatives/sql-rows/v1.sql.json": "117461402a474d14643de36f88f08bf65179d083875286e14f9d4fb32f7d2c0a"
    },
    "unobserved": []
   },
@@ -160,51 +143,18 @@
   }
  },
  "shared_with_reference": [],
- "first_divergence": {
-  "checkpoint": "op1",
-  "index": 1,
-  "ops_prefix": [
-   [
-    "delete",
-    0,
-    0
-   ]
-  ],
-  "reference": {
-   "kind": "determination",
-   "value": [
-    [
-     0,
-     1
-    ],
-    [
-     1,
-     1
-    ]
-   ]
-  },
-  "got": {
-   "kind": "determination",
-   "value": [
-    [
-     1,
-     1
-    ]
-   ]
-  },
-  "why": "differs from the reference"
- },
+ "first_divergence": null,
  "error": null,
  "traceback": null,
  "costs": {
   "observed": true,
-  "wall_s": 0.04,
-  "children_max_rss_kb": 26124,
+  "wall_s": 0.0533,
+  "children_max_rss_kb": 25608,
   "state_sizes": [
-   2,
-   2
+   1,
+   1
   ],
   "note": "observed on this machine for this workload; not a bound"
  },
- "record_sha256": "9c0f7c18d4d7616760abe451965573dbfd0db4d87fdca790275960ae3d706b00"
+ "record_sha256": "edf2b3a0dc3ed9649ad8dddd4c55fa51d771aa2bc909b202778dbf1b5adf4e32"
 }

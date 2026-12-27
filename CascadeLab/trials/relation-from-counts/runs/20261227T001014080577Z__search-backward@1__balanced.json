@@ -28,13 +28,13 @@
   "reference": "a27658bd66b2565fb7c70cc7cfc6ba4f627ff36e25685093ce349b5affbcfa87",
   "workload": "17fd4a77a1a6097e4b994e05be8e65efa22df7db6e48ef414690b997c0745e70",
   "support": "5a4bd323c659da24da6068848eb6255c5a3add515d4cc0e2f33b95b8864723f8",
-  "judging": "9c0d75f3e166d141bb2267f05ad8e8af7b87a9e479bfd40bd94205510bfb872d",
+  "judging": "d02d560125b0c07edc4a02da599ee173d7d6118e35f69251ec90a0f884bf4121",
   "limits": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
   "timeout": 60,
   "configuration": "08c0b3ec64e353d4a35ab99f03c6d4405574cb6d918ac057d78f1a3c054272b6"
  },
  "git_head": {
-  "commit": "4a96e9f279d03ccf79756188c4d6b95579ae07ed",
+  "commit": "282027ddabac02779fb81e5246b7d305fefd98b2",
   "trial_dir_uncommitted": true
  },
  "files": {
@@ -64,7 +64,7 @@
  },
  "limits": {},
  "timeout_s": 60,
- "started": "2026-12-27T00:03:28Z",
+ "started": "2026-12-27T00:10:14Z",
  "exercised": {},
  "applicable": true,
  "verdict": "pass",
@@ -129,10 +129,10 @@
  "traceback": null,
  "costs": {
   "observed": true,
-  "wall_s": 0.0413,
-  "children_max_rss_kb": 26328,
+  "wall_s": 0.0362,
+  "children_max_rss_kb": 25648,
   "state_sizes": null,
   "note": "observed on this machine for this workload; not a bound"
  },
- "record_sha256": "453aef208e4b84e6a58c02130dc1d1b6b114de92de2e395bb04e2440f6df22b2"
+ "record_sha256": "1376c5a6d8e48d9034019eadb962791f2ce520027999aeccb04bc8788279cf20"
 }

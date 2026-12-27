@@ -258,7 +258,7 @@ that anything was tested (freshness comes from receipts).
 - bound: 2^(possible rows) situations; use --budget to stop early (reported as stopped, never as an obstruction)
 - lean_boundary: none
 - limits: sets of rows only (no bags); custom reads run in-process and are not confined; keep refuses protected case-bank material by its markers only
-- source: `CascadeLab/cascadelab/toolbox.py` · digest `60eeec827dca988f` (29 files)
+- source: `CascadeLab/cascadelab/toolbox.py` · digest `921b27dd82070452` (29 files)
 - trust: Exhaustive enumeration of every subset of a small declared set of rows (or a stated budget, reported as stopped); determinations and alternatives hold only within that declared domain and for the evidence and targets as written, which are the investigator's claims. Keeping copies inputs, programs and results verbatim under a digest.
 - cites: none (relies on no Cascade module)
 
@@ -275,7 +275,7 @@ that anything was tested (freshness comes from receipts).
 - bound: one process per alternative per workload; wall-clock timeout per run (default 60 s, reported as stopped)
 - lean_boundary: grounds are checked with `cascadelab lean` (kernel-checked, axioms verified) and recorded against the build; they prove facts about Lean models, not the executable alternatives
 - limits: alternatives are observed through Python's audit events, not confined beyond the process boundary and the server's job sandbox; what another process or native code reads is not seen; search budgets are honoured by the alternatives themselves; costs are observations, not bounds; workloads are recorded inputs, never case-bank draws
-- source: `CascadeLab/cascadelab/trial.py` · digest `8889f148c4112e81` (30 files)
+- source: `CascadeLab/cascadelab/trial.py` · digest `e458dd3ff9319f89` (30 files)
 - trust: Judges each alternative against an explicit finite reference (an independent method on a different representation) or a caller-supplied check, on the recorded workloads only; a verdict is reported as current only while the demand, alternative, reference, workload, check, configuration and every file they were seen to load are what they were. What could not be seen is reported as partial coverage. Lean grounds are about models of an alternative and do not verify its code.
 - cites: none (relies on no Cascade module)
 

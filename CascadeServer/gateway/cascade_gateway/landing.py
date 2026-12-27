@@ -103,10 +103,12 @@ def register(mcp, me, RO, run, by):
         """Put a pushed change on main after the server has checked it (land; check_only=true needs only check, and stops after the
         checks). repository: "cascade" (the Chalkboard repository) or "scheduler" (Cascade-Scheduler). source: the
         full commit that holds the change, on any ordinary branch. expected_main: the full commit of main you made it against
-        and looked at; if main is elsewhere nothing starts. What stands between main and source becomes ONE commit
+        and looked at; if main is elsewhere nothing starts, and the refusal says what changed: look, then name the new main with
+        the same source, for the server merges it and the branch need not be rebuilt. While another landing runs, the refusal names
+        the commit main will be after it: a call that names that one waits its turn, one at a time. What stands between main and source becomes ONE commit
         (message: needed when source is several commits ahead). The checks come from the deployed policy, run on the
         server in sandboxes without credentials, and what passed is what lands, exactly. If main moves meanwhile, the change
-        is rebuilt on it and checked again. Returns an operation id at once; follow it with ops_status, whose `landing` gives
+        is rebuilt on it and checked again. A repeated call repeats only the checks that have not passed. Returns an operation id at once; follow it with ops_status, whose `landing` gives
         each check, the failures with their output, and `landed`, the commit now on main. The same call again is safe.
         A Cascade change to code the server runs needs land:server as well. Landing deploys nothing: ops_deploy and ops_scheduler_deploy do. It starts no GitHub Actions."""
         p = me(); repo = _repo(repository)

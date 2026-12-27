@@ -971,6 +971,26 @@ class RoutineTest(unittest.TestCase):
         self.assertTrue(left[0]["why"])
         self.assertEqual(doc["survey"]["families"]["by_standing"], {"not consolidated": 1})
         self.assertIn("1 family(ies) not consolidated: " + left[0]["id"], " ".join(doc["reasons"]))
+        # a review of it, as it stands, is what lets it stand; no review, one of other members or on no evidence does not
+        review = co.base / "review.json"
+
+        def under(families, schema="CASCADE-CONSOLIDATION-REVIEW-1"):
+            review.write_text(json.dumps({"schema": schema, "families": families}))
+            return self.plan(PREFIX + "T/Q.lean", "--review", review)
+        code, doc = under({})
+        self.assertEqual((code, doc["review"]["needs"]), (12, {left[0]["id"]: left[0]["as_it_is"]}))
+        self.assertIn("was not reviewed", doc["reasons"][0])
+        kept = {"as_it_is": left[0]["as_it_is"], "standing": "kept"}
+        for wrong, why in (({"as_it_is": "0" * 16}, "with other members"), ({"standing": "fine"}, "has no standing"),
+                           ({"witness": "P.nowhere"}, "is not in the population"), ({"witness": "P.IsOdd"}, "is not a theorem"),
+                           ({"witness": "P.seven_odd"}, "does not speak of two members")):
+            code, doc = under({left[0]["id"]: {**kept, **wrong}})
+            self.assertEqual(code, 12, doc)
+            self.assertIn(why, doc["reasons"][0])
+        self.assertEqual(under({}, "another")[0], 2)
+        code, doc = under({left[0]["id"]: kept})
+        self.assertEqual((code, doc["verdict"], doc["review"]["problems"]), (0, "clean", []), doc)
+        self.assertEqual(self.plan(PREFIX + "T/Q.lean")[0], 12)                    # and nothing of it is kept for a plan that names none
         co.write("T/Q.lean", FILES["T/Q.lean"].replace("P.IsOdd 7 := P.seven_odd", "P.IsOdd 9 := ⟨4, rfl⟩"))
         code, doc = self.plan(PREFIX + "T/Q.lean")
         self.assertEqual((code, doc["verdict"], doc["survey"]["families"]["standing"]), (0, "clean", []), doc)

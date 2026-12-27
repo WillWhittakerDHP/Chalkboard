@@ -1467,12 +1467,12 @@ async def bank_close(batch: str, outcome: str, commission: str, participant_id: 
 def get_active_foundation(changes: str | None = None, offset: int = 0, limit: int = 50) -> dict:
     """The adopted Cascade release (the one authoritative pointer), its source identity and builds, and `prospective`: the
     edition that the mathematics developed since would make, with its label, how every adopted declaration fared (M0 to M3 or
-    unresolved) and the number that calls for, or a lower bound while something is unresolved. changes: "all", or a
+    unresolved) and the number that calls for, or a lower bound while something is unresolved, or `absent` where none was compared. changes: "all", or a
     development's name, gives the table of changes instead, a page at a time (`next_offset`), each with its digests."""
     C.require(me(), "inspect")
     if changes is not None:
         return ID.changes(changes, offset, limit)
-    return {**C.foundations_summary(), **({"prospective": p} if (p := ID.prospective()) else {})}
+    return {**C.foundations_summary(), "prospective": ID.prospective() or {"absent": ID.NOT_COMPARED}}
 
 
 @mcp.tool(annotations=RO)

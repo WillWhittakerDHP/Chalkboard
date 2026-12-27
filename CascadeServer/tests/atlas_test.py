@@ -219,7 +219,7 @@ try:
     check(d["commit"] == REVN and [x["id"] for x in d["cards"]] == ["Cascade.Pan", "CascadeMemory.Stove.Heat"]
           and d["arcs"][0][:3] == [1, 0, "rests on"], "an edition is a corpus revision, a card a module", d)
     check(client.get(f"/atlas/lean/data/{REVN}.json").json() == d and client.get("/atlas/lean/e/ccccccc/").status_code == 200
-          and client.get("/atlas/lean/e/ddddddd/").status_code == 404, "permalinks by revision; one not kept is refused")
+          and client.get("/atlas/lean/e/ddddddd/").status_code == 410, "permalinks by revision; one not kept is gone")
     r = client.get("/atlas/lean/api/card", params={"id": "Cascade.Pan", "at": REVN}).json()
     check("It holds." in r["body"] and "Cascade.Pan.holds : True" in r["body"] and r["lean"] == ["Cascade.Pan.holds"],
           "a module opens to its statements", r)
@@ -227,6 +227,54 @@ try:
     check(r["cards"]["CascadeMemory.Stove.Heat"] == {"Cascade.Stove.heats": 2}, "adopted and research are told apart", r)
     r = client.get("/atlas/lean/api/editions").json()
     check(r["head"] == REVN and len(r["editions"]) == 1, "the kept editions are listed", r)
+    # --- the same edition as linked declarations: what the Atlas and the Explorer read -----------------------------------
+    g = "/atlas/lean/graph/"
+    r = client.get(g + "latest/manifest.json")
+    check(r.status_code == 404 and "no declaration graph" in r.json()["error"], "an edition without a graph says so, and no other graph stands in", r.text)
+    import graph as GR
+    made = GR.compose([{"name": "Cascade.Pan.holds", "kind": "theorem", "module": "Cascade.Pan", "standing": "adopted", "sig": "holds : True", "uses": {}},
+                       {"name": "Cascade.Stove.heats", "kind": "theorem", "module": "CascadeMemory.Stove.Heat", "standing": "developing", "uses": {"Cascade.Pan.holds": 4}}],
+                      "v1", {"complete": True})
+    GR.write(ed / "graph", made)
+    r = client.get(g + "latest/manifest.json")
+    m = r.json()
+    check((m["revision"], m["edition"], m["view"], m["current"], r.headers["cache-control"]) == (REVN, "corpus--one", "v1", False, "no-store"),
+          "the manifest names the revision, the edition and the view, and that it is not known to be current", m)
+    at = g + REVN + "/"
+    check(client.get(at + "manifest.json").json() == m, "and the same by revision")
+    r = client.get(at + "m/0.json?view=v1")
+    check(r.json()["declarations"][0]["used_by"] == [[1, 4]] and "immutable" in r.headers["cache-control"], "a module's declarations, with who uses them", r.text)
+    check(client.get(at + "m/0.json").headers["cache-control"] == "no-store", "an address without the view is not kept")
+    listed = client.get(at + "files.json").json()["files"]
+    check(all(hashlib.sha256(client.get(at + n).content).hexdigest() == sha for n, (_, sha) in listed.items() if n != "manifest.json") and len(listed) == 10, "every listed file is served as listed", listed)
+    r = client.get(g + "d" * 40 + "/m/0.json")
+    check(r.status_code == 410 and r.json()["gone"] and r.json()["revision"] == REVN, "another revision is gone, and the answer names the present one", r.text)
+    check(client.get(at + "m/0.json?view=v0").status_code == 410, "so is another view of this revision")
+    for x in ("m/7.json", "m/00.json", "../EDITION.json", "%2e%2e/EDITION.json", "..%2ffacts%2ffacts.jsonl", "m/../../EDITION.json", "nothing", ""):
+        r = client.get(at + x)
+        check(r.status_code in (404, 410) and "built_at" not in r.text and "digests" not in r.text, f"nothing else is served: {x}", (r.status_code, r.text))
+    check(client.get(at + "m/0.json", headers={"host": "elsewhere.test"}).status_code == 404, "only on the lessons host")
+    check(client.get("/atlas/explorer/").status_code == 404, "the Explorer before its page is on the branch")
+    sh("git", "pull", "-q", "origin", "atlas", cwd=dev)
+    (dev / "Atlas/explorer").mkdir(); (dev / "Atlas/explorer/index.html").write_text("<html><head></head><body>Begin with a question</body></html>")
+    sh("git", "add", "-A", cwd=dev); sh("git", "commit", "-qm", "explorer", cwd=dev); sh("git", "push", "-q", "origin", "atlas", cwd=dev)
+    r = client.get(f"/atlas/explorer/e/{REVN}/")
+    cfg = json.loads(r.text.split('type="application/json">')[1].split("</script>")[0])
+    check("Begin with a question" in r.text and (cfg["graph"], cfg["atlas"], cfg["explorer"], cfg["edition"], cfg["source"]["page"])
+          == (g, "/atlas/lean/", "/atlas/explorer/", REVN, "Atlas/explorer/index.html"), "the Explorer's page is told where everything is", cfg)
+    ws2 = "atlas-explorer"
+    gd, wt = C.ws_gitdir(ws2), C.WS_ROOT / ws2 / "repo"
+    gd.parent.mkdir(parents=True, exist_ok=True); wt.parent.mkdir(parents=True, exist_ok=True)
+    sh("git", "clone", "-q", "--separate-git-dir", str(gd), "-b", "atlas", str(T / "origin.git"), str(wt)); sh("git", "checkout", "-q", "-b", f"lab/{ws2}", cwd=wt)
+    C.atomic_json(C.ws_meta_path(ws2), {"ws": ws2, "branch": f"lab/{ws2}", "base": "atlas", "build_id": "x"})
+    (wt / "Atlas/explorer/index.html").write_text("<html><head></head><body>A draft of it</body></html>")
+    r = client.get(f"/atlas/preview/{ws2}/explorer/")
+    check("A draft of it" in r.text and '"mode": "preview"' in r.text and "A draft of it" not in client.get("/atlas/explorer/").text
+          and "A draft of it" not in client.get(f"/atlas/preview/{ws2}/").text, "a draft of the Explorer has a preview of its own", r.text[:300])
+    res = AT.accept(OWNER, ws2)
+    check(res["accepted"] and res["files"] == ["Atlas/explorer/index.html"] and "A draft of it" in client.get("/atlas/explorer/").text, "and is accepted the same way", res)
+    r = client.get("/atlas/explorer/e/ddddddd/")
+    check(r.status_code == 410 and "<p>" in r.text, "a page of a revision not served is gone, in words", r.text)
 finally:
     lessons.terminate()
 print(f"{P} passed, {F} failed")

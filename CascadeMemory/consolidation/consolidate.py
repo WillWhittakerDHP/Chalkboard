@@ -82,6 +82,9 @@ RUNS = DATA / "migrate" / "runs"                 # what `migrate.py run` says it
 CONTROLS = HERE / "negative_controls.json"
 CONTROLS_SCHEMA = "CASCADE-CONSOLIDATION-NEGATIVE-CONTROLS-1"
 RESULT_SCHEMA = "CASCADE-CONSOLIDATION-RESULT-1"
+REVIEW_SCHEMA = "CASCADE-CONSOLIDATION-REVIEW-1"
+REVIEWED = ("kept", "open", "blocked")          # what a review can say of a family that still stands
+STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 CHECKPOINT_SCHEMA = "CASCADE-CONSOLIDATION-CHECKPOINT-1"
 TOOLS = ("consolidate.py", "tree.py", "finder.py", "Dump.lean", "families.py", "equivalences.py", "migrate.py",
          "index.py")
@@ -950,7 +953,7 @@ def family_rows(core, whole, units, judgment):
             where = "blocked" if reasons else "stands"
         out.append({"id": f["id"], "class": f["class"], "standing": status, "why": why, "where": where,
                     "members": [{"name": migrate.shown(m["name"]), "file": m["file"]} for m in f["members"][:6]],
-                    "member_count": f["member_count"]})
+                    "member_count": f["member_count"], "as_it_is": tree.digest_obj([f["id"], sorted([m["name"], m["file"]] for m in f["members"])])[:16]})
     return out
 
 
@@ -1218,6 +1221,43 @@ def judge(sv, identity_problem=None):
                    + (f"; compared with {cw['compiled_here']} of {cw['tree_files']} tree files" + looked
                       if cw["partial"] else "")]
     return verdict, reasons + standing_notes(sv)
+
+
+def reviewed(sv, path):
+    """What a review leaves unsettled of the families that still stand: {"needs", "problems", "gone"}.  The file gives each,
+    by id, `as_it_is` (the digest a report shows, so a review of other members counts for nothing), `standing` (one
+    of REVIEWED) and, where a theorem shows why, `witness`: it must be proved here, on standard axioms, about two members."""
+    try:
+        doc = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        given = doc["families"] if doc["schema"] == REVIEW_SCHEMA else None
+        if not isinstance(given, dict) or not all(isinstance(r, dict) for r in given.values()):
+            raise ValueError(f"its schema is not {REVIEW_SCHEMA}")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise Halt("usage", f"{path} is not a review: {exc}")
+    needs = {f["id"]: f["as_it_is"] for f in sv["families"]["standing"]}
+    problems, an = [], None
+    for fid, now_ in sorted(needs.items()):
+        r = given.get(fid)
+        if r is None:
+            problems.append(f"{fid} was not reviewed")
+        elif r.get("as_it_is") != now_:
+            problems.append(f"{fid} was reviewed with other members")
+        elif r.get("standing") not in REVIEWED:
+            problems.append(f"{fid} has no standing of {', '.join(REVIEWED)}")
+        elif r.get("witness") is not None:
+            if an is None:
+                import families
+                an = families.Analysis(DATA / "dump")
+                every = {f["id"]: {m["name"] for m in f["members"]} for f in
+                         json.loads((DATA / "families" / "families.json").read_text(encoding="utf-8"))["families"]}
+            found = [an.pop.decls[i] for i in an.pop.by_name.get(r["witness"], ())]
+            why = ("is not in the population" if not found else
+                   "is not a theorem" if any(d["kind"] != "theorem" for d in found) else
+                   "is not proved" if any(an.sorry[d["i"]] or set(d.get("axioms") or ()) - STANDARD_AXIOMS for d in found) else
+                   "does not speak of two members" if any(len(every[fid] & set(d["type"]["c"])) < 2 for d in found) else None)
+            if why:
+                problems.append(f"{fid}: its witness {r['witness']} {why}")
+    return {"needs": needs, "problems": problems, "gone": sorted(set(given) - set(needs))}
 
 
 def standing_notes(sv):
@@ -1565,7 +1605,7 @@ def cmd_plan(a):
                    ["  " + problem, "  Run it with the Lab's python_script in a research workspace: script",
                     "  CascadeMemory/consolidation/consolidate.py, args [\"plan\", ...].  With --no-build it reports from",
                     "  the results already in the workspace and says what is stale."])
-    rec = None if a.fresh or a.no_build else unchanged(T, key, files, whole, identity, not (whole or a.no_widen))
+    rec = None if a.fresh or a.no_build or a.review else unchanged(T, key, files, whole, identity, not (whole or a.no_widen))
     if rec:
         doc.update(unchanged_doc(rec))
         return finish(doc, a.json)
@@ -1575,6 +1615,12 @@ def cmd_plan(a):
     verdict, reasons = judge(sv, problem if identity is None else None)
     if verdict == "clean" and not a.no_build:
         record(T, key, sv, verdict, identity, "plan")
+    if a.review:
+        doc["review"] = got = reviewed(sv, a.review)
+        if verdict in ("clean", "blocked") and got["problems"]:
+            verdict, reasons = "blocked", [f"{len(got['problems'])} family(ies) not reviewed as they stand: " + some(got["problems"])] + reasons
+        elif verdict == "blocked" and not sv.get("tried"):
+            verdict, reasons = "clean", [f"nothing the engine would merge, and all {len(got['needs'])} standing family(ies) are reviewed"] + standing_notes(sv)
     doc.update(survey=brief(sv), verdict=verdict, reasons=reasons)
     return finish(doc, a.json)
 
@@ -2621,6 +2667,7 @@ def main(argv=None):
                             "the built set, and add none: compare only with what the target's own set builds")
         p.add_argument("--json", action="store_true", help="one JSON document instead of the report")
         if name == "plan":
+            p.add_argument("--review", metavar="FILE", help="also ask that every family that still stands is reviewed in FILE, as it is now")
             p.add_argument("--no-build", action="store_true", help="report from the results already there; build nothing")
         else:
             p.add_argument("--label", help="names this run's checkpoint")

@@ -838,6 +838,7 @@ theorem iffy (a b : Nat) : a = b ↔ b = a := ⟨Eq.symm, Eq.symm⟩
 theorem one_eq : 1 = 1 := rfl
 def f (n : Nat) : Nat := Nat.succ n
 def Q : Prop := True
+def Back (R : Nat → Nat → Prop) : Prop := ∀ x y, R x y → R y x
 def Sat {α : Type} (p : α → Prop) : Prop := ∃ _ : α, ∀ y, p y
 end N
 """
@@ -851,6 +852,7 @@ theorem arb : 2 = 2 := rfl
 theorem dir (a b : Nat) (h : a = b) : b = a := h.symm
 theorem succ (n : Nat) : n + 1 = n + 1 := rfl
 theorem vac (n : Nat) : (False → n = n) ∧ (False → n = n) := ⟨fun _ => rfl, fun _ => rfl⟩
+def Both (R : Nat → Nat → Prop) : Prop := ∀ x y, R x y ↔ R y x
 def f (n : Nat) : Nat := n + 1
 def Q : Prop := 2 + 2 = 4
 def Sat {α : Type} (p : α → Prop) : Prop := ∀ x, p x
@@ -928,6 +930,15 @@ class RecoveryLeanTest(unittest.TestCase):
         self.assertEqual(cls(res, "O.inst"), "M2")
         print(f"\n[recovery] accepted 5 in {time.time() - t0:.1f}s", file=sys.stderr)
 
+    def test_an_iff_inside_a_direction_is_read_where_it_stands(self):
+        """The inner iff is given by terms and not by `fun`s, under the binders of the direction that holds it."""
+        both = {"kind": "definition", "old": {"name": "O.Both", "source": "(R : Nat → Nat → Prop) : Prop := ∀ x y, R x y ↔ R y x"},
+                "new": "N.Back", "statement": "∀ (R : Nat → Nat → Prop), OLD R ↔ N.Back R"}
+        out = self.run_requests([{**both, "adapter": "fun _ => ⟨fun h x y => (h x y).1, fun h x y => ⟨h x y, h y x⟩⟩"},
+                                 {**both, "adapter": "fun _ => ⟨fun h x y => (h x y).1, fun h x y => ⟨fun _ => sorry, h y x⟩⟩"}])
+        self.assertEqual([(w["old"]["name"], w["direction"]) for w in out["witnesses"]], [("O.Both", "both_ways")], out["rejected"])
+        self.assertIn("bare iff", " ".join(out["rejected"][0]["why"]))
+
     def test_the_kernel_answers_before_the_probe_goes_on(self):
         """Nonsense planted in a batch's place: `addDecl` must throw where it is called, not report it afterwards."""
         source = ("import Lean\nopen Lean Meta Elab Command\nelab \"#plant\" : command => liftTermElabM do\n"
@@ -939,6 +950,15 @@ class RecoveryLeanTest(unittest.TestCase):
         finally:
             C.recover_source = keep
         self.assertEqual(got["outcomes"], [{"errors": [], "printed": {"accepted": False}}])
+
+    def test_a_request_is_taken_where_python_is_isolated(self):
+        out = pathlib.Path(self.tmp.name) / "isolated.json"
+        (out.parent / "requests.json").write_text("[]")
+        p = subprocess.run([sys.executable, "-I", "-B", C.__file__, "recover", "--a", str(out.parent / "a/dump"), "--b", str(out.parent / "b/dump"),
+                            "--requests", str(out.parent / "requests.json"), "--imports", "N.New", "--lean-path", str(out.parent / "b/olean"), "--out", str(out)],
+                           capture_output=True, text=True)
+        self.assertNotIn("ModuleNotFoundError", p.stderr)
+        self.assertTrue(out.is_file(), p.stdout + p.stderr)
 
     def test_reject_iff_of_unrelated_proved_propositions(self):
         out = self.run_requests([

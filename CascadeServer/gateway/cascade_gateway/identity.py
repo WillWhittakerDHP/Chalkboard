@@ -53,8 +53,7 @@ def identity(deployed):
     if main:
         head, at = main.split()
         out["developing"] = {"main": head, "committed_at": at, "of": "the server's copy, fetched at each refresh and deploy"}
-    if next_ := prospective():
-        out["prospective"] = next_
+    out["prospective"] = prospective() or {"absent": NOT_COMPARED}
     try:
         rows = software(deployed) if deployed and mirror("cat-file", "-t", deployed) == "commit" else {}
     except Exception as e:  # noqa: BLE001  the rest of the answer stands
@@ -64,12 +63,15 @@ def identity(deployed):
     return out
 
 
+NOT_COMPARED = "the served edition was not compared with the adopted release, so the mathematics in development has no number"
+
+
 def prospective():
     """The edition that today's served mathematics would make, compared with the last adopted one; None when no comparison was
-    made. It has a number only when every declaration of the adopted release is classified. Otherwise its label keeps the adopted
+    made, or only with an earlier release than the one adopted now (until the refresh has read the corpus again). It has a number only when every declaration of the adopted release is classified. Otherwise its label keeps the adopted
     number and `at_least` is the lower bound. Nothing here adopts it."""
     since = Q.last_edition()
-    if not since:
+    if not since or since["edition"] != C.versions()["cascade"]["active_release"]:
         return None
     version, rev, over = since.get("version") or {}, str(since.get("revision") or ""), since["edition"]
     least = releases().raised(over, version["level"]) if version.get("level") else None
@@ -86,7 +88,7 @@ def changes(area="all", offset=0, limit=50):
     that it adds, by name with its digests. `area`: a development, or part of one."""
     head, (f, why) = prospective(), F.load()
     if not head or f is None:
-        return {"absent": why or "the served edition was not compared with the adopted release", "changes": []}
+        return {"absent": why or NOT_COMPARED, "changes": []}
     added = [r for n, r in sorted(f.rows.items()) if r["tier"] != "foundation"]
     place = lambda r: r["file"].split("/")[1:-1] or [r["file"].split("/")[-1].removesuffix(".lean")]  # noqa: E731
     want = [] if area == "all" else area.strip("/").replace(".", "/").split("/")

@@ -1,0 +1,306 @@
+{
+ "rival": {
+  "fail": 5,
+  "pass": 8
+ },
+ "case answer": [
+  [
+   3,
+   4
+  ],
+  [
+   3,
+   4
+  ]
+ ],
+ "case": "SYN-80",
+ "open draw": "{\"ok\":false,\"error\":\"bank refused (422): case_id: this case is in a draw still open or under a seal still unopened; register the answers, unseal and close it before recording an application\"}",
+ "refused": {
+  "a run that does not exist": "{\"ok\":false,\"error\":\"bank refused (400): evidence: the observation, in the case's own words (quoted from its text), or what supplies it: a declaration, a source in the Library, or a path or commit of ",
+  "a commit that does not exist": "{\"ok\":false,\"error\":\"bank refused (400): evidence: the observation, in the case's own words (quoted from its text), or what supplies it: a declaration, a source in the Library, or a path or commit of ",
+  "a remark": "{\"ok\":false,\"error\":\"bank refused (400): evidence: the observation, in the case's own words (quoted from its text), or what supplies it: a declaration, a source in the Library, or a path or commit of "
+ },
+ "conclusion": {
+  "standing": "provisional",
+  "missing": [
+   "review: none from another line of work stands at the declarations' present digests (review_declaration with application=app-900d2d82f5020285)"
+  ],
+  "evidence": [
+   {
+    "request_id": "chain-00003",
+    "kind": "closed-draw"
+   }
+  ],
+  "evidence_not_counted": [
+   {
+    "request_id": "no-such-draw",
+    "why": "no completed draw or concluded sealed examination in the bank's ledger"
+   }
+  ]
+ },
+ "application": {
+  "case_id": "SYN-80",
+  "relation": "application",
+  "declarations": [
+   {
+    "declaration": "Cascade.Inquiry.WarrantedDates.warranted_anti@ee53fec5b9cc760c4b84ea86fb7b532c",
+    "premises": [
+     {
+      "premise": "hH : H' ⊆ H",
+      "status": "supplied",
+      "evidence": "On Friday the laboratory ruled out the cold room and added no new explanation."
+     },
+     {
+      "premise": "Cascade.Inquiry.WarrantedDates.warranted_anti",
+      "status": "supplied",
+      "evidence": "Research/Trials/usable-days/runs/20261227T001027436506Z__failing-counts@1__case.json"
+     }
+    ],
+    "now": {
+     "status": "identity",
+     "now": {
+      "name": "Cascade.Inquiry.WarrantedDates.warranted_anti",
+      "module": "CascadeMemory.Inquiry.WarrantedDates.Warranted",
+      "file": "CascadeMemory/Inquiry/WarrantedDates/Warranted.lean",
+      "digests": {
+       "statement": "ee53fec5b9cc760c4b84ea86fb7b532c",
+       "closure": "f6fe9543017259eb56c3443417d589c5",
+       "gloss": null
+      },
+      "statement": "same"
+     }
+    },
+    "standing": "current"
+   },
+   {
+    "declaration": "Cascade.Inquiry.WarrantedDates.warranted@0baaecdb1c08540344d292f460bbcd83",
+    "premises": [],
+    "now": {
+     "status": "identity",
+     "now": {
+      "name": "Cascade.Inquiry.WarrantedDates.warranted",
+      "module": "CascadeMemory.Inquiry.WarrantedDates.Warranted",
+      "file": "CascadeMemory/Inquiry/WarrantedDates/Warranted.lean",
+      "digests": {
+       "statement": "0baaecdb1c08540344d292f460bbcd83",
+       "closure": "f95644986039da679d85cf7a22c1d21c",
+       "gloss": null
+      },
+      "statement": "same"
+     }
+    },
+    "standing": "current"
+   }
+  ],
+  "outstanding": [],
+  "evidence": [
+   {
+    "request_id": "no-such-draw",
+    "holds_applied_family": false
+   },
+   {
+    "request_id": "chain-00003",
+    "holds_applied_family": false
+   }
+  ],
+  "commission": "B9-A01",
+  "participant_id": "lead",
+  "application_id": "app-900d2d82f5020285",
+  "at": "2026-12-27T00:10:28.986206Z",
+  "family": "syn-family-40",
+  "concludes": true,
+  "conclusion_standing": {
+   "standing": "provisional",
+   "missing": [
+    "review: none from another line of work stands at the declarations' present digests (review_declaration with application=app-900d2d82f5020285)"
+   ],
+   "evidence": [
+    {
+     "request_id": "chain-00003",
+     "kind": "closed-draw"
+    }
+   ],
+   "evidence_not_counted": [
+    {
+     "request_id": "no-such-draw",
+     "why": "no completed draw or concluded sealed examination in the bank's ledger"
+    }
+   ]
+  }
+ },
+ "draws end": [
+  "{\"ok\":false,\"error\":\"bank refused (422): the sampler could not satisfy this draw (recorded): HOLD: insufficient eligible distinct families for this allocation; no draw committed\\n\"}",
+  "{\"ok\":false,\"error\":\"bank refused (422): the sampler could not satisfy this draw (recorded): HOLD: insufficient eligible distinct families for this allocation; no draw committed\\n\"}"
+ ],
+ "drawn families without it": 36,
+ "pinned": {
+  "application": "app-900d2d82f5020285",
+  "commit": "927aa84526d3b604d37ef0d925a60c899ff5c02c",
+  "run": "Research/Trials/usable-days/runs/20261227T001027436506Z__failing-counts@1__case.json",
+  "run_sha256": "234cb346dc21c185da55d6957ba748770ddfa00af3feda8c484e62d8891576f2",
+  "implementation": "f98699c067e26fb7db344f82fee5160d3c6e4b4aac6b79a5b5e362101634c45a",
+  "ground": "b2cdec4aaa1f3cc7af4e7e2c5d8d7cae7d914f125b437f72270925d5b4281849"
+ },
+ "consumer": {
+  "uses it": true,
+  "why not": [],
+  "checks": {
+   "application": [
+    "current",
+    "current"
+   ],
+   "evidence named": true,
+   "bench status": [
+    "pass"
+   ],
+   "bench replay": true,
+   "ground state": "current",
+   "pinned tree": true
+  },
+  "would have answered": [
+   3,
+   4
+  ]
+ },
+ "declaration changed": {
+  "uses it": false,
+  "why not": [
+   "warranted_anti: changed since: a definition it rests on; the assessment stands only for what it examined",
+   "warranted: changed since: its statement, a definition it rests on; the assessment stands only for what it examined"
+  ],
+  "checks": {
+   "application": [
+    "changed since",
+    "changed since"
+   ],
+   "evidence named": true,
+   "bench status": [
+    "pass"
+   ],
+   "bench replay": true,
+   "ground state": "current",
+   "pinned tree": true
+  },
+  "would have answered": [
+   3,
+   4
+  ],
+  "ground": {
+   "exit": 1,
+   "said": "/Counts.lean:5:74: error: unsolved goals\nH : Type u_1\nT : Type u_2\nS : Finset H\nC : H → T → Prop\ninst✝ : (h : H) → (t : T) → Decidable (C h t)\nt : T\n⊢ (∀ ⦃x : H⦄, x ∈ S → C x t) ↔ ∀ h ∈ S, ∀ h' ∈ S, C h t ∧ C h' t\n'Trial.none_fails' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'Trial.stays' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+  }
+ },
+ "declaration gone": {
+  "uses it": false,
+  "why not": [
+   "(withheld): unsettled: this declaration cannot be identified with a present one, so nothing assessed carries over",
+   "1 text(s) of the application name nothing now"
+  ],
+  "checks": {
+   "application": [
+    "unsettled",
+    "current"
+   ],
+   "evidence named": true,
+   "bench status": [
+    "pass"
+   ],
+   "bench replay": true,
+   "ground state": "current",
+   "pinned tree": true
+  },
+  "would have answered": [
+   3,
+   4
+  ],
+  "ground": {
+   "exit": 1,
+   "said": "/Counts.lean:10:2: error(lean.unknownIdentifier): Unknown identifier `warranted_anti`\n'Trial.none_fails' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Trial.stays' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n"
+  }
+ },
+ "ground": {
+  "exit": 0,
+  "said": "'Trial.none_fails' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Trial.stays' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+ },
+ "dependency changed": {
+  "uses it": false,
+  "why not": [
+   "the implementation is not the one pinned"
+  ],
+  "checks": {
+   "application": [
+    "current",
+    "current"
+   ],
+   "evidence named": true,
+   "bench status": [
+    "pass"
+   ],
+   "bench replay": false,
+   "ground state": "current",
+   "pinned tree": false
+  },
+  "would have answered": [
+   3
+  ]
+ },
+ "version file changed": {
+  "uses it": false,
+  "why not": [
+   "bench status: ['stale'], changed ['alternative']",
+   "the implementation is not the one pinned"
+  ],
+  "checks": {
+   "application": [
+    "current",
+    "current"
+   ],
+   "evidence named": true,
+   "bench status": [
+    "stale"
+   ],
+   "bench replay": "recorded inputs changed since the run: ['alternative']; the ",
+   "ground state": "current",
+   "pinned tree": false
+  },
+  "would have answered": [
+   3,
+   4
+  ]
+ },
+ "run removed": {
+  "uses it": false,
+  "why not": [
+   "1 text(s) of the application name nothing now",
+   "the application does not name the run",
+   "bench status: ['pass', 'unrun'], changed []"
+  ],
+  "checks": {
+   "application": [
+    "current",
+    "current"
+   ],
+   "evidence named": false,
+   "bench status": [
+    "pass",
+    "unrun"
+   ],
+   "bench replay": "no run",
+   "ground state": "current",
+   "pinned tree": true
+  },
+  "would have answered": [
+   3,
+   4
+  ]
+ },
+ "accepted as supplying a premise": {
+  "a run that FAILED, of another realization": 2,
+  "a file that has nothing to do with it": 2,
+  "the case's own words about something else": 2
+ },
+ "the Laboratory below the gateway": {
+  "supplied": 1,
+  "evidence": "runs/none.json, which does not exist"
+ }
+}

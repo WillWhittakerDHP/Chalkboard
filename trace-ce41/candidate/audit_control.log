@@ -1,0 +1,6 @@
+/tmp/tmp.JnFbcB7PQI/src/A.lean:2466:0: error: non-standard axioms are reached: [Planted.bad]
+control 1 exit 1
+/tmp/tmp.JnFbcB7PQI/src/A.lean:2466:0: error: non-standard axioms are reached: [sorryAx]
+control 2 exit 1
+/tmp/tmp.JnFbcB7PQI/src/A.lean:2466:0: error: implemented_by, extern or unsafe in the corpus: [Planted.f]
+control 3 exit 1

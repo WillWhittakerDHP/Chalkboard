@@ -1,0 +1,205 @@
+{
+ "schema": "CASCADE-COMPARISON-1",
+ "operation": "compare",
+ "execution": {
+  "status": "completed",
+  "reason": null,
+  "seconds": 1.65
+ },
+ "inputs": {
+  "tools": {
+   "compare": "35e7574135430f8741b0c07615cb1d953513e88682a8c8e2d37fff45ed4a5529",
+   "recover": "c7565f7985dd620e68559cdf9fdc91cf47552714171df9ae3751e01789758c10"
+  },
+  "config": {
+   "proposals": "verify",
+   "interchangeable_upstream": "unresolved",
+   "external_implementation_changes": "require_evidence",
+   "allow_missing_facts": [],
+   "external_owners": {
+    "Mathlib": "mathlib",
+    "Init": "lean",
+    "Lean": "lean",
+    "Std": "lean",
+    "Lake": "lean"
+   },
+   "name_cap": 40,
+   "affected_budget": 2000000,
+   "records": "all"
+  },
+  "a": {
+   "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "foundation": "adopted",
+   "tool": "ea31210a46b8dd58bcef83605bf736140ebdf0667dbde56cad5a6251bdfa4aec",
+   "schema": "CASCADE-CONSOLIDATION-DUMP-2",
+   "revision": "1.0.1",
+   "facts_digest": "eb9341f20f6a9840353e1e0ee33ecdee6f9846072ed6c2f316084bc747b64579"
+  },
+  "b": {
+   "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "foundation": "candidate",
+   "tool": "ea31210a46b8dd58bcef83605bf736140ebdf0667dbde56cad5a6251bdfa4aec",
+   "schema": "CASCADE-CONSOLIDATION-DUMP-2",
+   "revision": "1.1.0-rc.1",
+   "facts_digest": "48629182b06d84ee591d431f3c999b395ddf7b24d6cd43b12e14edae0150cef5"
+  },
+  "evidence": {
+   "entries": [],
+   "entry_count": 0,
+   "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "key": "ac180e7424a71c86ced28fae590943f1ac50e580bcbd013d482bac7e21933253"
+ },
+ "coverage": {
+  "declarations_a": 31964,
+  "declarations_b": 91926,
+  "classified": 31964,
+  "unresolved": 0,
+  "unresolved_by_reason": {},
+  "authored": 10276,
+  "generated": 21540,
+  "private": 1541,
+  "ambiguous_ownership": 148,
+  "artifacts_accounted_with_parent": 14530,
+  "artifacts_not_regenerated": 0,
+  "artifacts_new_in_b": 26887,
+  "domain_complete": true,
+  "exclusions": [],
+  "observations": {
+   "a": 0,
+   "b": 0,
+   "compared": 0,
+   "withheld": 0
+  },
+  "external_constants": 1525,
+  "external_unobserved": 0
+ },
+ "finding": {
+  "classes": {
+   "M0": 31964,
+   "M1": 0,
+   "M2": 0,
+   "M3": 0
+  },
+  "additions": {
+   "count": 33075,
+   "names": [
+    "Cascade.Abstraction.Bridges.AdjUnmediated.restrict",
+    "Cascade.Abstraction.Bridges.admitted_element_mediates",
+    "Cascade.Abstraction.Bridges.MediatedLe",
+    "Cascade.Abstraction.Bridges.mediatedLe_not_reflected",
+    "Cascade.Abstraction.Bridges.mediated_iff_mediatedLe",
+    "Cascade.Abstraction.Bridges.forall_crossings_iff",
+    "Cascade.Abstraction.Bridges.forall_patterns_iff",
+    "Cascade.Abstraction.Bridges.coarse_adjUnmediated_iff_entry_exit",
+    "Cascade.Abstraction.Bridges.LabEdgeReachable",
+    "Cascade.Abstraction.Bridges.adjUnmediated_iff_leavingArcs",
+    "Cascade.Abstraction.Bridges.isBridge_of_labelled",
+    "Cascade.Abstraction.Bridges.labEdgeReachable_of_crossings",
+    "Cascade.Abstraction.Bridges.labEdgeReachable_of_isEdgeReachable",
+    "Cascade.Abstraction.Bridges.labStep_eq_map",
+    "Cascade.Abstraction.Bridges.leavingArcs",
+    "Cascade.Abstraction.Bridges.leavingArcs_cross_iff",
+    "Cascade.Abstraction.Bridges.leavingArcs_preimage_cross",
+    "Cascade.Abstraction.Bridges.rtg_map_of_reachable",
+    "Cascade.Abstraction.Bridges.adjUnmediated_of_cut",
+    "Cascade.Abstraction.Bridges.deadEnd_block",
+    "Cascade.Abstraction.Bridges.detour_without_lift",
+    "Cascade.Abstraction.Bridges.oneWay_crossing",
+    "Cascade.Abstraction.Bridges.path_merge_wholes",
+    "Cascade.Abstraction.Bridges.quotient_forgets_crossings",
+    "Cascade.Abstraction.Bridges.split_mediates",
+    "Cascade.Abstraction.Bridges.split_member_separates",
+    "Cascade.Abstraction.Bridges.uniqueCrossing_iff_sym2",
+    "Cascade.Abstraction.Bridges.C1_blocks",
+    "Cascade.Abstraction.Bridges.C1_coarse_bridge",
+    "Cascade.Abstraction.Bridges.C1_not_unique",
+    "Cascade.Abstraction.Bridges.C2_block2_disconnected",
+    "Cascade.Abstraction.Bridges.C2_coarse_not_bridge",
+    "Cascade.Abstraction.Bridges.C2_endpoint_blocks",
+    "Cascade.Abstraction.Bridges.C2_fine_bridge",
+    "Cascade.Abstraction.Bridges.C2_unique",
+    "Cascade.Abstraction.Bridges.C3_block0_disconnected",
+    "Cascade.Abstraction.Bridges.C3_coarse_bridge",
+    "Cascade.Abstraction.Bridges.C3_fine_bridge",
+    "Cascade.Abstraction.Bridges.C3_not_unique",
+    "Cascade.Abstraction.Bridges.C4_block0_disconnected"
+   ],
+   "truncated": true
+  },
+  "merged_into": {
+   "count": 0,
+   "names": [],
+   "truncated": false
+  },
+  "reused": [],
+  "reused_count": 0,
+  "sigma": {
+   "entries": 0,
+   "kinds": {},
+   "declarations": 0,
+   "namespaces": 0,
+   "modules": 0,
+   "externals": 0,
+   "removals": 0,
+   "witnesses": 0,
+   "reused": [],
+   "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "complete": true,
+  "gaps": {
+   "count": 0,
+   "names": [],
+   "truncated": false
+  },
+  "unlisted_moves": {
+   "count": 0,
+   "names": [],
+   "truncated": false
+  },
+  "proposed_mappings": [],
+  "proposed_count": 0,
+  "ambiguous_matches": 0,
+  "upstream_changes": [],
+  "upstream_change_count": 0,
+  "attribute_changes": {
+   "count": 0,
+   "names": [],
+   "truncated": false
+  },
+  "new_axioms": {
+   "count": 0,
+   "names": [],
+   "truncated": false
+  },
+  "nonstandard_axioms": [],
+  "computability_lost": {
+   "count": 0,
+   "names": [],
+   "truncated": false
+  },
+  "evaluation_changed": {
+   "count": 0,
+   "names": [],
+   "truncated": false
+  },
+  "grounding_changed": 75,
+  "proofs_changed": 17,
+  "external_mappings": [],
+  "owner_exceptions_presented": [],
+  "version": {
+   "status": "proposed",
+   "level": "minor",
+   "because": [
+    "33075 additions"
+   ]
+  }
+ },
+ "action": {
+  "warranted": [
+   "None: every declaration is accounted for mechanically."
+  ],
+  "authority": "This result grants no authority. Integration follows ENGINEERING.md §5 and the commission that owns the sources; adoption and exceptions are the Owner's."
+ },
+ "records": 31964
+}

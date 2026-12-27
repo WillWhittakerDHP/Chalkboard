@@ -1,0 +1,272 @@
+diff --git a/NATIVE/LEAN/Combined/OrgCheck.lean b/NATIVE/LEAN/Combined/OrgCheck.lean
+index 5f69e19..9dc7315 100644
+--- a/NATIVE/LEAN/Combined/OrgCheck.lean
++++ b/NATIVE/LEAN/Combined/OrgCheck.lean
+@@ -662,7 +662,7 @@ theorem childBits_fold (D : Array BM) :
+           ((O.H.sub y).isEmpty = false ∧ a < O.n ∧ bget (D.getD y.val #[]) a = true))
+   | [], acc, hs => by simp [foldP, hs]
+   | y :: ys, acc, hs => by
+-    rw [List.map_cons, foldP_eq, foldlC, ← foldP_eq]
++    rw [List.map_cons, foldP_eq, foldlC]; dsimp only; rw [← foldP_eq]
+     have hstep : (childBitsC O.n (tabC O).val D acc y.val).val.size = O.n ∧ ∀ a,
+         bget (childBitsC O.n (tabC O).val D acc y.val).val a = true ↔ bget acc a = true ∨ a = y.val ∨
+           ((O.H.sub y).isEmpty = false ∧ a < O.n ∧ bget (D.getD y.val #[]) a = true) := by
+@@ -845,7 +845,7 @@ theorem foldP_work_le_sum {α β : Type} (f : β → α → Costed β) (g : α 
+     ∀ (b : β) (l : List α), (foldP f b l).work ≤ (l.map g).sum + l.length + 1
+   | b, [] => by simp [foldP]
+   | b, a :: l => by
+-    rw [foldP_eq, foldlC, ← foldP_eq]
++    rw [foldP_eq, foldlC]; dsimp only; rw [← foldP_eq]
+     have := foldP_work_le_sum f g hg (f b a).val l
+     have := hg b a
+     simp only [List.map_cons, List.sum_cons, List.length_cons]
+@@ -1658,7 +1658,7 @@ theorem atomPairs_mem (O : Org) (b x : Nat) :
+         | nil => intro acc; simp [foldP]
+         | cons c l ih' =>
+           intro acc
+-          rw [foldP_eq, foldlC, ← foldP_eq, ih']
++          rw [foldP_eq, foldlC]; dsimp only; rw [← foldP_eq, ih']
+           simp only [val_pure, List.mem_cons, Prod.mk.injEq, List.mem_cons]
+           constructor
+           · rintro ((⟨rfl, rfl⟩ | h) | ⟨rfl, h⟩)
+@@ -1752,7 +1752,7 @@ theorem foldP_cons_len (x : Nat) : ∀ (mx : List Nat) (acc : List (Nat × Nat))
+     (foldP (fun a b => (pure ((b, x) :: a) : Costed (List (Nat × Nat)))) acc mx).work = mx.length + 1
+   | [], acc => by simp [foldP]
+   | b :: mx, acc => by
+-    rw [foldP_eq, foldlC, ← foldP_eq]
++    rw [foldP_eq, foldlC]; dsimp only; rw [← foldP_eq]
+     have := foldP_cons_len x mx ((b, x) :: acc)
+     simp only [val_pure, work_pure, List.length_cons] at this ⊢
+     omega
+diff --git a/NATIVE/LEAN/Combined/Provenance.lean b/NATIVE/LEAN/Combined/Provenance.lean
+index 920aa93..fd177dc 100644
+--- a/NATIVE/LEAN/Combined/Provenance.lean
++++ b/NATIVE/LEAN/Combined/Provenance.lean
+@@ -96,7 +96,7 @@ theorem ctxEdges_refine {K K' : List Lit} (hR : Refines K K') (es : List GEdge)
+     ctxEdges K' (ctxEdges K es) = ctxEdges K' es := by
+   unfold ctxEdges
+   rw [List.filterMap_filterMap]
+-  exact List.filterMap_congr (fun e _ => ctxEdge_refine hR e)
++  exact List.filterMap_congr rfl (fun e _ => ctxEdge_refine hR e)
+ 
+ /-- **Sufficient incremental condition**: a view specialised to `K` may be reused under `K'`
+ when `K'` refines `K`. -/
+diff --git a/NATIVE/LEAN/Combined/Semantics.lean b/NATIVE/LEAN/Combined/Semantics.lean
+index 7cfff13..da99385 100644
+--- a/NATIVE/LEAN/Combined/Semantics.lean
++++ b/NATIVE/LEAN/Combined/Semantics.lean
+@@ -715,7 +715,7 @@ theorem tcone_filterMap_absorb {n : Nat} {d : GEdge → Option GEdge} (hd : Endp
+     (es.filterMap d).filter (tPred n (es.filterMap d) S T ℓ)
+   conv_lhs => arg 2; rw [hX]
+   rw [filter_filterMap', filter_filterMap']
+-  apply List.filterMap_congr
++  apply List.filterMap_congr rfl
+   intro e he
+   cases hde : d e with
+   | none => by_cases hp : tPred n es S T ℓ e = true <;> simp [hp]
+diff --git a/NATIVE/LEAN/Ops/Certified.lean b/NATIVE/LEAN/Ops/Certified.lean
+index 71dcba1..7e0d44f 100644
+--- a/NATIVE/LEAN/Ops/Certified.lean
++++ b/NATIVE/LEAN/Ops/Certified.lean
+@@ -498,7 +498,7 @@ theorem rd_SL : (rdOf I sh CT).SL = SLof I := by
+ 
+ theorem gateVarsT_eq (g : Gate) : gateVarsT I I.cands.toArray (SLof I) g = gateVars I g := by
+   unfold gateVarsT gateVars
+-  apply List.filterMap_congr
++  apply List.filterMap_congr rfl
+   intro t _
+   rw [fbT_eq]
+   try (cases fb I t.2.1 <;> rfl)
+diff --git a/NATIVE/LEAN/Prep/CatalogueRevision.lean b/NATIVE/LEAN/Prep/CatalogueRevision.lean
+index 4a31397..95470c6 100644
+--- a/NATIVE/LEAN/Prep/CatalogueRevision.lean
++++ b/NATIVE/LEAN/Prep/CatalogueRevision.lean
+@@ -41,7 +41,7 @@ theorem lookup_withdraw (S : Catalogue) (n m : Nat) :
+     · intro a _; simp
+   · rename_i hm
+     congr 1
+-    apply List.find?_congr
++    apply List.find?_congr rfl
+     intro a _
+     by_cases h : a.1 = m
+     · simp [h, hm]
+diff --git a/NATIVE/LEAN/lake-manifest.json b/NATIVE/LEAN/lake-manifest.json
+index e19b975..bd8692c 100644
+--- a/NATIVE/LEAN/lake-manifest.json
++++ b/NATIVE/LEAN/lake-manifest.json
+@@ -1,96 +1,117 @@
+-{"version": "1.3.0",
++{
++ "version": "1.3.0",
+  "packagesDir": ".lake/packages",
+- "packages":
+- [{"url": "https://github.com/leanprover-community/mathlib4",
++ "packages": [
++  {
++   "url": "https://github.com/leanprover-community/mathlib4",
+    "type": "git",
+    "subDir": null,
+    "scope": "",
+-   "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
++   "rev": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+    "name": "mathlib",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
++   "inputRev": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+    "inherited": false,
+-   "configFile": "lakefile.lean"},
+-  {"url": "https://github.com/leanprover-community/plausible",
++   "configFile": "lakefile.lean"
++  },
++  {
++   "url": "https://github.com/leanprover-community/plausible",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72",
++   "rev": "a8bf4891aaf66ddc65658bd750547a9bf92d24e9",
+    "name": "plausible",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+    "inherited": true,
+-   "configFile": "lakefile.toml"},
+-  {"url": "https://github.com/leanprover-community/LeanSearchClient",
++   "configFile": "lakefile.toml"
++  },
++  {
++   "url": "https://github.com/leanprover-community/LeanSearchClient",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
++   "rev": "bb1df0f7eae8bd95584b37b5f6bd33c6440d2e3c",
+    "name": "LeanSearchClient",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+    "inherited": true,
+-   "configFile": "lakefile.toml"},
+-  {"url": "https://github.com/leanprover-community/import-graph",
++   "configFile": "lakefile.toml"
++  },
++  {
++   "url": "https://github.com/leanprover-community/import-graph",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
++   "rev": "f0ec96a5dd1e6b3bc30b24b8d4a8654f44400fb4",
+    "name": "importGraph",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+    "inherited": true,
+-   "configFile": "lakefile.toml"},
+-  {"url": "https://github.com/leanprover-community/ProofWidgets4",
++   "configFile": "lakefile.toml"
++  },
++  {
++   "url": "https://github.com/leanprover-community/ProofWidgets4",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
++   "rev": "b73b2425e20b658d63cd5ae2ed30be6348834470",
+    "name": "proofwidgets",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+    "inherited": true,
+-   "configFile": "lakefile.lean"},
+-  {"url": "https://github.com/leanprover-community/aesop",
++   "configFile": "lakefile.lean"
++  },
++  {
++   "url": "https://github.com/leanprover-community/aesop",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
++   "rev": "ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2",
+    "name": "aesop",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "master",
+    "inherited": true,
+-   "configFile": "lakefile.toml"},
+-  {"url": "https://github.com/leanprover-community/quote4",
++   "configFile": "lakefile.toml"
++  },
++  {
++   "url": "https://github.com/leanprover-community/quote4",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
++   "rev": "18f91fdfbd847b5caa9f53cab0431d61a070bb7e",
+    "name": "Qq",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "master",
+    "inherited": true,
+-   "configFile": "lakefile.toml"},
+-  {"url": "https://github.com/leanprover-community/batteries",
++   "configFile": "lakefile.toml"
++  },
++  {
++   "url": "https://github.com/leanprover-community/batteries",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
++   "rev": "18769424d1fbdc9c879be31a1c59d2f3aa5622b1",
+    "name": "batteries",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+    "inherited": true,
+-   "configFile": "lakefile.toml"},
+-  {"url": "https://github.com/leanprover/lean4-cli",
++   "configFile": "lakefile.toml"
++  },
++  {
++   "url": "https://github.com/leanprover/lean4-cli",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover",
+-   "rev": "50810f72af7618bee62fe9800dc26e806c188703",
++   "rev": "34f029c3662d55f9d83b8231c636030769aaa555",
+    "name": "Cli",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "v4.36.0",
++   "inputRev": "v4.37.0",
+    "inherited": true,
+-   "configFile": "lakefile.toml"}],
++   "configFile": "lakefile.toml"
++  }
++ ],
+  "name": "cascade",
+  "lakeDir": ".lake",
+- "fixedToolchain": false}
++ "fixedToolchain": false
++}
+\ No newline at end of file
+diff --git a/NATIVE/LEAN/lakefile.toml b/NATIVE/LEAN/lakefile.toml
+index 18509fb..e12781f 100644
+--- a/NATIVE/LEAN/lakefile.toml
++++ b/NATIVE/LEAN/lakefile.toml
+@@ -10,11 +10,12 @@
+ #   Audit         — the build-time audit (route links, route independence, axioms, compiler substitutions).
+ name = "cascade"
+ defaultTargets = ["Books", "Cascade", "Organization", "Audit", "cascade"]
++allowNonModules = true
+ 
+ [[require]]
+ name = "mathlib"
+ git = "https://github.com/leanprover-community/mathlib4"
+-rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
++rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
+ 
+ [[lean_lib]]
+ name = "Books"
+diff --git a/NATIVE/LEAN/lean-toolchain b/NATIVE/LEAN/lean-toolchain
+index 00f8483..67dcc13 100644
+--- a/NATIVE/LEAN/lean-toolchain
++++ b/NATIVE/LEAN/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.36.0
++leanprover/lean4:v4.37.1

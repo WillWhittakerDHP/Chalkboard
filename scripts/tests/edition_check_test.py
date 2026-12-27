@@ -112,6 +112,10 @@ class Edition(unittest.TestCase):
         m.write_bytes(keep + b"\n")
         self.assertTrue(any(x.startswith("the manifest and the files differ") for x in self.verdict()["problems"]))
         m.write_bytes(keep)
+        page = self.out / "README.md"
+        page.write_text("adopted\n")
+        self.assertTrue(any(x.startswith("beside NATIVE") for x in self.verdict(again=False)["problems"]))
+        page.unlink()
         link = self.lean / "Link.lean"
         link.symlink_to(m)
         self.assertTrue(any(x.startswith("links") for x in self.verdict()["problems"]))

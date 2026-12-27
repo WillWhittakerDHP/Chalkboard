@@ -95,9 +95,6 @@ def check(where, repo, again=True):
     wrong = [n for n in listed.keys() & data.keys() if listed[n] != sha(data[n])]
     hold(not wrong and listed.keys() == data.keys(), "the manifest lists every file at its digest",
          f"the manifest and the files differ: {few([*wrong, *(listed.keys() ^ data.keys())])}")
-    beside = [p.name for p in where.iterdir() if p.name not in ("NATIVE", "NATIVE_MANIFEST.sha256", ".git")]
-    hold(not beside, "nothing stands beside NATIVE", f"beside NATIVE, unlisted: {few(beside)}")
-
     # the commit, and what its registry says of the adopted release, its toolchain and the instruments
     if git(repo, "cat-file", "-t", commit).strip() != "commit":
         raise Unchecked(f"{commit} is no commit here")
@@ -108,6 +105,14 @@ def check(where, repo, again=True):
     build = v["cascade"]["builds"][release["ordinary_build"]]
     tool = v["toolchains"][build["toolchain"]]
     said, made = doc["adopted"], doc["made_with"]
+    beside = {p.name: p for p in where.iterdir() if p.name not in ("NATIVE", "NATIVE_MANIFEST.sha256", ".git")}
+    # a published candidate stands over the adopted release's commit. Its front page may say more: Lean never reads it, no
+    # manifest covers it, and the answer names it
+    old = blobs(where, found["source_commit"]) if beside and (where / ".git").exists() else {}
+    other = [n for n, p in beside.items() if not p.is_file() or old.get(n) != blob_id(p.read_bytes())]
+    page = [n for n in other if n == "README.md" and beside[n].is_file() and n in old]
+    odd = [n for n in other if n not in page]
+    hold(not odd, "beside NATIVE stands nothing but what the adopted release's commit has there", f"beside NATIVE, of unknown origin: {few(odd)}")
     hold(over == v["cascade"]["active_release"], "it stands over the release adopted at that commit", f"it stands over {over}, not over the release adopted at its commit")
     hold(all(said[a] == found[b] for a, b in (("commit", "source_commit"), ("archive_sha256",) * 2, ("native_manifest_sha256",) * 2)),
          "the adopted release's digests are the registry's", "the adopted release's digests are not the registry's")
@@ -175,7 +180,7 @@ def check(where, repo, again=True):
                  f"made again from that commit it differs: {few([n for n in fresh.keys() | mine.keys() if fresh.get(n) != mine.get(n)]) if fresh else p.stdout[-300:] + p.stderr[-300:]}")
     return {"holds": False if bad else True if again else None, "version": doc["version"], "corpus_commit": commit, "native_manifest_sha256": sha((where / "NATIVE_MANIFEST.sha256").read_bytes()),
             "problems": bad, "established": good,
-            "set_apart_by_the_commit": aside, "not_established": LATER + ([] if again else ["that its audit, project and pins are what the packager writes: --read-only did not run it"])}
+            **({"written_by_hand": page} if page else {}), "set_apart_by_the_commit": aside, "not_established": LATER + ([] if again else ["that its audit, project and pins are what the packager writes: --read-only did not run it"])}
 
 
 def main(argv=None):

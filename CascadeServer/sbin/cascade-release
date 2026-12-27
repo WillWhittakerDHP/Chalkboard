@@ -35,7 +35,8 @@ ELAN = land.LEAN / "elan/bin/elan"
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+-]{0,63}")
 REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/+-]{0,199}")
 KERNELS = ("lean", "con-leche", "con-ron", "lean-paranoid", "lean4lean")
-MEMORY = {"kernel": "20G", "build": "16G"}            # beside a research slice of 16G on a host of 47G
+# Beside a research slice of 16G on a host of 47G. con-ron needs more than 20G for an edition that holds the corpus (Owner, 27 December 2026)
+MEMORY = {"kernel": "20G", "build": "16G", "con-ron": "32G"}
 SWAP = "2G"
 ASSET_BYTES = 2 << 30                                 # GitHub's limit for one asset
 # What a run may leave behind: plain files of these names, never a link or a directory
@@ -170,9 +171,10 @@ lake build 2>&1 | tail -5; python3 -I -B /work/scripts/native_check.py export "$
 def verdict(box, op, kernel, mark, nc, export, lead, more):
     """One kernel, alone in its unit. What it left is believed only for the export we gave it; if it was killed, that is recorded."""
     say(kernel)
+    cap = MEMORY.get(kernel, MEMORY["kernel"])
     out = f"/deps/v-{kernel}"
     rc, tail = box.step(f"""{lead}
-python3 -I -B /work/scripts/native_check.py run {kernel} "$B" {export} {out} --no-systemd --export-sha256 {mark} {more}""", 360, memory=MEMORY["kernel"])
+python3 -I -B /work/scripts/native_check.py run {kernel} "$B" {export} {out} --no-systemd --export-sha256 {mark} {more}""", 360, memory=cap)
     d = nc / f"v-{kernel}"
     with contextlib.suppress(OSError):
         box.take(f"deps/v-{kernel}", d)
@@ -181,7 +183,7 @@ python3 -I -B /work/scripts/native_check.py run {kernel} "$B" {export} {out} --n
         os.replace(rec, nc / f"{kernel}.json")
     else:
         land.write(nc / f"{kernel}.json", {"kernel": kernel, "status": "timeout" if rc == 124 else "error", "exit": None, "export_sha256": mark,
-                                           "verdict_line": f"{kernel} did not finish (exit {rc}; memory cap {MEMORY['kernel']}): no verdict", "output_tail": tail[-20:]})
+                                           "verdict_line": f"{kernel} did not finish (exit {rc}; memory cap {cap}): no verdict", "output_tail": tail[-20:]})
     shutil.rmtree(d, ignore_errors=True)
 
 

@@ -761,13 +761,22 @@ set that are not consolidated, and the report names them with their relation. Fa
 do not block.
 
 <a id="a-review-of-what-stands"></a>**A review of what stands.** `clean` means that the engine has nothing to merge, and it names the families that stand all
-the same: a proved equivalence is one. `plan --whole-tree --review FILE` is `clean` only when FILE gives every one of them a
-standing, and `blocked` with the family's id otherwise:
-`{"schema": "CASCADE-CONSOLIDATION-REVIEW-1", "families": {"E-8c48…": {"as_it_is": "0b71…", "standing": "kept", "witness": "Cascade.X.not_same"}}}`.
-`--json` gives the ids and each `as_it_is` under `review.needs`; that digest is over the family's members, so a review does
-not outlast them. `standing` is `kept`, `open` or `blocked`. A `witness` is optional, and one that is given must be a theorem
-of this population about two of the members, proved on standard axioms. The check sees that somebody took a position on
-the family as it is, not that the position is right. Leads and families wholly inside the foundation are not asked for.
+the same: a proved equivalence is one. `plan --whole-tree --review FILE` is `clean` only when FILE settles every one of them
+and no merge is owed, and `blocked` with the family's id otherwise. No edition is declared ready without it:
+`{"schema": "CASCADE-CONSOLIDATION-REVIEW-1", "families": {"E-8c48…": {"as_it_is": "0b71…", "standing": "kept", "because": "distinct", "witness": "Cascade.X.not_same", "witness_is": "51c0…"}}}`.
+
+| `standing` | Says | Passes |
+| --- | --- | --- |
+| `kept` | The members stay, `because` they are `distinct` (a `witness` is required), `independent` constructions or arguments, a useful `alternative` presentation, or a justified `exception` (the verdict line names each) | yes |
+| `open` | The question was examined and Lean has not decided it. Refused for equal copies and for an equivalence proved without hypotheses: there the choice is to keep or to merge | yes |
+| `blocked` | A merge is owed | never |
+
+`--json` gives the ids and each `as_it_is` under `review.needs`. That digest is over the constructions, their names, and what is
+proved between them and under which hypotheses. So a review holds, with nobody asked again, until one of these changes,
+and moving a file changes none of them. A `witness` is a theorem of this population about two of the members, proved on
+standard axioms, and `witness_is` is the digest of its statement, which the refusal gives. The check sees that somebody took a position on
+the family as it is, not that the position is right. Leads and families wholly inside the foundation are not asked for, and the
+verdict line counts them.
 
 **Who may run `apply`.** `apply` edits Lean sources and deletes declarations, so it belongs to whoever holds
 authority over those sources under a commission: the Archivist carrying out a DIGEST or an ENACT, the Phase C

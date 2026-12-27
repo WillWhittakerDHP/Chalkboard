@@ -200,6 +200,23 @@ class Sync(unittest.TestCase):
         for a, env in ((one, {}), (other, two)):
             code, done = self.sync("assess", "--pin", a, "--files", mine, **env)
             self.assertEqual((code, done.get("verdict")), (0, "may be integrated"), done)
+        # so the work is carried: published, and opened in a fresh workspace on the other build
+        fresh = self.t / "fresh"
+        self.git("clone", "-q", "-b", "lab/y", str(self.repo), str(fresh))
+        rows = {}
+        for where, env in ((self.repo, {}), (fresh, two)):
+            p = subprocess.run([sys.executable, "-I", "-B", str(where / self.tools.relative_to(self.repo) / "sync.py"), "trace", "--files", mine],
+                               cwd=where, env={**self.env, **env, **({"CASCADE_CONSOLIDATION_DATA": str(fresh / ".work/two")} if env else {})},
+                               capture_output=True, text=True)
+            line = next((x for x in p.stdout.splitlines() if x.startswith("SYNC-RESULT ")), None)
+            self.assertTrue(line, p.stdout[-2000:] + p.stderr[-2000:])
+            seen = json.loads(line[12:])
+            self.assertEqual((p.returncode, seen["left_out"]), (0, []), seen)
+            rows[where] = {r["name"]: r["stree"] for r in map(json.loads, (where / seen["rows"]).read_text().splitlines())}
+        self.assertEqual((fresh / mine).read_text(), OWN)
+        self.assertEqual(subprocess.run(["git", "-C", str(fresh), "log", "-1", "--format=%H"], capture_output=True, text=True).stdout.strip(), head)
+        self.assertEqual({n: rows[fresh].get(n) for n in ("Cascade.Stove.boils", "Cascade.Stove.boils_pos")},
+                         {n: rows[self.repo][n] for n in ("Cascade.Stove.boils", "Cascade.Stove.boils_pos")}, "each statement is what it was")
 
 
 if __name__ == "__main__":

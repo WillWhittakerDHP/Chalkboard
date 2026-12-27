@@ -150,7 +150,7 @@ dialog a{color:var(--accent)!important}dialog h2:focus{outline:0}#status code{wh
 "use strict";
 // ---------------------------------------------------------------- configuration, state, small tools
 const CFG = (() => { try { return JSON.parse(document.getElementById("atlas-config").textContent); } catch { return {}; } })();
-const BASE = CFG.base || "/atlas/lean/", GRAPH = CFG.graph || BASE + "graph/", DIR = CFG.directory || null;   // DIR: a view given as a plain directory, with no public address
+const BASE = CFG.base || "/atlas/lean/", GRAPH = CFG.graph || BASE + "graph/", DIR = CFG.directory === true ? GRAPH : CFG.directory || null;   // DIR: a view given as a plain directory, with no public address
 const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = n => Number(n).toLocaleString("en-US"), some = (n, one, many = one + "s") => `${num(n)} ${n === 1 ? one : many}`;
 const LAYER = { s: "statements", d: "definitions", p: "proofs", g: "generated parts only", i: "imports", r: "references" };
@@ -292,7 +292,7 @@ function about() {
   d.innerHTML = `<h2 id="abT" tabindex="-1" autofocus>What this shows and omits</h2><dl class="facts">${row("Revision", REV ? code(REV) : "none: this is a selection")}${row("Edition", code(MAN.edition))}${row("Build", code(MAN.foundation_build || MAN.foundation))}
     ${row("Made", esc(MAN.generated_at))}${row("Standing", MAN.current === false ? `Stale. The server is to serve ${code(MAN.newest_revision) || "a newer one"} next.` : MAN.current ? "Current: nothing newer is called for" : REDUCED ? "The edition served; whether a newer one waits is not said here" : "Not stated")}
     ${row("Scope", esc(P.scope))}${row("Holds", `${some(MAN.counts.declarations, "declaration")}, ${some(MAN.counts.modules, "module")}${MAN.counts.edges ? `, ${some(MAN.counts.edges, "reference")}` : ""}`)}
-    ${e ? row("References", `${num(e.statement)} in statements, ${num(e.definition)} in definitions, ${num(e.proof)} in proofs, ${num(e.generated_only)} only through generated parts. One can stand in several.`) : ""}${row("Page", code(CFG.source?.commit))}</dl>
+    ${e ? row("References", ["statement", "definition", "proof"].map(l => (L.shown || [l]).includes(l) ? `${num(e[l])} in ${l}s` : `those in ${l}s are not given`).join(", ") + (P.masked ? "" : `, ${num(e.generated_only)} only through generated parts`) + ". One can stand in several.") : ""}${row("Page", code(CFG.source?.commit))}</dl>
     ${REDUCED ? `<h3>Not available now</h3><p>${esc(REDUCED)}. Single references, layers, computed clusters and tracing need the declaration graph of this same edition. Until the server has one, this page shows its modules, how many references join them, and their statements.</p>` : ""}
     ${!REDUCED && !MAN.complete ? `<h3>Why it is incomplete</h3>${li(MAN.why_incomplete || ["not stated"])}` : ""}${L.limits?.length ? `<h3>Limits on telling the layers apart (read from ${esc(L.read_from)})</h3>${li(L.limits)}` : ""}
     ${left.length ? `<h3>Files left out (${left.length})</h3>${li(left.map(x => x.join(": ")))}` : ""}${miss.length ? `<h3>Missing here</h3>${li(miss.map(([k, v]) => typeof v === "number" ? `${k}: ${num(v)} declarations` : `${k}: ${v}`))}` : ""}
@@ -629,7 +629,7 @@ function leanText(text, d, mark) {
   return [out + esc(text.slice(at)), hits];
 }
 async function source(i) { const s = await get(`s/${modOf(i)}.json`); return s.text[i] ?? null; }
-const sigHTML = d => (d.missing?.includes("statement") ? '<p class="miss">Its printed statement is not in this view.</p>' : `<pre>${esc(d.sig || d.name)}${d.value ? " :=\n  " + esc(d.value.replace(/\n/g, "\n  ")) : ""}${(d.parts || []).map(p => "\n  | " + esc(p.replace(/\n/g, "\n    "))).join("")}</pre>`) + (d.missing?.includes("definition value") ? '<p class="small">Its value is too long to be printed here; the Lean text has it.</p>' : "");
+const sigHTML = d => (d.missing?.includes("statement") ? '<p class="miss">Its printed statement is not in this view.</p>' : `<pre>${esc(d.sig || d.name)}${d.value ? " :=\n  " + esc(d.value.replace(/\n/g, "\n  ")) : ""}${(d.parts || []).map(p => "\n  | " + esc(p.replace(/\n/g, "\n    "))).join("")}</pre>`) + (d.missing?.includes("definition value") ? `<p class="small">${MAN.population?.masked ? "Its value is not in this view." : "Its value is too long to be printed here; the Lean text has it."}</p>` : "");
 const standHTML = d => d.standing ? `<b>${{ adopted: "Adopted", developing: "Developing, adopted by nobody yet", wanted: "Open statement; it asserts nothing" }[d.standing]}</b> ` : "";
 const textBox = (d, open) => d.missing?.includes("text") ? '<p class="small">Its Lean text is not in this view.</p>' : `<details data-text="${d.id}" ${open ? "open" : ""}><summary>Lean text${d.kind === "theorem" ? ", with its proof" : ""}</summary><div>Reading…</div></details>`;
 const nm = (i, extra = "") => `${ig(i)} ${esc(short(nameOf(i), 60))}<small>${esc(modName(modOf(i)))}${extra}</small>`;

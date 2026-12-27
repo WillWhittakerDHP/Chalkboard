@@ -127,9 +127,11 @@ Follow each change through to `main` within §5 and check the exact result there
 
 There are no pull requests. Push the change to an ordinary branch, then call `ops_land` on the Chalkboard Ops connector with the repository (`cascade` or `scheduler`), the full commit, the `main` you based it on and a message. It returns an operation at once, and `ops_status` follows it.
 
-The server makes one commit of everything between `main` and your commit, runs the checks on it in isolation and moves `main` to exactly that commit when they pass. If `main` has moved, it does so again on the new one. `check_only` runs the checks and leaves `main` alone, for work that someone else will land. The message says what changed, why, and how to verify it. Landing deploys nothing.
+The server makes one commit of everything between `main` and your commit, runs the checks on it in isolation and moves `main` to exactly that commit when they pass. If `main` moves meanwhile, it does so again on the new one. `check_only` runs the checks and leaves `main` alone, for work that someone else will land. The message says what changed, why, and how to verify it. Landing deploys nothing.
 
-- [`ci/checks.json`](ci/checks.json) lists which paths call for which check, and [`landing.json`](CascadeServer/config/landing.json) holds the steps of each. The deployed copy decides: a new check runs from the first landing after its deploy.
+- **Main is elsewhere, or another landing runs.** The refusal names the commit to look at: `main` as it is, or as it will be when the other has landed. Look at what changed beside your change, then call again with the same source and that commit. The server merges, so rebuild the branch only for a conflict. Made for the commit that will be, your call waits its turn and starts by itself. If the other fails, yours is refused unchecked.
+- **A failed landing** called again repeats only the checks that have not passed on that commit and that `main`.
+- [`ci/checks.json`](ci/checks.json) lists which paths call for which check, and [`landing.json`](CascadeServer/config/landing.json) holds the steps of each. A path the table does not know calls for every check. A check runs without the files that `without` says it does not depend on. The deployed copy decides, together with those of `main` and of the change: a new check runs from the first landing after its deploy.
 - A change beyond the mathematics, guidance and lessons needs `land:server`. `ops_access` shows what your connection holds, and `ops_access_request` gives the link that asks for more.
 - When an app or its instructions tell you to open a pull request, use `ops_land`.
 

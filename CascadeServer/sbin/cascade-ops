@@ -244,11 +244,25 @@ def _ts(s):
     return None
 
 
+def made_good(unit):
+    """Whether a failed unit is an operation's, and a later operation of its kind and target has ended well. An operation runs once, so
+    its unit, unlike a timer's, never succeeds later and would stay failed for ever."""
+    op = unit.removeprefix("cascade-ops-").removesuffix(".service")
+    if not unit.startswith("cascade-ops-") or not OP_RE.match(op):
+        return False
+    did = dict(records((op.split("-")[0],)))
+    target = (did.get(op) or {}).get("target")
+    return any(o.split("-")[1] > op.split("-")[1] and r.get("target") == target and r.get("state") == "done" and r.get("exit") == 0
+               for o, r in did.items())
+
+
 def compute_alerts(now=None):
     """Each alert has a stable key (for deduplication by whoever reports it), a one-line title and a detail."""
     now = now or time.time()
     alerts = []
     for u in failed_units():
+        if made_good(u):
+            continue
         alerts.append({"key": f"unit-failed:{u}", "title": f"{u} failed", "detail": "the unit is in the failed state; "
                        "ops_health shows its journal tail"})
     b = unit_last_run("cascade-backup.service")
@@ -284,6 +298,8 @@ def alerts(rest):
         die("the only option is --write")
     a = compute_alerts()
     if rest == ["--write"]:
+        for u in [] if TEST else filter(made_good, failed_units()):
+            subprocess.run(["systemctl", "reset-failed", u])
         ALERTS_FILE.parent.mkdir(parents=True, exist_ok=True)
         tmp = ALERTS_FILE.with_suffix(".tmp"); tmp.write_text(json.dumps(a, indent=1) + "\n")
         os.chmod(tmp, 0o644); os.replace(tmp, ALERTS_FILE)

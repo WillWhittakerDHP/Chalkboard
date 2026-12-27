@@ -119,6 +119,21 @@ rc, r = gops("alerts", CASCADE_OPS_TEST_UNIT=json.dumps({"cascade-backup.service
 keys = [x["key"] for x in r.get("alerts", [])]
 check(keys == ["backup-stale", "drill-stale"], "alerts: an old successful backup and an old drill are stale", keys)
 
+# a failed operation's unit never runs again: a later operation of its kind and target answers it
+def ended(op, **r):
+    (Path(T) / "ops-made" / f"{op}.json").write_text(json.dumps({"op": op, "state": "done", "exit": 0, **r}))
+(Path(T) / "ops-made").mkdir()
+dead = "deploy-20260101T000000Z-aaaaaa"; ended(dead, state="running", exit=None)
+def told():
+    _, r = gops("alerts", CASCADE_OPS_TEST_FAILED=json.dumps([f"cascade-ops-{dead}.service"]), CASCADE_OPS_DIR=str(Path(T) / "ops-made"))
+    return any(x["key"].startswith("unit-failed:cascade-ops-") for x in r["alerts"])
+check(told(), "alerts: an operation that died is reported")
+ended("deploy-20251231T000000Z-bbbbbb"); ended("e2e-20260102T000000Z-bbbbbb"); ended("deploy-20260102T000000Z-cccccc", exit=1)
+ended("deploy-20260102T000000Z-dddddd", target="scheduler")
+check(told(), "alerts: an earlier one, another kind, another target or another failure does not answer it")
+ended("deploy-20260103T000000Z-eeeeee")
+check(not told(), "alerts: a later one that ended well does")
+
 # ---- cascade-ops: what it accepts
 rc, r = ops("deploy", "lead-engineer", "e53e24c", "60", "65")
 check(rc == 0 and r["op"].startswith("deploy-") and r["then_e2e"] is True, "deploy of a commit id and steps: recorded, e2e follows", r)

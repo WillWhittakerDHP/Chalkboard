@@ -246,7 +246,7 @@ try:
     check(r.json()["declarations"][0]["used_by"] == [[1, 4]] and "immutable" in r.headers["cache-control"], "a module's declarations, with who uses them", r.text)
     check(client.get(at + "m/0.json").headers["cache-control"] == "no-store", "an address without the view is not kept")
     listed = client.get(at + "files.json").json()["files"]
-    check(all(hashlib.sha256(client.get(at + n).content).hexdigest() == sha for n, (_, sha) in listed.items() if n != "manifest.json") and len(listed) == 8, "every listed file is served as listed", listed)
+    check(all(hashlib.sha256(client.get(at + n).content).hexdigest() == sha for n, (_, sha) in listed.items() if n != "manifest.json") and len(listed) == 10, "every listed file is served as listed", listed)
     r = client.get(g + "d" * 40 + "/m/0.json")
     check(r.status_code == 410 and r.json()["gone"] and r.json()["revision"] == REVN, "another revision is gone, and the answer names the present one", r.text)
     check(client.get(at + "m/0.json?view=v0").status_code == 410, "so is another view of this revision")
@@ -262,6 +262,17 @@ try:
     cfg = json.loads(r.text.split('type="application/json">')[1].split("</script>")[0])
     check("Begin with a question" in r.text and (cfg["graph"], cfg["atlas"], cfg["explorer"], cfg["edition"], cfg["source"]["page"])
           == (g, "/atlas/lean/", "/atlas/explorer/", REVN, "Atlas/explorer/index.html"), "the Explorer's page is told where everything is", cfg)
+    ws2 = "atlas-explorer"
+    gd, wt = C.ws_gitdir(ws2), C.WS_ROOT / ws2 / "repo"
+    gd.parent.mkdir(parents=True, exist_ok=True); wt.parent.mkdir(parents=True, exist_ok=True)
+    sh("git", "clone", "-q", "--separate-git-dir", str(gd), "-b", "atlas", str(T / "origin.git"), str(wt)); sh("git", "checkout", "-q", "-b", f"lab/{ws2}", cwd=wt)
+    C.atomic_json(C.ws_meta_path(ws2), {"ws": ws2, "branch": f"lab/{ws2}", "base": "atlas", "build_id": "x"})
+    (wt / "Atlas/explorer/index.html").write_text("<html><head></head><body>A draft of it</body></html>")
+    r = client.get(f"/atlas/preview/{ws2}/explorer/")
+    check("A draft of it" in r.text and '"mode": "preview"' in r.text and "A draft of it" not in client.get("/atlas/explorer/").text
+          and "A draft of it" not in client.get(f"/atlas/preview/{ws2}/").text, "a draft of the Explorer has a preview of its own", r.text[:300])
+    res = AT.accept(OWNER, ws2)
+    check(res["accepted"] and res["files"] == ["Atlas/explorer/index.html"] and "A draft of it" in client.get("/atlas/explorer/").text, "and is accepted the same way", res)
     r = client.get("/atlas/explorer/e/ddddddd/")
     check(r.status_code == 410 and "<p>" in r.text, "a page of a revision not served is gone, in words", r.text)
 finally:

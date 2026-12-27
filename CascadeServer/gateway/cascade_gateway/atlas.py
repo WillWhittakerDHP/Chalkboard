@@ -31,7 +31,8 @@ from . import core as C, edition as ED, facts as F, lessons as LS
 
 BRANCH = "atlas"
 PAGE = C.ATLAS_PAGE
-EXPLORER_PAGE = "Atlas/explorer/index.html"
+PAGES = C.ATLAS_PAGES
+EXPLORER_PAGE = PAGES[1]
 README = "Atlas/README.md"
 SOURCE_URL = os.environ.get("CASCADE_ATLAS_SOURCE_URL", C.REPO_URL)
 SOURCE_GIT = C.STATE / "atlas" / "source.git"
@@ -93,7 +94,7 @@ def source_info(commit=None, page=PAGE):
             "edit": ("Claude Code: git checkout atlas, edit Atlas/app/index.html, push to atlas (the served page "
                      "follows within a minute). Any Lab client (ChatGPT included): workspace_create(\"atlas-<name>\", "
                      "base=\"atlas\"), file_read/file_write Atlas/app/index.html in the `ws` it returns, open the preview "
-                     "link of atlas-<name>, then atlas_accept(ws)."),
+                     "link of atlas-<name>, then atlas_accept(ws). The Explorer is Atlas/explorer/index.html, edited the same way."),
             "preview": public_url("preview/<workspace>/"),
             "data": "The page holds no data: it fetches it from /atlas/lean/data/, so data refreshes never touch "
                     "an edit. Keep it that way: read the config element and fetch."}
@@ -175,9 +176,11 @@ async def page_preview(r: Request):
     m = await asyncio.to_thread(C.get_ws, ws)
     if m.get("base") != BRANCH:
         raise C.GatewayError(f"{ws} was not made from the atlas branch (workspace_create base=\"atlas\")")
-    page = await asyncio.to_thread(C.read_file, ws, PAGE)
+    explorer = r.url.path.endswith("/explorer/")
+    page = await asyncio.to_thread(C.read_file, ws, EXPLORER_PAGE if explorer else PAGE)
     return _page(page, {"mode": "preview", "workspace": ws, "edition": None,
-                        "accept": f"atlas_accept(workspace=\"{ws}" + ("" if m.get("commission") else ":<key>") + "\")"}, None)
+                        "accept": f"atlas_accept(workspace=\"{ws}" + ("" if m.get("commission") else ":<key>") + "\")"}, None,
+                 *((EXPLORER, EXPLORER_PAGE) if explorer else ()))
 
 
 # ------------------------------------------------------------------------------------------- the Lean corpus
@@ -247,7 +250,7 @@ def _module(at, name):
             "lean": [r["name"] for r in rows if not r.get("private")][:60], "retired": False, "heads": []}
 
 
-GRAPH_FILE = re.compile(r"(?:files|modules|names|groups)\.json|[ms]/(?:0|[1-9][0-9]{0,5})\.json")
+GRAPH_FILE = re.compile(r"(?:files|modules|names|groups|uses|words)\.json|[ms]/(?:0|[1-9][0-9]{0,5})\.json")
 
 
 def _graph(at, name, view=None):
@@ -348,6 +351,7 @@ ROUTES = [Route("/atlas", to_slash), Route("/atlas/", gated(page_latest)),
           Route("/atlas/lean/api/card", gated(lean_card)), Route("/atlas/lean/api/editions", gated(lean_editions)),
           Route("/atlas/lean/api/changes", gated(lean_changes)), Route("/atlas/lean/api/source", gated(api_source)),
           Route("/atlas/preview/{ws}", to_slash), Route("/atlas/preview/{ws}/", gated(page_preview)),
+          Route("/atlas/preview/{ws}/explorer", to_slash), Route("/atlas/preview/{ws}/explorer/", gated(page_preview)),
           Route("/atlas/{rest:path}", gone)]
 PUBLIC_PREFIX = "/atlas/"         # and "/atlas" itself (app.Auth)
 
@@ -355,14 +359,14 @@ PUBLIC_PREFIX = "/atlas/"         # and "/atlas" itself (app.Auth)
 # ------------------------------------------------------------------------------------------- accepting a draft
 
 def accept(principal: C.Principal, ws: str):
-    """Commit the workspace's change to the page and fast-forward the atlas branch to it."""
+    """Commit the workspace's change to the pages and fast-forward the atlas branch to it."""
     C.require(principal, "lean")
     m = C.get_ws(ws)
     if m.get("base") != BRANCH:
         raise C.GatewayError(f"{ws} was not made from the atlas branch; make one with workspace_create(base=\"atlas\")")
     C.git(ws, "fetch", "-q", "origin", f"+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}")
     C.git(ws, "reset", "-q")
-    C.git(ws, "add", "--", PAGE)
+    C.git(ws, "add", "--", *(x for x in PAGES if C.git(ws, "status", "--porcelain", "--", x).strip()))
     if C.git(ws, "diff", "--cached", "--name-only").strip():
         author = f"{principal.name} via Chalkboard <cascade-lab@users.noreply.github.com>"
         C.git(ws, "-c", f"user.name={principal.name} (Chalkboard {ws})", "-c",
@@ -386,11 +390,12 @@ def accept(principal: C.Principal, ws: str):
                                  + (f" ({p[-300:]})" if p else ""))
         rebased = True
     touched = [x for x in C.git(ws, "diff", "--name-only", f"{tip}..HEAD").splitlines() if x]
-    if any(x != PAGE for x in touched):
-        raise C.GatewayError(f"the draft's history touches more than {PAGE}: " + ", ".join(touched[:20]))
-    page = C.git(ws, "show", f"HEAD:{PAGE}", check=False)
-    if "<html" not in page.lower() or len(page) > C.MAX_FILE:
-        raise C.GatewayError(f"{PAGE} is missing or is not an HTML page; nothing accepted")
+    if any(x not in PAGES for x in touched):
+        raise C.GatewayError(f"the draft's history touches more than the pages: " + ", ".join(touched[:20]))
+    for x in {PAGE, *touched}:
+        page = C.git(ws, "show", f"HEAD:{x}", check=False)
+        if "<html" not in page.lower() or len(page) > C.MAX_FILE:
+            raise C.GatewayError(f"{x} is missing or is not an HTML page; nothing accepted")
     res = C.push_branch(ws, BRANCH)
     if not res.get("pushed"):
         raise C.GatewayError(f"the atlas branch was not updated: {res.get('why') or res.get('detail')}")
@@ -429,14 +434,15 @@ def register(mcp, me, RO):
         """The Atlas: the Lean corpus on one map, open to anyone: its URL, where its page source lives, and how to edit
         and preview it. To change how it looks: workspace_create("atlas-<name>", base="atlas"), edit Atlas/app/index.html
         with file_read/file_write in the `ws` it returns, open the preview link (preview/atlas-<name>/), then atlas_accept(ws). Link to a module with
-        …/atlas/lean/#card=<module>."""
+        …/atlas/lean/#card=<module>. The Explorer, which reads one subject at a time, is Atlas/explorer/index.html, at …/atlas/explorer/ and
+        preview/atlas-<name>/explorer/."""
         return await info()
 
     @mcp.tool()
     async def atlas_accept(workspace: str) -> dict:
-        """Accept a previewed atlas draft: commits the workspace's change to Atlas/app/index.html and fast-forwards the
-        atlas branch, so the page at the atlas URL (and in Claude Code's checkout of the branch) is the new one. The
-        page is the one file such a workspace holds and takes. The workspace must have been made with base="atlas".
+        """Accept a previewed atlas draft: commits the workspace's change to Atlas/app/index.html or Atlas/explorer/index.html and fast-forwards the
+        atlas branch, so the page at the atlas URL (and in Claude Code's checkout of the branch) is the new one. Those
+        two pages are all that such a workspace holds and takes. The workspace must have been made with base="atlas".
         Edit with file_edit or file_write; neither needs a commission."""
         return await asyncio.to_thread(accept, me(), workspace)
 

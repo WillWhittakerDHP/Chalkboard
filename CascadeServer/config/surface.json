@@ -159,6 +159,8 @@
   "/atlas/lean/graph/{commit}/{name:path}": {"reads": "the served corpus edition: its declarations, their Lean and what refers to what", "writes": "nothing", "free_text": false, "read_back": "nobody"},
   "/atlas/preview/{ws}": {"reads": "nothing: it leads to another address", "writes": "nothing", "free_text": false, "read_back": "nobody"},
   "/atlas/preview/{ws}/": {"reads": "the page as a draft workspace has it", "writes": "nothing", "free_text": false, "read_back": "nobody"},
+  "/atlas/preview/{ws}/explorer": {"reads": "nothing: it leads to another address", "writes": "nothing", "free_text": false, "read_back": "nobody"},
+  "/atlas/preview/{ws}/explorer/": {"reads": "the Explorer's page as a draft workspace has it", "writes": "nothing", "free_text": false, "read_back": "nobody"},
   "/atlas/{rest:path}": {"reads": "nothing: 410, and the present address", "writes": "nothing", "free_text": false, "read_back": "nobody"},
   "/healthz": {"reads": "whether the gateway answers", "writes": "nothing", "free_text": false, "read_back": "nobody"},
   "/oauth/authorize": {"reads": "the Owner's session or a one-time code", "writes": "an authorization", "free_text": false, "read_back": "/oauth/token"},

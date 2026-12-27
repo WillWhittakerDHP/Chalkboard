@@ -277,7 +277,7 @@ with tempfile.TemporaryDirectory() as tmp:
         refused(lambda: make("cascade-research-9", {"commission": "B005", "participant_id": "lead"}, branch="lab/b005"), "give `branch` another name")
         # A draft of the Atlas page is that page at the tip of its branch, whatever branch of its name or its commission there is.
         git("checkout", "-q", "--orphan", "atlas"); git("rm", "-rfq", "."); (src / "Atlas/app").mkdir(parents=True)
-        (src / C.ATLAS_PAGE).write_text("<html></html>\n"); (src / "Atlas/README.md").write_text("PLANTED-PROSE\n")
+        [((src / x).parent.mkdir(parents=True, exist_ok=True), (src / x).write_text("<html></html>\n")) for x in C.ATLAS_PAGES]; (src / "Atlas/README.md").write_text("PLANTED-PROSE\n")
         git("add", "Atlas"); git("commit", "-qm", "page"); page = git("rev-parse", "HEAD"); git("checkout", "-q", "main"); git("branch", "lab/atlas-one", "lab/b004")
         for wide in (False, True):
             C.ENGINEERING.set(wide)
@@ -286,8 +286,8 @@ with tempfile.TemporaryDirectory() as tmp:
         C.ENGINEERING.set(False)
         made, where = make("atlas-one", four, base="atlas"), C.WS_ROOT / "atlas-one/repo"
         assert made["head_at_creation"] == page == C.git("atlas-one", "rev-parse", "HEAD").strip() and made["branch"] == "lab/atlas-one"
-        assert [str(p.relative_to(where)) for p in where.rglob("*") if p.is_file() and p.name != ".git"] == [C.ATLAS_PAGE], list(where.rglob("*"))
-        C.write_file("atlas-one", C.ATLAS_PAGE, "<html>x</html>\n")
+        assert sorted(str(p.relative_to(where)) for p in where.rglob("*") if p.is_file() and p.name != ".git") == list(C.ATLAS_PAGES), list(where.rglob("*"))
+        [C.write_file("atlas-one", x, "<html>x</html>\n") for x in C.ATLAS_PAGES]
         for wide in (False, True):
             C.ENGINEERING.set(wide)
             for call in (*(lambda f=f: C.write_file("atlas-one", f, "PLANTED-NOTE") for f in ("NOTES.md", "Atlas/NOTES.md", "A.lean", "Atlas/app/x.json")), lambda: C.sync_from_remote(who, "atlas-one"),

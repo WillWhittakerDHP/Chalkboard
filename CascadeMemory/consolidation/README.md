@@ -528,6 +528,7 @@ investigator's. Each program's opening text defines its terms and its limits; `-
 | Does a route run through my labels in this order, and come back? | `["word", "--labels", FILE, "A B A"]`, `["returns", "--labels", FILE]`, and the same question with the labels dealt again: `["controls", …]` |
 | Where must these dependencies pass? | `["cut", A, B]`, `["path", A, B]` |
 | What happens without this, with a weaker law, or with another construction? | `intervene.py` `["plan", SPEC]`, `["run", SPEC]`, then `["show", ID]`. `["control", SPEC]` rebuilds the same files unchanged |
+| Is a finished run still about what is here, and does it come out the same? | `["show", ID]` says `current` or `stale` and what changed; `["replay", ID]` does it again in a new copy |
 | Which other premises reach this conclusion? Which premises are not needed, and which converses hold? | `premises.py` `["sets", NAME]`, `["vary", NAME]` |
 | What would settling an open statement give, and what else is needed with it? | `premises.py` `["settle", WANTED, "--as", "proved"]` |
 | How do I give a reader a population with something withheld? | `room.py` `["make", SPEC]`, `["check", ID, "--plant"]`, `["open", ID]`, `["pack", ID, "--out", FILE]` |

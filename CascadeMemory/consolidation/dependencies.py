@@ -62,7 +62,7 @@ EDITION = pathlib.Path("/lab/corpus/current")
 LAYERS = ("statement", "body", "proof")
 BIT = {"statement": 1, "body": 2, "proof": 4}
 VIA = 8                 # shifted copies of the three bits: the layer is reached only through generated parts
-OUTSIDE = "outside"
+READERS = ("dependencies.py", "families.py", "finder.py", "tree.py", "Dump.lean")          # what decides what a dump's graph is
 
 
 class Refused(SystemExit):
@@ -122,7 +122,9 @@ def prefixes(name):
 def from_dump(dump):
     """The graph of a dump, kept beside it under the digests of what it was read from and by."""
     dump = pathlib.Path(dump)
-    key = tree.digest_obj([tree.file_sha(dump / "INDEX.json"), *(tree.file_sha(HERE / n) for n in ("dependencies.py", "families.py"))])
+    units = tree.read_json(dump / "INDEX.json")["units"]
+    key = tree.digest_obj([tree.file_sha(dump / "INDEX.json"), *(tree.file_sha(HERE / n) for n in READERS),
+                           [tree.file_sha(dump / u["dump"]) for _, u in sorted(units.items()) if u.get("dump")]])
     kept = dump.parent / "dependencies.json"
     old = tree.read_json(kept)
     if old.get("key") == key:
@@ -320,6 +322,21 @@ def identity(g):
         g.about["digest"] = h.hexdigest()[:32]
     keys = ("from", "revision", "checkout", "sources", "foundation", "built_at", "digest", "layers")
     return {k: g.about[k] for k in keys if g.about.get(k)}
+
+
+def bound(g, tools, **more):
+    """What a result rests on, as a flat map of name to digest: the population as read, the Lean files, the compiled foundation
+    and Lean, the programs that decide, and whatever else the caller names.  A thing not named here was not observed."""
+    ident = tree.lean_env()[2]
+    keys = {"population": identity(g)["digest"], "lean files": tree.digest_obj(tree.source_hashes(tree.ROOT, tree.graph()[0])),
+            "foundation": tree.digest_obj([ident["build_id"], ident["pins"]]), "lean": tree.digest(ident["lean"]),
+            **{f"tool {n}": tree.file_sha(HERE / n) for n in sorted({*tools, *READERS})}, **{k: tree.digest_obj(v) for k, v in more.items()}}
+    return keys
+
+
+def changed(was, now):
+    """The names whose digest is another now, or that only one of the two has.  An absent key is never read as unchanged."""
+    return sorted(k for k in was.keys() | now.keys() if was.get(k) != now.get(k))
 
 
 def standing(g, names=()):

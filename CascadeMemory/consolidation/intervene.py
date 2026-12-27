@@ -4,8 +4,13 @@
     intervene.py plan SPEC.json              what would be affected and what it costs; changes nothing
     intervene.py run SPEC.json [-j N]        do it in a copy, rebuild the clients, and say what became of each
     intervene.py control SPEC.json           the same files rebuilt with nothing changed: every difference would be the instrument's
+    intervene.py replay ID [-j N]            do a finished run again in a new copy: is the outcome the same?
     intervene.py show ID [--state STATE] [--offset N] [--limit N]        the clients of a finished run
     intervene.py drop ID                     delete a run's copy
+
+Every result has `keys`, the digests of all it rests on (population, Lean files, foundation, Lean, programs, families, spec), and
+`record`, a digest of the result itself.  `show` and `replay` compare the keys with what is here now and say `current` or `stale`, and
+what changed; `replay` says apart from that whether the outcome is reproduced.  An interrupted run goes on only under the same keys.
 
 A run lives in `.work/experiments/<id>/`: a small checkout of its own with its own build directory.  The tracked files
 and the ordinary build are only read.  An interrupted `run` goes on when it is called again.
@@ -427,6 +432,18 @@ def ready(files, jobs):
     return rows
 
 
+def keys_of(base, spec):
+    home = D.EDITION / "index" if D.EDITION.is_dir() else tree.INDEX
+    return D.bound(base.g, ("intervene.py",), spec=spec, families=[tree.file_sha(p) for p in sorted(pathlib.Path(home).glob("families.*.json"))])
+
+
+def currency(doc, base):
+    """Whether a finished result is still about what is here."""
+    moved = D.changed(doc.get("keys") or {}, keys_of(base, doc["spec"]))
+    whole = doc.get("record") == tree.digest_obj({k: v for k, v in doc.items() if k != "record"})
+    return {"standing": "altered since it was written" if not whole else "stale" if moved else "current", **({"changed": moved} if moved else {})}
+
+
 class Run:
     def __init__(self, base, spec, plan, jobs=4, room=False, home=None):
         self.base, self.spec, self.plan, self.jobs, self.room = base, spec, plan, jobs, room
@@ -435,6 +452,7 @@ class Run:
         self.files = {}
         self.stub, self.cut, self.tried, self.why, self.commands = {}, {}, {}, {}, []
         self.rounds = 0
+        self.keys = keys_of(base, spec)
 
     def source(self, rel):
         if rel not in self.files:
@@ -479,7 +497,7 @@ class Run:
                                                   "spaces": {r: f.spaces for r, f in self.files.items()}})
 
     def key(self):
-        return tree.digest_obj([self.spec, self.base.g.about.get("sources"), tree.file_sha(__file__)])
+        return tree.digest_obj([self.keys, self.room])
 
     def begin(self):
         old = tree.read_json(self.dir / "STATE.json")
@@ -706,9 +724,8 @@ def verdict(goals, rows, base):
     return out
 
 
-def run_spec(path, jobs, control=False, where=None):
-    spec = read_spec(path)
-    base = Base(where)
+def run_spec(spec, jobs, control=False, where=None, base=None):
+    base = base or Base(where)
     plan = plan_of(base, spec)
     if control:                                                 # the same files, with a comment added and nothing else
         spec = {"id": (spec["id"] + "-control")[:41], "edits": []}
@@ -725,8 +742,8 @@ def run_spec(path, jobs, control=False, where=None):
     run.go()
     before, after, rows = compare(run)
     states = dict(collections.Counter(r["state"] for r in rows))
-    res = {"schema": SCHEMA, "id": spec["id"], "of": D.identity(base.g), "tool": tree.file_sha(__file__)[:16], "spec": spec,
-           "spec_digest": tree.digest_obj(spec)[:32], "states": states, "goals": verdict(spec.get("goals"), rows, base),
+    res = {"schema": SCHEMA, "id": spec["id"], "of": D.identity(base.g), "keys": run.keys, "spec": spec,
+           "coverage": coverage_of(base, plan, rows), "command": ["intervene.py", "replay", spec["id"]], "states": states, "goals": verdict(spec.get("goals"), rows, base),
            "guards": guards(run, before, after, rows), "rounds": run.rounds,
            "secs": {"baseline": round(t1 - t0), "copy": round(time.time() - t1)}}
     if control:
@@ -736,8 +753,46 @@ def run_spec(path, jobs, control=False, where=None):
     res["named"] = by
     res["rerouted"] = [r["name"] for r in rows if r.get("rerouted")][:40]
     res["result"] = tree.digest_obj([{k: v for k, v in r.items() if k != "messages"} for r in rows])[:32]
-    tree.write_json(run.dir / "RESULT.json", {**res, "clients": rows})
+    if keys_of(base, spec) != run.keys:
+        raise SystemExit("the Lean files, the build or the programs changed while this ran: run it again")
+    full = {**res, "clients": rows}
+    full["record"] = res["record"] = tree.digest_obj(json.loads(json.dumps(full)))
+    tree.write_json(run.dir / "RESULT.json", full)
     return {**res, "all_clients": f"intervene.py show {spec['id']}"}
+
+
+def coverage_of(base, plan, rows):
+    """What this run did not observe."""
+    missing = [f"{len(plan['importers_not_rebuilt'])} files import an edited one, hold no known client and were not rebuilt"] if plan["importers_not_rebuilt"] else []
+    left = sum(1 for r in rows if r["state"] == "not rebuilt")
+    missing += [f"{left} known clients were not rebuilt"] if left else []
+    ok, why = D.standing(base.g)
+    return {"state": "partial" if missing or not ok else "complete", "not_observed": missing + why}
+
+
+def finished(name):
+    doc = tree.read_json(RUNS / name / "RESULT.json") if re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", name) else {}
+    if not doc:
+        raise Refused(f"no finished run {name}")
+    return doc
+
+
+def replay(name, jobs, where=None):
+    doc = finished(name)
+    base = Base(where)
+    now = currency(doc, base)
+    if name.endswith("-control"):
+        raise Refused("replay the run itself, and use `control` for its control")
+    spec = {**doc["spec"], "id": name[:34] + "-replay"}
+    shutil.rmtree(RUNS / spec["id"], ignore_errors=True)
+    try:
+        got = run_spec(spec, jobs, base=base)
+    except SystemExit as e:
+        return {"id": name, **now, "outcome": "could not run", "why": str(e)[:1500]}
+    was, new = {r["name"]: r for r in doc["clients"]}, {r["name"]: r for r in finished(spec["id"])["clients"]}
+    differ = sorted(n for n in was.keys() | new.keys() if {k: v for k, v in was.get(n, {}).items() if k != "messages"} != {k: v for k, v in new.get(n, {}).items() if k != "messages"})
+    return {"id": name, **now, "outcome": "reproduced" if got["result"] == doc["result"] else "not reproduced", "result": {"was": doc["result"], "now": got["result"]},
+            **({"clients_that_differ": differ[:40]} if differ else {})}
 
 
 def main(argv=None):
@@ -748,8 +803,13 @@ def main(argv=None):
         p.add_argument("spec")
         p.add_argument("-j", type=int, default=4)
         p.add_argument("--from", dest="where")
+    p = sub.add_parser("replay")
+    p.add_argument("id")
+    p.add_argument("-j", type=int, default=4)
+    p.add_argument("--from", dest="where")
     p = sub.add_parser("show")
     p.add_argument("id")
+    p.add_argument("--from", dest="where")
     p.add_argument("--state")
     p.add_argument("--name")
     p.add_argument("--offset", type=int, default=0)
@@ -762,14 +822,14 @@ def main(argv=None):
         base = Base(a.where)
         res = {"schema": SCHEMA, "of": D.identity(base.g), **plan_report(base, spec, plan_of(base, spec))}
     elif a.cmd in ("run", "control"):
-        res = run_spec(a.spec, a.j, a.cmd == "control", a.where)
+        res = run_spec(read_spec(a.spec), a.j, a.cmd == "control", a.where)
+    elif a.cmd == "replay":
+        res = replay(a.id, a.j, a.where)
     elif a.cmd == "show":
-        doc = tree.read_json(RUNS / a.id / "RESULT.json")
-        if not doc:
-            raise Refused(f"no finished run {a.id}")
+        doc = finished(a.id)
         rows = [r for r in doc["clients"] if (not a.state or r["state"] == a.state) and (not a.name or a.name in r["name"])]
         hi = a.offset + a.limit
-        res = {"id": a.id, "result": doc["result"], "count": len(rows), "next_offset": hi if hi < len(rows) else None, "clients": rows[a.offset:hi]}
+        res = {"id": a.id, **currency(doc, Base(a.where)), "coverage": doc["coverage"], "result": doc["result"], "count": len(rows), "next_offset": hi if hi < len(rows) else None, "clients": rows[a.offset:hi]}
     else:
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", a.id) or not (RUNS / a.id).is_dir():
             raise Refused(f"no run {a.id}")

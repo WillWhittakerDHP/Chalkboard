@@ -79,14 +79,16 @@ class Rooms(unittest.TestCase):
         self.td = tempfile.TemporaryDirectory()
         root = pathlib.Path(self.td.name)
         edition(root / "edition")
-        self.was = (D.EDITION, R.ROOMS, D.freshness, D.load, tree.REPO)
+        self.was = (D.EDITION, R.ROOMS, D.freshness, D.load, tree.REPO, D.bound)
         D.EDITION, R.ROOMS = root / "edition", root / "rooms"
         D.freshness = lambda g: {"checkout_is_what_was_read": True}
         D.load = lambda where=None: D.from_edition(root / "edition")
         tree.REPO = root
+        self.keys = {"tool": "1"}
+        D.bound = lambda g, tools, **more: dict(self.keys)
 
     def tearDown(self):
-        D.EDITION, R.ROOMS, D.freshness, D.load, tree.REPO = self.was
+        D.EDITION, R.ROOMS, D.freshness, D.load, tree.REPO, D.bound = self.was
         self.td.cleanup()
 
     def make(self, **spec):
@@ -111,6 +113,13 @@ class Rooms(unittest.TestCase):
         got = R.check("r", planted=True)
         self.assertTrue(got["clean"], got)
         self.assertTrue(got["planted_all_caught"], got["planted"])
+
+    def test_a_room_says_when_it_no_longer_stands(self):
+        self.make()
+        self.assertEqual(R.check("r")["standing"], "current")
+        self.keys = {"build": "2"}
+        got = R.check("r")
+        self.assertEqual((got["standing"], got["changed"]), ("stale", ["build", "tool"]))          # an absent key is a change
 
     def test_a_copy_left_in_is_reported(self):
         self.make(copies=False)

@@ -312,7 +312,7 @@ def make(spec, where=None):
     doc, blanked = derive(base, spec, keep, out, 1)
     write_reader(room, doc)
     stuck = sorted(g.names[i] for i in out if g.rows[i]["tier"] != "research")
-    key = {"schema": SCHEMA, "spec": spec, "of": D.identity(g), "tools": {n: tree.file_sha(HERE / n)[:16] for n in ("room.py", "room_reader.py", "dependencies.py")},
+    key = {"schema": SCHEMA, "spec": spec, "of": D.identity(g), "keys": D.bound(g, ("room.py", "room_reader.py", "intervene.py"), spec=spec),
            "stage": 1, "opened": [time.time()], "shown": sorted(g.names[i] for i in keep), "withheld": {g.names[i]: how for i, how in sorted(out.items())},
            "blanked": blanked, "adopted_and_withheld": stuck, "table": [tree.file_sha(room / "reader" / "table.json.gz")],
            "names": renaming(g, keep)[0] if spec["names"] == "neutral" else {}}
@@ -440,7 +440,8 @@ def check(name, planted=False, where=None):
     base, keep, out = load(key, where)
     found = inspect(room / "reader", key, base, keep, out)
     away = fallback(room / "reader")
-    res = {**summary(room, key), "leaks": [{"how": h, "where": w, "what": x} for h, w, x in found[:50]], "leak_count": len(found),
+    moved = D.changed(key["keys"], D.bound(base.g, ("room.py", "room_reader.py", "intervene.py"), spec=key["spec"]))
+    res = {**summary(room, key), "standing": "stale" if moved else "current", **({"changed": moved} if moved else {}), "leaks": [{"how": h, "where": w, "what": x} for h, w, x in found[:50]], "leak_count": len(found),
            "reached_outside_when_asked_to": away, "clean": not found and not away}
     if planted and not out:
         res["planted"] = "nothing is withheld here, so there is nothing to plant"

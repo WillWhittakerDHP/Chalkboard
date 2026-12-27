@@ -96,8 +96,26 @@ class WithLean(unittest.TestCase):
                                         "Zz.apart": "untouched: it does not depend on what was changed"})
         self.assertEqual([(c["name"], c["used_by_clients"]) for c in res["guards"]["alternatives"]], [("Zz.turned", ["Zz.searched"])])
         self.assertEqual(len(res["guards"]["other_commands_taken_out"]), 1)              # the attribute that named it
-        again, _ = self.run_it({"id": "gone-again", "edits": [{"withhold": "Zz.Meets.symm"}], "goals": ["Zz.back", "Zz.searched", "Zz.apart"]})
-        self.assertEqual(again["result"], res["result"])
+        again = json.loads(tool(self.home, "intervene.py", "replay", "gone", "-j", "2", "--from", "dump"))
+        self.assertEqual((again["standing"], again["outcome"]), ("current", "reproduced"))
+
+    def test_a_result_says_when_it_no_longer_stands(self):
+        res, _ = self.run_it({"id": "aging", "edits": [{"withhold": "Zz.both"}]})
+        at = self.home / ".work/experiments/aging/RESULT.json"
+        look = lambda: json.loads(tool(self.home, "intervene.py", "show", "aging", "--from", "dump"))          # noqa: E731
+        self.assertEqual(look()["standing"], "current")
+        program = self.home / I.TOOLS / "Dump.lean"
+        was = program.read_text()
+        program.write_text(was + "\n-- changed\n")
+        try:
+            now = look()
+        finally:
+            program.write_text(was)
+        self.assertEqual((now["standing"], now["changed"]), ("stale", ["tool Dump.lean"]))
+        doc = json.loads(at.read_text())
+        doc["states"]["kept"] = 99
+        at.write_text(json.dumps(doc))
+        self.assertEqual(look()["standing"], "altered since it was written")
 
     def test_the_copy_can_go_too_and_automation_can_answer(self):
         res, by = self.run_it({"id": "both-gone", "edits": [{"withhold": "Zz.Meets.symm"}], "copies": "withhold", "attempt": True})

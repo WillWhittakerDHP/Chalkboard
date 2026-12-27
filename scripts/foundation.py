@@ -24,6 +24,7 @@ import json
 import os
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -119,6 +120,7 @@ def resolve(foundation=None, repo=None, versions=None):
         "standing": f.get("standing"),
         "receipt": f.get("receipt"),
         "source_commit": f.get("source_commit"),
+        "corpus_commit": f.get("corpus_commit"),
         "adopted": adopted_id(v),
         "active_release": v["cascade"]["active_release"],
         "is_adopted": fid == adopted_id(v),
@@ -166,6 +168,13 @@ def build_key_from_lock(lock):
     return hashlib.sha256(json.dumps(k, sort_keys=True).encode()).hexdigest()
 
 
+def corpus_of(archive):
+    """The commit of the research corpus that a release's archive holds (its EDITION.json), or None when it holds none."""
+    with zipfile.ZipFile(archive) as z:
+        if "NATIVE/EDITION.json" in z.namelist():
+            return json.loads(z.read("NATIVE/EDITION.json"))["corpus"]["commit"]
+
+
 def check(ctx, archive=True):
     """Verify the bindings this context relies on.  Returns a list of problems (empty = ok)."""
     probs = []
@@ -192,6 +201,8 @@ def check(ctx, archive=True):
             probs.append(f"archive {ctx['archive']} missing")
         elif sha256_file(p) != ctx["archive_sha256"]:
             probs.append(f"archive {ctx['archive']} differs from its registered digest")
+        elif (held := corpus_of(p)) != ctx["corpus_commit"]:
+            probs.append(f"the archive holds the corpus of {held}, and the registry's corpus_commit is {ctx['corpus_commit']}")
     return probs
 
 

@@ -357,6 +357,7 @@ def compile_target(repo, target, available, project, env, report_dir, rows=None,
     # contain CriticProbe.lean. Imported local files get their actual requested module names.
     with tempfile.TemporaryDirectory(prefix="research-lean-") as tmp:
         stage = Path(tmp)
+        (stage / "CascadeMemory").mkdir()          # Lean looks for a root in the first place that has it: never in a release's copy
         modules, active = {}, set()
         rows = [] if rows is None else rows
         first_row = len(rows)

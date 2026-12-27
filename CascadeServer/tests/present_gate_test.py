@@ -191,5 +191,12 @@ for rel, value, want in (("CascadeMemory/A.lean", NAMED, True), ("COMMISSIONS/B9
     got = text(rel, value)
     passed, failed = passed + (got is want), failed + (got is not want)
     print("PASS" if got is want else "FAIL", rel, "of", "main" if value == NAMED else "its own branch", "is read" if want else "is not read")
+# ---- and what of a release: its Lean, without a corpus it holds
+for who in (INV, ENG):
+    C.ENGINEERING.set(C.engineering(who))
+    got = [I.served_path(p) for p in ("LEAN/Cascade/A.lean", "LEAN/CascadeMemory/A.lean", "LEAN/CorpusAudit.lean", "BOOK/BookI.md")]
+    good = got == ([True, False, False, False] if who == INV else [True] * 4)
+    passed, failed = passed + good, failed + (not good)
+    print("PASS" if good else "FAIL", "an investigator reads the foundation's own Lean of a release" if who == INV else "engineering reads all of it", got)
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(bool(failed))

@@ -86,7 +86,8 @@ class Manifest(unittest.TestCase):
             self.assertEqual(set(files) - {"NATIVE_MANIFEST.sha256"}, {"NATIVE/" + n for n in listed})
             f = json.loads((R.REPO / "VERSIONS.json").read_text())["foundations"][made[0]["over"]]
             with R.zipfile.ZipFile(R.REPO / f["archive"]) as z:                # what is adopted is carried as it is
-                self.assertEqual([n for n in z.namelist() if n.startswith("NATIVE/") and files[n] != z.read(n)], ["NATIVE/BOOK/SOURCES.sha256", "NATIVE/LEAN/lakefile.toml"])
+                own = [n for n in z.namelist() if n.startswith("NATIVE/") and not R.CORPUS.match(n)]
+                self.assertLessEqual({n for n in own if files[n] != z.read(n)}, {"NATIVE/BOOK/SOURCES.sha256", "NATIVE/LEAN/lakefile.toml"})
             corpus = [n for n in files if n.startswith("NATIVE/LEAN/CascadeMemory/")]
             self.assertEqual(len(corpus), made[0]["corpus"]["modules"])
             self.assertEqual(files["NATIVE/LEAN/CorpusAudit.lean"].decode().count("\nimport CascadeMemory."), len(corpus))

@@ -60,6 +60,30 @@ class OrdinaryBuild(unittest.TestCase):
                                              "ordinary_build": "1.0.0+lean4.35.0"}
         self.assertTrue(any("not adopted" in b for b in CV.check(v)))
 
+    def test_the_ordinary_build_of_a_release_that_holds_the_corpus_leaves_it_out(self):
+        v = copy.deepcopy(BASE)
+        v["foundations"]["S"]["corpus_commit"] = "a" * 40
+        self.assertTrue(any("must leave out CascadeMemory" in b for b in CV.check(v)))
+        build = v["cascade"]["builds"]["1.0.0+lean4.35.0"]
+        build["leave_out"] = ["CorpusAudit"]
+        self.assertTrue(any("must leave out CascadeMemory" in b for b in CV.check(v)))
+        build["leave_out"].append("CascadeMemory")
+        self.assertEqual(CV.check(v), [])
+        build["leave_out"] = "CascadeMemory"
+        self.assertTrue(any("list of library names" in b for b in CV.check(v)))
+        v["foundations"]["S"]["corpus_commit"] = "main"
+        self.assertTrue(any("the full commit" in b for b in CV.check(v)))
+
+    def test_the_registry_names_the_corpus_an_archive_holds(self):
+        import foundation as F, tempfile, zipfile
+        ctx = F.resolve("1.0.1")
+        self.assertEqual(F.check(ctx), [])
+        self.assertTrue(any("holds the corpus of None" in p for p in F.check({**ctx, "corpus_commit": "a" * 40})))
+        with tempfile.TemporaryDirectory() as t:
+            with zipfile.ZipFile(Path(t) / "e.zip", "w") as z:
+                z.writestr("NATIVE/EDITION.json", json.dumps({"corpus": {"commit": "b" * 40}}))
+            self.assertEqual(F.corpus_of(Path(t) / "e.zip"), "b" * 40)
+
     def test_unknown_active_release(self):
         v = copy.deepcopy(BASE)
         v["cascade"]["active_release"] = "9.9.9"

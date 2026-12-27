@@ -9,7 +9,8 @@ Run as cascade-lean with ELAN_HOME set. Steps, each recorded in the identity fil
   2. extract the pinned archive and verify every native file against its manifest (the research runner's
      own verify_source); nothing outside the manifest is admitted;
   3. copy NATIVE/LEAN to a deployment project and apply ONLY the registered adaptation (toolchain and Mathlib
-     pins, and the build's `lake_settings`: true or false options of the package); .lean files are never edited — a content check proves it;
+     pins, the build's `lake_settings`: true or false options of the package, and its `leave_out`: libraries of the release that
+     the project no longer names, so that nothing of them is compiled); .lean files are never edited — a content check proves it;
   4. fetch Mathlib's official compiled cache (the complete library, not only the import closure) and run
      `lake build` for the project's default targets, recording every failing module; zero-pad any `.hash` file
      the cache wrote short (lake_hashes.py), which Lake would otherwise rewrite in the read-only store;
@@ -18,7 +19,7 @@ Run as cascade-lean with ELAN_HOME set. Steps, each recorded in the identity fil
 The build id binds source archive, native manifest, toolchain commit and the exact Lake inputs. A failed
 build is published too (status "incompatible") so its evidence is inspectable, but is never selectable.
 """
-import hashlib, importlib.util, json, os, re, shutil, signal, subprocess, sys, tempfile, threading, time, zipfile
+import hashlib, importlib.util, json, os, re, shutil, signal, subprocess, sys, tempfile, threading, time, tomllib, zipfile
 from pathlib import Path
 
 
@@ -95,6 +96,22 @@ def with_setting(lakefile, key, value):
     lakefile.write_text(f"{head.rstrip()}\n{key} = {str(value).lower()}\n{sep}{rest}")
 
 
+def without_libraries(lakefile, names):
+    """The project without these of its Lean libraries: their tables, with the comment on each, and their default targets."""
+    text = lakefile.read_text()
+    want = tomllib.loads(text)
+    unknown = set(names) - {x["name"] for x in want.get("lean_lib", [])}
+    if unknown or len(set(names)) != len(names):
+        raise SystemExit(f"leave_out: {', '.join(sorted(unknown)) or 'a library named twice'}: not a library of this release")
+    want["lean_lib"] = [x for x in want["lean_lib"] if x["name"] not in names]
+    want["defaultTargets"] = [x for x in want["defaultTargets"] if x not in names]
+    table = r'(?m)^(?:#.*\n)*\[\[lean_lib\]\]\nname = "(?:%s)"\n(?:[^\[\n#].*\n)*\n?' % "|".join(map(re.escape, names))
+    text = re.sub(r"(?m)^defaultTargets = \[.*\]$", lambda m: f"defaultTargets = {json.dumps(want['defaultTargets'])}", re.sub(table, "", text))
+    if tomllib.loads(text) != want:
+        raise SystemExit("leave_out: this lakefile cannot be rewritten without them")
+    lakefile.write_text(text)
+
+
 def lean_tree_digest(root):
     rows = []
     for d, dirs, names in os.walk(root):
@@ -123,7 +140,7 @@ def main():
     cvs = importlib.util.spec_from_file_location("cascade_versions", repo / "scripts/cascade_versions.py")
     cv = importlib.util.module_from_spec(cvs); cvs.loader.exec_module(cv)
     b = cv.build(name, cv.load(repo))
-    spec = {k: b[k] for k in ("release", "toolchain", "mathlib_rev", "adaptation", "status")}
+    spec = {k: b[k] for k in ("release", "toolchain", "mathlib_rev", "adaptation", "status")} | {"leave_out": b.get("leave_out", [])}
     tool, src = b["toolchain_pin"], b["source_pin"]
     elan = Path(os.environ["ELAN_HOME"])
     env = {"PATH": f"{elan}/bin:/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"), "ELAN_HOME": str(elan),
@@ -166,6 +183,8 @@ def main():
         steps = {}
         if adapted:
             steps["lake update mathlib"] = run(["lake", "update", "mathlib"], project, log, env); adapted.append("lake-manifest.json (Lake)")
+        if b.get("leave_out"):                                     # it changes no pin, so Lake has nothing to resolve anew
+            without_libraries(lf, b["leave_out"]); adapted.append(f"lakefile.toml without {', '.join(b['leave_out'])}")
         after, _ = lean_tree_digest(project)
         if after != before:
             raise SystemExit("a .lean file changed during adaptation; refusing")

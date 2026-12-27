@@ -1,0 +1,61 @@
+name	status	how	added hypotheses	would_introduce_today	reason	proposed disposition
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting_partIssue	recovered	B1.lasting_partIssue; via Acts.lasting_blindly	none	yes	lasting is an issue about the list act; computes the answer it asks for	generalize
+Cascade.Inquiry.Issues.MentionSome.mentionSome_graph	recovered	B1.mentionSome_graph; via rfl	none	no	true by unfolding; one definition of a question makes it unnecessary	subsume
+Cascade.Inquiry.Issues.MentionSome.resolves_iff_cells_partIssue	recovered	B1.resolves_iff_cells_partIssue; via Acts.shows_iff_post	none	no	instance of: what a still act shows is what its outcome states settle	subsume
+Cascade.Inquiry.Schema.Bridge.Rel.allResolve_iff_partIssue	recovered	B1.allResolve_iff_partIssue; via Acts.shows_iff_post	none	yes	the general form, since an exact test is a relational one	generalize
+Cascade.Inquiry.Schema.Bridge.Rel.allResolve_iff_resolves_of_exact	recovered	B1.allResolve_iff_resolves_of_exact; via Acts.Shows for rel	none	no	with one notion of showing the two sides are the same notion	subsume
+Cascade.Choice.Transversal.sufficient_partIssue_iff	recovered	B1.sufficient_partIssue_iff; via Acts.enough_told_iff, shows_joint_iff	none	yes	pairs criterion; used by most counting results	retain
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.mem_lasting_partIssue_iff	recovered	B1.mem_lasting_partIssue_iff; via Acts.lasting_blindly, mem_told_of_nonempty	none	no	corollary of lasting_partIssue and the pairs criterion	subsume
+Cascade.Inquiry.Issues.PartitionDecomposition.resolves_iff_inqImp	recovered	B1.resolves_iff_inqImp; via Acts.mem_told	none	uncertain	links to implication between questions, which this edition does not develop	relocate
+Cascade.Inquiry.Issues.ResidualPairs.no_confused_iff_cells	recovered	B1.no_confused_iff_cells; via from resolves_iff_cells_partIssue	none	no	a restatement by pairs	subsume
+Cascade.Inquiry.Schema.Bridge.Residual.allResolve_iff_resolves_pair	recovered	B1.allResolve_iff_resolves_pair; via Acts.Shows unfolded	none	no	a constant reading adds nothing	subsume
+Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_allResolve_cells	recovered	B1.resolves_pair_iff_allResolve_cells; via Acts.shows_next	none	yes	as the law for two acts in turn	generalize
+Cascade.Organization.Occupancy.LosingLinks.imposes_of_lasting	recovered	B1.imposes_of_lasting; via Acts.Plan.unseen	none	yes	outside client; the general part is Plan.unseen, the rest is about organizations	decompose
+Cascade.Organization.Occupancy.LosingLinks.lasting_of_all	recovered	B1.lasting_of_all; via Acts.readings_append_inj, after_append	none	yes	outside client; one short computation about shrinking links	retain
+Cascade.State.Observation.ResetWords.exists_forgetting_class_iff	recovered	B1.exists_forgetting_class_iff; via Acts.exists_list with acts that read nothing	none	yes	the silent case of one list for all pairs	specialize
+Cascade.Support.Resolution.ObstructionCatalogue.graph_obsBase_iff	recovered	B1.graph_obsBase_iff; via Acts.least_told	none	yes	smallest unsettled parts of a single-answer question are pairs	retain
+Cascade.Choice.Describability.maximal_insufficient_eq_agree	recovered	B1.maximal_insufficient_eq_agree; via Acts.shows_joint_iff	none	yes	names the maximal failures	retain
+Cascade.Choice.Describability.onlyTogether_not_describable	recovered	B1.onlyTogether_not_describable; via Acts.shows_joint_iff	none	yes	separating example; joint tests are not sets of tests	retain
+Cascade.Choice.Transversal.isUpperSet_iff_exists_sufficient	recovered	B1.isUpperSet_iff_exists_sufficient; via from isUpperSet_iff_exists_sufficient_tests	none	no	the free test adds nothing; follows from the version without it	subsume
+Cascade.Choice.Transversal.isUpperSet_iff_exists_sufficient_tests	recovered	B1.isUpperSet_iff_exists_sufficient_tests; via Acts.shows_joint_iff	none	yes	shows that sufficiency has no further structure	retain
+Cascade.Choice.Transversal.sufficient_iff_confusedPairs	recovered	B1.sufficient_iff_confusedPairs; via Acts.shows_joint_iff	none	uncertain	needed only as input to covering	adapt
+Cascade.Choice.Transversal.sufficient_isNone_iff_cover	recovered	B1.sufficient_isNone_iff_cover; via Acts.shows_joint_iff	none	yes	every covering problem is a choice of tests	retain
+Cascade.Choice.Transversal.sufficient_records_iff	recovered	B1.sufficient_records_iff; via Tools.marginals_iff, Acts.shows_joint_iff	none	yes	its content is linear algebra, not inquiry; the proof is a port	relocate
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lasting_partIssue_iff_pairs	recovered	B1.exists_lasting_partIssue_iff_pairs; via Acts.exists_list, Plan.trace_eq_of_readings	none	yes	why lists suffice for what lasts	retain
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lasting_partIssue_length_le	recovered	B1.exists_lasting_partIssue_length_le; via Acts.exists_list	none	yes	main theorem here; the bound comes with it	retain
+Cascade.Inquiry.Schema.Bridge.Residual.needed_iff_cells	recovered	B1.needed_iff_cells; via Acts.shows_next	none	no	unfolding plus the law for two acts in turn	subsume
+Cascade.Inquiry.Schema.Bridge.Residual.rneeded_graph_iff	recovered	B1.rneeded_graph_iff; via Acts.Shows unfolded	none	no	only needed to match two definitions of one notion	retire
+Cascade.Support.Resolution.ObstructionCatalogue.graph_obsExcludes_iff	recovered	B1.graph_obsExcludes_iff; via Acts.standing_mem_iff, founded_told	none	no	instance of grounds settle iff each smallest unsettled part blocks one	subsume
+Cascade.Choice.Transversal.Greedy.exists_sufficient_append	recovered	B1.exists_sufficient_append; via Tools.Greedy.exists_append	none	uncertain	covering, not inquiry; the proof is a port	relocate
+Cascade.Choice.Transversal.Greedy.length_le_of_sufficient	recovered	B1.length_le_of_sufficient; via Tools.Greedy.length_le	none	uncertain	covering, not inquiry; the proof is a port	relocate
+Cascade.Support.Resolution.Examples.PairObstructions.pExcludes_iff_forall_obs	recovered	B1.pExcludes_iff_forall_obs; via Acts.standing_mem_iff through graph_obsExcludes_iff	none	no	translates between two codings of the same pairs	subsume
+Cascade.Support.Resolution.ObstructionCatalogue.graph_obs_eq_pair	recovered	B1.graph_obs_eq_pair; via Acts.standing_mem_iff, mem_told	none	no	translates between two codings of the same pairs	subsume
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.after	recovered	B1.after_eq (rfl): effect of the list act	none	yes	the effect of a list, which is itself an act	retain
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting	recovered	B1.lasting_eq = Acts.Lasting (blindly eff)	none	yes	defined for any acts, blocked or noisy ones included	generalize
+Cascade.Inquiry.Schema.Bridge.Rel.AllResolve	recovered	B1.allResolve_iff = Acts.Shows (rel P)	none	no	one of two names for what an act shows; silent about blocking	rename
+Cascade.Inquiry.Schema.Bridge.Rel.Dom	recovered	B1.dom_eq: where the act is open	none	no	openness is part of the primitive	subsume
+Cascade.Inquiry.Schema.Bridge.Rel.Fld	recovered	B1.fld_iff: the state after the reading is nonempty	none	no	auxiliary; states after a reading replace it	retire
+Cascade.Inquiry.Schema.Bridge.Rel.Selection	recovered	B1.selection_iff: a choice of what may be read	none	uncertain	no theorem in the sample uses it	unresolved
+Cascade.Observation.Resolves	recovered	B1.resolves_iff = Acts.Shows (rel (graph o))	none	no	the exact case of Shows	specialize
+Inquiry.Resolution.Issue	recovered	B1.issue_eq (rfl)	none	no	a plain family of sets; the derived notion is a repertoire (down_iff_answers)	reinterpret
+Inquiry.Resolution.mentionSome	recovered	B1.mention_eq = Acts.answers (reply R)	none	yes	a question is a repertoire of replies, each blocked where unacceptable	reinterpret
+Inquiry.Resolution.partIssue	recovered	B1.part_eq = Acts.told f	none	yes	kept as an abbreviation of the same notion	specialize
+Cascade.Inquiry.Issues.ObstructionBreaking.allBut_kWitnessed_iff	recovered	B1.allBut_kWitnessed_iff; via mem_answers_reply, then counting	none	yes	separating example: no bound on witnesses	retain
+Cascade.Settling.Remedies.settleableOn_of_recurs	recovered	B1.settleableOn_of_recurs; via Acts.CovIn.follow	none	yes	instance of a slower system following a faster one, with cost	generalize
+Cascade.Choice.Transversal.exists_report_zero_iff_cover	recovered	B1.exists_report_zero_iff_cover; via mem_answers_reply only	none	uncertain	covering by responses; plans play no part	relocate
+Cascade.Inquiry.RestrictionFutures.Limits.AddedSituation.insert_criterion_needs_new	recovered	B1.insert_criterion_needs_new; via Acts.mem_told	none	uncertain	a caution about one criterion absent from this edition	retain
+Cascade.Settling.residue_le_iff	recovered	B1.residue_le_iff; via Acts.CovIn.mono_right	none	yes	the least set aside is attained	retain
+Cascade.Settling.settleable_iff_no_obstruction	recovered	B1.settleable_iff_no_obstruction; via Acts.exists_winIn_look_iff	none	yes	central failure criterion for tests without effect	retain
+Cascade.Settling.residue_eq_zero_iff	recovered	B1.residue_eq_zero_iff; via Acts.CovIn.mono_right	none	uncertain	boundary case of residue_le_iff	retain
+Cascade.Support.Resolution.ObstructionCatalogue.resolves_iff_hits	recovered	B1.resolves_iff_hits; via Acts.standing_mem_iff	none	yes	the general law of which four sample theorems are instances	generalize
+Cascade.Settling.Obstructions.forall_not_settleableFrom_iff	recovered	B1.forall_not_settleableFrom_iff; via Acts.not_cov_iff, cov_iff_exists on Acts.course	none	yes	the trap theorem; needs a public position beside the situation	retain
+Cascade.Inquiry.Schema.Bridge.Rel.allResolve_withSilence_iff	recovered	B1.allResolve_withSilence_iff; via Acts.shows_noticing	none	yes	becomes a law about noticing that an act is blocked	reinterpret
+Cascade.Settling.Remedies.Examples.SharedVersusSeparateTests.shared_polarity	recovered	B1.shared_polarity; via Acts.not_cov_of_common	none	uncertain	example of five clauses; two of them do the work	decompose
+Cascade.Family.Hull.ResponseSets.restrictions_decided_iff	recovered	B1.restrictions_decided_iff; via direct; no act law used	none	uncertain	a fact about relations; acts explain nothing here	relocate
+Cascade.Support.Resolution.ObstructionCatalogue.perResponse_eq_obstruction	recovered	B1.perResponse_eq_obstruction; via from resolves_iff_hits	none	no	resolves_iff_hits written per response	subsume
+Cascade.Family.Hull.Limits.Restriction.hull_does_not_update	recovered	B1.hull_does_not_update; via direct; no act law used	none	yes	example that bounds forget too much; not about acts	relocate
+Cascade.Inquiry.Issues.MentionSome.mentionSome_down	recovered	B1.mentionSome_down; via Acts.answers_down	none	yes	for all repertoires at once; down_iff_answers gives the converse	generalize
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.Covered.not_preserved	recovered	B1.not_preserved; via Acts.mem_told, computation	none	uncertain	example for a condition (Preserved) not in this core	retain
+Cascade.Choice.Transversal.Allowance.settleable_iff_exists_splitOnRoute	recovered	B1.settleable_iff_exists_splitOnRoute; via Acts.Plan.winIn_iff, Plan.leads_look_iff	none	yes	plans here carry no replies, so the statement is the definition judged part by part	generalize
+Cascade.Choice.Describability.not_settleable_indicators	recovered	B1.not_settleable_indicators; via Acts.card_le_of_indicators	none	yes	lower bound on readings	retain
+Cascade.Choice.Describability.Examples.DuplicatedCase.settleable_one_iff	recovered	B1.settleable_one_iff; via Acts.winIn_succ, decide	none	no	a finite computation	retain

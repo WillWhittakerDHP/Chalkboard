@@ -1,0 +1,26 @@
+import Mathlib
+import CascadeMemory.ChoiceSystem.Viability.FormedPresents
+
+set_option autoImplicit false
+
+namespace Task
+
+open Cascade.ChoiceSystem.Viability.FormedPresents (Sys)
+
+variable {S X : Type} (T : Sys S X)
+
+def pre (W : Set S) : Set S :=
+  {s | ∃ x, (∃ s', T.step s x s') ∧ ∀ s', T.step s x s' → s' ∈ W}
+
+def preSome (W : Set S) : Set S := {s | ∃ x s', T.step s x s' ∧ s' ∈ W}
+
+theorem goal (W : Set S) : preSome T W ⊆ pre T W := by sorry
+
+theorem disproof : ¬ (type_of% @goal) := by
+  intro h
+  let T : Sys Bool Unit := ⟨Set.univ, fun _ _ _ => True⟩
+  have h1 : true ∈ preSome T {true} := ⟨(), true, trivial, rfl⟩
+  obtain ⟨x, -, hx⟩ := h T {true} h1
+  exact absurd (hx false trivial) (by simp)
+
+end Task

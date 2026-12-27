@@ -1,0 +1,61 @@
+name	status	how	added_hypotheses	would_introduce_today	reason	proposed_disposition
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting_partIssue	recovered	B5.Compare.lasting_partIssue from shared_pi_iff	none	no	an instance of "a common value of a product is a common value of each coordinate"	subsume
+Cascade.Inquiry.Issues.MentionSome.mentionSome_graph	recovered	B5.Compare.mentionSome_graph from rfl	none	no	holds by unfolding; one of the two definitions is spare	retire
+Cascade.Inquiry.Issues.MentionSome.resolves_iff_cells_partIssue	recovered	B5.Compare.resolves_iff_cells_partIssue from forall_shared_cells_iff	none	no	function case of the cells lemma	subsume
+Cascade.Inquiry.Schema.Bridge.Rel.allResolve_iff_partIssue	recovered	B5.Compare.allResolve_iff_partIssue from allResolve_iff + forall_shared_cells_iff	none	no	the cells lemma itself, for a relation; it should be the general statement	generalize
+Cascade.Inquiry.Schema.Bridge.Rel.allResolve_iff_resolves_of_exact	recovered	B5.Compare.allResolve_iff_resolves_of_exact from allResolve_iff	none	yes	says when a relation may be replaced by a function; proof no longer needs selections	retain
+Cascade.Choice.Transversal.sufficient_partIssue_iff	recovered	B5.Compare.sufficient_partIssue_iff from forall_shared_joint_iff	none	yes	the pairs criterion, used by nine others here; no lower-set lemma needed	retain
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.mem_lasting_partIssue_iff	recovered	B5.Compare.mem_lasting_partIssue_iff from shared_eq_iff_of	none	no	pairs lemma for the function "all later answers"	subsume
+Cascade.Inquiry.Issues.PartitionDecomposition.resolves_iff_inqImp	recovered	B5.Compare.resolves_iff_inqImp from resolves_iff_cells + Shared.mono	none	uncertain	of interest only if implication of issues is wanted	relocate
+Cascade.Inquiry.Issues.ResidualPairs.no_confused_iff_cells	recovered	B5.Compare.no_confused_iff_cells from resolves_iff_cells	none	no	negated restatement of the cells lemma	subsume
+Cascade.Inquiry.Schema.Bridge.Residual.allResolve_iff_resolves_pair	recovered	B5.Compare.allResolve_iff_resolves_pair from allResolve_iff	none	no	one line from the pairs form of the two definitions	subsume
+Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_allResolve_cells	recovered	B5.Compare.resolves_pair_iff_allResolve_cells from allResolve_iff	none	no	reading a second test inside the cells of the first; general cells lemma covers it	subsume
+Cascade.Organization.Occupancy.LosingLinks.imposes_of_lasting	recovered	B5.Compare.imposes_of_lasting from course_map, commutes_cut, settlesPresent_iff	none	yes	an outside use; the induction on strategies is now a general lemma	decompose
+Cascade.Organization.Occupancy.LosingLinks.lasting_of_all	recovered	B5.Compare.lasting_of_all from settles_lasting_preset_iff, run_losing	none	yes	an outside use	retain
+Cascade.State.Observation.ResetWords.exists_forgetting_class_iff	recovered	B5.Compare.exists_forgetting_class_iff from exists_list_cubic via exists_forgetting_cubic	none	no	fourth power replaced by (n-1)n^2, the same bound as for exact merging, which becomes its case f = id	replace
+Cascade.Support.Resolution.ObstructionCatalogue.graph_obsBase_iff	recovered	B5.Compare.graph_obsBase_iff from minimal_not_shared_eq_iff, isObstruction_iff	none	yes	smallest failures are pairs with different answers; stated with Mathlib Minimal	re-express
+Cascade.Choice.Describability.maximal_insufficient_eq_agree	recovered	B5.Compare.maximal_insufficient_eq_agree from forall_shared_joint_iff	none	uncertain	short corollary of the pairs criterion	retain
+Cascade.Choice.Describability.onlyTogether_not_describable	recovered	B5.Compare.onlyTogether_not_describable from forall_shared_joint_iff	none	uncertain	an example; needs no lemma on Describable	retain
+Cascade.Choice.Transversal.isUpperSet_iff_exists_sufficient	recovered	B5.Compare.isUpperSet_iff_exists_sufficient from from the version without a constant test	none	no	the version without a fixed first test implies it	subsume
+Cascade.Choice.Transversal.isUpperSet_iff_exists_sufficient_tests	recovered	B5.Compare.isUpperSet_iff_exists_sufficient_tests from exists_separates_of_isUpperSet	none	yes	shows that nothing but upward closure can be said in general	retain
+Cascade.Choice.Transversal.sufficient_iff_confusedPairs	recovered	B5.Compare.sufficient_iff_confusedPairs from forall_shared_joint_iff	none	uncertain	change of notation to unordered pairs, needed for counting	retain
+Cascade.Choice.Transversal.sufficient_isNone_iff_cover	recovered	B5.Compare.sufficient_isNone_iff_cover from forall_shared_joint_iff	none	yes	set cover as a case	retain
+Cascade.Choice.Transversal.sufficient_records_iff	recovered	B5.Compare.sufficient_records_iff from marginals_fix_iff	none	no	now a case of a statement for every rational function and every family of marginals	generalize
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lasting_partIssue_iff_pairs	recovered	B5.Compare.exists_lasting_partIssue_iff_pairs from same_course + exists_lasting_cubic	none	yes	criterion by pairs; no detour through downward-closed issues	rederive
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lasting_partIssue_length_le	recovered	B5.Compare.exists_lasting_partIssue_length_le from exists_list_cubic	none	no	n^4 replaced by (n-1)n^2	replace
+Cascade.Inquiry.Schema.Bridge.Residual.needed_iff_cells	recovered	B5.Compare.needed_iff_cells from resolves_pair_iff_allResolve_cells	none	uncertain	conjunction of two cell statements	subsume
+Cascade.Inquiry.Schema.Bridge.Residual.rneeded_graph_iff	recovered	B5.Compare.rneeded_graph_iff from allResolve_iff	none	no	relational definition agrees with the functional one on graphs; one definition would do	subsume
+Cascade.Support.Resolution.ObstructionCatalogue.graph_obsExcludes_iff	recovered	B5.Compare.graph_obsExcludes_iff from graph_obsBase_iff, excludes_iff	none	no	translation between two catalogues	subsume
+Cascade.Choice.Transversal.Greedy.exists_sufficient_append	recovered	B5.Compare.exists_sufficient_append from Greedy.exists_append	none	uncertain	fact on covers, applied	relocate
+Cascade.Choice.Transversal.Greedy.length_le_of_sufficient	recovered	B5.Compare.length_le_of_sufficient from Greedy.length_le	none	yes	logarithmic bound; shorter proof without harmonic numbers	rederive
+Cascade.Support.Resolution.Examples.PairObstructions.pExcludes_iff_forall_obs	recovered	B5.Compare.pExcludes_iff_forall_obs from graph_obsExcludes_iff, excludes_iff	none	no	translation between two catalogues	subsume
+Cascade.Support.Resolution.ObstructionCatalogue.graph_obs_eq_pair	recovered	B5.Compare.graph_obs_eq_pair from graph_obsExcludes_iff, shared_eq_iff	none	no	three names for: all pairs agree	subsume
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.after	recovered	B5.run; after_eq (rfl)	none	yes	a left fold	re-express
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting	partial	only for single-valued questions: settles_lasting_preset_iff states it by quantifying over later lists	none	uncertain	no definition of its own in the theory; for general issues the original is kept	unresolved
+Cascade.Inquiry.Schema.Bridge.Rel.AllResolve	recovered	allResolve_iff (cells of a relation)	none	uncertain	the quantifiers over answers add nothing to "any two situations that can give one outcome agree"	replace
+Cascade.Inquiry.Schema.Bridge.Rel.Dom	original kept	not used by any proof here	none	no	Mathlib has domains of relations; needed only through selections	retire
+Cascade.Inquiry.Schema.Bridge.Rel.Fld	original kept	unfolded in allResolve_iff only	none	no	an auxiliary of AllResolve	retire
+Cascade.Inquiry.Schema.Bridge.Rel.Selection	original kept	not used by any proof here	none	no	sample theorems do not mention it	unresolved
+Cascade.Observation.Resolves	recovered	resolves_iff_factorsThrough (Mathlib FactorsThrough on a restriction)	none	no	Mathlib has it	re-express
+Inquiry.Resolution.Issue	original kept	theory uses predicates and Set (Set X)	none	no	an abbreviation	retire
+Inquiry.Resolution.mentionSome	recovered	B5.Shared; mem_mentionSome (rfl)	none	yes	the one basic notion; nonemptiness of Mathlib upperPolar	rename
+Inquiry.Resolution.partIssue	recovered	Shared (fun x a => q x = a); mem_partIssue (rfl)	none	no	case of the previous definition	subsume
+Cascade.Inquiry.Issues.ObstructionBreaking.allBut_kWitnessed_iff	recovered	B5.Compare.allBut_kWitnessed_iff from shared_ne_iff	none	yes	no bound on the number of witnesses works for all questions	retain
+Cascade.Settling.Remedies.settleableOn_of_recurs	recovered	B5.Compare.settleableOn_of_recurs from Settled.dated	none	yes	bound for tests offered now and then	retain
+Cascade.Choice.Transversal.exists_report_zero_iff_cover	recovered	B5.Compare.exists_report_zero_iff_cover from settleable_iff only	none	uncertain	a set-cover fact without tests; test and access arguments are idle	specialize
+Cascade.Inquiry.RestrictionFutures.Limits.AddedSituation.insert_criterion_needs_new	recovered	B5.Compare.insert_criterion_needs_new from shared_eq_iff	none	uncertain	two-point counterexample	retain
+Cascade.Settling.residue_le_iff	recovered	B5.Compare.residue_le_iff from shared_orAmong, Settled.mono	none	uncertain	defining property of the residue	retain
+Cascade.Settling.settleable_iff_no_obstruction	recovered	B5.Compare.settleable_iff_no_obstruction from settled_card_iff, Settled.shared_of_agree	none	yes	the main theorem on undisturbed tests; proof by induction on the set of tests	rederive
+Cascade.Settling.residue_eq_zero_iff	recovered	B5.Compare.residue_eq_zero_iff from residue_le_iff, Settled.mono	none	uncertain	sanity check of the residue	retain
+Cascade.Support.Resolution.ObstructionCatalogue.resolves_iff_hits	recovered	B5.Compare.resolves_iff_hits from mem_iff_hits	none	yes	holds for every downward-closed issue	generalize
+Cascade.Settling.Obstructions.forall_not_settleableFrom_iff	recovered	B5.Compare.forall_not_settleableFrom_iff from not_wins_iff + wins_iff_exists_win	none	yes	greatest fixed point against winning in finitely many rounds	generalize
+Cascade.Inquiry.Schema.Bridge.Rel.allResolve_withSilence_iff	recovered	B5.Compare.allResolve_withSilence_iff from allResolve_iff	none	yes	no outcome is itself an outcome	retain
+Cascade.Settling.Remedies.Examples.SharedVersusSeparateTests.shared_polarity	recovered	B5.Compare.shared_polarity from Settled.shared_of_agree	none	uncertain	example; the original proof kept except for the impossibility part	retain
+Cascade.Family.Hull.ResponseSets.restrictions_decided_iff	recovered	B5.Compare.restrictions_decided_iff from Shared.mono, shared_singleton	none	no	narrow equivalence	unresolved
+Cascade.Support.Resolution.ObstructionCatalogue.perResponse_eq_obstruction	recovered	B5.Compare.perResponse_eq_obstruction from mem_iff_hits	none	uncertain	corollary of the hitting statement	subsume
+Cascade.Family.Hull.Limits.Restriction.hull_does_not_update	recovered	B5.Compare.hull_does_not_update from direct computation	none	uncertain	counterexample; proof essentially as in the original	retain
+Cascade.Inquiry.Issues.MentionSome.mentionSome_down	recovered	B5.Compare.mentionSome_down from Shared.mono	none	yes	basic	rename
+Cascade.Inquiry.DisturbingTests.AdaptivePlans.Covered.not_preserved	recovered	B5.Compare.not_preserved from shared_eq_iff at two states	none	yes	a witness of two states replaces a detour through an adaptivity theorem	rederive
+Cascade.Choice.Transversal.Allowance.settleable_iff_exists_splitOnRoute	recovered	B5.Compare.settleable_iff_exists_splitOnRoute from settleable_iff, direct induction	none	uncertain	which skeletons of strategies can be filled in	retain
+Cascade.Choice.Describability.not_settleable_indicators	recovered	B5.Compare.not_settleable_indicators from Settled.mono	none	yes	lower bound on the number of tests	retain
+Cascade.Choice.Describability.Examples.DuplicatedCase.settleable_one_iff	recovered	B5.Compare.settleable_one_iff from settleable_iff	none	uncertain	small example	retain

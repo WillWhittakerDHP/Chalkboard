@@ -1,0 +1,426 @@
+Stmts.lean:35:0: error: Unknown option `pp.width`
+### Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting_partIssue  (theorem)
+∀ {X E : Type} {eff : E → X → X} {A : Type} (f : X → A),
+  Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting eff (Inquiry.Resolution.partIssue f) =
+    Inquiry.Resolution.partIssue fun x w => f (Cascade.Inquiry.DisturbingTests.AdaptivePlans.after eff w x)
+
+### Cascade.Inquiry.Issues.MentionSome.mentionSome_graph  (theorem)
+∀ {M A : Type} (q : M → A), (Inquiry.Resolution.mentionSome fun m a => q m = a) = Inquiry.Resolution.partIssue q
+
+### Cascade.Inquiry.Issues.MentionSome.resolves_iff_cells_partIssue  (theorem)
+∀ {W A O : Type} [Nonempty A] (q : W → A) (o : W → O) (Γ : Set W),
+  Cascade.Observation.Resolves Γ o q ↔ ∀ (c : O), Γ ∩ o ⁻¹' {c} ∈ Inquiry.Resolution.partIssue q
+
+### Cascade.Inquiry.Schema.Bridge.Rel.allResolve_iff_partIssue  (theorem)
+∀ {W O A : Type} {Adm : W → Prop} {P : W → O → Prop} {ans : W → A} [Nonempty A],
+  Cascade.Inquiry.Schema.Bridge.Rel.AllResolve Adm P ans ↔
+    ∀ (o : O), {w | Adm w ∧ P w o} ∈ Inquiry.Resolution.partIssue ans
+
+### Cascade.Inquiry.Schema.Bridge.Rel.allResolve_iff_resolves_of_exact  (theorem)
+∀ {W O A : Type} (Adm : W → Prop) (P : W → O → Prop) (ans : W → A) (obs : W → O),
+  (∀ (w : W), Adm w → P w (obs w)) →
+    (∀ (w : W), Adm w → ∀ (o : O), P w o → o = obs w) →
+      (Cascade.Inquiry.Schema.Bridge.Rel.AllResolve Adm P ans ↔ Cascade.Observation.Resolves {w | Adm w} obs ans)
+
+### Cascade.Choice.Transversal.sufficient_partIssue_iff  (theorem)
+∀ {X ι O : Type} {t : ι → X → O} {J : Set ι} {Γ : Set X} {A : Type} [Nonempty A] (q : X → A),
+  Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue q) t J Γ ↔
+    ∀ x ∈ Γ, ∀ y ∈ Γ, q x ≠ q y → ∃ i ∈ J, t i x ≠ t i y
+
+### Cascade.Inquiry.DisturbingTests.AdaptivePlans.mem_lasting_partIssue_iff  (theorem)
+∀ {X E : Type} {eff : E → X → X} {A : Type} {f : X → A} {S : Set X},
+  S.Nonempty →
+    (S ∈ Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting eff (Inquiry.Resolution.partIssue f) ↔
+      ∀ x ∈ S, ∀ y ∈ S, Cascade.Withdrawal.Ledgers.EntryLedger.Fut (fun z e => eff e z) f Set.univ x y)
+
+### Cascade.Inquiry.Issues.PartitionDecomposition.resolves_iff_inqImp  (theorem)
+∀ {W A O : Type} [Nonempty A] (q : W → A) (o : W → O) (Γ : Set W),
+  Cascade.Observation.Resolves Γ o q ↔
+    Γ ∈
+      Cascade.Inquiry.Issues.PartitionDecomposition.inqImp (Inquiry.Resolution.partIssue o)
+        (Inquiry.Resolution.partIssue q)
+
+### Cascade.Inquiry.Issues.ResidualPairs.no_confused_iff_cells  (theorem)
+∀ {M A B : Type} [Nonempty A] (Γ : Set M) (s : M → B) (q : M → A),
+  (∀ (x y : M), ¬Cascade.Family.Expansion.Refinement.Confused Γ s q x y) ↔
+    ∀ (b : B), Γ ∩ s ⁻¹' {b} ∈ Inquiry.Resolution.partIssue q
+
+### Cascade.Inquiry.Schema.Bridge.Residual.allResolve_iff_resolves_pair  (theorem)
+∀ {M B C A : Type} {Γ : Set M} {s : M → B} {q : M → A} {o : M → C},
+  Cascade.Observation.Resolves Γ (fun x => ()) s →
+    (Cascade.Inquiry.Schema.Bridge.Rel.AllResolve (fun x => x ∈ Γ) (Cascade.Inquiry.Schema.Bridge.Residual.graph o) q ↔
+      Cascade.Observation.Resolves Γ (fun m => (s m, o m)) q)
+
+### Cascade.Inquiry.Schema.Bridge.Residual.resolves_pair_iff_allResolve_cells  (theorem)
+∀ {M B C A : Type} {Γ : Set M} {s : M → B} {q : M → A} {o : M → C},
+  Cascade.Observation.Resolves Γ (fun m => (s m, o m)) q ↔
+    ∀ (b : B),
+      Cascade.Inquiry.Schema.Bridge.Rel.AllResolve (fun x => x ∈ Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b)
+        (Cascade.Inquiry.Schema.Bridge.Residual.graph o) q
+
+### Cascade.Organization.Occupancy.LosingLinks.imposes_of_lasting  (theorem)
+∀ {I ε : Type} [inst : Preorder I] {st : ε → I} {key : ε → Cascade.Reference.Key} {move : ε → Prop → ℕ → ℕ}
+  {loses : ε → Prop} {B : Set ℕ} {t : Cascade.Inquiry.DisturbingTests.AdaptivePlans.Tree ε Prop} {j : I} {X ℓ b : ℕ},
+  (Cascade.Organization.Occupancy.LosingLinks.probing st key move loses).SettlesPresent
+      (Cascade.Organization.Occupancy.LosingLinks.family I B)
+      (Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting
+        (Cascade.Organization.Occupancy.LosingLinks.probing st key move loses).effect
+        (Inquiry.Resolution.partIssue fun x =>
+          (Cascade.Organization.Occupancy.LosingLinks.inEffect x.1.org (x.1.on j)).holds
+            (Cascade.Reference.Key.reaches X ℓ) b))
+      t →
+    ∀ {x : Cascade.Organization.Occupancy.LosingLinks.Links I × ℕ},
+      x ∈ Cascade.Organization.Occupancy.LosingLinks.family I B →
+        ¬x.1.org.atoms.constituent X b →
+          ∀ {e : ε},
+            loses e →
+              (have y :=
+                  (Cascade.Organization.Occupancy.LosingLinks.probing st key move loses).final
+                    ((Cascade.Organization.Occupancy.LosingLinks.probing st key move loses).asks t x ++ [e]) x;
+                (Cascade.Organization.Occupancy.LosingLinks.inEffect y.1.org (y.1.on j)).holds
+                  (Cascade.Reference.Key.reaches X ℓ) b) →
+                ∃ e' ∈ (Cascade.Organization.Occupancy.LosingLinks.probing st key move loses).asks t x, st e' ≤ st e
+
+### Cascade.Organization.Occupancy.LosingLinks.lasting_of_all  (theorem)
+∀ {I ε : Type} {st : ε → I} {key : ε → Cascade.Reference.Key} [inst : Preorder I] {w : List ε},
+  (∀ (e : ε), e ∈ w) →
+    ∀ {X ℓ b : ℕ} {e₀ : ε},
+      key e₀ = Cascade.Reference.Key.reaches X ℓ →
+        (Cascade.Organization.Occupancy.LosingLinks.losing st key).SettlesPresent
+          (Cascade.Organization.Occupancy.LosingLinks.family I {b})
+          (Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting
+            (Cascade.Organization.Occupancy.LosingLinks.losing st key).effect
+            (Inquiry.Resolution.partIssue fun x =>
+              (Cascade.Organization.Occupancy.LosingLinks.inEffect x.1.org (x.1.on (st e₀))).holds
+                (Cascade.Reference.Key.reaches X ℓ) b))
+          (Cascade.Inquiry.DisturbingTests.AdaptivePlans.preset (w ++ [e₀]))
+
+### Cascade.State.Observation.ResetWords.exists_forgetting_class_iff  (theorem)
+∀ {S A O : Type} [Finite S] (act : A → S → S) (f : S → O),
+  (∃ w,
+      w.length ≤ Nat.card S ^ 4 ∧
+        ∀ (s s' : S) (u : List A),
+          f (Cascade.Inquiry.DisturbingTests.AdaptivePlans.after act (w ++ u) s) =
+            f (Cascade.Inquiry.DisturbingTests.AdaptivePlans.after act (w ++ u) s')) ↔
+    ∀ (s s' : S),
+      ∃ w,
+        ∀ (u : List A),
+          f (Cascade.Inquiry.DisturbingTests.AdaptivePlans.after act (w ++ u) s) =
+            f (Cascade.Inquiry.DisturbingTests.AdaptivePlans.after act (w ++ u) s')
+
+### Cascade.Support.Resolution.ObstructionCatalogue.graph_obsBase_iff  (theorem)
+∀ {M B : Type} [Nonempty B] (q : M → B) (base O : Set M),
+  O ∈ Cascade.Inquiry.RestrictionFutures.Obs (Inquiry.Resolution.mentionSome fun m b => q m = b) base ↔
+    ∃ x y, x ∈ base ∧ y ∈ base ∧ q x ≠ q y ∧ O = {x, y}
+
+### Cascade.Choice.Describability.maximal_insufficient_eq_agree  (theorem)
+∀ {X ι O : Type} {t : ι → X → O} {Γ : Set X} {A : Type} {q : X → A} {M : Set ι},
+  Maximal (fun x => x ∉ {J | Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue q) t J Γ}) M →
+    ∃ x ∈ Γ, ∃ y ∈ Γ, q x ≠ q y ∧ M = {i | t i x = t i y}
+
+### Cascade.Choice.Describability.onlyTogether_not_describable  (theorem)
+(∀ (J K : Set Bool),
+    J ⊆ K →
+      ∀ (x y : Bool),
+        Cascade.Choice.Describability.onlyTogether K x = Cascade.Choice.Describability.onlyTogether K y →
+          Cascade.Choice.Describability.onlyTogether J x = Cascade.Choice.Describability.onlyTogether J y) ∧
+  (∀ (J : Set Bool),
+      Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue id) Cascade.Choice.Describability.onlyTogether
+          {J} Set.univ ↔
+        ∀ (i : Bool), i ∈ J) ∧
+    ¬Cascade.Choice.Describability.Describable
+        (Cascade.Choice.Transversal.ExactConverses.single Cascade.Choice.Describability.onlyTogether) Set.univ
+        {J |
+          Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue id)
+            Cascade.Choice.Describability.onlyTogether {J} Set.univ}
+
+### Cascade.Choice.Transversal.isUpperSet_iff_exists_sufficient  (theorem)
+∀ {ι : Type} {F : Set (Set ι)},
+  IsUpperSet F ↔
+    ∃ X O q t,
+      F =
+        {B |
+          Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue q) t ({Option.none} ∪ Option.some '' B)
+            Set.univ}
+
+### Cascade.Choice.Transversal.isUpperSet_iff_exists_sufficient_tests  (theorem)
+∀ {ι : Type} {F : Set (Set ι)},
+  IsUpperSet F ↔
+    ∃ X O q t, F = {B | Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue q) t B Set.univ}
+
+### Cascade.Choice.Transversal.sufficient_iff_confusedPairs  (theorem)
+∀ {X A ι O : Type} [Nonempty A] (q : X → A) (t : ι → X → O) (J : Set ι) (Γ : Finset X),
+  Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue q) t J ↑Γ ↔
+    ∀ z ∈ Cascade.Choice.Transversal.confusedPairs q Γ, ∃ i ∈ J, z ∈ Cascade.Choice.Transversal.separatedPairs (t i)
+
+### Cascade.Choice.Transversal.sufficient_isNone_iff_cover  (theorem)
+∀ {U ι : Type} (S : ι → Set U) (B : Set ι),
+  Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue Option.isNone)
+      (fun j x => ∃ u, x = Option.some u ∧ u ∈ S j) B Set.univ ↔
+    ∀ (u : U), ∃ j ∈ B, u ∈ S j
+
+### Cascade.Choice.Transversal.sufficient_records_iff  (theorem)
+∀ {ι κ : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] [Fintype κ] (R : κ → Finset ι) (Q : (ι → Bool) → Bool)
+  (J : Finset κ),
+  Cascade.Choice.Transversal.Sufficient
+      (Inquiry.Resolution.partIssue fun w => Cascade.Records.Determination.Reliability.P w Q)
+      (fun j w => ⟨R j, Cascade.Records.Determination.record w (R j)⟩) ↑J {w | ∀ (ω : ι → Bool), 0 ≤ w ω} ↔
+    ∀ (T : Finset ι), Cascade.Records.Determination.coeff Q T ≠ 0 → ∃ j ∈ J, T ⊆ R j
+
+### Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lasting_partIssue_iff_pairs  (theorem)
+∀ {X E Y : Type} {M : Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model X E Y} {F : Set X} {A : Type} {f : X → A},
+  F.Finite →
+    (∀ (e : E), ∀ x ∈ F, M.effect e x ∈ F) →
+      ((∃ t,
+          M.SettlesPresent F
+            (Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting M.effect (Inquiry.Resolution.partIssue f)) t) ↔
+        ∀ x ∈ F,
+          ∀ x' ∈ F,
+            ∃ v,
+              M.run (Cascade.Inquiry.DisturbingTests.AdaptivePlans.preset v) x =
+                  M.run (Cascade.Inquiry.DisturbingTests.AdaptivePlans.preset v) x' →
+                Cascade.Withdrawal.Ledgers.EntryLedger.Fut (fun z e => M.effect e z) f Set.univ (M.final v x)
+                  (M.final v x'))
+
+### Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model.exists_lasting_partIssue_length_le  (theorem)
+∀ {X E Y : Type} {M : Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model X E Y} {F : Set X} {A : Type} {f : X → A},
+  F.Finite →
+    (∀ (e : E), ∀ x ∈ F, M.effect e x ∈ F) →
+      (∀ x ∈ F,
+          ∀ x' ∈ F,
+            ∃ v,
+              M.run (Cascade.Inquiry.DisturbingTests.AdaptivePlans.preset v) x =
+                  M.run (Cascade.Inquiry.DisturbingTests.AdaptivePlans.preset v) x' →
+                Cascade.Withdrawal.Ledgers.EntryLedger.Fut (fun z e => M.effect e z) f Set.univ (M.final v x)
+                  (M.final v x')) →
+        ∃ w,
+          ↑w.length ≤ F.encard * F.encard * (F.encard * F.encard) ∧
+            M.SettlesPresent F
+              (Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting M.effect (Inquiry.Resolution.partIssue f))
+              (Cascade.Inquiry.DisturbingTests.AdaptivePlans.preset w)
+
+### Cascade.Inquiry.Schema.Bridge.Residual.needed_iff_cells  (theorem)
+∀ {M B C A : Type} {Γ : Set M} {s : M → B} {q : M → A} {o : M → C},
+  Cascade.Inquiry.Schema.Bridge.Residual.Needed Γ s q o ↔
+    (∀ (b : B),
+        Cascade.Inquiry.Schema.Bridge.Rel.AllResolve (fun x => x ∈ Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b)
+          (Cascade.Inquiry.Schema.Bridge.Residual.graph o) q) ∧
+      ∃ b, ¬Cascade.Observation.Resolves (Cascade.Inquiry.Schema.OutcomeCells.cell Γ s b) s q
+
+### Cascade.Inquiry.Schema.Bridge.Residual.rneeded_graph_iff  (theorem)
+∀ {M B C A : Type} {Γ : Set M} {s : M → B} {q : M → A} {o : M → C},
+  Cascade.Inquiry.Schema.Bridge.Residual.RNeeded Γ s q (Cascade.Inquiry.Schema.Bridge.Residual.graph o) ↔
+    Cascade.Inquiry.Schema.Bridge.Residual.Needed Γ s q o
+
+### Cascade.Support.Resolution.ObstructionCatalogue.graph_obsExcludes_iff  (theorem)
+∀ {M B P : Type} [Nonempty B] (q : M → B) (base : Set M) (prem : P → M → Prop) (S : Set P),
+  Cascade.Support.Excludes
+      (Cascade.Inquiry.RestrictionFutures.Obs (Inquiry.Resolution.mentionSome fun m b => q m = b) base)
+      (Cascade.Support.Resolution.ObstructionCatalogue.obsPrem prem) (fun x => ()) Set.univ S ↔
+    ∀ x ∈ Cascade.Support.fam base prem S, ∀ y ∈ Cascade.Support.fam base prem S, q x = q y
+
+### Cascade.Choice.Transversal.Greedy.exists_sufficient_append  (theorem)
+∀ {X A ι O : Type} [Nonempty A] {q : X → A} {t : ι → X → O} {Γ : Finset X} {l : List ι},
+  Cascade.Choice.Transversal.Greedy (fun i => Cascade.Choice.Transversal.separatedPairs (t i))
+      (Cascade.Choice.Transversal.confusedPairs q Γ) l →
+    ∀ {J : Set ι},
+      Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue q) t J ↑Γ →
+        ∃ l',
+          Cascade.Choice.Transversal.Greedy (fun i => Cascade.Choice.Transversal.separatedPairs (t i))
+              (Cascade.Choice.Transversal.confusedPairs q Γ) (l ++ l') ∧
+            Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue q) t {i | i ∈ l ++ l'} ↑Γ
+
+### Cascade.Choice.Transversal.Greedy.length_le_of_sufficient  (theorem)
+∀ {X A ι O : Type} [Nonempty A] {q : X → A} {t : ι → X → O} {Γ : Finset X} {l : List ι},
+  Cascade.Choice.Transversal.Greedy (fun i => Cascade.Choice.Transversal.separatedPairs (t i))
+      (Cascade.Choice.Transversal.confusedPairs q Γ) l →
+    ∀ {B : Finset ι},
+      Cascade.Choice.Transversal.Sufficient (Inquiry.Resolution.partIssue q) t ↑B ↑Γ →
+        ↑l.length ≤ (1 + Real.log ↑(Cascade.Choice.Transversal.confusedPairs q Γ).card) * ↑B.card
+
+### Cascade.Support.Resolution.Examples.PairObstructions.pExcludes_iff_forall_obs  (theorem)
+∀ {ι β γ : Type} {D : Set (ι → β)} {f : (ι → β) → γ} (J : Set ι),
+  Cascade.Support.Excludes (Cascade.Inquiry.RestrictionFutures.Delta f D) Cascade.Support.Relevance.pairPrem
+      (fun x => ()) Set.univ J ↔
+    ∀ c ∈ D,
+      Cascade.Support.Excludes
+        (Cascade.Inquiry.RestrictionFutures.Obs (Inquiry.Resolution.mentionSome fun x b => f x = b) D)
+        (Cascade.Support.Resolution.ObstructionCatalogue.obsPrem fun i x => x i = c i) (fun x => ()) Set.univ J
+
+### Cascade.Support.Resolution.ObstructionCatalogue.graph_obs_eq_pair  (theorem)
+∀ {M B P : Type} [Nonempty B] (q : M → B) (base : Set M) (prem : P → M → Prop) (S : Set P),
+  (Cascade.Support.Excludes
+        (Cascade.Inquiry.RestrictionFutures.Obs (Inquiry.Resolution.mentionSome fun m b => q m = b) base)
+        (Cascade.Support.Resolution.ObstructionCatalogue.obsPrem prem) (fun x => ()) Set.univ S ↔
+      Cascade.Support.Excludes (Cascade.Inquiry.RestrictionFutures.Delta q base)
+        (Cascade.Support.Resolution.ObstructionCatalogue.pairPrem prem) (fun x => ()) Set.univ S) ∧
+    (Cascade.Support.Excludes (Cascade.Inquiry.RestrictionFutures.Delta q base)
+        (Cascade.Support.Resolution.ObstructionCatalogue.pairPrem prem) (fun x => ()) Set.univ S ↔
+      Cascade.Support.fam base prem S ∈ Inquiry.Resolution.mentionSome fun m b => q m = b)
+
+### Cascade.Inquiry.DisturbingTests.AdaptivePlans.after  (def)
+{X : Type u_1} → {E : Type u_2} → (E → X → X) → List E → X → X
+  := fun {X} {E} eff p x => List.foldl (fun z e => eff e z) x p
+
+### Cascade.Inquiry.DisturbingTests.AdaptivePlans.lasting  (def)
+{X E : Type} → (E → X → X) → Inquiry.Resolution.Issue X → Inquiry.Resolution.Issue X
+  := fun {X E} eff I => {S | ∀ (w : List E), Cascade.Inquiry.DisturbingTests.AdaptivePlans.after eff w '' S ∈ I}
+
+### Cascade.Inquiry.Schema.Bridge.Rel.AllResolve  (def)
+{W O A : Type} → (W → Prop) → (W → O → Prop) → (W → A) → Prop
+  := fun {W O A} Adm P ans =>
+  ∀ (o : O) (a a' : A),
+    Cascade.Inquiry.Schema.Bridge.Rel.Fld Adm P ans a o → Cascade.Inquiry.Schema.Bridge.Rel.Fld Adm P ans a' o → a = a'
+
+### Cascade.Inquiry.Schema.Bridge.Rel.Dom  (def)
+{W O : Type} → (W → Prop) → (W → O → Prop) → Set W
+  := fun {W O} Adm P => {w | Adm w ∧ ∃ o, P w o}
+
+### Cascade.Inquiry.Schema.Bridge.Rel.Fld  (def)
+{W O A : Type} → (W → Prop) → (W → O → Prop) → (W → A) → A → O → Prop
+  := fun {W O A} Adm P ans a o => ∃ w, Adm w ∧ ans w = a ∧ P w o
+
+### Cascade.Inquiry.Schema.Bridge.Rel.Selection  (def)
+{W O : Type} → (W → Prop) → (W → O → Prop) → (W → O) → Prop
+  := fun {W O} Adm P obs => ∀ (w : W), Adm w → (∃ o, P w o) → P w (obs w)
+
+### Cascade.Observation.Resolves  (def)
+{M O A : Type} → Set M → (M → O) → (M → A) → Prop
+  := fun {M O A} Γ obs q => ∀ m ∈ Γ, ∀ m' ∈ Γ, obs m = obs m' → q m = q m'
+
+### Inquiry.Resolution.Issue  (def)
+Type → Type
+  := fun W => Set (Set W)
+
+### Inquiry.Resolution.mentionSome  (def)
+{W B : Type} → (W → B → Prop) → Inquiry.Resolution.Issue W
+  := fun {W B} P => {s | ∃ b, ∀ w ∈ s, P w b}
+
+### Inquiry.Resolution.partIssue  (def)
+{W A : Type} → (W → A) → Inquiry.Resolution.Issue W
+  := fun {W A} f => {s | ∃ a, ∀ w ∈ s, f w = a}
+
+### Cascade.Inquiry.Issues.ObstructionBreaking.allBut_kWitnessed_iff  (theorem)
+∀ (n k : ℕ),
+  Cascade.Inquiry.Issues.ObstructionBreaking.KWitnessed k
+      (Inquiry.Resolution.mentionSome Cascade.Inquiry.Issues.ObstructionBreaking.AllBut) ↔
+    n ≤ k
+
+### Cascade.Settling.Remedies.settleableOn_of_recurs  (theorem)
+∀ {X Y ι O : Type} {R : X → Y → Prop} {t : ι → X → O} {T : ℕ → Set ι} {U : Set ι} {n : ℕ} {Γ : Set X} {W m : ℕ},
+  (∀ (d : ℕ), (T d).Nonempty) →
+    (∀ i ∈ U, ∀ (d : ℕ), ∃ w ≤ W, i ∈ T (d + w)) →
+      n * (W + 1) ≤ m → Cascade.Settling.Settleable R t U n Γ → Cascade.Settling.Remedies.SettleableOn R t T m Γ
+
+### Cascade.Choice.Transversal.exists_report_zero_iff_cover  (theorem)
+∀ {X Y ι O : Type} [Nonempty Y] (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (Γ : Set X) (k : ℕ∞),
+  (∃ β f, Cascade.Settling.Remedies.ReportSuffices R t A 0 Γ f ∧ (f '' Γ).encard ≤ k) ↔
+    ∃ S, S.encard ≤ k ∧ ∀ x ∈ Γ, ∃ y ∈ S, R x y
+
+### Cascade.Inquiry.RestrictionFutures.Limits.AddedSituation.insert_criterion_needs_new  (theorem)
+Cascade.Withdrawal.SameFuture (Inquiry.Resolution.partIssue id) Set.univ (Insert.insert Bool.true Set.univ) ∧
+  ¬∀ T ⊆ Set.univ, T ∈ Inquiry.Resolution.partIssue id ↔ Insert.insert Bool.true T ∈ Inquiry.Resolution.partIssue id
+
+### Cascade.Settling.residue_le_iff  (theorem)
+∀ {X Y ι O : Type} {R : X → Y → Prop} {t : ι → X → O} {A : Set ι} {n : ℕ} {Γ : Set X} {k : ℕ∞},
+  Cascade.Settling.residue R t A n Γ ≤ k ↔ Cascade.Settling.Settleable (Cascade.Settling.orAmong R k) t A n Γ
+
+### Cascade.Settling.settleable_iff_no_obstruction  (theorem)
+∀ {X Y ι O : Type} [Nonempty Y] (R : X → Y → Prop) (t : ι → X → O) (A : Finset ι) (Γ : Set X),
+  (∃ n, Cascade.Settling.Settleable R t (↑A) n Γ) ↔
+    ∀ Δ ⊆ Γ, Δ.Nonempty → Cascade.Settling.Inseparable t (↑A) Δ → Δ ∈ Inquiry.Resolution.mentionSome R
+
+### Cascade.Settling.residue_eq_zero_iff  (theorem)
+∀ {X Y ι O : Type} {R : X → Y → Prop} {t : ι → X → O} {A : Set ι} {n : ℕ} {Γ : Set X} [Nonempty Y],
+  Cascade.Settling.residue R t A n Γ = 0 ↔ Cascade.Settling.Settleable R t A n Γ
+
+### Cascade.Support.Resolution.ObstructionCatalogue.resolves_iff_hits  (theorem)
+∀ {M A P : Type} (R : M → A → Prop) (base : Set M) (prem : P → M → Prop),
+  Cascade.Inquiry.RestrictionFutures.ObsComplete (Inquiry.Resolution.mentionSome R) base →
+    ∀ (S : Set P),
+      Cascade.Support.fam base prem S ∈ Inquiry.Resolution.mentionSome R ↔
+        ∀ O ⊆ base,
+          Cascade.Inquiry.Issues.MentionSome.IsObstruction (Inquiry.Resolution.mentionSome R) O →
+            ∃ m ∈ O, ∃ p ∈ S, ¬prem p m
+
+### Cascade.Settling.Obstructions.forall_not_settleableFrom_iff  (theorem)
+∀ {X Y ι O Q : Type} {R : X → Y → Prop} {t : ι → X → O} {acc : Q → Set ι} {next : Q → ι → O → Q} {q : Q} {Γ : Set X},
+  (∀ (q : Q), ∀ i ∈ acc q, (Set.range (t i)).Finite) →
+    ((∀ (n : ℕ), ¬Cascade.Settling.Remedies.SettleableFrom R t acc next q n Γ) ↔
+      ∃ C,
+        (q, Γ) ∈ C ∧
+          ∀ s ∈ C,
+            s.2 ∉ Inquiry.Resolution.mentionSome R ∧
+              ∀ i ∈ acc s.1, ∃ o, (next s.1 i o, Cascade.Settling.cell t s.2 i o) ∈ C)
+
+### Cascade.Inquiry.Schema.Bridge.Rel.allResolve_withSilence_iff  (theorem)
+∀ {W O A : Type} {Adm : W → Prop} {P : W → O → Prop} {ans : W → A},
+  Cascade.Inquiry.Schema.Bridge.Rel.AllResolve Adm (Cascade.Inquiry.Schema.Bridge.Rel.withSilence P) ans ↔
+    Cascade.Inquiry.Schema.Bridge.Rel.AllResolve Adm P ans ∧
+      Cascade.Observation.Resolves {w | Adm w ∧ ∀ (o : O), ¬P w o} (fun x => ()) ans
+
+### Cascade.Settling.Remedies.Examples.SharedVersusSeparateTests.shared_polarity  (theorem)
+have H := {c | c.2.2.1 = c.2.2.2};
+have t := fun i c =>
+  if i = Bool.true then (c.1 ^^ c.2.1, Bool.false)
+  else Cascade.Settling.Remedies.Examples.SharedVersusSeparateTests.inst2 () c;
+have Q := fun c p => p ↔ c ∈ H;
+Cascade.Settling.Settleable Cascade.Settling.Remedies.Examples.SharedVersusSeparateTests.R2 t {Bool.false} 1 H ∧
+  Cascade.Settling.Remedies.Examples.SharedVersusSeparateTests.inst2 () '' H = Set.univ ∧
+    (∀ (n : ℕ), ¬Cascade.Settling.Settleable Q t {Bool.false} n Set.univ) ∧
+      Cascade.Settling.Settleable Q t Set.univ 2 Set.univ ∧
+        ∀ (c : Cascade.Settling.Remedies.Examples.SharedVersusSeparateTests.Case2),
+          c ∈ H ↔
+            (c.1 ^^ c.2.1) =
+              ((Cascade.Settling.Remedies.Examples.SharedVersusSeparateTests.inst2 () c).1 ^^
+                (Cascade.Settling.Remedies.Examples.SharedVersusSeparateTests.inst2 () c).2)
+
+### Cascade.Family.Hull.ResponseSets.restrictions_decided_iff  (theorem)
+∀ {M A : Type} (R : M → A → Prop) (Γ : Set M),
+  (∀ Δ ⊆ Γ, Δ.Nonempty → (Δ ∈ Inquiry.Resolution.mentionSome R ↔ (Organization.Incidence.up R Γ).Nonempty)) ↔
+    (Organization.Incidence.up R Γ).Nonempty ∨ Organization.Incidence.exImg R Γ = ∅
+
+### Cascade.Support.Resolution.ObstructionCatalogue.perResponse_eq_obstruction  (theorem)
+∀ {M A P : Type} (R : M → A → Prop) (base : Set M) (prem : P → M → Prop),
+  Cascade.Inquiry.RestrictionFutures.ObsComplete (Inquiry.Resolution.mentionSome R) base →
+    ∀ (C : Set P),
+      {S | S ⊆ C ∧ ∃ a, ∀ m ∈ base, ¬R m a → (S ∩ Cascade.Support.Transversals.viol prem C m).Nonempty} =
+        {S |
+          S ⊆ C ∧
+            ∀ O ∈ Cascade.Inquiry.RestrictionFutures.Obs (Inquiry.Resolution.mentionSome R) base,
+              (S ∩ ⋃ m ∈ O, Cascade.Support.Transversals.viol prem C m).Nonempty}
+
+### Cascade.Family.Hull.Limits.Restriction.hull_does_not_update  (theorem)
+∃ F G,
+  Cascade.Family.hull F = Cascade.Family.hull G ∧
+    (F \ {{Bool.true}} ∈ Inquiry.Resolution.mentionSome fun S a => a ∈ S) ∧
+      (G \ {{Bool.true}} ∉ Inquiry.Resolution.mentionSome fun S a => a ∈ S) ∧
+        Cascade.Family.hull (F \ {{Bool.true}}) ≠ Cascade.Family.hull (G \ {{Bool.true}})
+
+### Cascade.Inquiry.Issues.MentionSome.mentionSome_down  (theorem)
+∀ {M A : Type} (R : M → A → Prop) (s t : Set M),
+  t ⊆ s → s ∈ Inquiry.Resolution.mentionSome R → t ∈ Inquiry.Resolution.mentionSome R
+
+### Cascade.Inquiry.DisturbingTests.AdaptivePlans.Covered.not_preserved  (theorem)
+¬Cascade.Inquiry.DisturbingTests.AdaptivePlans.Preserved
+    Cascade.Inquiry.DisturbingTests.AdaptivePlans.Covered.model.effect
+    (Inquiry.Resolution.partIssue Cascade.Inquiry.DisturbingTests.AdaptivePlans.Covered.shown)
+
+### Cascade.Choice.Transversal.Allowance.settleable_iff_exists_splitOnRoute  (theorem)
+∀ {X Y ι O : Type} [Nonempty Y] (R : X → Y → Prop) (t : ι → X → O) (A : Set ι) (n : ℕ) (Γ : Set X),
+  Cascade.Settling.Settleable R t A n Γ ↔
+    ∃ τ,
+      Cascade.Inquiry.DisturbingTests.BoundedDisturbance.Tree.Within A τ n ∧
+        ∀ S ⊆ Γ,
+          S.Nonempty → S ∉ Inquiry.Resolution.mentionSome R → Cascade.Choice.Transversal.Allowance.splitOnRoute t τ S
+
+### Cascade.Choice.Describability.not_settleable_indicators  (theorem)
+∀ {X : Type} {n : ℕ} {S : Finset X},
+  n + 1 < S.card → ¬Cascade.Settling.Settleable Eq (fun p x => p x) (Set.range fun a x => Decidable.decide (x = a)) n ↑S
+
+### Cascade.Choice.Describability.Examples.DuplicatedCase.settleable_one_iff  (theorem)
+∀ (J : Set (Fin 3)),
+  Cascade.Settling.Settleable Cascade.Choice.Describability.Examples.DuplicatedCase.R
+      Cascade.Choice.Describability.Examples.DuplicatedCase.t J 1 Set.univ ↔
+    2 ∈ J
+

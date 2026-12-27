@@ -1,0 +1,70 @@
+[
+ {
+  "id": "P01",
+  "a": "Cascade.Organization.CellIso.ListedClassification.visible_of_full",
+  "b": "Cascade.Reference.Kinds.SuppliedMeaning.Candidacy.admitted",
+  "by": [
+   "random"
+  ]
+ },
+ {
+  "id": "P02",
+  "a": "Cascade.Support.Resolution.ObstructionCatalogue.obsExcludes_iff_hits",
+  "b": "Cascade.Support.Transversals.not_excludes_diff_iff",
+  "by": [
+   "genealogy",
+   "matching"
+  ]
+ },
+ {
+  "id": "P03",
+  "a": "Cascade.Settling.Obstructions.settleableFrom_succ_iff",
+  "b": "Cascade.Support.Transversals.not_excludes_diff_iff",
+  "by": [
+   "expert"
+  ]
+ },
+ {
+  "id": "P04",
+  "a": "Cascade.Dynamics.Courses.forces_iff",
+  "b": "Cascade.Withdrawal.Partners.profileEq_iff_eq_of_singletons",
+  "by": [
+   "random"
+  ]
+ },
+ {
+  "id": "P05",
+  "a": "Cascade.Inquiry.ChangeVersusRevision.update_eq_present",
+  "b": "Cascade.Inquiry.Revision.Redesignation.linked_allClosed",
+  "by": [
+   "random"
+  ]
+ },
+ {
+  "id": "P06",
+  "a": "Cascade.Withdrawal.Supports.isLabel_iff",
+  "b": "Cascade.Withdrawal.Survival.withdraw_irrelevant_supports",
+  "by": [
+   "genealogy",
+   "matching"
+  ]
+ },
+ {
+  "id": "P07",
+  "a": "Cascade.Withdrawal.FiniteReasons.compact_reach",
+  "b": "Cascade.Withdrawal.minComplete_of_compact",
+  "by": [
+   "genealogy",
+   "matching",
+   "expert"
+  ]
+ },
+ {
+  "id": "P08",
+  "a": "Cascade.Support.Resolution.ObstructionCatalogue.obsExcludes_iff_hits",
+  "b": "Cascade.Withdrawal.Survival.withdraw_irrelevant_supports",
+  "by": [
+   "expert"
+  ]
+ }
+]

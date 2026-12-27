@@ -1,0 +1,8 @@
+P01	Cascade.Organization.CellIso.ListedClassification.visible_of_full	Cascade.Reference.Kinds.SuppliedMeaning.Candidacy.admitted
+P02	Cascade.Support.Resolution.ObstructionCatalogue.obsExcludes_iff_hits	Cascade.Support.Transversals.not_excludes_diff_iff
+P03	Cascade.Settling.Obstructions.settleableFrom_succ_iff	Cascade.Support.Transversals.not_excludes_diff_iff
+P04	Cascade.Dynamics.Courses.forces_iff	Cascade.Withdrawal.Partners.profileEq_iff_eq_of_singletons
+P05	Cascade.Inquiry.ChangeVersusRevision.update_eq_present	Cascade.Inquiry.Revision.Redesignation.linked_allClosed
+P06	Cascade.Withdrawal.Supports.isLabel_iff	Cascade.Withdrawal.Survival.withdraw_irrelevant_supports
+P07	Cascade.Withdrawal.FiniteReasons.compact_reach	Cascade.Withdrawal.minComplete_of_compact
+P08	Cascade.Support.Resolution.ObstructionCatalogue.obsExcludes_iff_hits	Cascade.Withdrawal.Survival.withdraw_irrelevant_supports

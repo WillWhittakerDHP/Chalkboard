@@ -1,0 +1,131 @@
+### Cascade.Support.Transversals.not_excludes_diff_iff
+∀ {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A) (X : Set A) {C D : Set P},
+  ¬Cascade.Support.Excludes base prem q X (C \ D) ↔ ∃ m ∈ base, q m ∈ X ∧ Cascade.Support.Transversals.viol prem C m ⊆ D
+
+### Cascade.Withdrawal.Partners.profileEq_iff_eq_of_singletons
+∀ {U : Type u_1} {T : Type u_2} {𝒮 : Set (Set T)},
+  (∀ (t : T), {t} ∈ Cascade.Withdrawal.Partners.UnionClosure 𝒮) →
+    ∀ (L L' : U → T → Prop), Cascade.Withdrawal.Partners.ProfileEq 𝒮 L L' ↔ L = L'
+
+### Cascade.Withdrawal.minComplete_of_compact
+∀ {α : Type} {U : Set (Set α)}, Cascade.Withdrawal.Compact U → ∀ (C : Set α), Cascade.Withdrawal.MinComplete U C
+
+### Cascade.State.Operations.Composition.mirror_summary_suffices_iff
+∀ {S : Type} (summary : Cascade.State.Operations.Composition.PairState → S),
+  (∃ run,
+      ∀ (x : Cascade.State.Operations.Composition.PairState) (c : Bool),
+        run (summary x) c = Cascade.State.Operations.Composition.mirrorJoin x c) ↔
+    Function.Injective summary
+
+### Cascade.Withdrawal.Ledgers.EntryLedger.mem_blockDocs
+∀ {P : Type u_1} {D : Type u_2} {X : Type u_3} [inst : DecidableEq P] [inst_1 : DecidableEq D] {ext : P → Set X}
+  {S : Cascade.Withdrawal.Ledgers.EntryLedger.State P D} {x : X} {d : D},
+  d ∈ Cascade.Withdrawal.Ledgers.EntryLedger.blockDocs ext S x ↔
+    ∃ p,
+      Cascade.Withdrawal.Ledgers.EntryLedger.status S p d = Cascade.Withdrawal.Ledgers.EntryLedger.Status.accepted ∧
+        x ∉ ext p
+
+### Cascade.Dynamics.Courses.forces_iff
+∀ {X L : Type} {S : Cascade.Dynamics.Bisimulation.LTS X L} {C : X → Prop} {x : X} {w : List L},
+  Cascade.Dynamics.Courses.Forces S C x w ↔
+    (∃ v, Cascade.Dynamics.Courses.CondTrace S C x w v) ∧
+      ∀ (v : List Prop), Cascade.Dynamics.Courses.CondTrace S C x w v → Cascade.Dynamics.Courses.Passes v
+
+### Cascade.Choice.Transversal.Redescription.exists_readInOrder_iff
+∀ {X ι P : Type} (o : Finset ι → X → P),
+  (∃ S f, Cascade.Choice.Transversal.Redescription.ReadInOrder f o) ↔
+    (∀ (x y : X), o ∅ x = o ∅ y) ∧
+      ∀ (J : Finset ι), J.Nonempty → ∃ i ∈ J, ∀ (x y : X), o J x = o J y → o {i} x = o {i} y
+
+### Cascade.Reference.Kinds.SuppliedMeaning.Candidacy.admitted
+∀ (A : Cascade.Reference.Atoms) (s : Option ℕ) (e : Bool),
+  s ∈ [Option.some 0, Option.some 1, Option.none] →
+    (s = Option.some 1 → e = Bool.true) →
+      Cascade.Reference.AdmissibleA A Cascade.Reference.Kinds.SuppliedMeaning.Candidacy.input
+        (Cascade.Reference.Kinds.SuppliedMeaning.Candidacy.situation s e)
+
+### Cascade.Observation.Recovery.exists_gain_pow_finrank_mem
+∀ {K V W : Type} [inst : Field K] [inst_1 : AddCommGroup V] [inst_2 : _root_.Module K V] [inst_3 : AddCommGroup W]
+  [inst_4 : _root_.Module K W] [FiniteDimensional K V] (A : Module.End K V) (C : V →ₗ[K] W),
+  ∃ L, ∀ (x : V), ((A - L ∘ₗ C) ^ Module.finrank K V) x ∈ Cascade.Observation.Recovery.neverSeen A C
+
+### Cascade.Withdrawal.Survival.withdraw_irrelevant_supports
+∀ {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A} {X : Set A} {C Y : Set P},
+  (∀ p ∈ Y, ¬Cascade.Support.Relevant base prem q X C p) →
+    ∀ (S : Set P), Cascade.Support.IsSupport base prem q X (C \ Y) S ↔ Cascade.Support.IsSupport base prem q X C S
+
+### Cascade.Withdrawal.FiniteReasons.compact_reach
+∀ {α : Type} (F : Set α →o Set α),
+  (∀ (s : α), Cascade.Withdrawal.Compact {D | s ∈ F D}) →
+    ∀ (s : α), Cascade.Withdrawal.Compact {A | s ∈ Cascade.Withdrawal.FiniteReasons.reach F A}
+
+### Cascade.Withdrawal.Supports.isLabel_iff
+∀ {X Y ι : Type} {Γ : Set X} {prem : ι → X → Prop} {ρ : X → Y} {A : Set Y} {C S : Set ι},
+  Cascade.Withdrawal.Supports.IsLabel Γ prem ρ A C S ↔
+    Cascade.Support.IsSupport Γ prem ρ A C S ∧ (Cascade.Support.fam Γ prem S).Nonempty
+
+### Cascade.Inquiry.Acceptance.P1_eq
+∀ {α : Type u_1} {ρ : Type u_2} (r : α → ρ) (J D K : Set α),
+  J ∩ D ⊆ K → Cascade.Inquiry.Acceptance.P1 r J D K = {p | p.1 ∈ r '' J ∧ p.2 = False}
+
+### Cascade.Support.Resolution.ObstructionCatalogue.obsExcludes_iff_hits
+∀ {M A P : Type} (R : M → A → Prop) (base : Set M) (prem : P → M → Prop) (S : Set P),
+  Cascade.Support.Excludes (Cascade.Inquiry.RestrictionFutures.Obs (Inquiry.Resolution.mentionSome R) base)
+      (Cascade.Support.Resolution.ObstructionCatalogue.obsPrem prem) (fun x => ()) Set.univ S ↔
+    ∀ O ⊆ base,
+      Cascade.Inquiry.Issues.MentionSome.IsObstruction (Inquiry.Resolution.mentionSome R) O →
+        ∃ m ∈ O, ∃ p ∈ S, ¬prem p m
+
+### Cascade.Inquiry.Locality.monoOK_part
+∀ {σ τ : Inquiry.Fixing},
+  Cascade.Inquiry.Locality.Part τ σ →
+    ∀ (p : Bool) (g : Cascade.G), Inquiry.monoOK σ p g = Bool.true → Inquiry.monoOK τ p g = Bool.true
+
+### Cascade.Organization.Containment.forced_iff
+∀ {G : Type u} [inst : Preorder G] (L R : Set G),
+  (∀ (U : Type u) (F : G → Set U),
+      Cascade.Organization.Containment.Faithful F →
+        Cascade.Organization.Containment.unionF F L ⊆ Cascade.Organization.Containment.unionF F R) ↔
+    ∀ g ∈ L, ∃ r ∈ R, g ≤ r
+
+### Cascade.Inquiry.EvidenceRestriction.StableDescent.pres1_comp
+∀ {X : Type u_1} {Y : Type u_2} (R : X → Y → Prop),
+  Cascade.Organization.Correspondence.Wholes.Pres1 R (Cascade.Inquiry.EvidenceRestriction.StableDescent.insideComp R)
+    (Cascade.Inquiry.EvidenceRestriction.StableDescent.outsideComp R)
+
+### Cascade.Dynamics.Bisimulation.PositiveModal.over_char
+∀ {Λ : Type w} {A : Type z} {F : Set Λ} {B : Set A} [inst : Finite ↑F] [inst_1 : Finite ↑B] (k : ℕ)
+  (τ : Cascade.Dynamics.Bisimulation.PositiveModal.Ty F B k),
+  Cascade.Dynamics.Bisimulation.PositiveModal.Formula.Over F B (Cascade.Dynamics.Bisimulation.PositiveModal.char k τ)
+
+### Cascade.Settling.Obstructions.settleableFrom_succ_iff
+∀ {X Y ι O Q : Type} {R : X → Y → Prop} {t : ι → X → O} {acc : Q → Set ι} {next : Q → ι → O → Q} {q : Q} {n : ℕ}
+  {Γ : Set X},
+  Cascade.Settling.Remedies.SettleableFrom R t acc next q (n + 1) Γ ↔
+    Γ ∈ Inquiry.Resolution.mentionSome R ∨
+      ∃ i ∈ acc q,
+        ∀ (o : O), Cascade.Settling.Remedies.SettleableFrom R t acc next (next q i o) n (Cascade.Settling.cell t Γ i o)
+
+### Cascade.Inquiry.CommonExperiment.Affine.AvoidsPreset.avoids
+∀ {Y : Type} {n : ℕ} {S : Set ℝ} {P : Cascade.Inquiry.CommonExperiment.Affine.Hist Y n → Prop},
+  Cascade.Inquiry.CommonExperiment.Affine.AvoidsPreset S P → Cascade.Inquiry.CommonExperiment.Affine.Avoids S P
+
+### Cascade.Relational.middleExchange_of_exchange
+∀ {α μ γ ν : Type} {R : α → μ → Prop} {h : μ → ν} {S : μ → γ → Prop},
+  Cascade.Organization.Correspondence.JoinTranslation.Exchange h R (flip S) → Cascade.Relational.MiddleExchange R h S
+
+### Cascade.Inquiry.Revision.Redesignation.linked_allClosed
+Cascade.Inquiry.Revision.Redesignation.Linked
+  (Cascade.Inquiry.Revision.Redesignation.glue (fun x => Bool.false) fun x => Bool.false)
+
+### Cascade.Organization.CellIso.ListedClassification.visible_of_full
+∀ (S : Organization.CellGen.Spec) (b d : { x // x ∈ S.bs }),
+  S.sigOf ↑b = S.sigOf ↑d → Organization.Perspectives.sig S.toClsL b = Organization.Perspectives.sig S.toClsL d
+
+### Cascade.Inquiry.ChangeVersusRevision.update_eq_present
+∀ {W : Type} (τ : W → W → Prop) (A φ : Set W),
+  Cascade.Inquiry.ChangeVersusRevision.update τ A φ =
+    Cascade.Inquiry.ChangeVersusRevision.present
+      (Cascade.Inquiry.ChangeVersusRevision.lawful τ ∩ Cascade.Inquiry.ChangeVersusRevision.before A ∩
+        Cascade.Inquiry.ChangeVersusRevision.after φ)
+

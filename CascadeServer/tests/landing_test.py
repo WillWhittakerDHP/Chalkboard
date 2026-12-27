@@ -523,6 +523,25 @@ class Landing(World):
         r = self.land(c, self.at("main"), message="claim")
         self.assertEqual((r["state"], r["checks"]["extra"]), ("refused", "failed"))
 
+    def test_a_change_that_only_claims_calls_for_the_check(self):
+        # nothing that `extra` asks for changes here: the claim alone has to call for it
+        self.git("fetch", "-q"); self.git("checkout", "-q", "-B", "keep", "origin/main"); self.commit("x/ok", "1"); self.commit("x/notes/p", "1")
+        self.git("push", "-q", "origin", "HEAD:main"); deployed = self.top / "src/ci/checks.json"
+
+        def claim(**without):
+            self.git("fetch", "-q"); self.git("checkout", "-q", "-B", "topic", "origin/main")
+            c = self.table(without=without); self.git("push", "-qf", "origin", "HEAD:topic")
+            return self.land(c, self.at("main"))
+        for false in (["x/ok"], ["x/**"], ["x/notes/**", "x/ok"]):
+            r = claim(extra=false)
+            self.assertEqual((r["state"], r["checks"].get("extra")), ("refused", "failed"), false)
+        r = claim(extra=["x/notes/**", "x/more"])
+        self.assertEqual((r["state"], r["checks"]), ("landed", {"base": "passed", "extra": "passed"}))
+        # on main and not yet deployed, it calls for nothing in a change that has nothing to do with it; taking one out does not either
+        self.assertEqual(json.loads(deployed.read_text())["without"], TABLE["without"])
+        self.assertEqual(self.land(*self.change("b", branch="u"), "check")["checks"], {"base": "passed"})
+        self.assertEqual(claim()["checks"], {"base": "passed"})
+
     def test_one_table_of_three_is_enough_to_ask(self):
         deployed = self.top / "src/ci/checks.json"; loose = json.dumps({**TABLE, "without": {"extra": ["x/**"]}})
         for where in ("deployed", "main", "change"):
@@ -747,8 +766,9 @@ class Policy(unittest.TestCase):
         self.assertIn("repository", self.p["repositories"]["cascade"]["always"])         # it reads every file
         files = [str(p.relative_to(REPO)) for p in REPO.rglob("*") if p.is_file() and ".git" not in p.relative_to(REPO).parts[:1]]
         for w, patterns in t["without"].items():
-            hidden = [f for f in files if L.matches(f, patterns)]
-            self.assertTrue(hidden, w); self.assertEqual(L.examiners(hidden), [], w)
+            for q in patterns:                           # a claim about no file is tried on nothing
+                hidden = [f for f in files if L.matches(f, [q])]
+                self.assertTrue(hidden, (w, q)); self.assertEqual(L.examiners(hidden), [], (w, q))
 
     def test_every_file_is_known_to_the_table(self):
         """A file no pattern matches would call for every check: say in ci/checks.json which it needs."""

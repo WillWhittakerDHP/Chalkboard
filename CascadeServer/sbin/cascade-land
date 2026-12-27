@@ -201,13 +201,15 @@ def touches(paths, table):
 
 def needed(repo, r, runners, base, commit, paths):
     """The checks this change needs, each with the files it is run without, and what the change alters about its own examination.
-    A check runs without what all three tables leave out of it; when the change's own table leaves out more, once more without that."""
+    A check runs without what all three tables leave out of it; when the change's own table leaves out more, once more without that.
+    A change that leaves out more than main does needs that check whatever its paths: from then on those files do not call for it."""
     if r["selection"] is None:
         return {w: [[]] for w in r["always"]}, []
     tables = deployed, before, after = [table_of(t) for t in ((SRC / r["selection"]).read_text(), *(show(repo, rev, r["selection"]) for rev in (base, commit)))]
     want = [*r["always"]]
     for table in tables:
         want += [w for w in touches(paths, table) if w not in want]
+    want += [w for w, said in after["without"].items() if w not in want and set(said) - set(before["without"].get(w, []))]
     unknown = [w for w in want if w not in runners]
     owed = [w for w in unknown if w in deployed["workflows"] or w in before["workflows"]]
     if owed:

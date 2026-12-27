@@ -44,7 +44,7 @@ theorem leastCap_attained (p : Standin n) (hidden : Finset (Fin n)) {ℓ : Nat}
   exact ⟨V, hV, le_antisymm hle (leastCap_le p hidden h hV)⟩
 
 namespace ConsistencyNeeded
-open ExactCap.Examples
+open Combined (ge)
 
 /-- A known edge that is also excluded: `loOK` fails, yet `hiN` keeps the possible edge 0 → 1. -/
 def p : Standin 2 :=

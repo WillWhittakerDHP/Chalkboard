@@ -1,5 +1,5 @@
 import CascadeMemory.Inquiry.DisturbingTests.ExperimentPlans
-import CascadeMemory.Observation.Recovery.LinearRecovery
+import CascadeMemory.Observation.Recovery.LinearCriterion
 
 /-!
 # Observers
@@ -108,34 +108,28 @@ end Algebra
 
 section Augment
 
-/-- The shift dynamics. -/
-def Ash : Module.End ℚ (ℚ × ℚ × ℚ) where
-  toFun x := (x.2.1, x.2.2, 0)
-  map_add' x y := by simp
-  map_smul' c x := by simp
+open _root_.Cascade.Observation.Recovery.LinearCriterion (AJ C1 FJ)
 
-def Csh : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ := LinearMap.fst ℚ ℚ (ℚ × ℚ)
-def Fsh : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ := (LinearMap.fst ℚ ℚ ℚ).comp (LinearMap.snd ℚ ℚ (ℚ × ℚ))
 def F0sh : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ × ℚ := LinearMap.snd ℚ ℚ (ℚ × ℚ)
 
-theorem shift_target_recoverable : Resolves Set.univ (histMap Ash Csh 2) Fsh := by
+theorem shift_target_recoverable : Resolves Set.univ (histMap AJ C1 2) FJ := by
   intro x _ x' _ h
   have := congrFun h ⟨1, by norm_num⟩
-  simpa [histMap, Ash, Csh, Fsh] using this
+  simpa [histMap, AJ, C1, FJ] using this
 
 theorem closure_needs_augmentation :
-    ¬ (LinearMap.ker Fsh ⊓ LinearMap.ker Csh ≤ LinearMap.ker (Fsh.comp Ash)) ∧
-      LinearMap.ker F0sh ⊓ LinearMap.ker Csh ≤ LinearMap.ker (F0sh.comp Ash) := by
+    ¬ (LinearMap.ker (FJ (K := ℚ)) ⊓ LinearMap.ker C1 ≤ LinearMap.ker (FJ.comp AJ)) ∧
+      LinearMap.ker F0sh ⊓ LinearMap.ker C1 ≤ LinearMap.ker (F0sh.comp AJ) := by
   refine ⟨fun h => ?_, ?_⟩
-  · have hx : ((0, 0, 1) : ℚ × ℚ × ℚ) ∈ LinearMap.ker Fsh ⊓ LinearMap.ker Csh := by
-      refine ⟨?_, ?_⟩ <;> simp [Fsh, Csh]
+  · have hx : ((0, 0, 1) : ℚ × ℚ × ℚ) ∈ LinearMap.ker (FJ (K := ℚ)) ⊓ LinearMap.ker C1 := by
+      refine ⟨?_, ?_⟩ <;> simp [FJ, C1]
     have := h hx
-    simp [Fsh, Ash] at this
+    simp [FJ, AJ] at this
   · intro x hx
     obtain ⟨h1, h2⟩ := Submodule.mem_inf.1 hx
     obtain ⟨a, b, c⟩ := x
     rw [LinearMap.mem_ker] at h1 h2 ⊢
-    simp [F0sh, Csh, Ash] at h1 h2 ⊢
+    simp [F0sh, C1, AJ] at h1 h2 ⊢
     exact h1.2
 
 end Augment

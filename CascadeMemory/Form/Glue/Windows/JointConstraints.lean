@@ -5,9 +5,10 @@ import CascadeMemory.Form.Splits.Hull.LocalHull
 # Joint constraints that no window shows
 
 A relation on covering windows, over any values, satisfies the join dependency iff it is a conjunction of constraints
-each reading one window (`jd_iff_localConj`, from the hull form `Factorization.jd_iff_hull_subset`).  For
-covering windows, a conserved total over finitely many positions, at least one, with values in a nontrivial commutative
-group, satisfies it iff one window holds every position (`jd_conserved_total_iff`).
+each reading one window (`jd_iff_localConj`, from the hull form `Factorization.jd_iff_hull_subset`).  Without covering
+the join dependency says less (`jd_not_localConj`).  For covering windows, a conserved total over finitely
+many positions, at least one, with values in a nontrivial commutative group, satisfies it iff one window holds every
+position (`jd_conserved_total_iff`).
 -/
 
 set_option autoImplicit false
@@ -21,6 +22,13 @@ theorem jd_iff_localConj {S : Set (∀ p, V p)} {U : ι → Set P} (hcov : ∀ p
     JD S U ↔ LocalConj U S := by
   rw [jd_iff_hull_subset hcov]
   exact ⟨fun h => h.antisymm (subset_hull U S) ▸ hull_localConj U S, fun h => hull_least U S S h subset_rfl⟩
+
+theorem jd_not_localConj :
+    JD (V := fun _ : Unit => Bool) {g | g () = true} (fun _ : Unit => (∅ : Set Unit)) ∧
+      ¬ LocalConj (X := fun _ : Unit => Bool) (fun _ : Unit => (∅ : Set Unit)) {g | g () = true} := by
+  refine ⟨fun _ _ => ⟨fun _ => true, rfl, fun _ ⟨_, h⟩ => h.elim⟩, fun ⟨P, hP, h⟩ => ?_⟩
+  exact Bool.noConfusion ((h fun _ => false).2 fun j =>
+    (hP j (fun _ => true) (fun _ => false) fun _ h => h.elim).1 ((h fun _ => true).1 rfl j))
 
 theorem jd_conserved_total_iff [Fintype P] {G : Type} [AddCommGroup G] [Nontrivial G] {U : ι → Set P}
     (hcov : ∀ p, ∃ i, p ∈ U i) [Nonempty P] :

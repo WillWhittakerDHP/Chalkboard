@@ -4,8 +4,9 @@ import CascadeMemory.RankedRuns.PenalizedField.LeastRecord
 # The least record when an emptied field counts as every answer
 
 `field` gives no answer when the penalty leaves nothing of finite cost; `fieldAll` gives every answer then, if there is
-a value at all.  Its least record is `SameRecord`, except that tables in which every value has every answer are not
-distinguished at all, not even by which values are feasible (`fieldAll_eq_iff`).
+a value at all.  If there are an answer and a value, the two agree exactly when something has finite cost
+(`fieldAll_eq_field_iff`).  The least record of `fieldAll` is `SameRecord`, except that tables in which every value has
+every answer are not distinguished at all, not even by which values are feasible (`fieldAll_eq_iff`).
 -/
 
 set_option autoImplicit false
@@ -31,6 +32,15 @@ private lemma fieldAll_of_not_exists [Nonempty B] {c : Q → B → ℕ∞} {ρ :
   eq_univ_of_forall fun q => ⟨Classical.arbitrary B, fun q' b' => by
     rw [not_lt_top_iff.1 fun h' => h ⟨b', ⟨q', (ENat.add_lt_top.1 h').1⟩, (ENat.add_lt_top.1 h').2⟩]
     exact le_top⟩
+
+private lemma field_of_not_exists {c : Q → B → ℕ∞} {ρ : B → ℕ∞} (h : ¬ ∃ b, Feas c b ∧ ρ b < ⊤) : field c ρ = ∅ :=
+  eq_empty_of_forall_notMem fun q ⟨b, hb, _⟩ => h ⟨b, ⟨q, (ENat.add_lt_top.1 hb).1⟩, (ENat.add_lt_top.1 hb).2⟩
+
+theorem fieldAll_eq_field_iff {Q B : Type*} [Nonempty Q] [Nonempty B] (c : Q → B → ℕ∞) (ρ : B → ℕ∞) :
+    fieldAll c ρ = field c ρ ↔ ∃ b, Feas c b ∧ ρ b < ⊤ := by
+  refine ⟨fun e => by_contra fun h => ?_, fieldAll_of_exists⟩
+  rw [fieldAll_of_not_exists h, field_of_not_exists h] at e
+  exact univ_nonempty.ne_empty e
 
 theorem fieldAll_pt (c : Q → B → ℕ∞) (b : B) : fieldAll c (pt b) = S c b := by
   have := Nonempty.intro b
@@ -77,10 +87,7 @@ theorem fieldAll_eq_iff (c c' : Q → B → ℕ∞) :
     refine .inr ((field_eq_iff_sameRecord c c').1 fun ρ => ?_)
     by_cases h : ∃ b, Feas c b ∧ ρ b < ⊤
     · rw [← fieldAll_of_exists h, H, fieldAll_of_exists (by simpa only [← hF] using h)]
-    · have none (d : Q → B → ℕ∞) (h : ¬ ∃ b, Feas d b ∧ ρ b < ⊤) : field d ρ = ∅ :=
-        eq_empty_of_forall_notMem fun q ⟨b, hb, _⟩ =>
-          h ⟨b, ⟨q, (ENat.add_lt_top.1 hb).1⟩, (ENat.add_lt_top.1 hb).2⟩
-      rw [none c h, none c' (by simpa only [← hF] using h)]
+    · rw [field_of_not_exists h, field_of_not_exists (by simpa only [← hF] using h)]
   · intro H ρ
     rcases isEmpty_or_nonempty B with _ | _
     · ext q; simp [fieldAll]

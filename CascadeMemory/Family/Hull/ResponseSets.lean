@@ -360,20 +360,16 @@ theorem exact_not_decided :
     · have : () ∈ exImg Rgap Set.univ := ⟨1, trivial, rfl⟩
       rw [hP] at this; exact this
 
-/-- `ρ(0) = {0,1}`, `ρ(1) = {0,2}`. -/
-def Rfork : Fin 2 → Fin 3 → Prop := fun m a => a = 0 ∨ a.val = m.val + 1
-
-instance : DecidableRel Rfork := fun m a => by unfold Rfork; infer_instance
-
+open Inquiry.Issues.MentionSome (Rftt) in
 theorem decided_not_exact :
-    ((up Rfork Set.univ).Nonempty ∨ exImg Rfork Set.univ = ∅) ∧
-      ¬ (up Rfork Set.univ ∈ respField Rfork Set.univ ∧
-          exImg Rfork Set.univ ∈ respField Rfork Set.univ) := by
+    ((up Rftt Set.univ).Nonempty ∨ exImg Rftt Set.univ = ∅) ∧
+      ¬ (up Rftt Set.univ ∈ respField Rftt Set.univ ∧
+          exImg Rftt Set.univ ∈ respField Rftt Set.univ) := by
   refine ⟨Or.inl ⟨0, fun _ _ => Or.inl rfl⟩, ?_⟩
   rintro ⟨⟨m, -, hm⟩, -⟩
-  have key : ∀ m : Fin 2, ∃ a : Fin 3, Rfork m a ∧ ∃ m' : Fin 2, ¬ Rfork m' a := by decide
+  have key : ∀ m : Fin 2, ∃ a : Fin 3, Rftt m a ∧ ∃ m' : Fin 2, ¬ Rftt m' a := by decide
   obtain ⟨a, ha, m', hm'⟩ := key m
-  have : a ∈ up Rfork Set.univ := by
+  have : a ∈ up Rftt Set.univ := by
     rw [← hm]; exact ha
   exact hm' (this (Set.mem_univ m'))
 

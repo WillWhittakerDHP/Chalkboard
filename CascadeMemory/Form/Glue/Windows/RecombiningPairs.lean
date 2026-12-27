@@ -277,27 +277,13 @@ theorem pairClosed_infinite_windows :
     rwa [show x = d from funext fun p => h p trivial]
   · exact (Finite.of_equiv _ σ).false
 
-private def tri (i : Fin 3) : Set (Fin 3) := {p | p ≠ i}
-
-private theorem tri_not : ¬ ∃ (n : ℕ) (σ : Fin n ≃ Fin 3), RunningIntersection fun k => tri (σ k) := by
-  rintro ⟨n, σ, h⟩
-  have hn : n = 3 := by simpa using Fintype.card_congr σ
-  subst hn
-  obtain ⟨m, hm, h⟩ := h 2 (by decide)
-  have i1 : σ 2 ≠ σ 0 := σ.injective.ne (by decide)
-  have i2 : σ 2 ≠ σ 1 := σ.injective.ne (by decide)
-  have i3 : σ 0 ≠ σ 1 := σ.injective.ne (by decide)
-  have h0 := h (σ 0) i1.symm ⟨1, by decide, i3⟩
-  have h1 := h (σ 1) i2.symm ⟨0, by decide, i3.symm⟩
-  have : m = 0 ∨ m = 1 := by have : m.val < 2 := hm; omega
-  rcases this with rfl | rfl
-  exacts [h0 rfl, h1 rfl]
-
 theorem pairClosed_one_value :
     let U : Fin 3 → Set (Fin 3) := fun i => {p | p ≠ i}
     (∀ S : Set (Fin 3 → Unit), S.Nonempty → PairClosed U S → H U S ⊆ S) ∧
       ¬ ∃ (n : ℕ) (σ : Fin n ≃ Fin 3), RunningIntersection fun k => U (σ k) :=
-  ⟨fun _ ⟨s, hs⟩ _ x _ => by rwa [Subsingleton.elim x s], tri_not⟩
+  ⟨fun _ ⟨s, hs⟩ _ x _ => by rwa [Subsingleton.elim x s], fun ⟨n, σ, h⟩ => by
+    obtain rfl : n = 3 := by simpa using Fintype.card_congr σ
+    exact Examples.NoRunningIntersection.not_running σ h⟩
 
 theorem pairClosed_empty_no_windows : PairClosed (V := fun _ : Unit => Bool) (fun i : Empty => i.elim) ∅ ∧
     ¬ H (X := fun _ : Unit => Bool) (fun i : Empty => i.elim) ∅ ⊆ ∅ :=

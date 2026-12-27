@@ -20,6 +20,7 @@ set_option autoImplicit false
 namespace Cascade.Standin.HiddenRoutes.ExactCap
 
 open Cascade.Standin Prep Limits
+open Combined (ge)
 
 variable {n ℓ : ℕ} {S T V : List (Fin n)} {es : List GEdge} {a z : Fin n} {vs : List (Fin n)}
 

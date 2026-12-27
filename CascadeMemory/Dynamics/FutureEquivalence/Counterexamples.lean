@@ -1,3 +1,4 @@
+import Cascade.Relational
 import CascadeMemory.Dynamics.FutureEquivalence.Recurrence
 import CascadeMemory.Dynamics.Courses.Excursions
 
@@ -45,7 +46,7 @@ theorem every_return_repeats (x₀ : Fin 4) (i j : ℕ) (hret : κ (f^[i] x₀) 
     rw [show i + (k + 1) = (i + k) + 1 by omega, show j + (k + 1) = (j + k) + 1 by omega,
       iter_succ, iter_succ]
 
-theorem kernel_not_le_futEq : κ 0 = κ 2 ∧ ¬ FutEq f κ 0 2 := by
+theorem kernel_not_le_futEq : Relational.ker κ 0 2 ∧ ¬ FutEq f κ 0 2 := by
   refine ⟨rfl, fun H => ?_⟩
   have := H 1
   exact absurd this (by decide)

@@ -323,15 +323,13 @@ theorem empty_counterexample :
   obtain ⟨_, h, -⟩ := (h .tt trivial).2 trivial
   exact Set.notMem_empty _ h
 
-/-- A signature with one sort and one unary symbol. -/
-def sig1 : Signature := ⟨Unit, Unit, fun _ => [()]⟩
-
 /-- One element, named by constant `0`. -/
-def named : Interp sig1 Unit := ⟨fun _ => Set.univ, fun c => if c = 0 then some () else none,
+def named : Interp Ghost.sig Unit := ⟨fun _ => Set.univ, fun c => if c = 0 then some () else none,
   fun _ _ => False⟩
 
 theorem const_counterexample :
-    DisjointUnion.Directed ({named} : Set (Interp sig1 Unit)) ∧ ¬ UnionDecides ({named} : Set (Interp sig1 Unit)) := by
+    DisjointUnion.Directed ({named} : Set (Interp Ghost.sig Unit)) ∧
+      ¬ UnionDecides ({named} : Set (Interp Ghost.sig Unit)) := by
   refine ⟨?_, fun h => ?_⟩
   · rintro _ _ - - ⟨I, hI, h1⟩ ⟨J, hJ, h2⟩
     rw [Set.mem_singleton_iff] at hI hJ; subst hI; subst hJ

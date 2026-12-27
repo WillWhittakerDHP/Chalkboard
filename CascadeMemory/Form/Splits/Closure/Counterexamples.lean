@@ -15,8 +15,6 @@ open Cascade.Form.Splits (Splits SplitsS glue)
 
 namespace Infinite
 
-abbrev Cfg := ℕ → Bool
-
 /-! `C` is the set of finitely supported configurations, `Form.Splits.Examples.FiniteSupport.C`. -/
 
 open Form.Splits.Examples.FiniteSupport (C)

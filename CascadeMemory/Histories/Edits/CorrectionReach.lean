@@ -292,14 +292,14 @@ theorem withdraw_reach_sub_down (S : Setup M E) (D W : Set E) {t : E} (h : In S 
 end Cascade.Histories.Edits.CorrectionReach
 namespace Cascade.Histories.Edits.Examples.ThreeAlternatives
 open Cascade.Histories.Edits Classical
+open Duplicates (L)
 variable {M E C : Type} [DecidableEq E]
 
 /-- Entries say "the value is `c`", and entry `2` is justified by `{0}` or by `{1}`. -/
 def SB : Setup Bool (Fin 3) := ⟨Set.univ, fun t => if t = 2 then {{0}, {1}} else ∅⟩
-def lawB : Bool → Bool → Prop := fun c m => m = c
 /-- Entries `0` and `1` are asserted; `0` and `2` say `true`, and `1` says nothing. -/
 def s : St Bool (Fin 3) Bool :=
-  ⟨fun t => if t = 2 then 0 else 1, fun t => if t = 1 then none else some true, fun _ => lawB⟩
+  ⟨fun t => if t = 2 then 0 else 1, fun t => if t = 1 then none else some true, fun _ => L⟩
 /-- Entry `0` is corrected to `false`, and `2` re-derived to `false`. -/
 def new : Fin 3 → Option Bool := fun t => if t = 1 then none else some false
 
@@ -368,7 +368,7 @@ theorem fresh_differs :
     have a := h1 2 ((in_twoB _).2 (Or.inr (Or.inr (by simp))))
     have b := h2 0 ⟨Or.inl rfl, (in_otherB _ 0 (by decide)).2 (by simp)⟩ false (by simp [new])
     have a' := a true (by simp [s])
-    simp [s, lawB] at a' b
+    simp [s, L] at a' b
     rw [a'] at b; exact Bool.noConfusion b
 
 end Cascade.Histories.Edits.Examples.ThreeAlternatives

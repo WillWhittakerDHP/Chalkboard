@@ -95,14 +95,7 @@ parts.  The two joint words differ in the order of the last `1` and the `2`. -/
 
 namespace Examples.MovingRecurrence
 
-/-- The letters of the first part. -/
-def A : Fin 3 → Prop := fun a => a ≠ 2
-
-/-- The letters of the second part. -/
-def B : Fin 3 → Prop := fun a => a ≠ 1
-
-instance : DecidablePred A := fun a => inferInstanceAs (Decidable (a ≠ 2))
-instance : DecidablePred B := fun a => inferInstanceAs (Decidable (a ≠ 1))
+open Dynamics.Composition.Examples.CommonRootPowers (A B)
 
 /-- The word of the first part. -/
 def u : List (Fin 3) := [1, 0, 1, 0, 1, 0, 1, 0, 1]

@@ -75,11 +75,47 @@ def _known(s, participant_id, commission):
     return out
 
 
+def _first(wd, s, aid, asked, body=None):
+    """The record this id already made, for a retry of the same request; None where it made none. `body`: what is asked now,
+    for a record from before requests kept their digest."""
+    e = next((e for _, e in s["applications"] if e["application_id"] == aid), None)
+    if e is None:
+        return None
+    first = _stored(wd, e)
+    if "asked" in first:
+        same = first["asked"] == asked
+    else:                                      # such a record says only what came of it: a name may have another digest since
+        by_name = lambda b: dict(b, declarations=[dict(d, declaration=C.parse(d["declaration"])["name"]) for d in b["declarations"]])  # noqa: E731
+        same = body is None or by_name({k: v for k, v in first.items() if k not in ("application_id", "at", "digests")}) == by_name(body)
+    if not same:
+        raise SystemExit("request_id: it already recorded another application; a changed one needs a new id, and "
+                         "`replaces` if it corrects the first")
+    family = e["family"]
+    return {"application_id": aid, "seq": e["seq"], "replayed": True, "declarations": e["declarations"],
+            **({"evidence": _draws(s, first.get("evidence"), family)} if "conclusion" in first else {})}
+
+
+def _id(key):
+    return "app-" + W.sha_bytes(("application:" + key).encode())[:16]
+
+
+def recorded(wd, request_id, asked):
+    """What this request already recorded, asked before anything in it is looked up again: what it named may have gone. A
+    record that keeps no digest of its request is left to `record`."""
+    with W._session(wd) as (wd, L):
+        s = W.state(L)
+        e = next((e for _, e in s["applications"] if e["application_id"] == _id(request_id)), None)
+        return _first(wd, s, _id(request_id), asked) if e and "asked" in _stored(wd, e) else None
+
+
 def record(wd, case_id, declarations, participant_id, commission, relation="application", outstanding=None,
-           conclusion=None, replaces=None, digests=None, request_id=None, scope=None, evidence=None):
+           conclusion=None, replaces=None, digests=None, request_id=None, scope=None, evidence=None, asked=None):
     """`declarations`: [{"declaration": "Name@digest", "premises": [{"premise": …, "evidence": …}]}], the first being
     the claim the application is about. A premise without `evidence` is outstanding. `digests`: per reference, the
-    statement, definition-closure and gloss digests read now, against which `read` reports what has changed."""
+    statement, definition-closure and gloss digests read now, against which `read` reports what has changed.
+    A `request_id` stands for one request: sent again with anything else it is refused, and sent again unchanged it
+    returns the first record, with the declarations as that record cites them. `asked` is the digest of what the caller
+    asked, where the caller resolved a name to its present digest first: a retry may find another digest there."""
     if relation not in RELATIONS:
         raise SystemExit(f"relation: one of {list(RELATIONS)}")
     if not isinstance(declarations, list) or not 1 <= len(declarations) <= 20:
@@ -116,8 +152,12 @@ def record(wd, case_id, declarations, participant_id, commission, relation="appl
             **({"conclusion": _text("conclusion", conclusion, 4000), "scope": _text("scope", scope, 2000),
                 "evidence": evidence} if conclusion is not None else {}),
             "commission": commission, "participant_id": participant_id}
+    bare = json.dumps(body, sort_keys=True)
+    if replaces is not None:
+        body["replaces"] = _text("replaces", replaces, 80)
+    asked = asked or W.sha_bytes(json.dumps(body, sort_keys=True).encode())
     refs = [d["declaration"] for d in decls]
-    aid = "app-" + W.sha_bytes(("application:" + (request_id or json.dumps(body, sort_keys=True))).encode())[:16]
+    aid = _id(request_id or json.dumps(body, sort_keys=True))
     with W._session(wd) as (wd, L):
         s = W.state(L)
         cases = {c["id"]: c for c in json.loads(W._coll(wd).read_text())["cases"]}
@@ -125,9 +165,10 @@ def record(wd, case_id, declarations, participant_id, commission, relation="appl
         if c is None:
             raise SystemExit(f"no case {case_id}")
         mine = {e["application_id"]: e for _, e in s["applications"]}
-        if aid in mine:
-            return {"application_id": aid, "seq": mine[aid]["seq"], "replayed": True,
-                    **({"evidence": _draws(s, evidence, c["family"])} if conclusion is not None else {})}
+        if not request_id and replaces is not None and mine.get(_id(bare), {}).get("replaces") == replaces:
+            aid = _id(bare)                    # recorded when an id did not yet cover `replaces`
+        if again := _first(wd, s, aid, asked, body):
+            return again
         if c["family"] not in _known(s, participant_id, commission):
             raise SystemExit(f"case_id: {participant_id} has not read {case_id} under {commission}; open it first")
         if any(c["family"] in d["families"] and not d["closed"] for d in s["draws"].values()) \
@@ -137,18 +178,18 @@ def record(wd, case_id, declarations, participant_id, commission, relation="appl
         if replaces is not None:
             if replaces not in mine or mine[replaces]["case_id"] != case_id:
                 raise SystemExit("replaces: an earlier application on this case")
-            body["replaces"] = replaces
-        body.update(application_id=aid, at=W.now(), digests={r: digests[r] for r in refs if (digests or {}).get(r)})
+        body.update(application_id=aid, at=W.now(), asked=asked, digests={r: digests[r] for r in refs if (digests or {}).get(r)})
         raw = json.dumps(body, ensure_ascii=False, indent=1).encode()
         rel = Path("applications") / f"{aid}.json"
         (wd / "applications").mkdir(exist_ok=True)
+        (wd / rel).unlink(missing_ok=True)     # of an attempt cut off before the ledger had it
         (wd / rel).write_bytes(raw)
         W._readonly(wd / rel)
         e = W._append(wd, L, "application", application_id=aid, case_id=case_id, family=c["family"],
                       claim_record=refs[0], declarations=refs, relation=relation, participant_id=participant_id,
                       commission=commission, **({"replaces": replaces} if replaces else {}), stored=str(rel),
                       stored_sha256=W.sha_bytes(raw))
-    return {"application_id": aid, "seq": e["seq"], "family": c["family"],
+    return {"application_id": aid, "seq": e["seq"], "family": c["family"], "declarations": refs,
             "supplied": sum(p["status"] == "supplied" for d in decls for p in d["premises"]),
             "outstanding": sum(p["status"] == "outstanding" for d in decls for p in d["premises"])
             + len(body["outstanding"]),
@@ -212,6 +253,7 @@ def read(wd, commission, participant_id, purpose=None, declaration=None, case_id
         for e in list(reversed(hits))[:limit]:
             a = _stored(wd, e)
             then = a.pop("digests", {})
+            a.pop("asked", None)
             for x in a["declarations"]:
                 x.update(standing(x["declaration"], then.get(x["declaration"])))
             if a.get("conclusion"):

@@ -271,6 +271,17 @@ class Sources(unittest.TestCase):
         f.blank.update(f.command(at))
         self.assertEqual(f.render()[0].split("\n")[-2:], ["", "end N"])
 
+    def test_a_result_cut_short_is_refused_in_words(self):
+        with tempfile.TemporaryDirectory() as td:
+            was, I.RUNS = I.RUNS, pathlib.Path(td)
+            try:
+                (I.RUNS / "cut").mkdir()
+                (I.RUNS / "cut/RESULT.json").write_text('{"clients": [')
+                with self.assertRaisesRegex(SystemExit, "not whole"):
+                    I.finished("cut")
+            finally:
+                I.RUNS = was
+
     def test_specifications_are_refused_when_they_do_not_say_one_thing(self):
         with tempfile.TemporaryDirectory() as td:
             p = pathlib.Path(td) / "s.json"

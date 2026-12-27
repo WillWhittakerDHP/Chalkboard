@@ -1362,7 +1362,8 @@ async def bank_apply(case_id: str, declarations: list[dict], commission: str, pa
     """Record that Lean declarations were applied to a case you have read. The mathematics never refers to cases;
     this is where the relationship is kept. `declarations`: [{"declaration": "Cascade.Some.name",
     "premises": [{"premise": "a hypothesis, as the statement writes it, or its name", "evidence": "the
-    observation that satisfies it, quoted from the case; or the declaration, source in the Library (SRC-…), path or commit that does"}]}], the
+    observation that satisfies it, quoted from the case; or the declaration, source in the Library (SRC-…), path (a saved run
+    of a Bench trial has to be one) or commit that does"}]}], the
     main one first; a premise without `evidence` is outstanding. A bare name is kept at its present statement digest.
     `relation`: `application`, or `built-from` when a construction or witness was made from the case. `outstanding`:
     other hypotheses still open. `replaces`: an earlier application id on this case that this one corrects.
@@ -1386,7 +1387,10 @@ async def bank_applications(declaration: str | None = None, case_id: str | None 
     """Where a Lean declaration has been applied to cases, or what has been applied to one case (give one of
     `declaration`, `case_id`): the hypotheses, the observations taken to satisfy them, what is outstanding, whether the
     declaration is still what was assessed, the reviews of the application, and for a conclusion its present standing
-    (`provisional` or `concluded`) with what is missing. Reading is recorded like a bank_find reading: each family shown is
+    (`provisional` or `concluded`) with what is missing and the premises it is still conditional on. A premise is
+    `supplied` when something was named for it, which does not say that it is satisfied. Where that is a saved run of a
+    Bench trial, `execution` gives what ran, its verdict and whether it is still about the files on main (`current`,
+    `stale`, `unchecked`, `unreadable`). Reading is recorded like a bank_find reading: each family shown is
     excluded from evaluation draws by you under this commission. Cases in an open draw, reserved, or that you are
     examining blind are withheld. `count_only=true` returns the number you could
     read, and shows and records nothing."""

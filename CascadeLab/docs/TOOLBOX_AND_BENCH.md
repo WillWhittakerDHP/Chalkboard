@@ -38,8 +38,9 @@ cascadelab toy keep CascadeLab/examples/sql/halves_delete.json crossed.json --na
 cascadelab trial list                                     # every trial, with active and retired versions
 cascadelab trial show counts-under-deletion               # manifest, versions, status, evidence, limits
 cascadelab trial run counts-under-deletion [--alt fn-rows@1] [--workload crossed]
-cascadelab trial status counts-under-deletion             # current verdicts; stale ones say which digest changed
-cascadelab trial replay CascadeLab/trials/counts-under-deletion/runs/<run>.json
+cascadelab trial status counts-under-deletion             # do the files each verdict was reached on still stand?
+cascadelab trial verify counts-under-deletion [--alt fn-rows@1]   # does it conform now, here? executes everything
+cascadelab trial replay CascadeLab/trials/counts-under-deletion/runs/<run>.json   # does this run reproduce?
 cascadelab trial branch counts-under-deletion fn-rows@1 [--as NEW] [--demand D]
 cascadelab trial retire counts-under-deletion counts-only@1 --failing RUN-OR-WITNESS.json
 cascadelab trial witness RUN.json                         # minimal failing input + the disputed promise
@@ -66,19 +67,42 @@ cascadelab trial new NAME                                 # scaffold Research/Tr
 - **limits**: what the inputs and the confinement cover.
 
 **What a verdict means.** Each run records the digests of the demand entry, the alternative file, the reference,
-the workload (and fixture), the trial's support code (reference, check and what they load), the Lab code that runs
-and judges, and the effective limits and timeout. `trial status` reports a verdict only when every key matches the
-current files and the workload's own limits with the default timeout (runs with `--limits` or `--timeout`
-overrides are kept as variants, never as the current verdict); otherwise the row is `stale` with the keys that
-changed. `trial run` exits 0 only when every run passed or was not applicable. So a changed demand, reference
-or alternative can never inherit an earlier pass. A `stopped` outcome is `inconclusive`; an obstruction counts only
+the workload (and fixture), the trial's top-level code, the Lab code that runs and judges, the version's
+configuration, and the effective limits and timeout. It also records every file that the alternative, the reference
+and the check were seen to load (`dependencies`), so an adapter whose import changed is `stale` like an alternative
+that changed. `trial status` reports a verdict only when all of these match the current files and the workload's own
+limits with the default timeout (runs with `--limits` or `--timeout` overrides are kept as variants, never as the
+current verdict); otherwise the row is `stale` with what changed. `trial run` exits 0 only when every run passed or
+was not applicable. So a changed demand, reference, alternative or import can never inherit an earlier pass.
+
+**What was not seen is said.** `coverage` is `complete` when everything a run depended on was observed and `partial`
+otherwise, with the gaps in `unobserved`: another process was started, native code or the network was used, a file
+outside the run's scratch directory was written, a Python alternative used SQLite (which can attach a file unseen).
+`complete` is about what was opened, listed or started: whether a file exists, and its size, can be asked without a trace.
+An alternative whose reading is partly unseen may also have read what judges it: `verify` then says that it conforms, and
+only its code can say that it is independent. Name what another process reads in the version's `depends_on`, and
+its digest is kept too; the gap stays stated. The interpreter, its standard library and SQLite are kept by version:
+`run_elsewhere` in a status row says that a verdict was reached on others.
+
+**Four different questions.** `status` reads the saved runs and says whether they still apply. `replay` says whether
+one run gives the same outcomes again: a failure that reproduces exits 0 and is still a failure
+(`conforms_on_this_workload`). `verify` executes every workload twice, saves nothing, and answers `conforms`, `fails`
+or `undetermined` with what is missing, such as an operation that changes no answer in any workload, which an
+alternative that ignores it would pass. `grounds` says whether the Lean cited still stands, with the modules of the
+repository it imports. None of them says that a model fits a situation.
+
+**Other verdicts that are no pass.** `not_independent`: the alternative read the reference, the check, a workload or a
+saved run. (Code that it shares with the reference is allowed, and named in `shared_with_reference`.) `inconsistent`:
+runs on the same files both passed and failed. A saved run that is cut short or was edited is listed in
+`unreadable_runs` and counts for nothing. A `stopped` outcome is `inconclusive`; an obstruction counts only
 with a certificate of exhaustive search over the declared domain.
 
 **Access and limits.** The runner starts each alternative in its own process and passes it only the initial state
 and limits (once), then each operation, then the query name: no reference, no demand, no source after loading.
-Enforced: what is passed, a wall-clock timeout (reported as `stopped`), the SQLite authorizer for SQL alternatives.
-Assumed: that an alternative does not read files on its own (the server's job sandbox confines it to the workspace)
-and honours its own search budget. Costs in runs are observations on one machine, not bounds.
+Enforced: what is passed, a scratch working directory, no environment variable beside `PATH`, `HOME`, the locale and
+what the version declares, a wall-clock timeout (reported as `stopped`), the SQLite authorizer for SQL alternatives.
+Observed: the files it opens. Assumed: that it does not evade that (the server's job sandbox confines it to the
+workspace) and honours its own search budget. Costs in runs are observations on one machine, not bounds.
 
 ## Formats at a glance
 
@@ -86,6 +110,18 @@ A **python alternative** (and the reference) is a file with
 `make(initial, limits) -> state`, `apply(state, op) -> state`, `observe(state, query) -> outcome`, and optionally
 `size(state) -> int`. The reference may add `lawful(precondition, state, op) -> bool`. Outcomes are JSON objects
 with a `kind` (`cascadelab/outcomes.py`), e.g. `{"kind": "determination", "value": [[0, 1], [1, 1]]}`.
+
+A version that is configured, that starts another program, or whose implementation is kept in another repository says
+so in its entry of TRIAL.json:
+
+```json
+{"file": "alternatives/far/v1.py", "demand": "counts-after-deletions",
+ "environment": {"MODE": "rows"}, "depends_on": ["alternatives/far/helper.mjs"],
+ "source": {"repository": "<its address>", "commit": "<40 hex digits>", "checkout": "FAR_CHECKOUT"}}
+```
+
+`$FAR_CHECKOUT` must be a clean checkout of exactly that commit; anything else is refused before it runs. The version's
+file is the adapter, and finds the checkout in `$TRIAL_SOURCE`.
 
 A **SQL alternative** is `NAME.sql.json`:
 

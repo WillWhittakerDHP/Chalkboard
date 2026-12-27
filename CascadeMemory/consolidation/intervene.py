@@ -771,7 +771,10 @@ def coverage_of(base, plan, rows):
 
 
 def finished(name):
-    doc = tree.read_json(RUNS / name / "RESULT.json") if re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", name) else {}
+    try:
+        doc = tree.read_json(RUNS / name / "RESULT.json") if re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", name) else {}
+    except ValueError:
+        raise Refused(f"the result of {name} is not whole: run it again") from None
     if not doc:
         raise Refused(f"no finished run {name}")
     return doc

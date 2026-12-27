@@ -18,6 +18,7 @@ import tempfile
 import re
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1560,7 +1561,25 @@ class ClaimsFollowTheLean(unittest.TestCase):
         r = self.A.record(self.wd, cid, decls, "lead", "C-1", relation="built-from", request_id="app-1",
                           digests={self.OLD: dict(self.Moves.digests)})
         self.assertEqual((r["supplied"], r["outstanding"]), (1, 1))
-        self.assertTrue(self.A.record(self.wd, cid, decls, "lead", "C-1", request_id="app-1")["replayed"])
+        k = dict(relation="built-from", request_id="app-1")
+        again = self.A.record(self.wd, cid, decls, "lead", "C-1", **k, digests={self.OLD: dict(self.Moves.digests, gloss="later")})
+        self.assertEqual((again["replayed"], again["declarations"], again["application_id"]), (True, [self.OLD], r["application_id"]))
+        # one id is one request: another observation, premise, declaration, relation or reader is no retry of it
+        other = json.loads(json.dumps(decls)); other[0]["premises"][0]["evidence"] = "the log says otherwise"
+        open_ = json.loads(json.dumps(decls)); del open_[0]["premises"][0]["evidence"]
+        for changed in ((other, k), (open_, k), ([{"declaration": self.NEW, "premises": decls[0]["premises"]}], k),
+                        (decls, dict(k, relation="application")), (decls, dict(k, outstanding=["nothing else changed"])),
+                        (decls, dict(k, replaces=r["application_id"]))):
+            with self.subTest(changed=changed), self.assertRaisesRegex(SystemExit, "^request_id: "):
+                self.A.record(self.wd, cid, changed[0], "lead", "C-1", **changed[1])
+        # a record from before requests kept their digest, under a statement digest that has moved since
+        e = next(e for _, e in self.s()["applications"])
+        old = {x: y for x, y in json.loads((self.wd / e["stored"]).read_text()).items() if x != "asked"}
+        later = [dict(decls[0], declaration="Old.name@" + "9" * 32)]
+        with unittest.mock.patch.object(self.A, "_stored", lambda wd, e: json.loads(json.dumps(old))):
+            self.assertTrue(self.A.record(self.wd, cid, later, "lead", "C-1", **k)["replayed"])
+            with self.assertRaisesRegex(SystemExit, "^request_id: "):
+                self.A.record(self.wd, cid, other, "lead", "C-1", **k)
         # used to build the result: no independent evidence for it, elsewhere and under its later name
         self.assertIn(f, bank.authored_for(self.s(), self.NEW, "critic", "C-9"))
         self.assertNotIn(f, bank.authored_for(self.s(), self.OTHER, "critic", "C-9"))
@@ -2562,6 +2581,261 @@ class ToolBoxAndBench(unittest.TestCase):
             for gone in ("--claim", "--interpretation", "--text", "--note", "--reason", "--cmd", "--by"):
                 p = subprocess.run(cli + [cmd, "show", "x", gone, "MARKER-7f3a"], capture_output=True, text=True)
                 self.assertEqual((p.returncode, "unrecognized arguments" in p.stderr), (2, True), (cmd, gone))
+
+    # what a verdict rests on: each of these was once reported as a current pass
+    ROWS = (TR / "counts-under-deletion/alternatives/fn-rows/v1.py")
+    SHORT = (TR / "counts-under-deletion/alternatives/counts-only/v1.py")
+
+    def _with(self, text, name="subject", **entry):
+        """A copy of the acceptance trial with one more alternative, and that alternative's rows."""
+        d = self._copy("counts-under-deletion")
+        self._put(d, text, name, **entry)
+        return d
+
+    def _put(self, d, text, name="subject", **entry):
+        f = d / "alternatives" / name / "v1.py"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text)
+        t = json.loads((d / "TRIAL.json").read_text())
+        t["alternatives"][name] = {"versions": {"1": {"file": f"alternatives/{name}/v1.py", "demand": "counts-after-deletions", **entry}}}
+        (d / "TRIAL.json").write_text(json.dumps(t))
+
+    def _verdicts(self, d, how="run", name="subject"):
+        rows = self.trial.run(str(d), alt=name)["runs"] if how == "run" else self.trial.status(str(d))["status"]
+        return {r["workload"]: r for r in rows if r["alternative"] == f"{name}@1"}
+
+    def test_a_dependency_behind_an_unchanged_adapter(self):
+        pkg = Path(tempfile.mkdtemp())
+        (pkg / "impl_x.py").write_text(self.ROWS.read_text())
+        d = self._with(f"import sys\nsys.path.insert(0, {str(pkg)!r})\nfrom impl_x import make, apply, observe\n")
+        self.assertEqual({r["verdict"] for r in self._verdicts(d).values()}, {"pass"})
+        row = self._verdicts(d, "status")["crossed"]
+        self.assertEqual((row["verdict"], row["coverage"]), ("pass", "complete"))
+        run = sorted((d / "runs").glob("*subject@1__crossed.json"))[-1]
+        was = os.stat(pkg / "impl_x.py")
+        # the same size and time as before, with a bytecode cache of the old text beside it: neither may hide the change
+        old, bad = self.ROWS.read_text(), self.SHORT.read_text()
+        n = max(len(old), len(bad)) + 2
+        (pkg / "impl_x.py").write_text(old.ljust(n - 1) + "\n")
+        os.utime(pkg / "impl_x.py", ns=(was.st_atime_ns, was.st_mtime_ns))
+        subprocess.run([sys.executable, "-m", "compileall", "-q", str(pkg)], check=True)
+        self.assertEqual({r["verdict"] for r in self._verdicts(d).values()}, {"pass"})
+        (pkg / "impl_x.py").write_text(bad.ljust(n - 1) + "\n")
+        os.utime(pkg / "impl_x.py", ns=(was.st_atime_ns, was.st_mtime_ns))
+        row = self._verdicts(d, "status")["crossed"]
+        self.assertEqual((row["verdict"], row["was"], row["changed"]), ("stale", "pass", [str(pkg / "impl_x.py")]))
+        rep, code = self.trial.replay(run)
+        self.assertEqual((rep["replayed"], code), (False, 1))
+        self.assertEqual(self._verdicts(d)["crossed"]["verdict"], "fail")
+        # a module that would now be found first
+        (pkg / "impl_x.py").write_text(self.ROWS.read_text())
+        self.assertEqual(self._verdicts(d)["crossed"]["verdict"], "pass")
+        (pkg / "impl_x").mkdir()
+        self.assertEqual(self._verdicts(d, "status")["crossed"]["changed"], [str(pkg)])
+
+    def test_an_alternative_that_reads_what_judges_it(self):
+        load = "import importlib.util as u\ns = u.spec_from_file_location('r', %r); m = u.module_from_spec(s); s.loader.exec_module(m)\nmake, apply, observe = m.make, m.apply, m.observe\n"
+        d = self._copy("counts-under-deletion")
+        self._put(d, load % str(d / "reference.py"))
+        self.assertEqual({r["verdict"] for r in self._verdicts(d).values()}, {"not_independent"})
+        self.assertEqual({r["verdict"] for r in self._verdicts(d, "status").values()}, {"not_independent"})
+        self.assertEqual(self.trial.verify(str(d), "subject")["verified"][0]["conformance"], "undetermined")
+        # through a link of another name
+        link = Path(tempfile.mkdtemp()) / "other.py"
+        link.symlink_to(d / "reference.py")
+        self._put(d, load % str(link), "linked")
+        self.assertEqual({r["verdict"] for r in self._verdicts(d, name="linked").values()}, {"not_independent"})
+        # a helper that both use is no refusal, and is named
+        shutil.copy(d / "reference.py", d / "shared.py")
+        (d / "reference.py").write_text(load % str(d / "shared.py") + "lawful = m.lawful\n")
+        self._put(d, load % str(d / "shared.py"), "sharing")
+        self.assertEqual({r["verdict"] for r in self._verdicts(d, name="sharing").values()}, {"pass"})
+        self.assertEqual(self._verdicts(d, "status", "sharing")["crossed"]["shared_with_reference"], ["trial:shared.py"])
+
+    def test_configuration_is_declared_and_never_inherited(self):
+        text = f"import os\nexec(open({str(self.ROWS)!r} if os.environ.get('MODE') == 'rows' else {str(self.SHORT)!r}).read(), globals())\n"
+        d = self._with(text)
+        os.environ["MODE"] = "rows"
+        try:
+            self.assertEqual(self._verdicts(d)["crossed"]["verdict"], "fail")
+        finally:
+            del os.environ["MODE"]
+        self._put(d, text, environment={"MODE": "rows"})
+        self.assertEqual(self._verdicts(d, "status")["crossed"]["verdict"], "stale")
+        self.assertEqual(self._verdicts(d)["crossed"]["verdict"], "pass")
+        self._put(d, text, environment={"MODE": "short"})
+        self.assertEqual(self._verdicts(d, "status")["crossed"]["changed"], ["configuration"])
+
+    def test_what_could_not_be_seen_is_said(self):
+        used = Path(tempfile.mkdtemp()) / "data.txt"
+        used.write_text("1")
+        text = self.ROWS.read_text() + f"\nimport subprocess, sys\nsubprocess.run([sys.executable, '-c', \"open({str(used)!r}).read()\"], check=True)\n"
+        d = self._with(text)
+        row = self._verdicts(d)["crossed"]
+        self.assertEqual((row["verdict"], row["coverage"]), ("pass", "partial"))
+        self.assertIn("another process", " ".join(row["unobserved"]))
+        self._put(d, text, depends_on=[str(used)])
+        self._verdicts(d)
+        self.assertEqual(self._verdicts(d, "status")["crossed"]["verdict"], "pass")
+        used.write_text("2")
+        self.assertEqual(self._verdicts(d, "status")["crossed"]["changed"], [str(used)])
+
+    def test_runs_that_disagree_are_cut_short_or_were_edited(self):
+        mark = Path(tempfile.mkdtemp()) / "mark"
+        d = self._with(f"import os\nk = os.path.exists({str(mark)!r})\nopen({str(mark)!r}, 'w').close()\n"
+                       f"exec(open({str(self.ROWS)!r} if k else {str(self.SHORT)!r}).read(), globals())\n")
+        d2 = d / "TRIAL.json"
+        t = json.loads(d2.read_text()); t["workloads"], t["regressions"] = ["workloads/crossed.json"], []; d2.write_text(json.dumps(t))
+        # both branches are read each time, so the files are the same and only the outcome moves
+        (d / "alternatives/subject/v1.py").write_text(
+            (d / "alternatives/subject/v1.py").read_text() + f"\nopen({str(self.ROWS)!r}).close(); open({str(self.SHORT)!r}).close()\n")
+        self.assertEqual([self._verdicts(d)["crossed"]["verdict"] for _ in range(2)], ["fail", "pass"])
+        self.assertEqual(self._verdicts(d, "status")["crossed"]["verdict"], "inconsistent")
+        d = self._with(self.SHORT.read_text())
+        self._verdicts(d)
+        run = sorted((d / "runs").glob("*subject@1__crossed.json"))[-1]
+        whole = run.read_text()
+        run.write_text(json.dumps(dict(json.loads(whole), verdict="pass")))
+        st = self.trial.status(str(d))
+        self.assertEqual([len(st["unreadable_runs"]), self._verdicts(d, "status")["crossed"]["verdict"]], [1, "unrun"])
+        with self.assertRaises(self.trial.TrialError):
+            self.trial.replay(run)
+        run.write_text(whole[:900])
+        self.assertEqual(len(self.trial.status(str(d))["unreadable_runs"]), 1)
+        run.write_text(whole)
+        self.assertEqual(self._verdicts(d, "status")["crossed"]["verdict"], "fail")
+
+    def test_reproducing_is_not_conforming(self):
+        noop = ("from collections import Counter\ndef make(i, l): return [list(r) for r in i]\ndef apply(s, o): return s\n"
+                "def observe(s, q): return {'kind': 'determination', 'value': sorted([x, n] for x, n in Counter(r[0] for r in s).items())}\n")
+        d = self._with(noop)
+        got = self._verdicts(d)
+        self.assertEqual((got["crossed"]["verdict"], got["rectangle"]["verdict"]), ("pass", "fail"))
+        rep, code = self.trial.replay(sorted((d / "runs").glob("*subject@1__rectangle.json"))[-1])
+        self.assertEqual((code, rep["same_outcomes"], rep["conforms_on_this_workload"]), (0, True, False))
+        self.assertEqual(self.trial.verify(str(d), "subject")["verified"][0]["conformance"], "fails")
+        # with only the workloads whose deletions change nothing, it cannot be told from one that deletes
+        t = json.loads((d / "TRIAL.json").read_text())
+        t["workloads"], t["regressions"] = [], ["regressions/absent-pair-delete.json"]
+        (d / "TRIAL.json").write_text(json.dumps(t))
+        r = self.trial.verify(str(d), "subject")["verified"][0]
+        self.assertEqual((r["conformance"], [m.split(":")[0] for m in r["missing"]]), ("undetermined", ["delete"]))
+
+    def test_other_ways_to_a_file_are_seen_or_said(self):
+        """Each opens K, or the reference, by a way that leaves no plain `open` of its name."""
+        k = Path(tempfile.mkdtemp()) / "k.txt"
+        rows = self.ROWS.read_text()
+        ways = {"by a second name": f"import os\nos.link({str(k)!r}, 'k'); open('k').read()\n",
+                "through a link": f"import os\nos.symlink({str(k)!r}, 'k'); open('k').read()\n",
+                "relative to a directory": f"import os\nd = os.open({str(k.parent)!r}, os.O_RDONLY); os.close(os.open('k.txt', os.O_RDONLY, dir_fd=d))\n",
+                "by SQLite": f"import sqlite3\nsqlite3.connect(':memory:').execute('ATTACH DATABASE ? AS k', ({str(k) + '.db'!r},))\n",
+                "by another process": f"import subprocess\nsubprocess.run(['cat', 'k.txt'], cwd={str(k.parent)!r}, check=True, capture_output=True)\n"}
+        for how, text in ways.items():
+            k.write_text("1")
+            d = self._with(rows + text)
+            self.assertEqual(self._verdicts(d)["crossed"]["verdict"], "pass", how)
+            k.write_text("2")
+            row = self._verdicts(d, "status")["crossed"]
+            self.assertTrue(row["verdict"] == "stale" or row["coverage"] == "partial", (how, row))
+        d = self._copy("counts-under-deletion")
+        self._put(d, rows + f"import os\nos.link({str(d / 'reference.py')!r}, 'r'); open('r').read()\n")
+        self.assertEqual(self.trial.verify(str(d), "subject")["verified"][0]["conformance"], "undetermined")
+
+    def test_an_answer_is_what_it_was_when_it_was_given(self):
+        late = ("def make(i, l): return [set(map(tuple, i)), []]\n"
+                "def apply(s, o):\n    s[0].discard((o[1], o[2]))\n    [x.update(value=v) for x, v in s[1]]\n    return s\n"
+                "def observe(s, q):\n    xs = sorted({a for a, _ in s[0]}); v = [[x, sum(a == x for a, _ in s[0])] for x in xs]\n"
+                "    o = {'kind': 'determination', 'value': -1}; s[1].append((o, v)); return o\n")
+        self.assertEqual(self._verdicts(self._with(late))["crossed"]["verdict"], "fail")
+        same = ("def make(i, l):\n    s = {'kind': 'determination', 'value': []}; s['g'] = [list(p) for p in i]; return fill(s)\n"
+                "def fill(s):\n    s['value'] = [[x, sum(a == x for a, _ in s['g'])] for x in sorted({a for a, _ in s['g']})]; return s\n"
+                "def apply(s, o):\n    s['g'] = [p for p in s['g'] if p != o[1:]]; return fill(s)\ndef observe(s, q): return s\n")
+        self.assertEqual({r["verdict"] for r in self._verdicts(self._with(same)).values()}, {"pass"})
+
+    def test_ordinary_code_is_not_refused(self):
+        future = "from __future__ import annotations\n"
+        odd = ("import sys\nfrom dataclasses import dataclass\n@dataclass\nclass P:\n    x: int\n"
+               "print('said'); sys.stdout.flush(); sys.stdout.buffer.write(b'\\xff\\xfe'); sys.stdout.flush()\n")
+        d = self._with(future + odd + self.ROWS.read_text())
+        self.assertEqual({r["verdict"] for r in self._verdicts(d).values()}, {"pass"})
+        self._put(d, "def make(i, l): raise ValueError('\\ud800')\n", "surrogate")
+        self.assertEqual({r["verdict"] for r in self._verdicts(d, name="surrogate").values()}, {"error"})
+        (d / "runs/deep.json").write_text("[" * 100000)
+        self.assertEqual(len(self.trial.status(str(d))["unreadable_runs"]), 1)
+
+    def test_an_implementation_of_another_repository(self):
+        far = Path(tempfile.mkdtemp()) / "impl"
+        far.mkdir()
+        git = lambda *a: subprocess.run(["git", "-C", str(far), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a],
+                                        check=True, capture_output=True, text=True).stdout.strip()
+        git("init", "-q")
+        git("remote", "add", "origin", "https://user:word@example.invalid/a/impl.git")
+        (far / "impl_y.py").write_text(self.ROWS.read_text())
+        git("add", "."); git("commit", "-q", "-m", "one")
+        one = git("rev-parse", "HEAD")
+        source = {"repository": "git@example.invalid:a/impl", "commit": one, "checkout": "IMPL_Y"}
+        d = self._with("import os, sys\nsys.path.insert(0, os.environ['TRIAL_SOURCE'])\nfrom impl_y import make, apply, observe\n", source=source)
+        refused = lambda: self.assertRaises(self.trial.TrialError)
+        os.environ.pop("IMPL_Y", None)
+        with refused():
+            self._verdicts(d)
+        os.environ["IMPL_Y"] = str(far)
+        try:
+            self.assertEqual({r["verdict"] for r in self._verdicts(d).values()}, {"pass"})
+            run = json.loads(sorted((d / "runs").glob("*subject@1__crossed.json"))[-1].read_text())
+            self.assertIn("source:impl_y.py", run["dependencies"]["alternative"]["files"])
+            self.assertNotIn("word@", json.dumps(run))
+            for spoil in (lambda: (far / "impl_y.py").write_text(self.SHORT.read_text()), lambda: (far / "extra.py").write_text("")):
+                spoil()
+                with refused():
+                    self._verdicts(d)
+                git("checkout", "-q", "."); git("clean", "-fdq")
+            git("update-index", "--assume-unchanged", "impl_y.py")
+            (far / "impl_y.py").write_text(self.SHORT.read_text())
+            with refused():
+                self._verdicts(d)
+            git("update-index", "--no-assume-unchanged", "impl_y.py")
+            git("commit", "-qam", "two")
+            with refused():
+                self._verdicts(d)
+        finally:
+            del os.environ["IMPL_Y"]
+        self.assertEqual(self._verdicts(d, "status")["crossed"]["verdict"], "pass")        # the commit it names is what was run
+        t = json.loads((d / "TRIAL.json").read_text())
+        t["alternatives"]["subject"]["versions"]["1"]["source"]["commit"] = git("rev-parse", "HEAD")
+        (d / "TRIAL.json").write_text(json.dumps(t))
+        self.assertEqual(self._verdicts(d, "status")["crossed"]["changed"], ["configuration"])
+
+    def test_a_ground_is_current_only_when_all_of_it_is_known(self):
+        d = self._copy("counts-under-deletion")
+        old = self.trial._build_id
+        try:
+            self.trial._build_id = lambda: None
+            t = json.loads((d / "TRIAL.json").read_text())
+            t["grounds"][0]["recorded"]["build"] = None
+            (d / "TRIAL.json").write_text(json.dumps(t))
+            self.assertEqual(self.trial.grounds(str(d))["grounds"][0]["changed"], ["build"])
+        finally:
+            self.trial._build_id = old
+        repo = d.parents[2]
+        (repo / "CascadeMemory/A").mkdir(parents=True)
+        (repo / "CascadeMemory/A/B.lean").write_text("import CascadeMemory.C\n")
+        (repo / "CascadeMemory/C.lean").write_text("import Mathlib.Order.Basic\n")
+        f = d / "grounds/CountsDelete.lean"
+        f.write_text("import CascadeMemory.A.B\n" + f.read_text())
+        t = json.loads((d / "TRIAL.json").read_text())
+        before = os.environ.get("CASCADELAB_REPO")
+        os.environ["CASCADELAB_REPO"] = str(repo)
+        try:
+            t["grounds"][0]["recorded"] = self.trial.grounds(str(d))["grounds"][0]["now"]
+            (d / "TRIAL.json").write_text(json.dumps(t))
+            self.assertEqual(self.trial.grounds(str(d))["grounds"][0]["state"], "current")
+            (repo / "CascadeMemory/C.lean").write_text("import Mathlib.Order.Basic\n-- another\n")
+            self.assertEqual(self.trial.grounds(str(d))["grounds"][0]["changed"], ["imports"])
+        finally:
+            os.environ.pop("CASCADELAB_REPO")
+            if before is not None:
+                os.environ["CASCADELAB_REPO"] = before
 
     def test_committed_trial_evidence_is_current(self):
         """The maintained trials' saved runs are current for their files: nothing in them is stale or unrun."""

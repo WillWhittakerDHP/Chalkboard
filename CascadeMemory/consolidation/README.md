@@ -311,7 +311,10 @@ definition, a pointwise `=` or `↔` must be proved at the old definition's own 
 witness's recorded `constraints`, which must equal the declared ones, so a dropped `[Nonempty α]` is refused. A
 `both_ways` witness with constraints is not interchangeability for dependents. An `Iff.intro` whose direction
 ignores its hypothesis is a bare iff between proved propositions and is refused. The printed old statement must be
-A's under σ, and the new one B's. A rejection establishes nothing about inequivalence.
+A's under σ, and the new one B's. A rejection establishes nothing about inequivalence. A witness records, for each end,
+the digest of everything its statement is stated with, down through the bodies of definitions (`context`), and for a
+definition the body it was checked for. It counts only where these are still so, along a chain too: the same words over
+a changed definition are `recovery_chain_broken`, and the witness has to be made again.
 
 **A declaration replaced by an expression.** An entry's `mapping.replacements` (`{"descB": "flip connects"}`)
 records a declaration that has no successor name because the head uses an expression in its place. That declaration
@@ -529,7 +532,7 @@ investigator's. Each program's opening text defines its terms and its limits; `-
 | Where must these dependencies pass? | `["cut", A, B]`, `["path", A, B]` |
 | What happens without this, with a weaker law, or with another construction? | `intervene.py` `["plan", SPEC]`, `["run", SPEC]`, then `["show", ID]`. `["control", SPEC]` rebuilds the same files unchanged |
 | Is a finished run still about what is here, and does it come out the same? | `["show", ID]` says `current` or `stale` and what changed; `["replay", ID]` does it again in a new copy |
-| Which other premises reach this conclusion? Which premises are not needed, and which converses hold? | `premises.py` `["sets", NAME]`, `["vary", NAME]` |
+| Which other premises reach this conclusion? Do the premises contradict each other, which are not needed, and which converses hold? | `premises.py` `["sets", NAME]`, `["vary", NAME]` |
 | What would settling an open statement give, and what else is needed with it? | `premises.py` `["settle", WANTED, "--as", "proved"]` |
 | How do I give a reader a population with something withheld? | `room.py` `["make", SPEC]`, `["check", ID, "--plant"]`, `["open", ID]`, `["pack", ID, "--out", FILE]` |
 | Can a reader's Lean be tried without what is withheld? | `room.py` `["build", ID]`, `["try", ID, FILE]` |

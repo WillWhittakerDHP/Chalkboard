@@ -267,6 +267,8 @@ class Assess(unittest.TestCase):
                     number("none", "B", "b", edition=t / "first/reading.json.gz")
                 (repo / "A.zip").unlink()                                              # the server's refresh has no archive
                 self.assertEqual(number("exported", "A", "a")["version"], first["version"])
+                self.assertEqual(number("own", "A", "a", build="1+lean4.36.0-0")["version"], first["version"])
+                self.assertIsNone(number("early", "A", "a", build="0+lean4.36.0-0"))   # the registry is ahead of the build
                 (t / "c").mkdir()
                 dump(copy.deepcopy([dict(r, module="CascadeMemory.X") if r["name"] == ROWS[0]["name"] else r for r in ground + ROWS]), t / "c", (ADOPTED, "CascadeMemory.X"))
                 self.assertIsNone(number("exported2", "B", "c"))                       # that build holds the corpus: no number

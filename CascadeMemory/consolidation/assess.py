@@ -4,7 +4,7 @@
     assess.py judge --a FACTS --b FACTS [--evidence FILE ...] [--cited FILE | --cited-url URL] [--out DIR]
     assess.py pair --base COMMIT [--data DIR] [--cited-url URL] [--out DIR] [--summary FILE]
                     build and read both revisions here (Lean), then judge; before landing: --base its merge-base
-    assess.py published --dump DIR --out DIR --revision COMMIT [--previous DIR] [--edition READING]
+    assess.py published --dump DIR --out DIR --revision COMMIT [--previous DIR] [--edition READING] [--foundation-build ID]
                     what the server's refresh publishes with each corpus edition: this reading, the comparison with
                     the reading before it, and the comparison with the last adopted edition
     assess.py plan --base COMMIT
@@ -333,10 +333,11 @@ def edition_held(repo, read=()):
         return json.loads(z.read("NATIVE/EDITION.json")) if "NATIVE/EDITION.json" in z.namelist() else None
 
 
-def published(dump, out, revision, previous=None, edition=None):
+def published(dump, out, revision, previous=None, edition=None, build=None):
     """`reading.json.gz` (what is compared of this revision), `since.json` (against the reading served before it, `previous`) and `edition.json` (against the last adopted
     edition: the adopted release beneath the corpus, or, where that release holds the corpus, the reading `edition` of the
-    revision it was made from; without that reading there is no such comparison, and no number)."""
+    revision it was made from; without that reading there is no such comparison, and no number; nor while `build`, the foundation build that was read, is
+    one of another release than the registry's, as between the landing of an adoption and its deploy)."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     release = release_of((HERE.parents[1] / "VERSIONS.json").read_text(encoding="utf-8"))
@@ -362,6 +363,8 @@ def published(dump, out, revision, previous=None, edition=None):
                 raise SystemExit(f"--edition: a reading of {base.identity.get('revision')}, and the adopted edition was made from {held['corpus']['commit']}")
         else:
             print(f"edition: not compared: {release} holds the corpus of {held['corpus']['commit'] or 'a commit its archive names, which is not here'}, and its reading was not given (--edition)")
+    elif build and build.split("+")[0] != release:
+        print(f"edition: not compared: the build read is {build}, and the adopted release is {release}")
     elif now.adopted:
         base = C.Facts([dict(d) for d in now.decls if d["module"] in now.adopted],
                        None if now.externals is None else list(now.externals.values()),
@@ -474,11 +477,12 @@ def main(argv=None):
         q.add_argument(name, required=True)
     q.add_argument("--previous")
     q.add_argument("--edition")
+    q.add_argument("--foundation-build")
     q = sub.add_parser("plan")
     q.add_argument("--base", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "published":
-        published(a.dump, a.out, a.revision, a.previous, a.edition)
+        published(a.dump, a.out, a.revision, a.previous, a.edition, a.foundation_build)
         return 0
     if a.cmd == "plan":
         import tree

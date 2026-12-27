@@ -158,14 +158,14 @@ def copy_tools(to):
             shutil.copyfile(p, to / p.name)
 
 
-def named(stage, revision, previous=None, edition=None):
+def named(stage, revision, previous=None, edition=None, foundation_build=None):
     """What a stage is told beside its inputs.  The index and the population name the revision they were made at, so a new
     revision writes them again; a comparison is with these readings, over this release, and with no others."""
     if stage not in ("index", "population", "comparison"):
         return {}
     return {"revision": revision, **({"previous": digest_path(pathlib.Path(previous) / "reading.json.gz") if previous else None,
                                       "edition": digest_path(pathlib.Path(edition)) if edition else None,
-                                      "release": digest_path(REPO / "VERSIONS.json")} if stage == "comparison" else {})}
+                                      "release": digest_path(REPO / "VERSIONS.json"), "build": foundation_build} if stage == "comparison" else {})}
 
 
 def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a, flush=True), stop_after=None,
@@ -205,7 +205,8 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     def compare():
         shutil.rmtree(comparison, ignore_errors=True)
         run("assess.py", "published", "--dump", DATA / "dump", "--out", comparison, "--revision", revision,
-            *(["--previous", previous] if previous else []), *(["--edition", edition] if edition else []), log=log)
+            *(["--previous", previous] if previous else []), *(["--edition", edition] if edition else []),
+            *(["--foundation-build", foundation_build] if foundation_build else []), log=log)
 
     # a file of the tree that does not compile is left out and named, so tree.py's own exit code is not a failure
     # of the refresh; an unfinished build has no complete receipt and the dump refuses it
@@ -227,7 +228,7 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
         t0 = time.time()
         by = made_by(stage)
         inputs = {r: outputs[r] for r in reads}
-        want = tree.digest_obj([by, inputs, named(stage, revision, previous, edition)])
+        want = tree.digest_obj([by, inputs, named(stage, revision, previous, edition, foundation_build)])
         old = memo.get(stage) or {}
         reuse = (stage not in ("tree", "dump")              # these two decide file by file what to redo
                  and old.get("want") == want and all(p.exists() for p in results[stage])

@@ -1375,7 +1375,7 @@ async def bank_apply(case_id: str, declarations: list[dict], commission: str, pa
     other hypotheses still open. `replaces`: an earlier application id on this case that this one corrects.
     `concludes=true`: the main declaration is taken to hold of the case, at the hypotheses listed. Its
     standing is computed, never yours to assert: `provisional` until both hold, then `concluded`, or `conditional` on each premise that is open, as a result that assumes
-    a `Wanted` is. An open premise is shown, without the case, wherever open statements are. (a) `evidence`: request ids
+    a `Wanted` is. A hypothesis of a cited declaration that you do not list is open too: list each, with a declaration as evidence where mathematics supplies it. An open premise is shown, without the case, wherever open statements are. (a) `evidence`: request ids
     of draws; one counts if the bank's ledger shows it completed, or a concluded sealed examination, under this
     commission or one it continues, and it holds no case of this case's family. (b) A review of this application from
     another line of work (review_declaration with application=its id) stands or narrows it at the declarations' present
@@ -1395,7 +1395,8 @@ async def bank_applications(declaration: str | None = None, case_id: str | None 
     `declaration`, `case_id`): the hypotheses, the observations taken to satisfy them, what is outstanding, whether the
     declaration is still what was assessed, the reviews of the application, and for a conclusion its present standing
     (`provisional`, `conditional` or `concluded`) with what is missing and, in `conditional_on`, the premises that are open:
-    nothing is named for them, or only a run that did not pass or no longer stands. A premise is `supplied` when something was named for it, which does not say that it is satisfied. Where that is a saved run of a
+    nothing is named for them, or only a run that did not pass or no longer stands. `hypotheses_not_mentioned`: those of its
+    declarations that the application says nothing of; they are open too. A premise is `supplied` when something was named for it, which does not say that it is satisfied. Where that is a saved run of a
     Bench trial, `execution` gives what ran, its verdict and whether it is still about the files on main (`current`,
     `stale`, `unchecked`, `unreadable`). Reading is recorded like a bank_find reading: each family shown is
     excluded from evaluation draws by you under this commission. Cases in an open draw, reserved, or that you are

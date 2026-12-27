@@ -67,6 +67,46 @@ def statements(names, f):
     return [printed(f.get(x)) for n in names if f.get(n) for x in (n, *f.stated_with(n)) if f.get(x)]
 
 
+OPENS, SHUTS = "([{⦃⟨", ")]}⦄⟩"
+
+
+def binders(row):
+    """The binders a statement is printed with, in order: [(bracket, name, type)], and what follows them."""
+    s = re.sub(r"\.\{[^}]*\}", "", " ".join((row.get("sig") or "").split()), count=1)
+    out, depth, start = [], 0, 0
+    for i, c in enumerate(s):
+        if c in OPENS:
+            depth, start = depth + 1, i if depth == 0 else start
+        elif c in SHUTS:
+            depth -= 1
+            if depth == 0:
+                names, colon, kind = s[start + 1:i].partition(" : ")
+                out += [(s[start], n, kind) for n in names.split()] if colon and not re.search(r"[(\[{∀∃,]", names) else [(s[start], None, s[start + 1:i])]
+        elif c == ":" and depth == 0:
+            return out, s[i + 1:].strip()
+    return out, ""
+
+
+def not_mentioned(row, premises):
+    """The hypotheses of a statement that none of these premises names or states: its proposition binders by Lean's own
+    reading (`binders` of the facts), as printed. A premise mentions one by its name, its type, the declaration that is its
+    type, or a piece of its type of more than one word. None without that reading; where print and reading do not agree, that is said."""
+    shown, _ = binders(row)
+    flags = row.get("binders")
+    if flags is None:
+        return None
+    if len(flags) < len(shown) or any((b == "[") != (k == "c") for (b, _, _), (k, _) in zip(shown, flags)):
+        return ["(its hypotheses could not be read here: compare the statement)"]
+    said = [" ".join(p.split()) for p in premises if isinstance(p, str)]
+
+    def named(name, kind):
+        head = kind.split(" ")[0]
+        return any(p in (name, kind) or p.rsplit(".", 1)[-1] == head.rsplit(".", 1)[-1] or " " in p and p in kind for p in said)
+    out = [f"{n} : {t}" if n else t for (b, n, t), (k, prop) in zip(shown, flags) if prop and k != "c" and not named(n, t)]
+    later = sum(1 for k, prop in flags[len(shown):] if prop and k != "c")
+    return out + ([f"{later} more after its colon"] if later and not any(" " in p and p in binders(row)[1] for p in said) else [])
+
+
 def hypothesis(v, f, texts):
     if declaration(v, f):
         return True

@@ -1636,6 +1636,45 @@ class ClaimsFollowTheLean(unittest.TestCase):
         self.assertIn("withheld", blind["withheld"])
         self.assertEqual(len(self.A.read(self.wd, "C-4", "reader", "look", declaration=self.NEW)["applications"]), 1)
 
+    def test_open_premises_are_told_without_the_case_and_never_from_one_held_or_read_blind(self):
+        f = self.L.add(self.wd, {"original": "A gauge read once. Q?"}, "author")["family"]
+        cid = self.case(f)
+        self.L.open_case(self.wd, cid, "lead", "apply", "C-1")
+        run = "CascadeLab/trials/t/runs/r.json"
+        decls = [{"declaration": self.OLD, "premises": [{"premise": "one source"}, {"premise": "read once", "evidence": "A gauge read once"}, {"premise": "tried", "evidence": run}]}]
+        r = self.A.record(self.wd, cid, decls, "lead", "C-1", outstanding=["steady"], request_id="open-1")
+        got = self.A.open_premises(self.wd)
+        self.assertEqual([(x["premise"], x.get("run")) for x in got], [("one source", None), ("tried", run), ("steady", None)])
+        self.assertFalse([w for w in (cid, f, r["application_id"], "gauge", "C-1", "lead") if w in json.dumps(got)])
+        self.A.record(self.wd, cid, decls, "lead", "C-1", relation="built-from", request_id="open-2")
+        self.assertEqual(len(self.A.open_premises(self.wd)), 3)                     # a witness's source has no premise to hold
+        # under a seal that somebody has still to open, drawn and closed: nobody is told
+        seal = self.S.seal(self.wd, "C-2", "claim", "lead", claim_record=self.OTHER)
+        mine, _ = self.drawn("open-0001", "C-2", "banker-1", close=False, seal_id=seal["seal_id"])
+        other = self.case(sorted(mine)[0])
+        self.S.register_answers(self.wd, "open-0001", "answers", "banker-1")
+        bank.close_batch(self.wd, "open-0001", "completed", "banker-1")
+        self.L.open_case(self.wd, other, "other", "apply", "C-3")
+        self.A.record(self.wd, other, [{"declaration": self.OLD, "premises": [{"premise": "blind one"}]}], "other", "C-3", request_id="open-3")
+        self.assertNotIn("blind one", json.dumps(self.A.open_premises(self.wd)))
+        self.S.unseal(self.wd, seal["seal_id"], "open-0001", "banker-1")
+        self.assertIn("blind one", json.dumps(self.A.open_premises(self.wd)))
+        # a draw that takes the family of an application already told of changes nothing in the answer, open or closed
+        before = self.A.open_premises(self.wd)
+        for n in range(60):
+            rid = f"open-1{n:03d}"
+            if sorted(mine)[0] in self.drawn(rid, f"C-9{n}", "banker-2", close=False)[0]:
+                break
+            bank.close_batch(self.wd, rid, "completed", "banker-2")
+        else:
+            self.fail("no draw took the family")
+        self.assertEqual(self.A.open_premises(self.wd), before)
+        bank.close_batch(self.wd, rid, "completed", "banker-2")
+        self.assertEqual(self.A.open_premises(self.wd), before)
+        # evidence supplied by the application that replaces it settles it
+        self.A.record(self.wd, cid, [{"declaration": self.OLD, "premises": [{"premise": "one source", "evidence": "A gauge read once"}]}], "lead", "C-1", replaces=r["application_id"], request_id="open-4")
+        self.assertFalse([x for x in self.A.open_premises(self.wd) if x["premise"] in ("one source", "steady")])
+
     def test_families_that_share_a_source_are_counted_as_one(self):
         with self.assertRaisesRegex(SystemExit, "shares_with"):
             self.L.add(self.wd, {"original": "x", "shares_with": "Not A Label"}, "author")

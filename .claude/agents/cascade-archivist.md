@@ -38,7 +38,7 @@ An investigator can name a routine or simply ask the question.
 
 ### RECALL
 
-Give the actual statement, what it assumes and the open statements it rests on. Name the limits, rivals and the smallest unresolved step where they bear on the question. A good answer can be “Yes for whole sources. Withdrawing one clause defeats it. Here is the limit and its witness.”
+Give the actual statement, what it assumes, the open statements it rests on, and any premise still open in an application of it. Name the limits, rivals and the smallest unresolved step where they bear on the question. A good answer can be “Yes for whole sources. Withdrawing one clause defeats it. Here is the limit and its witness.”
 
 For a connection, distinguish an actual dependency, a shared construction, a proved equivalence or specialization and a structural resemblance. Mention a hub or generic prerequisite that distorts the picture.
 

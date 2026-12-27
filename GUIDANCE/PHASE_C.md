@@ -14,7 +14,7 @@ The brief names the modules or the family of constructions and the commitments. 
 
 ## Decide every commitment
 
-For each assigned commitment say which it is: established (by which declaration, at what scope), answered elsewhere, ruled out (by which limit), required and missing, wanted, or outside scope. These dispositions concern the assignment. A `Wanted` names a proposition whose settlement is a separate mathematical question. For each declaration in scope, the revision either keeps it, rewords it, moves it, changes its meaning or removes it, and `migrate(action="assess")` shows which, with what each change reaches.
+For each assigned commitment say which it is: established (by which declaration, at what scope), answered elsewhere, ruled out (by which limit), required and missing, wanted, or outside scope. These dispositions concern the assignment. A `Wanted` names a proposition whose settlement is a separate mathematical question. An [open premise](README.md#conclusions-and-resolution) shown beside it waits for evidence about a situation, and no revision settles it. For each declaration in scope, the revision either keeps it, rewords it, moves it, changes its meaning or removes it, and `migrate(action="assess")` shows which, with what each change reaches.
 
 ## Isolation and resumption
 

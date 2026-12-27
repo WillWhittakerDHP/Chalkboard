@@ -64,6 +64,7 @@ Teach each kind of object as what it is.
 - **An established result**, at the scope of its statement, with its hypotheses.
 - **A conditional result**, with the open statement it assumes, named. Its use in a situation needs that statement settled or the hypothesis otherwise supplied.
 - **An open statement** (`Wanted`), as asked, with what it would unlock. Never as known.
+- **An open premise**, the hypothesis about a situation that a conclusion is conditional on, named. Evidence settles it, not a proof.
 - **A limit**, with its witness and the hypothesis it shows cannot be dropped.
 - **An application**: the case bank's entry citing the declarations whose hypotheses state the modelling premises. Whether the premises hold is evidence, and the case bank alone holds it. Show applications only as the bank's rules allow the reader. A consequence of a model never reads as a claim about its adequacy.
 - **A gloss** says what a primitive symbol denotes or what a modelling convention treats as the same. A name is not interpretive warrant.

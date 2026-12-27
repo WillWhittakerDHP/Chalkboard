@@ -69,7 +69,7 @@ for _ in range(100):
         break
     time.sleep(0.1)
 sys.path.insert(0, str(REPO / "CascadeServer/gateway"))
-from cascade_gateway import app as A, core as C, facts as F, reviews as RV  # noqa: E402
+from cascade_gateway import app as A, core as C, facts as F, open_premises as OP, reviews as RV  # noqa: E402
 
 F.load = lambda *a: (Facts(), None)
 ADMIN = C.Principal("t00000000", "conclusions-test", ["admin"])
@@ -205,6 +205,42 @@ try:
     x = look(inside)
     check(st(x)["standing"] == "concluded" and [e["request_id"] for e in st(x)["evidence"]] == [other],
           "with another draw of the line, only that one is counted", x)
+
+    # ---- a premise that is open: the conclusion is conditional on it, and it is shown as an open statement is, without the case
+    def still():
+        OP._LAST.clear()
+        return [(r["declaration"], r["premise"], r["conclusion_conditional_on_it"]) for r in run(OP.current())]
+    fourth = next(free)
+    words = next(c for c in CASES if c["id"] == fourth)["original"].split(".")[0][:80]
+    run(A.op_bank_open(fourth, "examination", "B002", "lead"))
+    premises = lambda **ev: [{"declaration": "T.main", "premises": [{"premise": p, **({"evidence": ev[k]} if k in ev else {})} for k, p in (("one", "oneSource g"), ("read", "readOnce g"))]}]  # noqa: E731
+    say = lambda decls, **k: run(A.bank_apply(fourth, decls, "B002", "lead", evidence=[other], concludes=True, **k))  # noqa: E731
+    a = say(premises(one=words))
+    check(st(a)["standing"] == "provisional" and st(a)["conditional_on"] == ["readOnce g"], "recorded: provisional, and it says what else is open", a)
+    look(fourth); review(a["application_id"])
+    x = look(fourth)
+    check(st(x)["standing"] == "conditional" and st(x)["conditional_on"] == ["readOnce g"] and "missing" not in st(x), "with its draw and review it is conditional on the open premise, by name", x)
+    check(("T.main", "readOnce g", True) in still() and not any(p == "oneSource g" for _, p, _ in still()), "the open premise is listed, and the supplied one is not", still())
+    shown = json.dumps(run(OP.beside({"landscape": "# L", "from": {}})))
+    check("readOnce g" in shown and "T.main" in shown and not any(w in shown for w in (fourth, words, "B002", a["application_id"])), "beside the corpus's open statements, with nothing of the case", shown)
+    found = {"results": [{"name": "T.main"}, {"name": "T.other"}]}
+    run(OP.for_results(found))
+    check(found["open_premises"]["of"] == {"T.main": ["readOnce g"]} and run(OP.of("T.other")) == [], "in a search's answer, and in the declaration's own view", found)
+    b = say(premises(one=words, read=words), replaces=a["application_id"])
+    look(fourth); review(b["application_id"])
+    x = look(fourth)
+    check(st(x)["standing"] == "concluded" and "conditional_on" not in st(x) and ("T.main", "readOnce g", True) not in still(),
+          "evidence about the case settles it: concluded, and no longer listed", x)
+    keep = C.bank_request
+    OP._LAST.clear()
+
+    async def silent(*a, **k):
+        raise OSError
+    C.bank_request = silent
+    x = run(OP.beside({"landscape": "# L", "from": {}}))
+    C.bank_request = keep
+    OP._LAST.clear()
+    check("did not answer" in x.get("open_premises", ""), "a bank that does not answer is not a list without entries", x)
 
     seal = run(A.op_bank_seal("B002", "every such case has one source", "lead"))["seal_id"]
     blind = svc("/commission/participant", commission="B002", role="banker")["participant_id"]

@@ -26,7 +26,7 @@ An equivalence you find or prove is an instruction to consolidate, not a result 
 
 The content of a proposed distinction is what becomes possible or impossible to establish when it is introduced, removed or changed. Establish it in Lean rather than argue it in prose. A separating witness shows two notions differ. A conditional theorem shows what a premise makes possible, and the limit of that theorem without the premise, with its witness, shows the premise does real work. A factorization result shows whether one quantity can be recovered from another. A distinction on which no question depends, that no witness separates and that no application uses, is a candidate for removal.
 
-Name a precise open proposition worth keeping with `Cascade.Wanted`. Check its consumers and what follows from either sign. Given background A, proving W → H establishes a conditional route to H. Try weakening W, bypassing it and proving H → W. Together the implications characterize the gap under A. An equivalence alone settles neither side. Only a proof of W or its negation settles the `Wanted`. Keep `proof_wanted` and `sorry` in workspaces.
+Name a precise open proposition worth keeping with `Cascade.Wanted`. Check its consumers and what follows from either sign. Given background A, proving W → H establishes a conditional route to H. Try weakening W, bypassing it and proving H → W. Together the implications characterize the gap under A. An equivalence alone settles neither side. Only a proof of W or its negation settles the `Wanted`. A hypothesis that only evidence about a situation can settle is an [open premise](README.md#conclusions-and-resolution), and no `Wanted`. Keep `proof_wanted` and `sorry` in workspaces.
 
 ## Give results their homes
 

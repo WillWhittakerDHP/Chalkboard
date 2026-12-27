@@ -101,9 +101,12 @@
     "toolchain": "lean4.37.1",
     "mathlib_rev": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
     "mathlib_tag": "v4.37.1",
-    "adaptation": "lean-toolchain and the lakefile's Mathlib rev; the manifest by Lake; no .lean file",
-    "status": "candidate",
-    "evidence": "registered for a trial build (issue #3); not reviewed, never selected"
+    "adaptation": "lean-toolchain, the lakefile's Mathlib rev and allowNonModules = true (Lake 4.37 repeats the warnings it turns off along every import path, without bound here); the manifest by Lake; no .lean file",
+    "lake_settings": {
+     "allowNonModules": true
+    },
+    "status": "incompatible",
+    "evidence": "trial of 27 Dec 2026 (CE-41, issue #3): the released sources do not compile. Five modules need proof repairs, eight lines in all (Prep.CatalogueRevision, Combined.Semantics, Ops.Certified, Combined.Provenance, Combined.OrgCheck: List.filterMap_congr and List.find?_congr take another hypothesis, and rewriting with foldlC leaves its bindings). With them, in a probe workspace, everything builds and the audit passes; 12183 written declarations keep kind, statement, attributes and computability, the 30 tests, clients and controls print the same, and 1755 declarations newly rest on Classical.choice"
    }
   }
  },

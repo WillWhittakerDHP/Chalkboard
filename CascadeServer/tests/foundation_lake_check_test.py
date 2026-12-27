@@ -46,4 +46,14 @@ code, secs = fb.run(["lake", "build"], proj, T / "e.log", env)
 check(code == 3 and secs < 30 and "module: 137" in (T / "e.log").read_text() and "built the others" in (T / "e.log").read_text(), "a runaway module is stopped and the build goes on", (code, secs))
 check([x["source"] for x in fb.STOPPED] == ["Runs/Away.lean"], "and is named", fb.STOPPED)
 check("stopped_for_memory" in (REPO / "CascadeServer/deploy/foundation_build.py").read_text() and "tail -qn 25" in src, "the build's identity records it, and a build that ends without one shows its log")
+lf = T / "lakefile.toml"; lf.write_text('name = "x"\ndefaultTargets = ["A"]\n\n[[require]]\nname = "m"\nrev = "1"\n')
+fb.with_setting(lf, "allowNonModules", True)
+import tomllib
+t = tomllib.loads(lf.read_text())
+check(t["allowNonModules"] is True and t["require"] == [{"name": "m", "rev": "1"}] and t["defaultTargets"] == ["A"], "a registered Lake setting is the package's own", t)
+for k, v in (("allowNonModules", False), ("name", True), ("x = 1\ny", True), ("other", "text")):
+    try:
+        fb.with_setting(lf, k, v); check(False, f"refused: {k!r} = {v!r}")
+    except SystemExit:
+        check(True, f"refused: {k!r} = {v!r}")
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)

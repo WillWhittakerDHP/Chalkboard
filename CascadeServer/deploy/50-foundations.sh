@@ -12,6 +12,13 @@ git -C "$REPO_DIR" archive HEAD VERSIONS.json scripts sources CascadeServer/depl
 git -C "$REPO_DIR" rev-parse HEAD > "$snap/COMMIT"; chown -R cascade-lean: "$snap"
 CAPPED=(systemd-run --scope --quiet --collect -p MemoryMax=28G -p MemorySwapMax=2G -p OOMPolicy=continue -p CPUWeight=50)
 for n in $names; do
+  # a build that failed is made again once its registered adaptation is another
+  if [ -L "$store/$n" ] && python3 -I - "$REPO_DIR/VERSIONS.json" "$n" "$store/$n/identity.json" <<'PY'
+import json, sys
+want, have = json.load(open(sys.argv[1]))["cascade"]["builds"][sys.argv[2]], json.load(open(sys.argv[3]))
+sys.exit(not (have.get("status") == "incompatible" and have.get("spec", {}).get("adaptation") != want["adaptation"]))
+PY
+  then rm "$store/$n"; fi
   if [ -L "$store/$n" ] && [ -z "${CASCADE_FORCE:-}" ]; then log "$n present: $(readlink "$store/$n")"; continue; fi
   log "building $n (this compiles the foundation; Mathlib comes from its official cache)"
   # What an interrupted attempt at this build left behind, and a ceiling of its own: under another Lean one proof can take all

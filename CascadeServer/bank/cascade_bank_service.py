@@ -517,18 +517,22 @@ def apply_(body):
         raise Bad("concludes: true or false")
     if body.get("evidence") is not None and not body.get("concludes"):
         raise Bad("evidence: the draws a conclusion rests on; pass concludes=true with it")
-    original, named = _original(cid), body.get("named") or []         # `named`: evidence the gateway found to name something
-    for d in decls:
-        for p in d.get("premises") or [] if isinstance(d.get("premises") or [], list) else []:
-            if isinstance(p, dict) and p.get("evidence") is not None and p["evidence"] not in named and not is_quoted(p["evidence"], original):
-                raise Bad("evidence: the observation, in the case's own words (quoted from its text), or what supplies it: a "
-                          "declaration, a source in the Library, or a path or commit of the repository")
     params = {k: body[k] for k in ("declarations", "relation", "outstanding", "evidence", "replaces")
               if body.get(k) is not None} | {"case_id": cid, "commission": com, "participant_id": part}
     if body.get("concludes"):       # the ledger's form of it: the first declaration, at the hypotheses listed
         params |= {"conclusion": str(decls[0].get("declaration") if decls else None), "scope": "the hypotheses listed"}
 
+    asked = hashlib.sha256(canon(params).encode()).hexdigest()
+
     def run():
+        if again := AP.recorded(WD, body["request_id"], asked):
+            return again
+        original, named = _original(cid), body.get("named") or []         # `named`: evidence the gateway found to name something
+        for d in decls:
+            for p in d.get("premises") or [] if isinstance(d.get("premises") or [], list) else []:
+                if isinstance(p, dict) and p.get("evidence") is not None and p["evidence"] not in named and not is_quoted(p["evidence"], original):
+                    raise Bad("evidence: the observation, in the case's own words (quoted from its text), or what supplies it: a "
+                              "declaration, a source in the Library, or a path or commit of the repository")
         refs = [dict(d, declaration=claim_ref(d.get("declaration"), "declaration", True)) for d in decls]
         r, digests = resolver(), {}
         for d in refs:
@@ -541,6 +545,7 @@ def apply_(body):
         if digests.get(refs[0]["declaration"]) and body.get("checked"):     # the gateway's mark that every premise is a hypothesis
             digests[refs[0]["declaration"]] = dict(digests[refs[0]["declaration"]], checked=body["checked"])
         return AP.record(WD, cid, refs, part, com, digests=digests, request_id=body.get("request_id"),
+                         asked=asked,
                          **{k: params[k] for k in ("relation", "outstanding", "conclusion", "scope", "evidence", "replaces") if k in params})
     return idempotent("application", body.get("request_id", ""), params, run)
 

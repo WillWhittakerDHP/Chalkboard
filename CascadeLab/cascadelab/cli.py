@@ -645,11 +645,12 @@ def cmd_toy(a):
 
 def cmd_trial(a):
     """The Bench: `trial`.  Exit 0 ok (run: every run passed or was not applicable), 1 any run that did not
-    (fail, error, inconclusive, not_comparable) or a replay differs, 2 execution failed, 4 invalid trial or arguments."""
+    (fail, error, inconclusive, not_comparable, not_independent), a replay differs or a version does not conform
+    (verify), 2 execution failed, 4 invalid trial or arguments."""
     from . import trial as T
     try:
         act, args = a.action, a.args
-        need = {"show": 1, "status": 1, "run": 1, "replay": 1, "branch": 2, "retire": 2, "witness": 1, "regress": 2,
+        need = {"show": 1, "status": 1, "run": 1, "verify": 1, "replay": 1, "branch": 2, "retire": 2, "witness": 1, "regress": 2,
                 "grounds": 1, "find": 1, "new": 1}
         if act != "list" and len(args) < need[act]:
             _p({"error": f"trial {act} needs {need[act]} argument(s)"}); return 4
@@ -665,6 +666,9 @@ def cmd_trial(a):
             r = T.run(args[0], a.alt, a.workload, a.timeout, lim, not a.no_save)
             _p(r)
             return 0 if all(x["verdict"] in ("pass", "not_applicable") for x in r["runs"]) else 1
+        if act == "verify":
+            r = T.verify(args[0], a.alt, a.timeout); _p(r)
+            return 0 if all(x["conformance"] == "conforms" for x in r["verified"]) else 1
         if act == "replay":
             r, code = T.replay(args[0]); _p(r); return code
         if act == "branch":
@@ -817,9 +821,9 @@ def main(argv=None):
     s.add_argument("--name"); s.add_argument("--dir"); s.add_argument("--out")
     s.set_defaults(f=cmd_toy)
     s = sp.add_parser("trial", help="the Bench, trials of rival implementations: list · show CAP · status CAP · run CAP [--alt A@V] "
-                                    "[--workload W] · replay RUN · branch CAP A@V · retire CAP A@V --failing FILE · "
+                                    "[--workload W] · verify CAP [--alt A@V] · replay RUN · branch CAP A@V · retire CAP A@V --failing FILE · "
                                     "witness RUN · regress CAP WITNESS · grounds CAP [--check] · find TERM · new NAME")
-    s.add_argument("action", choices=["list", "show", "status", "run", "replay", "branch", "retire", "witness",
+    s.add_argument("action", choices=["list", "show", "status", "run", "verify", "replay", "branch", "retire", "witness",
                                       "regress", "grounds", "find", "new"])
     s.add_argument("args", nargs="*"); s.add_argument("--alt"); s.add_argument("--workload")
     s.add_argument("--timeout", type=int, default=60); s.add_argument("--limits", help="JSON merged into the workload's limits")

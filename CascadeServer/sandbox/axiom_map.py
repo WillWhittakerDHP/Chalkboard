@@ -34,7 +34,7 @@ run_cmd do
   let own : Std.HashSet Name := mods.foldl (fun s m => s.insert m.toName) {}
   let h ← IO.FS.Handle.mk (System.FilePath.mk (← IO.getEnv "CASCADE_AXMAP_OUT").get!) IO.FS.Mode.write
   let mut n := 0
-  for (c, ci) in env.constants.map₁.toList do
+  for (c, ci) in env.constants.toList do
     if c.isInternalDetail then continue
     match ci with
     | .thmInfo _ | .defnInfo _ | .opaqueInfo _ | .axiomInfo _ => pure ()

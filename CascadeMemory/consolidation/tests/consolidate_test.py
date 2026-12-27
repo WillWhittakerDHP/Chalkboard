@@ -632,6 +632,7 @@ class PartsTest(unittest.TestCase):
         r = self.routine
         member = lambda n: {"name": f"A.m{n}", "file": PREFIX + "T/A.lean", "tier": "research"}  # noqa: E731
         fams = [{"id": f"E-{n:016x}", "class": "equivalence_proof", "digest": f"d{n}", "member_count": 2,
+                 "evidence": {"theorems": [{"scope": "unconditional", "sorry": False, "hypotheses": []}]},
                  "members": [member(n), member(n + 10)], **({"rank": "lead"} if n == 3 else {})} for n in (1, 2, 3)]
         with tempfile.TemporaryDirectory() as tmp:
             data = pathlib.Path(tmp)
@@ -767,6 +768,108 @@ class PartsTest(unittest.TestCase):
             code, text = co.call("--whole-tree")
             self.assertEqual(code, 3, text)
             self.assertIn("no Lean tree", text)
+
+
+REVIEW_FILES = {
+    # Q repeats P's statement; `same` proves two predicates equivalent, under a hypothesis it does not need; `near`
+    # does so under one it needs, and `differ` shows that it does.
+    "T/P.lean": FILES["T/P.lean"], "T/Q.lean": FILES["T/Q.lean"],
+    "T/V.lean": """import F.Base
+namespace V
+def AtMost (n : Nat) : Prop := n ≤ 2
+def Below (n : Nat) : Prop := n < 3
+theorem same (n : Nat) (_ : n ≠ 7) : AtMost n ↔ Below n := Nat.lt_succ_iff.symm
+def Some (n : Nat) : Prop := 0 < n
+def More (n : Nat) : Prop := 1 < n
+theorem near (n : Nat) (h : n ≠ 1) : Some n ↔ More n := by unfold Some More; omega
+theorem differ : Some 1 ∧ ¬ More 1 := by unfold Some More; omega
+end V
+""",
+}
+
+
+class ReviewTest(unittest.TestCase):
+    """What `plan --review` accepts, on a tree with equal copies and proved equivalences."""
+    maxDiff = None
+
+    def test_a_review_is_clean_only_when_every_family_is_settled_and_no_merge_is_owed(self):
+        lean_dir = find_lean()
+        if not lean_dir:
+            self.skipTest("no Lean here: the routine's own run is tested where the tools run")
+        with tempfile.TemporaryDirectory(prefix="consolidate-review-") as tmp:
+            co = Checkout(tmp, lean_dir, files=REVIEW_FILES)
+            review = co.base / "review.json"
+
+            def under(families, *target):
+                review.write_text(json.dumps({"schema": "CASCADE-CONSOLIDATION-REVIEW-1", "families": families}))
+                code, doc = co.call("plan", *(target or ["--whole-tree"]), "--review", review, "-j", "2", "--json")
+                self.assertIsInstance(doc, dict, doc)
+                return code, doc["reasons"][0], doc
+
+            def standing(doc):
+                return {frozenset(m["name"] for m in f["members"]): f for f in doc["survey"]["families"]["standing"]}
+            code, _, doc = under({})
+            now = standing(doc)
+            copies, same, near = (now[frozenset(names)] for names in
+                                  (("P.seven_odd", "Q.again"), ("V.AtMost", "V.Below"), ("V.Some", "V.More")))
+            self.assertEqual((code, len(now), len(doc["review"]["problems"])), (12, 3, 3), doc)
+            self.assertEqual([f["decided"] for f in (copies, same, near)], [True, False, False])
+            alternative = {"standing": "kept", "because": "alternative"}
+            distinct = {"standing": "kept", "because": "distinct", "witness": "V.differ"}
+
+            def given(of_copies=alternative, of_same=alternative, of_near=distinct):
+                return {f["id"]: {"as_it_is": f["as_it_is"], **r}
+                        for f, r in ((copies, of_copies), (same, of_same), (near, of_near))}
+            # the statement the witness makes is part of what was reviewed: the refusal says what it states now
+            code, why, _ = under(given())
+            self.assertEqual(code, 12)
+            self.assertIn("V.differ states ", why)
+            distinct["witness_is"] = why.split("V.differ states ")[1].split(",")[0]
+            code, why, doc = under(given())
+            self.assertEqual((code, doc["verdict"], doc["review"]["outstanding"]), (0, "clean", []), doc)
+            self.assertIn("all 3 standing family(ies) of the tree are reviewed: 2 kept as alternative, 1 kept as distinct", why)
+            # a merge that is owed never passes, for copies the engine left or for a proved equivalence
+            for owed in ({"of_copies": {"standing": "blocked"}}, {"of_same": {"standing": "blocked"}}):
+                code, why, doc = under(given(**owed))
+                self.assertEqual((code, doc["verdict"], doc["review"]["problems"]), (12, "blocked", []), doc)
+                self.assertIn("1 family(ies) reviewed, with a merge still owed", why)
+            for wrong, says in (({"of_same": {"standing": "kept"}}, "is kept for no reason of"),
+                                ({"of_same": {"standing": "kept", "because": "it is nice"}}, "is kept for no reason of"),
+                                ({"of_near": {"standing": "kept", "because": "distinct"}}, "without a witness"),
+                                ({"of_copies": {"standing": "open"}}, "is not open")):
+                code, why, _ = under(given(**wrong))
+                self.assertEqual(code, 12, why)
+                self.assertIn(says, why)
+            code, why, doc = under(given(of_near={"standing": "open"}))       # a question Lean leaves open may stay open
+            self.assertEqual((code, doc["review"]["open"]), (0, [near["id"]]), doc)
+            self.assertIn("1 open (" + near["id"], why)
+            code, why, _ = under(given(), PREFIX + "T/V.lean")
+            self.assertEqual(code, 0)
+            self.assertIn("of this target, not of the whole tree,", why)
+            # moving a file changes nothing that was reviewed; the same review holds
+            (co.root / "T" / "Q.lean").rename(co.root / "T" / "R.lean")
+            code, why, _ = under(given())
+            self.assertEqual(code, 0, why)
+            # proving more does: the hypothesis of `same` goes, and with it the review of that family alone
+            co.write("T/V.lean", REVIEW_FILES["T/V.lean"].replace(" (_ : n ≠ 7)", ""))
+            code, why, doc = under(given())
+            self.assertEqual((code, doc["review"]["problems"]),
+                             (12, [f"{same['id']} was reviewed with other members or evidence"]), doc)
+            same = standing(doc)[frozenset(("V.AtMost", "V.Below"))]
+            self.assertTrue(same["decided"])
+            self.assertIn("is not open", under(given(of_same={"standing": "open"}))[1])
+            self.assertEqual(under(given())[0], 0)
+            # so does a witness that now states something else, and a family nobody has seen
+            co.write("T/V.lean", co.read("T/V.lean").replace("theorem differ : Some 1 ∧ ¬ More 1", "theorem differ : Some 2 ∧ More 2"))
+            code, why, _ = under(given())
+            self.assertEqual(code, 12)
+            self.assertIn("V.differ states ", why)
+            co.write("T/V.lean", co.read("T/V.lean").replace("theorem differ : Some 2 ∧ More 2", "theorem differ : Some 1 ∧ ¬ More 1")
+                     .replace("end V", "def Few (n : Nat) : Prop := ¬ 3 ≤ n\n"
+                              "theorem few (n : Nat) : Few n ↔ Below n := by unfold Few Below; omega\nend V"))
+            code, why, _ = under(given())
+            self.assertEqual(code, 12)
+            self.assertIn("1 family(ies) not reviewed as they stand", why)
 
 
 class RoutineTest(unittest.TestCase):
@@ -980,7 +1083,7 @@ class RoutineTest(unittest.TestCase):
         code, doc = under({})
         self.assertEqual((code, doc["review"]["needs"]), (12, {left[0]["id"]: left[0]["as_it_is"]}))
         self.assertIn("was not reviewed", doc["reasons"][0])
-        kept = {"as_it_is": left[0]["as_it_is"], "standing": "kept"}
+        kept = {"as_it_is": left[0]["as_it_is"], "standing": "kept", "because": "alternative"}
         for wrong, why in (({"as_it_is": "0" * 16}, "with other members"), ({"standing": "fine"}, "has no standing"),
                            ({"witness": "P.nowhere"}, "is not in the population"), ({"witness": "P.IsOdd"}, "is not a theorem"),
                            ({"witness": "P.seven_odd"}, "does not speak of two members")):

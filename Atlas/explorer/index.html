@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorer · Cascade</title>
+<!-- The page holds no mathematics. Every subject is composed here from the served corpus edition (CascadeMemory/consolidation/graph.py);
+     the only sentences written in this file are the interface's own. See README.md beside it. -->
+<style>
+:root {
+  --bg: #fafbfc; --wash: #eff2f5; --rule: #d3d9df; --ink: #1a1f25; --muted: #55606c; --accent: #1d4f7c;
+  --blue: #1d4f7c; --teal: #0c6262; --violet: #5c3b91; --brown: #7a4a1c; --green: #1f6537; --red: #9c2f24; --amber: #855600;
+  --amber-wash: #fcf2d6; --red-wash: #fbe9e6; --green-wash: #e6f2e9; --shadow: 0 6px 24px rgba(20, 30, 45, .16);
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --bar-h: 3rem; --bar-b: 3rem;
+  color-scheme: light;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181c; --wash: #1d2329; --rule: #2e363e; --ink: #e3e7eb; --muted: #9aa5b0; --accent: #8dbdea;
+    --blue: #8dbdea; --teal: #6cc5c0; --violet: #baa4ee; --brown: #d8a978; --green: #84cd9b; --red: #f09b8f; --amber: #e6b85c;
+    --amber-wash: #33280f; --red-wash: #3a1d19; --green-wash: #15301f; --shadow: 0 6px 24px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--bar-h) + 1rem); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 var(--sans); overflow-wrap: break-word; }
+a { color: var(--accent); text-underline-offset: .15em; }
+code, pre { font-family: var(--mono); }
+code { font-size: .86em; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: -999rem; top: 0; background: var(--bg); padding: .4rem .8rem; z-index: 50; }
+.skip:focus { left: .5rem; top: .5rem; }
+
+.mast { max-width: 82rem; margin: 0 auto; padding: 1.75rem 1.5rem 1rem; }
+.mast h1 { font-size: 1.9rem; line-height: 1.2; margin: .15rem 0 .5rem; font-weight: 650; letter-spacing: -.01em; text-wrap: balance; }
+.mast p { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+.mast .counts { color: var(--ink); font-variant-numeric: tabular-nums; }
+.mast .warn { color: var(--amber); font-weight: 600; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.bar-in { max-width: 82rem; margin: 0 auto; padding: .45rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.views { display: flex; align-items: center; gap: .15rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.views::-webkit-scrollbar { display: none; }
+.views button, .toc-btn, .impact button, .act { background: none; border: 1px solid transparent; border-radius: 4px; padding: .25rem .65rem; font-size: .9rem; line-height: 1.4; cursor: pointer; white-space: nowrap; transition: background-color .12s, border-color .12s; }
+.views button { color: var(--muted); }
+.views button:hover, .toc-btn:hover { background: var(--wash); color: var(--ink); }
+.views button[aria-pressed="true"] { color: var(--ink); border-color: var(--rule); background: var(--wash); box-shadow: inset 0 -2px 0 var(--accent); }
+.views .sep { flex: none; width: 1px; height: 1.2rem; background: var(--rule); margin: 0 .4rem; }
+.toc-btn { display: none; border-color: var(--rule); }
+.search { position: relative; margin-left: auto; flex: 0 1 22rem; min-width: 10rem; }
+input[type="search"] { width: 100%; background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: .3rem .6rem; font-size: .9rem; }
+input::placeholder { color: var(--muted); opacity: 1; }
+#hits { position: absolute; right: 0; top: calc(100% + .35rem); width: min(34rem, calc(100vw - 2rem)); max-height: min(28rem, 70vh); overflow: auto; margin: 0; padding: .25rem; list-style: none; background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; box-shadow: var(--shadow); font-size: .88rem; line-height: 1.4; }
+#hits li { padding: .4rem .55rem; border-radius: 3px; cursor: pointer; display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: .1rem .6rem; margin: 0; }
+#hits li[aria-selected="true"], #hits li:hover { background: var(--wash); }
+#hits .t { color: var(--muted); font-size: .76rem; padding-top: .12rem; }
+#hits .m { min-width: 0; overflow-wrap: anywhere; }
+#hits .s { grid-column: 2; color: var(--muted); font-size: .8rem; }
+#hits .none { display: block; color: var(--muted); cursor: default; }
+#hits .none:hover { background: none; }
+.impact { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .35rem .7rem; border-left: 4px solid var(--amber); background: var(--amber-wash); font-size: .88rem; line-height: 1.45; border-radius: 0 4px 4px 0; }
+.impact p { margin: 0; flex: 1 1 18rem; min-width: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.impact .brief { display: none; }
+.impact button, .act { border-color: var(--rule); background: var(--bg); font-size: .84rem; }
+.impact button:hover, .act:hover { border-color: var(--ink); }
+
+.layout { max-width: 82rem; margin: 0 auto; padding: 1.25rem 1.5rem 5rem; display: grid; grid-template-columns: 13.5rem minmax(0, 40rem) minmax(17rem, 23rem); gap: 2.5rem; justify-content: space-between; align-items: start; }
+main { min-width: 0; }
+#nav, #panel { position: sticky; top: calc(var(--bar-h) + 1.25rem); max-height: calc(100vh - var(--bar-h) - 2.5rem); overflow: auto; overscroll-behavior: contain; }
+#nav { font-size: .88rem; line-height: 1.35; }
+#nav .nav-h, #panel .p-kicker, .viewnote { color: var(--muted); font-size: .78rem; }
+#nav .nav-h { margin: 0 0 .5rem; font-weight: 600; }
+#nav a { display: block; padding: .28rem .5rem .28rem .7rem; color: var(--muted); text-decoration: none; border-left: 2px solid var(--rule); }
+#nav a.l3 { padding-left: 1.5rem; font-size: .84rem; }
+#nav a.l3:not(.in) { display: none; }
+#nav a:hover { color: var(--ink); }
+#nav a[aria-current="true"] { color: var(--ink); border-left-color: var(--accent); font-weight: 600; }
+.flag { display: inline-block; margin-left: .45em; padding: 0 .4em; border: 1px dashed var(--amber); border-radius: 3px; background: var(--amber-wash); color: var(--amber); font: 600 .7rem/1.5 var(--sans); letter-spacing: .01em; vertical-align: .12em; white-space: nowrap; }
+
+.viewnote { margin: 0 0 1.25rem; font-size: .84rem; }
+section { margin: 0 0 2.25rem; }
+section:focus, #panel:focus, main:focus { outline: none; }
+h2, h3, h4, h5 { line-height: 1.25; text-wrap: balance; margin: 2rem 0 .6rem; font-weight: 650; }
+h2 { font-size: 1.4rem; letter-spacing: -.005em; }
+h3 { font-size: 1.12rem; }
+h4, h5 { font-size: 1rem; }
+section > :first-child { margin-top: 0; }
+p, ul, ol, pre, blockquote, .scroll, .stmt, .block { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.4rem; }
+li { margin: .2rem 0; }
+li > ul, li > ol { margin: .2rem 0 .3rem; }
+.block > :last-child, li > :last-child { margin-bottom: 0; }
+pre { font-size: .82rem; line-height: 1.55; }
+pre.code { background: var(--wash); border-radius: 4px; padding: .7rem .9rem; overflow-x: auto; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .88rem; line-height: 1.45; font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: .4rem .9rem .4rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; }
+td.r, th.r { text-align: right; }
+a.decl { text-decoration: none; }
+a.decl code { border-bottom: 1px dotted currentColor; }
+a.decl:hover code { border-bottom-style: solid; }
+code.stale { color: var(--amber); border-bottom: 2px dashed var(--amber); }
+.where { font-size: .84rem; color: var(--muted); }
+
+.stmt { background: var(--wash); border: 1px solid transparent; border-left: 3px solid var(--rule); border-radius: 0 4px 4px 0; padding: .7rem .9rem .55rem; cursor: pointer; transition: border-color .12s, background-color .12s; }
+.stmt:hover { border-color: var(--rule); border-left-color: var(--accent); }
+.stmt.sel { border-color: var(--accent); border-left-color: var(--accent); }
+.stmt.limit { border-left: 5px double var(--red); }
+.stmt.open { border-left: 3px dashed var(--violet); }
+.stmt pre, #panel pre.lean { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ln { display: block; white-space: pre-wrap; overflow-wrap: anywhere; padding-left: calc((var(--i) + 4) * 1ch); text-indent: calc((var(--i) + 4) * -1ch); }
+.ln .kw { color: var(--muted); }
+.ln b { font-weight: 700; color: var(--accent); }
+.status { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; margin-top: .5rem; font-size: .78rem; line-height: 1.5; color: var(--muted); }
+.status .ev { min-width: 0; overflow-wrap: anywhere; }
+.prem { margin-top: .45rem; font-size: .8rem; line-height: 1.5; color: var(--brown); }
+.prem code { color: var(--ink); overflow-wrap: anywhere; }
+.pill { display: inline-block; padding: 0 .45em; border: 1px solid currentColor; border-radius: 3px; font: 600 .72rem/1.55 var(--sans); letter-spacing: .01em; white-space: nowrap; color: var(--muted); background: var(--bg); }
+.pill.verified { color: var(--green); }
+.pill.stipulated { color: var(--brown); border-style: dotted; }
+.pill.obligation { color: var(--violet); border-style: dashed; }
+.pill.unproved { color: var(--red); }
+.pill.adopted { color: var(--green); border-style: double; border-width: 3px; line-height: 1.3; }
+.pill.developing { color: var(--blue); }
+.pill.role { border-color: transparent; background: none; padding: 0; font-weight: 500; }
+.pill.role.neg { color: var(--red); }
+
+.block { border-left: 3px solid var(--k, var(--muted)); padding: .1rem 0 .1rem 1rem; }
+.block .label { color: var(--k, var(--muted)); font-size: .78rem; font-weight: 700; letter-spacing: .02em; margin-bottom: .25rem; }
+.block .meta { font-size: .84rem; color: var(--muted); margin-bottom: .35rem; }
+.block.gap { --k: var(--amber); border-left-style: dashed; font-size: .92rem; }
+.block.gap.small { font-size: .84rem; }
+.block.worked { --k: var(--teal); }
+.block.asked { --k: var(--accent); }
+.asked .big, .question { font-size: 1.2rem; line-height: 1.4; font-weight: 550; }
+.fold > summary { cursor: pointer; font-size: .86rem; color: var(--muted); margin: 0 0 .8rem; }
+.fold > summary:hover { color: var(--ink); }
+.try { border: 1px solid var(--rule); border-radius: 4px; padding: .8rem 1rem; margin: 0 0 1rem; font-size: .92rem; }
+.try .label { color: var(--teal); font-size: .78rem; font-weight: 700; margin-bottom: .4rem; }
+.try fieldset { border: 0; margin: 0 0 .6rem; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.try legend { padding: 0; margin-bottom: .3rem; }
+.try label { display: inline-flex; align-items: center; gap: .4rem; padding: .15rem 0; cursor: pointer; }
+.try ul { list-style: none; padding: 0; margin: .4rem 0; }
+.try .on { color: var(--green); font-weight: 600; } .try .off { color: var(--amber); font-weight: 600; }
+.try s { color: var(--muted); }
+.try .fine { font-size: .82rem; color: var(--muted); margin: 0; }
+
+body[data-view="mathematics"] .inv, body[data-view="mathematics"] .ev, body[data-view="investigation"] .ev { display: none; }
+#view-lists, #view-coverage { display: none; }
+body[data-view="lists"] #view-lists, body[data-view="coverage"] #view-coverage { display: block; }
+body[data-view="lists"] #account, body[data-view="coverage"] #account { display: none; }
+#view-lists ul, #view-coverage ul { padding-left: 1.1rem; font-size: .92rem; }
+#view-lists li, #view-coverage li { overflow-wrap: anywhere; }
+
+.wd-badge { margin-left: auto; padding: 0 .5em; border: 1px solid currentColor; border-radius: 3px; font: 700 .72rem/1.55 var(--sans); white-space: nowrap; background: var(--bg); }
+.stmt.wd-root { background: var(--red-wash); border-left: 5px double var(--red); }
+.stmt.wd-root .wd-badge { color: var(--red); }
+.stmt.wd-hit { background: var(--amber-wash); border-left: 5px solid var(--amber); }
+.stmt.wd-hit .wd-badge { color: var(--amber); border-style: dashed; }
+.stmt.wd-stand { border-left-color: var(--green); }
+.stmt.wd-stand .wd-badge { color: var(--green); border-color: transparent; background: none; font-weight: 600; }
+a.decl.wd-hit code { background: var(--amber-wash); color: var(--amber); border-bottom: 2px dashed var(--amber); }
+a.decl.wd-root code { background: var(--red-wash); color: var(--red); border-bottom: 2px solid var(--red); text-decoration: line-through; }
+.flash { animation: flash 1.2s ease-out 1; }
+@keyframes flash { from { background-color: var(--amber-wash); box-shadow: 0 0 0 6px var(--amber-wash); } to { box-shadow: 0 0 0 6px transparent; } }
+
+#panel { font-size: .9rem; line-height: 1.5; border-left: 1px solid var(--rule); padding: 0 0 1rem 1.25rem; }
+#panel .p-rest { color: var(--muted); margin: 0; }
+#panel .p-head { display: flex; align-items: flex-start; gap: .5rem; margin: 0 0 .15rem; }
+#panel h2 { flex: 1; min-width: 0; margin: 0; font: 700 1rem/1.35 var(--mono); overflow-wrap: anywhere; }
+#panel h2.plain { font-family: var(--sans); font-size: 1.05rem; }
+#panel h3 { margin: 1.1rem 0 .3rem; font-size: .8rem; font-weight: 700; color: var(--muted); letter-spacing: .01em; }
+#panel p { margin: 0 0 .6rem; }
+#panel .p-full, #panel .p-where { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+#panel .p-line { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-size: .82rem; color: var(--muted); }
+#panel pre.lean { background: var(--wash); border-radius: 4px; padding: .55rem .7rem; font-size: .78rem; margin: 0 0 .7rem; }
+#panel pre.src { white-space: pre; overflow-x: auto; }
+#panel ul.refs { list-style: none; margin: 0; padding: 0; }
+#panel ul.refs li { margin: 0; padding: .16rem 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .45rem; overflow-wrap: anywhere; }
+#panel li .w, #panel .w { color: var(--muted); font-size: .78rem; }
+#panel .tools { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .5rem; }
+#panel .act { text-decoration: none; color: inherit; }
+#panel .act.main { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+#panel .x { flex: none; border: 1px solid var(--rule); background: none; border-radius: 4px; padding: .05rem .5rem; font-size: .8rem; cursor: pointer; color: var(--muted); }
+#panel .x:hover { color: var(--ink); border-color: var(--ink); }
+#panel .state { font-weight: 600; }
+#panel .state.hit { color: var(--amber); } #panel .state.root { color: var(--red); } #panel .state.stand { color: var(--green); }
+#panel details summary { cursor: pointer; font-size: .8rem; font-weight: 700; color: var(--muted); margin: .9rem 0 .3rem; }
+
+.start { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1.5rem 5rem; }
+.start form { display: flex; gap: .5rem; margin: 0 0 .5rem; }
+.start form input { font-size: 1.1rem; padding: .6rem .8rem; }
+.start form button { border: 1px solid var(--accent); color: var(--accent); background: var(--bg); border-radius: 4px; padding: .4rem 1rem; font-weight: 600; cursor: pointer; }
+.found { list-style: none; padding: 0; }
+.found li { padding: .7rem 0; border-bottom: 1px solid var(--rule); margin: 0; }
+.found .m { font-size: .84rem; color: var(--muted); overflow-wrap: anywhere; }
+.found a.t { font-weight: 600; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 2rem; list-style: none; padding: 0; }
+.subjects li { padding: .5rem 0; border-top: 1px solid var(--rule); margin: 0; line-height: 1.4; }
+.subjects .m { display: block; font-size: .8rem; color: var(--muted); }
+.notice { max-width: 44rem; margin: 3rem auto; padding: 0 1.5rem; }
+
+@media (max-width: 1179px) {
+  .layout { grid-template-columns: 13.5rem minmax(0, 40rem); justify-content: center; }
+  #panel { position: fixed; z-index: 30; top: var(--bar-b); right: 0; bottom: 0; width: min(24rem, 92vw); max-height: none; background: var(--bg); border-left: 1px solid var(--rule); box-shadow: var(--shadow); padding: 1rem 1.1rem 1.5rem; display: none; }
+  body.panel-open #panel { display: block; }
+}
+@media (max-width: 759px) {
+  body { font-size: 1rem; }
+  .mast { padding: 1.1rem 1rem .8rem; }
+  .mast h1 { font-size: 1.45rem; }
+  .bar-in { padding: .4rem 1rem; gap: .35rem .5rem; }
+  .views { order: 3; flex: 1 1 100%; margin: 0 -1rem; padding: 0 1rem; }
+  .impact { order: 4; padding: .3rem .6rem; font-size: .84rem; }
+  .impact p { flex-basis: 100%; }
+  .impact .full { display: none; }
+  .impact .brief { display: inline; }
+  .views { justify-content: space-between; gap: 0; }
+  .views button { padding: .35rem .32rem; font-size: .8rem; }
+  .views .sep { margin: 0; }
+  .search { flex: 1 1 8rem; min-width: 0; margin-left: 0; position: static; }
+  input[type="search"] { font-size: 1rem; }
+  #hits { left: .5rem; right: .5rem; top: 100%; width: auto; max-height: 60vh; }
+  #hits li { grid-template-columns: 5rem minmax(0, 1fr); }
+  .layout { display: block; padding: 1rem 1rem 4rem; }
+  .toc-btn { display: inline-block; }
+  #nav { display: none; position: fixed; z-index: 25; top: var(--bar-b); left: 0; right: 0; max-height: min(65vh, calc(100vh - var(--bar-b) - 2rem)); overflow: auto; margin: 0; padding: .75rem 1rem 1rem; background: var(--bg); border-bottom: 1px solid var(--rule); box-shadow: var(--shadow); }
+  body.nav-open #nav { display: block; }
+  #nav a { padding-top: .45rem; padding-bottom: .45rem; }
+  pre { font-size: .78rem; }
+  #panel { top: auto; left: 0; width: auto; max-height: 64vh; border-left: 0; border-top: 1px solid var(--rule); padding: .8rem 1rem 1.25rem; }
+  body.panel-open main { padding-bottom: 60vh; }
+  #panel .x { padding: .3rem .7rem; }
+  .try label { padding: .35rem 0; }
+  .start { padding: 1rem 1rem 4rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media print {
+  .bar, #nav, #panel, .skip, .viewnote, .try { display: none !important; }
+  .mast, .layout { max-width: none; padding: 0; } .layout { display: block; }
+  .stmt, .block, pre { break-inside: avoid; }
+}
+</style>
+</head>
+<body data-view="mathematics">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="mast" id="mast"><p>Cascade · Explorer</p><h1>Reading the corpus…</h1></header>
+<div class="bar" id="bar" hidden>
+  <div class="bar-in">
+    <button type="button" class="toc-btn" id="toc-btn" aria-expanded="false" aria-controls="nav">Contents</button>
+    <div class="views" role="group" aria-label="Reading">
+      <button type="button" data-view="mathematics" aria-pressed="true">Mathematics</button>
+      <button type="button" data-view="investigation" aria-pressed="false">Investigation</button>
+      <button type="button" data-view="evidence" aria-pressed="false">Evidence</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" data-view="lists" aria-pressed="false">Lists</button>
+      <button type="button" data-view="coverage" aria-pressed="false">Coverage</button>
+    </div>
+    <div class="search" role="search">
+      <input id="q" type="search" placeholder="Search statements, sections, open items" aria-label="Search statements, sections and open items" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list">
+      <ul id="hits" role="listbox" aria-label="Search results" hidden></ul>
+    </div>
+    <div class="impact" id="impact" hidden>
+      <p id="impact-line" role="status"></p>
+      <button type="button" id="impact-show">Show the list</button>
+      <button type="button" id="impact-clear">Clear</button>
+    </div>
+  </div>
+</div>
+<div id="start" class="start" hidden></div>
+<div class="layout" id="layout" hidden>
+  <nav id="nav" aria-label="Sections"></nav>
+  <main id="main" tabindex="-1">
+    <p class="viewnote" id="viewnote"></p>
+    <article id="account"></article>
+    <div id="view-lists"></div>
+    <div id="view-coverage"></div>
+  </main>
+  <aside id="panel" tabindex="-1" aria-label="Declaration details"></aside>
+</div>
+<script>
+(function () {
+'use strict';
+/* ==== what the server tells the page, and reading files of the one edition it shows ==== */
+var cfg = {}; try { cfg = JSON.parse(document.getElementById('atlas-config').textContent); } catch (e) {}
+var body = document.body, $ = function (id) { return document.getElementById(id); };
+var mast = $('mast'), bar = $('bar'), nav = $('nav'), account = $('account'), panel = $('panel'), start = $('start'), layout = $('layout'), q = $('q'), hits = $('hits');
+var man, rev, names, mods, N, files = {}, masked = false;      /* masked: a selection.  What it does not give is not known here; it is never counted as none */
+function all(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function plural(n, one, many) { return n.toLocaleString('en') + ' ' + (n === 1 ? one : many || one + 's'); }
+function wbr(s) { return esc(s).replace(/([._])(?=.)/g, '$1<wbr>'); }
+function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+function get(name) {
+  if (!files[name]) files[name] = fetch(cfg.graph + (cfg.directory ? '' : (rev || cfg.edition || 'latest') + '/') + name + (man && !cfg.directory ? '?view=' + man.view : '')).then(function (r) {
+    if (r.ok) return r.json();
+    return r.json().catch(function () { return {}; }).then(function (b) { var e = new Error(b.error || 'the server answered ' + r.status); e.status = r.status; e.revision = b.revision; throw e; });
+  }).then(function (doc) {
+    if (man && doc.view !== man.view) { var e = new Error('this file belongs to another view'); e.status = 410; throw e; }
+    return doc;
+  }).catch(function (e) { delete files[name]; throw e; });
+  return files[name];
+}
+function each(list, width, fn) {
+  var i = 0;
+  function next() { return i < list.length ? Promise.resolve(fn(list[i++])).then(next) : null; }
+  return Promise.all(Array.apply(null, { length: Math.min(width, list.length) }).map(next));
+}
+
+/* ==== names, modules, subjects ==== */
+var decls = {}, modules = {}, lastIndex = null;                                  /* loaded declarations by id, module files by number */
+function modOf(id) { var f = N.first, lo = 0, hi = f.length - 1, m; while (lo < hi) { m = (lo + hi + 1) >> 1; if (f[m] <= id) lo = m; else hi = m - 1; } return lo; }
+function kindOf(id) { return N.kinds[N.kind[id]] || 'declaration'; }
+function standingOf(id) { return N.standing[id] == null ? null : N.standings[N.standing[id]]; }
+function pathOf(k) { var p = mods[k].name.split('.').filter(function (x) { return x !== 'Cascade' && x !== 'CascadeMemory'; }); return p.length ? p : ['Cascade']; }
+function modsUnder(subject) { var s = subject.split('.'), out = []; for (var k = 0; k < mods.length; k++) { var p = mods[k].path; if (s.every(function (x, i) { return p[i] === x; })) out.push(k); } return out; }
+function words(s) { return s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2'); }
+function segName(p) { return words(p[p.length - 1]); }
+function modTitle(k) { return mods[k].title || words(mods[k].path[mods[k].path.length - 1]); }
+function subjectOf(id) {                                                          /* the widest subject around a declaration that is still one reading */
+  var k = modOf(id), p = mods[k].path;
+  for (var i = 1; i < p.length; i++) { var ks = modsUnder(p.slice(0, i).join('.')); if (ks.reduce(function (n, x) { return n + mods[x].count; }, 0) <= 600) return p.slice(0, i).join('.'); }
+  return p.join('.');
+}
+function idOf(name) { return nameAt.has(name) ? nameAt.get(name) : -1; }
+var nameAt;
+function common(list) {                                                           /* the namespace a module's names share */
+  var c = null;
+  list.forEach(function (n) { var p = n.split('.').slice(0, -1); if (!c) c = p; else { var i = 0; while (i < c.length && c[i] === p[i]) i++; c = c.slice(0, i); } });
+  return c || [];
+}
+function navName(t) { t = t.replace(/`/g, ''); var u = t.replace(new RegExp('^' + S.title.replace(/\W/g, '\\$&') + '\\s*[·:]\\s*', 'i'), ''); return u ? u.charAt(0).toUpperCase() + u.slice(1) : t; }
+function spaceOf(k) { var m = mods[k]; return m.space || (m.space = common(names.slice(m.first, m.first + m.count))); }
+function shortOf(id) { var s = spaceOf(modOf(id)).join('.'); return s && names[id].indexOf(s + '.') === 0 ? names[id].slice(s.length + 1) : names[id]; }
+function here(hash) { return (cfg.explorer || '') + (rev && cfg.explorer ? 'e/' + rev + '/' : '') + hash; }
+function atlas(hash) { return rev && cfg.atlas ? cfg.atlas + 'e/' + rev + '/#' + hash : null; }
+var E = encodeURIComponent;
+function subjectHref(s, p) { return here('#s=' + E(s) + (p ? '&p=' + E(p) : '')); }
+function declLink(id, label) { return '<a class="decl" data-id="' + id + '" href="' + esc(here('#d=' + E(names[id]))) + '" title="' + esc(names[id]) + '"><code>' + wbr(label || shortOf(id)) + '</code></a>'; }
+
+function kin(id, k) {                                                              /* close enough that a bare name can mean it: the same namespace, or a module this one uses or that uses it */
+  var p = names[id].split('.'), s = spaceOf(k), m = modOf(id);
+  if (m === k || p.length > 2 && p[0] === s[0] && p[1] === s[1] || mods[m].path[0] === mods[k].path[0]) return true;
+  if (!mods.near) { mods.near = {}; links.concat((mods.imports || [])).forEach(function (l) { mods.near[l[0] + '>' + l[1]] = mods.near[l[1] + '>' + l[0]] = 1; }); }
+  return !!mods.near[k + '>' + m];
+}
+/* a name in backticks: the declaration it means, a part of one, a module, or nothing here */
+function resolve(text, k) {
+  if (!/^[A-Za-z_\u0370-\u03ff][\w.'\u0370-\u03ff\u2080-\u2089!?]*$/.test(text) || text.length < 2) return null;
+  if (!lastIndex) { lastIndex = new Map(); for (var i = 0; i < names.length; i++) { var l = names[i].slice(names[i].lastIndexOf('.') + 1); if (lastIndex.has(l)) lastIndex.get(l).push(i); else lastIndex.set(l, [i]); } }
+  function find(t) { return (lastIndex.get(t.slice(t.lastIndexOf('.') + 1)) || []).filter(function (id) { return names[id] === t || names[id].slice(-t.length - 1) === '.' + t; }); }
+  var got = find(text).filter(function (id) { return text.length > 3 || modOf(id) === k; }), space = spaceOf(k), exact = got.filter(function (id) { return names[id] === text; });
+  if (exact.length) return { id: exact[0] };
+  if (got.length === 1 && text.indexOf('.') < 0 && !kin(got[0], k)) return /_/.test(text) ? { stale: true, far: got[0] } : null;
+  if (got.length) {
+    var best = [], score = -1;
+    got.forEach(function (id) {
+      var p = names[id].split('.'), s = modOf(id) === k ? 100 : 0, i = 0;
+      while (i < space.length && p[i] === space[i]) i++;
+      s += i;
+      if (s > score) { best = [id]; score = s; } else if (s === score) best.push(id);
+    });
+    if (best.length === 1 && (got.length === 1 || score > 1)) return { id: best[0] };
+    return text.indexOf('_') > 0 || text.indexOf('.') > 0 ? { many: best } : null;    /* an ordinary word that is also a name in several places means neither */
+  }
+  var cut = text.lastIndexOf('.');
+  if (cut > 0) {
+    var owner = find(text.slice(0, cut));
+    owner = owner.filter(function (id) { return /structure|inductive/.test(kindOf(id)); });
+    if (owner.length) {
+      var near = owner.filter(function (id) { return modOf(id) === k; }), o = near[0] != null ? near[0] : owner[0], d = decls[o], last = text.slice(cut + 1);
+      if (d && owner.length === 1 && d.parts && !d.parts.some(function (x) { return partName(x) === last; }) && !/^(rec|casesOn|mk|toString)$/.test(last)) return { stale: true };
+      return { id: o };
+    }
+  }
+  var ms = mods.reduce(function (a, m, i) { if (m.name === text || m.name.slice(-text.length - 1) === '.' + text) a.push(i); return a; }, []);
+  if (ms.length === 1 && /^[A-Z]/.test(text)) return { mod: ms[0] };
+  var out = (modules[k] && modules[k].outsideNames) || {};
+  if (out[text.slice(cut + 1)]) return null;
+  return text.indexOf('_') > 0 && text.length >= 6 && text.split(/[._]/).some(function (x) { return x.length >= 3; }) ? { stale: true } : null;
+}
+
+/* ==== the author's words: Markdown, everything escaped, names in backticks turned into links ==== */
+function inline(text, k, seen) {
+  return text.split(/(`[^`]+`)/).map(function (t) {
+    if (t.charAt(0) === '`' && t.length > 2) {
+      var c = t.slice(1, -1), r = resolve(c.replace(/\s+/g, ' '), k);
+      if (r && r.id != null) { if (seen) seen.named[r.id] = 1; return declLink(r.id, c); }
+      if (r && r.mod != null) return '<a href="' + esc(subjectHref(mods[r.mod].path.join('.'))) + '"><code>' + wbr(c) + '</code></a>';
+      if (r && r.many && seen) seen.many[c] = r.many;
+      if (r && r.many) return '<code title="' + esc('several declarations have this name: ' + r.many.slice(0, 6).map(function (i) { return names[i]; }).join(', ')) + '">' + wbr(c) + '</code>';
+      if (r && r.stale) { if (seen) seen.stale[c] = r.far == null ? 1 : names[r.far];
+        if (r.far != null) return '<code class="stale" title="Nothing near this module has the name. Elsewhere there is ' + esc(names[r.far]) + ', which need not be meant.">' + wbr(c) + '</code>'; return '<code class="stale" title="' + (masked ? 'Nothing in this selection has this name.' : 'No declaration of this edition has this name. It may belong to Mathlib or Lean, which are not followed here, or it may be out of date.') + '">' + wbr(c) + '</code>'; }
+      return '<code>' + wbr(c) + '</code>';
+    }
+    return esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,;:]|$)/g, '$1<em>$2</em>')
+      .replace(/\bhttps?:\/\/[^\s<>)]+[^\s<>).,;]/g, function (u) { return '<a href="' + u + '" rel="noopener">' + u + '</a>'; });
+  }).join('');
+}
+function markdown(text, k, seen) {
+  var lines = text.replace(/\t/g, '  ').split('\n'), out = [], para = [], i = 0;
+  function flush() { if (para.length) { out.push('<p>' + inline(para.join('\n'), k, seen) + '</p>'); para = []; } }
+  var item = /^(\s*)([*+-]|\d+[.)])\s+(.*)$/;
+  while (i < lines.length) {
+    var l = lines[i], m;
+    if (/^\s*```/.test(l)) { flush(); var code = []; i++; while (i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i++]); i++; out.push('<pre class="code"><code>' + esc(code.join('\n')) + '</code></pre>'); continue; }
+    if ((m = /^#{1,6}\s+(.*)$/.exec(l))) { flush(); out.push('<h4>' + inline(m[1], k, seen) + '</h4>'); i++; continue; }
+    if (/^\s*\|.*\|\s*$/.test(l) && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] || '')) {
+      flush(); var rows = []; while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]);
+      rows.splice(1, 1);
+      out.push('<div class="scroll"><table>' + rows.map(function (r, n) { return '<tr>' + r.trim().slice(1, -1).split(/\|(?=(?:[^`]*`[^`]*`)*[^`]*$)/).map(function (c) { return (n ? '<td>' : '<th>') + inline(c.trim(), k, seen) + (n ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</table></div>');
+      continue;
+    }
+    if ((m = item.exec(l)) && (!para.length || !/\d/.test(m[2]))) {
+      flush();
+      var stack = [], html = '';
+      while (i < lines.length) {
+        m = item.exec(lines[i]);
+        if (!m) { if (!lines[i].trim()) { if (item.test(lines[i + 1] || '') || /^\s{2,}\S/.test(lines[i + 1] || '')) { i++; continue; } break; } if (!/^\s/.test(lines[i])) break; }
+        if (m) {
+          var ind = m[1].length, tag = /\d/.test(m[2]) ? 'ol' : 'ul';
+          while (stack.length && ind < stack[stack.length - 1].ind) html += '</li></' + stack.pop().tag + '>';
+          if (stack.length && ind < stack[stack.length - 1].ind + 2) html += '</li><li>'; else { html += '<' + tag + '><li>'; stack.push({ ind: ind, tag: tag }); }
+          var buf = [m[3]]; i++;
+          while (i < lines.length && lines[i].trim() && !item.test(lines[i]) && /^\s/.test(lines[i])) buf.push(lines[i++].trim());
+          html += inline(buf.join('\n'), k, seen);
+        } else { var more = []; while (i < lines.length && lines[i].trim() && !item.test(lines[i]) && /^\s/.test(lines[i])) more.push(lines[i++].trim()); html += '<p>' + inline(more.join('\n'), k, seen) + '</p>'; }
+      }
+      while (stack.length) html += '</li></' + stack.pop().tag + '>';
+      out.push(html); continue;
+    }
+    if (!l.trim()) flush(); else para.push(l);
+    i++;
+  }
+  flush();
+  return out.join('');
+}
+function questionsIn(text) { return (text.replace(/```[\s\S]*?```/g, '').replace(/^#+\s*/gm, '').match(/[^.?!\n;]*(?:\n(?!\n)[^.?!\n;]+)*\?(?=\s|$)/g) || []).map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(function (x) { return x.length > 15 && /^[A-Z`]/.test(x) && x.split('`').length % 2; }); }
+
+/* ==== reading a printed statement ==== */
+var SHUT = { '(': ')', '{': '}', '[': ']', '⦃': '⦄', '⟨': '⟩' };
+function closing(s, i) { var st = [SHUT[s[i]]]; for (i++; i < s.length && st.length; i++) { if (s[i] === st[st.length - 1]) st.pop(); else if (SHUT[s[i]]) st.push(SHUT[s[i]]); } return i; }
+function parse(d) {                                                               /* binders before the colon, and what comes after it */
+  if (d.parsed) return d.parsed;
+  var s = d.sig || '', i = s.indexOf(d.name) === 0 ? d.name.length : 0, out = [];
+  if (s.substr(i, 2) === '.{') i = s.indexOf('}', i) + 1;
+  while (i < s.length) {
+    if (/\s/.test(s[i])) { i++; continue; }
+    if ('({[⦃'.indexOf(s[i]) < 0) break;
+    var j = closing(s, i), t = s.slice(i + 1, j - 1), c = t.search(/ : /), br = s[i];
+    if (br === '[') out.push({ inst: true, names: '', type: t.replace(/^[\w']+ : /, '') });
+    else out.push({ names: c < 0 ? '' : t.slice(0, c), type: c < 0 ? t : t.slice(c + 3) });
+    i = j;
+  }
+  var ty = s.slice(i).replace(/^\s*:\s*/, '');
+  out.forEach(function (b) { b.type = b.type.replace(/\s+/g, ' '); b.hyp = !b.inst && proposition(b); });
+  return (d.parsed = { binders: out, concl: ty });
+}
+function top(s) { var o = ''; for (var i = 0; i < s.length; i++) { if (SHUT[s[i]]) { i = closing(s, i) - 1; o += ' _ '; } else o += s[i]; } return o; }
+function proposition(b) {
+  var t = top(b.type);
+  if (/(^|\s)(Prop|Type|Sort)( |$|\S)/.test(t) && /(Prop|Type|Sort)( [\w*]+)?$/.test(t.trim())) return false;      /* a predicate, or a type */
+  if (/[=≠≤<≥>∈∉⊆⊂⊇∣≡≃]|↔|∧|∨|¬|∃/.test(t.replace(/fun .*$/, ''))) return !/≃/.test(t);
+  if (/^h/.test(b.names)) return true;
+  if (/^∀/.test(t)) return true;
+  var head = (t.trim().match(/^[\w.'\u0370-\u03ff]+/) || [''])[0], got = lastIndex && lastIndex.get(head.slice(head.lastIndexOf('.') + 1));
+  return !!(got && got.length === 1 && decls[got[0]] && /: Prop$/.test(decls[got[0]].sig || ''));
+}
+function premises(d) { return parse(d).binders.filter(function (b) { return b.hyp; }); }
+
+/* ==== a statement that lists sets outright: `P S ↔ {a, b} ⊆ S ∨ c ∈ S`.  Which elements are kept then decides it ==== */
+function listing(d) {
+  if (d.kind !== 'theorem' || d.established !== 'proved' || !/↔/.test(d.sig || '')) return null;
+  var p = parse(d), s = p.concl.replace(/\s+/g, ' ').trim(), at = -1, dep = 0, i;
+  if (/^(∀|∃|have |let )/.test(s)) return null;
+  for (i = 0; i < s.length; i++) { if (SHUT[s[i]]) { i = closing(s, i) - 1; continue; } if (s.substr(i, 3) === ' ↔ ') { if (at >= 0) return null; at = i; } }
+  if (at < 0) return null;
+  var right = s.slice(at + 3), sets = p.binders.filter(function (b) { return /^Set /.test(b.type) && !/ /.test(b.names); }), v = null, carrier;
+  sets.forEach(function (b) { if (new RegExp('(⊆|∈) ' + b.names.replace(/\W/g, '\\$&') + '(?![\\w\'])').test(right)) { v = b.names; carrier = b.type.slice(4).replace(/^\((.*)\)$/, '$1'); } });
+  if (!v || new RegExp('(^|[^\\w])' + v.replace(/\W/g, '\\$&') + '([^\\w]|$)').test(s.slice(0, at)) === false) return null;
+  var options = [];
+  var ok = right.split(' ∨ ').every(function (alt) {
+    alt = alt.trim(); if (/^\(.*\)$/.test(alt)) alt = alt.slice(1, -1);
+    var need = [];
+    var fine = alt.split(' ∧ ').every(function (a) {
+      var m;
+      if ((m = /^\{(?:(\w+) \| \1 ∈ \[)?([^{}|[\]]*)\]?\} ⊆ (\S+)$/.exec(a)) && m[3] === v) { need = need.concat(m[2].split(',').map(function (x) { return x.trim(); }).filter(Boolean)); return true; }
+      if ((m = /^(\S+) ∈ (\S+)$/.exec(a)) && m[2] === v) { need.push(m[1]); return true; }
+      return false;
+    });
+    options.push(need); return fine;
+  });
+  if (!ok) return null;
+  var elements = [], fin = /^Fin (\d+)$/.exec(carrier), type = null, k = modOf(d.id);
+  if (fin) { for (i = 0; i < +fin[1] && i < 12; i++) elements.push(String(i)); }
+  else {
+    var r = resolve(carrier, k); type = r && r.id != null ? decls[r.id] : null;
+    if (!type || type.kind !== 'inductive' || !type.parts || type.parts.some(function (x) { return /→|\(/.test(x.replace(/^[^:]*:/, '')); })) return null;
+    elements = type.parts.map(partName);
+  }
+  options = options.map(function (o) { return o.map(function (x) { return fin ? x : x.slice(x.lastIndexOf('.') + 1); }); });
+  if (elements.length > 12 || elements.length < 2 || !options.every(function (o) { return o.every(function (x) { return elements.indexOf(x) >= 0; }); })) return null;
+  return { left: s.slice(0, at), v: v, options: options, elements: elements, type: type, carrier: carrier };
+}
+function partName(p) { var n = p.split(' : ')[0].trim().split(' ')[0]; return n.slice(n.lastIndexOf('.') + 1); }
+
+/* ==== composing a subject from its modules ==== */
+var S = null;                                                                     /* the subject shown */
+function ordered(nodes, needs, weight, label) {                                   /* what is used comes before what uses it; among the ready, the most used first */
+  var left = nodes.slice(), done = {}, out = [];
+  while (left.length) {
+    left.sort(function (a, b) {
+      var x = Object.keys(needs[a] || {}).filter(function (n) { return !done[n]; }).length, y = Object.keys(needs[b] || {}).filter(function (n) { return !done[n]; }).length;
+      return x - y || (weight[b] || 0) - (weight[a] || 0) || cmp(label(a), label(b));
+    });
+    var n = left.shift(); done[n] = 1; out.push(n);
+  }
+  return out;
+}
+function worked(k) { var m = mods[k]; if (m.path.some(function (x) { return /^Examples?$/.test(x); })) return true; var ns = names.slice(m.first, m.first + m.count); return ns.filter(function (n) { return /\.Examples?\./.test(n); }).length * 2 > ns.length; }
+function compose(subject, ks) {
+  var inside = {}, ids = [], s = { subject: subject, mods: ks, ids: ids, inside: inside, groups: [], home: {}, mentions: {}, named: {}, stale: [], many: [], gaps: [], secs: {}, text: {} };
+  ks.forEach(function (k) { inside[k] = 1; modules[k].declarations.forEach(function (d) { ids.push(d.id); }); });
+  /* groups: the next part of the module's name, where two or more modules share it */
+  var depth = subject.split('.').length, by = {}, needs = {}, weight = {}, gn = {}, gw = {}, of = {};
+  ks.forEach(function (k) { var n = mods[k].path[depth]; if (n != null) (by[n] = by[n] || []).push(k); });
+  ks.forEach(function (k) { var n = mods[k].path[depth]; of[k] = n != null && by[n].length > 1 ? 'g:' + n : 'm:' + k; });
+  links.forEach(function (l) {
+    var a = l[0], b = l[1]; if (!inside[a] || !inside[b]) return;
+    (needs[a] = needs[a] || {})[b] = 1; weight[b] = (weight[b] || 0) + 1;
+    if (of[a] !== of[b]) { (gn[of[a]] = gn[of[a]] || {})[of[b]] = 1; gw[of[b]] = (gw[of[b]] || 0) + 1; }
+  });
+  var gs = Object.keys(ks.reduce(function (o, k) { o[of[k]] = 1; return o; }, {}));
+  var members = function (g) { return ks.filter(function (k) { return of[k] === g; }); };
+  var isWorked = {}; gs.forEach(function (g) { isWorked[g] = members(g).every(worked); });
+  var main = gs.filter(function (g) { return !isWorked[g]; }), ex = gs.filter(function (g) { return isWorked[g]; });
+  var lab = function (g) { return g.slice(2); };
+  s.groups = ordered(main, gn, gw, lab).concat(ordered(ex, gn, gw, lab)).map(function (g) {
+    var m = ordered(members(g), needs, weight, function (k) { return mods[k].name; }), one = m.length === 1;
+    return { id: one ? mods[m[0]].path.slice(depth).join('.') || 'top' : lab(g), title: one ? modTitle(m[0]) : words(lab(g)), one: one, worked: isWorked[g], mods: m };
+  });
+  return s;
+}
+function secIdOf(k) { return mods[k].path.slice(S.subject.split('.').length).join('.') || 'top'; }
+var ROLE = { characterization: 'characterization', equivalence: 'equivalence', limit: 'limit', separation: 'counterexample', obstruction: 'obstruction', specialization: 'special case', bridge: 'bridge', witness: 'witness' };
+function has(d, r) { return (d.roles || []).indexOf(r) >= 0; }
+function isLimit(d) { return has(d, 'limit') || has(d, 'separation') || has(d, 'obstruction'); }
+function openState(d) { return d.wanted && (d.wanted.state === 'open' || d.wanted.state === 'undecided'); }
+function mark(d) {
+  if (d.kind === 'wanted') return masked && !d.wanted ? '<span class="pill">stated as a question</span>' : openState(d) ? '<span class="pill obligation">open obligation</span>' : '<span class="pill">stated as a question, now ' + esc(d.wanted && d.wanted.state) + '</span>';
+  if (d.kind === 'theorem') return d.established === 'proved' ? '<span class="pill verified">verified</span>' : d.established ? '<span class="pill unproved">' + esc(d.established) + '</span>' : '<span class="pill">not checked here</span>';
+  return '<span class="pill stipulated">' + (d.kind === 'axiom' ? 'axiom' : 'stipulated') + '</span>';
+}
+function pills(d) {
+  var roles = (d.roles || []).filter(function (r) { return !(r === 'limit' && has(d, 'separation')); }).map(function (r) { return '<span class="pill role' + (/limit|separation|obstruction/.test(r) ? ' neg' : '') + '">' + ROLE[r] + '</span>'; }).join('');
+  return mark(d) + (d.standing && d.standing !== 'wanted' ? '<span class="pill ' + d.standing + '">' + d.standing + '</span>' : '') + roles;
+}
+function evidence(d) {
+  var f = (modules[modOf(d.id)] || {}).file, t = [];
+  if (d.kind === 'theorem') t.push(d.established === 'proved' ? 'checked by Lean’s kernel' + (d.axioms && d.axioms.length ? ' · axioms ' + esc(d.axioms.join(', ')) : ' · standard axioms only') : masked && !d.established ? 'whether it is proved is not given' : 'not established');
+  else if (d.kind === 'wanted') t.push('asserts nothing');
+  else t.push('elaborated by Lean');
+  if (d.sorry) t.push('its proof has a gap below it');
+  if (f) t.push('<code>' + wbr(f.replace(/^Cascade:/, '')) + ':' + d.line + '</code>');
+  return t.join(' · ');
+}
+var KW = { theorem: 'theorem', definition: 'def', wanted: 'open', declaration: '' };
+function lean(d, full) {
+  var name = shortOf(d.id), s = d.sig ? (d.sig.indexOf(d.name) === 0 ? d.sig.slice(d.name.length) : ' ' + d.sig) : '', kw = d.kind === 'wanted' && !openState(d) ? 'question' : KW[d.kind] == null ? d.kind : KW[d.kind];
+  if (d.kind === 'wanted' && d.wanted && d.wanted.statement) s = ' :\n  ' + d.wanted.statement;
+  if (d.value && (full || d.value.length < 500)) s += ' :=\n  ' + d.value.replace(/\n/g, '\n  '); else if (d.value) s += ' := …';
+  if (d.parts) s += d.parts.map(function (p) { var j = p.search(/\s/), h = j < 0 ? p : p.slice(0, j); return '\n  | ' + h.slice(h.lastIndexOf('.') + 1) + (j < 0 ? '' : p.slice(j).replace(/\n\s*/g, ' ')); }).join('');
+  var asks = masked && d.kind === 'wanted' && d.sig && !d.value ? '<p class="where">What it asks is not given here.</p>' : '';
+  return '<pre class="lean"><code>' + (name + s).split('\n').map(function (l, i) {
+    var ind = l.match(/^ */)[0].length;
+    return '<span class="ln" style="--i:' + ind + '">' + (i ? esc(l) : '<span class="kw">' + esc(kw) + '</span> <b>' + wbr(name) + '</b>' + esc(l.slice(name.length))) + '</span>';
+  }).join('') + '</code></pre>' + asks + (d.sig || (d.wanted || {}).statement ? '' : '<p class="where">' + (masked ? 'Its statement is not given here.' : 'The edition has no printed statement for it.') + '</p>');
+}
+function premLine(d) {
+  var ps = premises(d), a = d.assumes || [];
+  if (!ps.length && !a.length) return '';
+  return '<div class="prem">Stipulated ' + (ps.length === 1 ? 'premise' : 'premises') + ': ' + ps.map(function (b) { return '<code>' + esc(b.type.length > 140 ? b.type.slice(0, 140) + '…' : b.type) + '</code>'; }).join(' · ') + (a.length ? ' <strong>Assumes the open statement ' + a.map(linkName).join(', ') + '</strong>' : '') + '</div>';
+}
+function linkName(n) { var i = idOf(n); return i < 0 ? '<code class="stale" title="not in this ' + (masked ? 'selection' : 'edition') + '">' + wbr(n) + '</code>' : declLink(i); }
+function card(d) {
+  var inv = d.kind === 'wanted';
+  return '<div class="stmt' + (inv ? ' open' : isLimit(d) ? ' limit' : '') + '" id="d' + d.id + '" data-id="' + d.id + '" tabindex="0" role="button" aria-label="' + esc(shortOf(d.id)) + '">' + lean(d) + (d.kind === 'theorem' ? premLine(d) : '') +
+    '<div class="status">' + pills(d) + '<span class="ev">' + evidence(d) + '</span></div></div>';
+}
+function tryIt(d, l) {
+  return '<div class="try" data-try="' + d.id + '"><div class="label">Withdraw one and see</div><fieldset><legend>Kept in <code>' + esc(l.v) + '</code>' + (l.type ? ', out of ' + declLink(l.type.id) : '') + ':</legend>' +
+    l.elements.map(function (e) { return '<label><input type="checkbox" checked value="' + esc(e) + '"><code>' + esc(e) + '</code></label>'; }).join('') + '</fieldset><div class="say" role="status">' + verdict(l, l.elements) + '</div>' +
+    '<p class="fine">The page only compares sets here. The rule it applies is ' + declLink(d.id) + ', which Lean proved for every <code>' + esc(l.v) + '</code>' + (premises(d).length ? ' under its premises' : '') + '.</p></div>';
+}
+function verdict(l, kept) {
+  var alive = l.options.filter(function (o) { return o.every(function (x) { return kept.indexOf(x) >= 0; }); });
+  var out = '<p><code>' + esc(l.left) + '</code> <span class="' + (alive.length ? 'on">holds' : 'off">does not hold') + '</span>. ' + (alive.length ? l.options.length === 1 ? 'The listed set is kept whole.' : alive.length + ' of the ' + l.options.length + ' listed sets are kept whole.' : 'No listed set is kept whole.') + '</p><ul>';
+  return out + l.options.map(function (o) {
+    var ok = alive.indexOf(o) >= 0;
+    return '<li><span class="' + (ok ? 'on">kept' : 'off">lost') + '</span> <code>{' + o.map(function (x) { return kept.indexOf(x) >= 0 ? esc(x) : '<s>' + esc(x) + '</s>'; }).join(', ') + '}</code></li>';
+  }).join('') + '</ul>';
+}
+
+/* what a selection leaves unsaid about these declarations, as sentences */
+function shownLayers() { return (man.layers || {}).shown || []; }
+function hiddenLayers() { return ['statement', 'definition', 'proof'].filter(function (l) { return shownLayers().indexOf(l) < 0; }); }
+function usesGiven() { var h = hiddenLayers(); return !masked || !h.length ? '' : h.length === 3 ? 'The selection does not give what refers to what.' : 'The selection does not give what stands in ' + h.map(function (l) { return 'a ' + l; }).join(' or ') + '.'; }
+function notGiven(ds) {
+  var lost = {}, bare = ds.filter(function (d) { return !d.doc; }).length, out = ['The comments of the Lean files: no opening question, account of the subject or explanation of a module can be read here.', 'Which statements are limits, counterexamples, obstructions, characterizations or equivalences.', 'Which questions are still open, and what rests on one.', 'What is adopted, and where each statement is written.'];
+  ds.forEach(function (d) { (d.missing || []).forEach(function (w) { lost[w] = (lost[w] || 0) + 1; }); });
+  [['statement', 'The statement'], ['definition value', 'The value'], ['text', 'The Lean text']].forEach(function (x) { if (lost[x[0]]) out.push(x[1] + ' of ' + plural(lost[x[0]], 'declaration') + '.'); });
+  if (bare) out.push('A docstring for ' + bare.toLocaleString('en') + ' of the ' + plural(ds.length, 'declaration') + '.');
+  if (usesGiven()) out.push(usesGiven());
+  return '<ul>' + out.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p>That something is not given here does not show that the Lean lacks it.</p>';
+}
+function isObject(d) { return !/theorem|wanted|instance/.test(d.kind); }
+function gap(title, text, small) { return '<div class="block gap' + (small ? ' small' : '') + '"><div class="label">Missing from the Lean</div><p><strong>' + title + '</strong> ' + text + '</p></div>'; }
+function moduleBody(k) {
+  var m = modules[k], sec = secIdOf(k), seen = { named: {}, stale: {}, many: {} }, out = '', items = [], head = '';
+  if (m.header) {
+    var lines = m.header.split('\n'), rest = m.header;
+    if (/^#\s/.test(lines[0]) || mods[k].title) { while (lines.length && !lines[0].trim()) lines.shift(); rest = lines.slice(1).join('\n'); }
+    head = markdown(rest, k, seen);
+  }
+  var notes = (m.notes || []).map(function (n) { return { line: n[0], html: markdown(n[1], k, seen) }; });
+  var docs = {};
+  m.declarations.forEach(function (d) { if (d.doc) docs[d.id] = markdown(d.doc, k, seen); });
+  if (!m.header && !masked) out += gap('No explanation of this module.', 'Its file opens without a comment.', true);
+  out += head;
+  var shown = m.declarations.filter(function (d) { return seen.named[d.id] || (!d.private && (docs[d.id] || !/theorem|instance/.test(d.kind) || isLimit(d) || d.assumes || listing(d) || (d.kind === 'theorem' && d.established !== 'proved'))); });
+  if (!shown.some(function (d) { return d.kind === 'theorem'; })) shown = shown.concat(m.declarations.filter(function (d) { return d.kind === 'theorem' && !d.private; }).sort(function (a, b) { return b.used_by.length - a.used_by.length || a.id - b.id; }).slice(0, 3));
+  var set = {}; shown.forEach(function (d) { set[d.id] = 1; });
+  m.declarations.forEach(function (d) { items.push({ line: d.line || d.id, d: d }); });
+  notes.forEach(function (n) { items.push({ line: n.line, note: n.html }); });
+  items.sort(function (a, b) { return a.line - b.line; });
+  var fold = [];
+  function drop() { if (fold.length) out += '<details class="fold" data-ids="' + fold.join(',') + '"><summary>' + plural(fold.length, 'more statement') + (masked ? ' without a docstring here' : ' the text does not name') + '</summary></details>'; fold = []; }
+  if (worked(k)) {
+    var laws = m.declarations.filter(function (d) { return /definition|abbrev|structure|inductive/.test(d.kind) && !d.private; }), th = m.declarations.filter(function (d) { return d.kind === 'theorem' && !d.private; });
+    out += '<div class="block worked"><div class="label">A worked case</div><p class="meta">Its model is stipulated in ' + plural(laws.length, 'definition') + (laws.length ? ': ' + laws.slice(0, 12).map(function (d) { return declLink(d.id); }).join(', ') + (laws.length > 12 ? ' and ' + (laws.length - 12) + ' more' : '') : '') + '. ' + plural(th.length, 'statement follows', 'statements follow') + ' from them' + (masked ? '' : ', ' + th.filter(isLimit).length + ' of them a limit or a counterexample') + '. Whether the model fits a real situation is not something Lean checks.</p></div>';
+  }
+  items.forEach(function (it) {
+    if (it.note) { drop(); out += it.note; return; }
+    var d = it.d;
+    S.home[d.id] = sec;
+    if (!set[d.id]) { fold.push(d.id); return; }
+    S.stated[d.id] = 1;
+    var l = listing(d), bit = (docs[d.id] || '') + card(d) + (l ? tryIt(d, l) : '');
+    out += d.kind === 'wanted' ? '<div class="inv">' + bit + '</div>' : bit;
+  });
+  drop();
+  Object.keys(seen.named).forEach(function (i) { S.named[i] = 1; if (S.home[i] !== sec) (S.mentions[i] = S.mentions[i] || {})[sec] = 1; });
+  Object.keys(seen.stale).forEach(function (n) { S.stale.push({ name: n, sec: sec, k: k, far: seen.stale[n] === 1 ? null : seen.stale[n] }); });
+  Object.keys(seen.many).forEach(function (n) { S.many.push({ name: n, sec: sec, k: k, ids: seen.many[n] }); });
+  return out;
+}
+
+/* ==== the pages of a subject ==== */
+function lists() {
+  var ds = S.ids.map(function (i) { return decls[i]; }), pub = ds.filter(function (d) { return !d.private; });
+  function list(title, xs, extra, note) {
+    return '<h3>' + title + ' (' + xs.length + ')</h3>' + (note ? '<p class="where">' + note + '</p>' : '') + (xs.length ? '<details class="fold"' + (xs.length <= 25 ? ' open' : '') + '><summary>' + plural(xs.length, 'entry', 'entries') + '</summary><ul>' + xs.map(function (d) { return '<li>' + declLink(d.id) + (extra ? ' ' + extra(d) : '') + '</li>'; }).join('') + '</ul></details>' : '<p>None ' + (masked ? 'given here' : 'in this subject') + '.</p>');
+  }
+  var place = function (d) { return '<span class="where">§ ' + esc(modTitle(modOf(d.id))) + '</span>'; };
+  var heads = {}, below = {}, above = {};
+  pub.forEach(function (d) {
+    if (d.kind === 'theorem') premises(d).forEach(function (b) { var h = /^[\w.'\u0370-\u03ff]+/.exec(b.type), key = h && !/[=≠≤<∈⊆↔∧∨¬]/.test(top(b.type)) ? h[0] : null; if (key) (heads[key] = heads[key] || []).push(d.id); });
+    d.uses.forEach(function (u) { if (!S.inside[modOf(u[0])]) (below[u[0]] = below[u[0]] || []).push(d.id); });
+    d.used_by.forEach(function (u) { if (!S.inside[modOf(u[0])]) { var t = mods[modOf(u[0])].path[0]; (above[t] = above[t] || {})[u[0]] = 1; } });
+  });
+  var hk = Object.keys(heads).sort(function (a, b) { return heads[b].length - heads[a].length || cmp(a, b); }).slice(0, 30);
+  var bk = Object.keys(below).map(Number).sort(function (a, b) { return below[b].length - below[a].length || a - b; });
+  return '<h2>Lists</h2>' +
+    (masked ? '<p>Limits, counterexamples, characterizations and open statements are not listed: the selection does not say which they are. ' + usesGiven() + '</p>' + list('Statements recorded as questions', pub.filter(function (d) { return d.kind === 'wanted'; }), place, 'Each asserts nothing. Whether it has been settled is not given.') :
+    list('Open obligations', pub.filter(openState), place, 'Statements recorded as open. Each asserts nothing.') +
+    list('Limits, counterexamples and obstructions', pub.filter(isLimit), function (d) { return d.roles.filter(function (r) { return /separation|obstruction/.test(r); }).map(function (r) { return ROLE[r]; }).join(', ') + ' ' + place(d); }, 'Read from the shape of the statement: a denial, or something that holds without something else.')) +
+    '<h3>Premises the results stipulate (' + hk.length + ')</h3><p class="where">Named conditions in front of the colon, by how many statements here assume them.' + (masked && pub.some(function (d) { return !d.sig; }) ? ' Read only from the statements the selection gives.' : '') + '</p><ul>' + hk.map(function (h) { var r = resolve(h, S.mods[0]); return '<li>' + (r && r.id != null ? declLink(r.id, h) : '<code>' + esc(h) + '</code>') + ' ' + plural(heads[h].length, 'statement') + '</li>'; }).join('') + '</ul>' +
+    (masked ? '' : list('Characterizations and equivalences', pub.filter(function (d) { return has(d, 'characterization') || has(d, 'equivalence'); }), place)) +
+    list('Objects', pub.filter(isObject), place) +
+    list(masked ? 'Results without a docstring here' : 'Statements the text does not name', pub.filter(function (d) { return d.kind === 'theorem' && !S.named[d.id] && !d.doc; }), place, 'They stand in the account under a fold.') +
+    list('What this subject rests on elsewhere', bk.slice(0, 200).map(function (i) { return { id: i }; }), function (d) { return '<span class="where">' + (standingOf(d.id) || '') + ' · used by ' + below[d.id].length + ' here</span>'; }, bk.length > 200 ? 'The 200 used most, of ' + bk.length + '.' : '') +
+    '<h3>Subjects that use this one (' + Object.keys(above).length + ')</h3><ul>' + Object.keys(above).sort(function (a, b) { return Object.keys(above[b]).length - Object.keys(above[a]).length; }).map(function (t) { return '<li><a href="' + esc(subjectHref(t)) + '">' + esc(words(t)) + '</a> <span class="where">' + plural(Object.keys(above[t]).length, 'declaration') + '</span></li>'; }).join('') + '</ul>';
+}
+function selected() {                                                             /* the coverage of a selection: only what it gives is counted */
+  var ds = S.ids.map(function (i) { return decls[i]; }), n = function (f) { return ds.filter(f).length; }, th = ds.filter(function (d) { return d.kind === 'theorem'; });
+  return '<h2>Current coverage</h2><p>What this selection gives for this subject, and what it does not.</p><div class="scroll"><table>' +
+    [['Modules', S.mods.length], ['Objects', n(isObject)], ['… with a docstring here', n(function (d) { return isObject(d) && d.doc; })], ['Results', th.length], ['… given as checked by the kernel', th.filter(function (d) { return d.established === 'proved'; }).length], ['… with a docstring here', th.filter(function (d) { return d.doc; }).length], ['Statements recorded as questions', n(function (d) { return d.kind === 'wanted'; })]].map(function (x) { return '<tr><td>' + x[0] + '</td><td class="r">' + x[1].toLocaleString('en') + '</td></tr>'; }).join('') + '</table></div>' +
+    '<h3>Not given in this selection</h3>' + notGiven(ds) + (S.stale.length ? '<h3>Names in the docstrings that match nothing here (' + S.stale.length + ')</h3><ul>' + S.stale.slice(0, 40).map(function (x) { return '<li><code class="stale">' + wbr(x.name) + '</code></li>'; }).join('') + (S.stale.length > 40 ? '<li>and ' + (S.stale.length - 40) + ' more</li>' : '') + '</ul>' : '') +
+    '<h3>The selection</h3><ul><li>It names no revision.</li><li>' + esc((man.population || {}).scope || '') + '</li><li>View <code>' + esc(man.view) + '</code></li></ul>';
+}
+function coverage() {
+  if (masked) return selected();
+  var ds = S.ids.map(function (i) { return decls[i]; }), pub = ds.filter(function (d) { return !d.private; }), objs = pub.filter(function (d) { return !/theorem|wanted|instance/.test(d.kind); });
+  var bare = S.mods.filter(function (k) { return !modules[k].header; }), nodoc = objs.filter(function (d) { return !d.doc; }), lost = ds.filter(function (d) { return d.missing; });
+  var th = pub.filter(function (d) { return d.kind === 'theorem'; }), silent = th.filter(function (d) { return !S.named[d.id] && !d.doc; }), open = pub.filter(openState), unproved = th.filter(function (d) { return d.established !== 'proved'; });
+  function row(a, b) { return '<tr><td>' + a + '</td><td class="r">' + b.toLocaleString('en') + '</td></tr>'; }
+  function few(xs, f, n) { n = n || 40; return '<ul>' + xs.slice(0, n).map(function (x) { return '<li>' + f(x) + '</li>'; }).join('') + (xs.length > n ? '<li>and ' + (xs.length - n) + ' more</li>' : '') + '</ul>'; }
+  function part(t, n, html) { S.gaps.push(t); return '<details class="fold gapline"><summary><strong>' + t + '</strong>' + (n == null ? '' : ' (' + n + ')') + '</summary>' + html + '</details>'; }
+  var g = '';
+  if (!S.question) g += part('No opening question', null, '<p>No module comment asks the question this subject answers.</p>');
+  if (S.mods.length > 1 && !S.whole) g += part('No account of the subject as a whole', null, '<p>Each module explains itself. No module stands for ' + esc(S.title) + ' and says how the parts connect, so the order here is computed: a section comes after what it uses.</p>');
+  var plain = S.groups.filter(function (x) { return !x.one && !x.explained; });
+  if (plain.length) g += part('Groups known only by a name', plain.length, few(plain, function (x) { return '<a href="#" data-sec="' + esc(x.id) + '">' + esc(x.title) + '</a>, ' + plural(x.mods.length, 'module'); }));
+  if (bare.length) g += part('Modules without an explanation', bare.length, few(bare, function (k) { return '<code>' + wbr(mods[k].name) + '</code>'; }));
+  if (nodoc.length) g += part('Objects without an explanation', nodoc.length, few(nodoc, function (d) { return declLink(d.id); }));
+  if (silent.length) g += part('Results no text mentions', silent.length, '<p>They are in the account, folded, and in <a href="#" data-goto="lists">Lists</a>.</p>');
+  if (S.stale.length) g += part('Names in the text that match nothing here', S.stale.length, '<p>Either out of date, or names from Mathlib or Lean, which this edition does not list.</p>' + few(S.stale, function (x) { return '<code class="stale">' + wbr(x.name) + '</code> in <a href="#" data-sec="' + esc(x.sec) + '">' + esc(modTitle(x.k)) + '</a>' + (x.far ? ' <span class="where">elsewhere: ' + linkName(x.far) + '</span>' : ''); }));
+  if (S.many.length) g += part('Names in the text that could mean several declarations', S.many.length, few(S.many, function (x) { return '<code>' + wbr(x.name) + '</code> in <a href="#" data-sec="' + esc(x.sec) + '">' + esc(modTitle(x.k)) + '</a> <span class="where">' + x.ids.slice(0, 4).map(function (i) { return declLink(i, names[i]); }).join(', ') + (x.ids.length > 4 ? ' and ' + (x.ids.length - 4) + ' more' : '') + '</span>'; }));
+  if (S.missingLinks.length) g += part('Links to names this edition does not have', S.missingLinks.length, few(S.missingLinks, function (n) { return '<code class="stale">' + wbr(n) + '</code>'; }));
+  if (lost.length) g += part('Declarations with something unread', lost.length, few(lost, function (d) { return declLink(d.id) + ' <span class="where">no ' + esc(d.missing.join(', no ')) + '</span>'; }));
+  if (unproved.length) g += part('Theorems that are not established', unproved.length, few(unproved, function (d) { return declLink(d.id); }));
+  if (!S.groups.some(function (x) { return x.mods.some(worked); })) g += part('No worked case', null, '<p>No module here is named as an example.</p>');
+  if (!open.length) g += part('No open statement', null, '<p>None is recorded in Lean. That does not show that nothing is open.</p>');
+  g += part('No observations', null, '<p>An edition holds Lean and its comments. No case, reading or experiment is linked to a declaration in it, so none can be shown as evidence here.</p>');
+  g += part('No questions left by comparisons', null, '<p>The research server keeps those for each commission. They are not part of an edition.</p>');
+  var p = man.population || {}, L = man.layers || {};
+  return '<h2>Current coverage</h2><p>What the Lean of this edition supplies for this subject, and what it does not.</p>' +
+    '<div class="scroll"><table>' + row('Modules read', S.mods.length) + row('… that explain themselves', S.mods.length - bare.length) + row('Objects', objs.length) + row('… explained', objs.length - nodoc.length) + row('Results', th.length) + row('… checked by the kernel', th.length - unproved.length) + row('… named or explained in the text', th.length - silent.length) + row('Limits, counterexamples, obstructions', pub.filter(isLimit).length) + row('Open obligations', open.length) +
+    (man.revision ? row('Adopted declarations', ds.filter(function (d) { return d.standing === 'adopted'; }).length) + row('Developing declarations', ds.filter(function (d) { return d.standing === 'developing'; }).length) : '') + '</table></div>' +
+    '<h3>What is missing (' + S.gaps.length + ')</h3>' + g +
+    '<h3>The edition</h3><ul>' + (rev ? '<li>Revision <code>' + rev + '</code>, ' + (man.current ? 'the current one' : 'not the newest: <code>' + esc(man.newest_revision || 'unknown') + '</code> is') + '</li>' : '<li>A selection. It names no revision.</li>') +
+    (man.foundation_build ? '<li>Built on <code>' + esc(man.foundation_build) + '</code></li>' : '') + '<li>' + (man.complete ? 'Complete.' : 'Not complete: ' + esc((man.why_incomplete || []).join(' '))) + '</li>' +
+    '<li>' + (L.exact ? 'Dependencies are read from the compiler, layer by layer.' : 'Dependencies are approximate: ' + esc((L.limits || []).join('; ')) + '.') + '</li>' +
+    '<li>Read: ' + esc(p.scope || '') + (Object.keys(p.units_left_out || {}).length ? '. Left out: ' + Object.keys(p.units_left_out).length + ' files' : '') + '</li>' +
+    '<li>View <code>' + esc(man.view) + '</code>, made by ' + Object.keys(man.generator || {}).map(function (n) { return '<code>' + esc(n) + ' ' + esc(man.generator[n].slice(0, 12)) + '</code>'; }).join(', ') + '</li></ul>';
+}
+function legend() { return masked ? '<details class="fold"><summary>How to read the marks</summary><ul><li>Running text is <strong>interpretation</strong>: the authors’ docstrings, where they are given. Lean does not check it.</li><li><span class="pill stipulated">stipulated</span> a definition, or a premise a result assumes. It is chosen, and nothing proves it apt.</li><li><span class="pill verified">verified</span> a consequence: Lean’s kernel checked a proof from the stated premises.</li><li><span class="pill">stated as a question</span> asserts nothing. Shown under Investigation and Evidence.</li></ul></details>' : LEGEND; }
+var LEGEND = '<details class="fold"><summary>How to read the marks</summary><ul><li>Running text is <strong>interpretation</strong>: the authors’ comments in the Lean files, copied. Lean does not check it.</li>' +
+  '<li><span class="pill stipulated">stipulated</span> a definition, or a premise a result assumes. It is chosen, and nothing proves it apt.</li><li><span class="pill verified">verified</span> a consequence: Lean’s kernel checked a proof from the stated premises.</li>' +
+  '<li><span class="pill obligation">open obligation</span> a statement recorded as open. Shown under Investigation and Evidence.</li><li><span class="pill adopted">adopted</span> in the adopted release. <span class="pill developing">developing</span> in the research corpus, adopted by nobody yet.</li>' +
+  '<li><em>Limit</em>, <em>counterexample</em> and <em>obstruction</em> are read from the form of the statement.</li></ul></details>';
+function crumbs() {
+  var p = S.subject.split('.'), out = '<a href="' + esc(here('#')) + '" data-home>Explorer</a>';
+  p.slice(0, -1).forEach(function (x, i) { out += ' › <a href="' + esc(subjectHref(p.slice(0, i + 1).join('.'))) + '">' + esc(words(x)) + '</a>'; });
+  return out + ' › ' + esc(words(p[p.length - 1]));
+}
+function atlasOf() { var p = S.subject.split('.'), one = S.mods.length === 1; return atlas(one ? 'card=' + E(mods[S.mods[0]].name) : p.length < 3 ? 'g=' + (p.length === 1 ? 'development' : 'part') + '&in=' + E(names[mods[S.mods[0]].first]) : 'card=' + E(mods[S.mods[0]].name)); }
+function render() {
+  var ds = S.ids.map(function (i) { return decls[i]; }), one = S.mods.length === 1, exact = S.mods.filter(function (k) { return mods[k].path.join('.') === S.subject; })[0];
+  S.stated = {}; S.missingLinks = [];
+  S.title = one ? modTitle(S.mods[0]) : words(S.subject.split('.').pop());
+  S.whole = one || (exact != null && modules[exact].header);
+  /* the first question the files ask, the subject's own module before the others */
+  S.question = null; S.asked = []; var own = [];
+  (exact != null ? [exact] : []).concat(S.groups.reduce(function (a, g) { return a.concat(g.mods); }, [])).some(function (k) {
+    var t = [modules[k].header || ''].concat((modules[k].notes || []).map(function (n) { return n[1]; }));
+    return t.some(function (x) { return questionsIn(x).some(function (f) { (k === exact || one ? own : S.asked).push({ text: f, k: k }); return false; }); });
+  });
+  S.question = own[0] || null;
+  var html = '<section id="s-opening" data-sec="opening"><h2 hidden>Opening</h2>';
+  if (st.q) html += '<div class="block asked"><div class="label">You asked</div><p class="big">' + esc(st.q) + '</p></div>';
+  html += S.question ? '<div class="block asked"><div class="label">The question, as the corpus asks it</div><p class="big">' + inline(S.question.text, S.question.k) + '</p><p class="meta">In <a href="#" data-sec="' + esc(secIdOf(S.question.k)) + '">' + esc(modTitle(S.question.k)) + '</a></p></div>'
+    : masked ? '<div class="block gap"><div class="label">Not given in this selection</div>' + notGiven(ds) + '</div>' : gap('No opening question.', (S.asked.length ? 'Some modules ask one of their own, below, but none is asked of ' + esc(S.title) + ' as a whole.' : 'No comment in this subject’s files asks one.') + ' The page does not write one.');
+  var open = ds.filter(openState);
+  if (open.length) html += '<p>' + plural(open.length, 'statement is', 'statements are') + ' recorded as open here: ' + open.slice(0, 9).map(function (d) { return declLink(d.id); }).join(', ') + (open.length > 9 ? ' and more' : '') + '.</p>';
+  if (!S.whole && !masked) html += gap('No account of the subject as a whole.', 'Each module explains itself below. Their order is computed: a section comes after what it uses.', true);
+  if (S.asked.length) html += '<p>Questions its modules ask:</p><ul>' + S.asked.slice(0, 6).map(function (x) { return '<li>' + inline(x.text, x.k) + ' <a class="where" href="#" data-sec="' + esc(secIdOf(x.k)) + '">§ ' + esc(modTitle(x.k)) + '</a></li>'; }).join('') + '</ul>';
+  html += legend() + '</section>';
+  var toc = '<p class="nav-h">Sections</p><a href="#" data-sec="opening" class="l2">Opening</a>';
+  S.groups.forEach(function (g) {
+    var gid = esc(g.id);
+    if (g.one) { html += '<section id="s-' + gid + '" data-sec="' + gid + '" data-group="' + gid + '"><h2>' + inline(g.title, g.mods[0]) + '</h2>' + moduleBody(g.mods[0]) + '</section>'; toc += '<a href="#" class="l2" data-sec="' + gid + '">' + esc(navName(g.title)) + '</a>'; return; }
+    var lead = g.mods.filter(function (k) { return secIdOf(k) === g.id; })[0];
+    g.explained = lead != null && !!modules[lead].header;
+    html += '<section id="s-g:' + gid + '" data-sec="g:' + gid + '" data-group="' + gid + '"><h2>' + esc(g.title) + '</h2>' + (g.explained || masked ? '' : gap('Only a name.', 'No module says what these ' + g.mods.length + ' have in common.', true)) + '</section>';
+    toc += '<a href="#" class="l2" data-sec="g:' + gid + '">' + esc(g.title) + '</a>';
+    g.mods.forEach(function (k) { var id = esc(secIdOf(k)); html += '<section id="s-' + id + '" data-sec="' + id + '" data-group="' + gid + '"><h3>' + inline(modTitle(k), k) + '</h3>' + moduleBody(k) + '</section>'; toc += '<a href="#" class="l3" data-group="' + gid + '" data-sec="' + id + '">' + esc(navName(modTitle(k))) + '</a>'; });
+  });
+  account.innerHTML = html; nav.innerHTML = toc;
+  S.secs = {}; all('section[data-sec]', account).forEach(function (s) { S.secs[s.getAttribute('data-sec')] = s; });
+  var lim = ds.filter(function (d) { return isLimit(d) && !d.private; }).length, go = atlasOf();
+  mast.innerHTML = '<p>' + crumbs() + '</p><h1>' + inline(S.title, S.mods[0]) + '</h1><p class="counts">' + [plural(ds.length, 'declaration'), masked ? null : plural(lim, 'limit or counterexample', 'limits and counterexamples'), masked ? null : plural(open.length, 'open obligation'), plural(S.mods.length, 'module')].filter(Boolean).join(' · ') + '</p>' + edition() + (go ? '<p><a href="' + esc(go) + '">See it in the Atlas</a></p>' : '');
+  document.title = S.title.replace(/`/g, '') + ' · Cascade Explorer';
+  $('view-lists').innerHTML = $('view-coverage').innerHTML = '';
+}
+function edition() {
+  if (!rev) return '<p>A selection of declarations.' + (S && masked ? ' What it does not give is listed under <a href="#" data-goto="coverage">Coverage</a>.' : '') + '</p>';
+  return '<p>Lean at revision <code title="' + rev + '">' + rev.slice(0, 12) + '</code>, build ' + esc(man.foundation_build || man.release || '') + '. ' + (man.complete ? '' : 'Dependencies are incomplete' + (S ? '; see <a href="#" data-goto="coverage">Coverage</a>. ' : '. ')) + 'Every statement is copied from the Lean; no explanation was written for this page.</p>' +
+    (man.current === false ? '<p class="warn">This is not the newest corpus. Revision ' + esc((man.newest_revision || 'unknown').slice(0, 12)) + ' is still being prepared, so what is here may be out of date.</p>' : '');
+}
+function fill() { if (!$('view-coverage').innerHTML) { S.gaps = []; $('view-lists').innerHTML = lists(); $('view-coverage').innerHTML = coverage(); } }
+
+/* ==== readings and places ==== */
+var READINGS = { mathematics: 1, investigation: 1, evidence: 1 }, NOTES = {
+  mathematics: 'The mathematics as it stands: objects, results, limits and the premises they stipulate.',
+  investigation: 'The mathematics together with the statements recorded as open.',
+  evidence: 'Everything, with how each statement is established and where it is written.',
+  lists: 'Open obligations, limits, premises, objects, and what this subject rests on and supports.',
+  coverage: 'What the Lean supplies for this subject now, and what cannot be generated from it.' };
+var st = { s: null, p: null, d: null, v: 'mathematics', w: [], q: null }, own = null, saved = 0;
+function hashOf() {
+  var o = [];
+  if (st.s) o.push('s=' + E(st.s)); if (st.p && st.p !== 'opening') o.push('p=' + E(st.p)); if (st.d) o.push('d=' + E(st.d));
+  if (st.v !== 'mathematics') o.push('v=' + st.v); if (st.w.length) o.push('w=' + st.w.map(E).join(',')); if (st.q) o.push('q=' + E(st.q));
+  return '#' + o.join('&');
+}
+function keep(push) { own = hashOf(); try { history[push ? 'pushState' : 'replaceState'](null, '', own); } catch (e) {} }
+function read(h) {
+  var o = { s: null, p: null, d: null, v: 'mathematics', w: [], q: null }, dec = function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } };
+  h.replace(/^#/, '').split('&').forEach(function (x) { var i = x.indexOf('='), k = x.slice(0, i), v = x.slice(i + 1); if (i < 0) return; if (k === 'w') o.w = v.split(',').filter(Boolean).map(dec); else if (k in o) o[k] = dec(v); });
+  if (!NOTES[o.v]) o.v = 'mathematics';
+  return o;
+}
+function setView(v, quiet) {
+  var old = body.getAttribute('data-view'), same = READINGS[old] && READINGS[v], cur = same ? currentSection() : null, was = cur ? cur.getBoundingClientRect().top : 0;
+  if (READINGS[old] && !READINGS[v]) saved = window.scrollY;
+  if (!READINGS[v]) fill();
+  body.setAttribute('data-view', v); st.v = v;
+  all('.views button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); });
+  $('viewnote').textContent = NOTES[v];
+  if (!quiet) { if (cur) window.scrollBy(0, cur.getBoundingClientRect().top - was); else if (old !== v) window.scrollTo(0, READINGS[v] ? saved : Math.min(window.scrollY, mast.offsetHeight)); keep(); }
+  spy();
+}
+function currentSection() { var line = bar.getBoundingClientRect().bottom + 24, cur = null; all('section[data-sec]', account).some(function (s) { if (s.getBoundingClientRect().top > line) return true; cur = s; }); return cur; }
+function openFold(id) { var f = all('.fold[data-ids]', account).filter(function (x) { return x.getAttribute('data-ids').split(',').indexOf(String(id)) >= 0; })[0]; if (f) { f.open = true; unfold(f); } }
+function unfold(f) { if (!f.hasAttribute('data-ids') || f.dataset.done) return; f.dataset.done = 1; f.insertAdjacentHTML('beforeend', f.getAttribute('data-ids').split(',').map(function (i) { var l = listing(decls[i]); return card(decls[i]) + (l ? tryIt(decls[i], l) : ''); }).join('')); paint(f); }
+function show(node, focus) {
+  if (!READINGS[st.v]) setView('mathematics', true);
+  if (node.closest('.inv') && st.v === 'mathematics') setView('investigation', true);
+  node.scrollIntoView({ block: 'start' });
+  if (node.matches('.stmt')) { node.classList.remove('flash'); void node.offsetWidth; node.classList.add('flash'); }
+  if (focus) { if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '-1'); node.focus({ preventScroll: true }); }
+}
+function goSec(id, focus) { var s = S.secs[id] || S.secs['g:' + id]; closeNav(); if (!s) return false; st.p = id; show(s, focus); keep(); return true; }
+function goDecl(id) { if (!$('d' + id)) openFold(id); var c = $('d' + id); if (c) show(c); return c; }
+var spying = false;
+function spy() {
+  if (spying) return; spying = true;
+  requestAnimationFrame(function () {
+    spying = false; if (!S) return;
+    var c = READINGS[st.v] ? currentSection() : null, id = c && c.getAttribute('data-sec'), g = c && c.getAttribute('data-group');
+    all('a', nav).forEach(function (a) {
+      a.classList.toggle('in', !!g && a.getAttribute('data-group') === g);
+      if (a.getAttribute('data-sec') !== id) { a.removeAttribute('aria-current'); return; }
+      if (!a.hasAttribute('aria-current')) { a.setAttribute('aria-current', 'true'); setTimeout(function () { if (a.offsetTop < nav.scrollTop || a.offsetTop + a.offsetHeight > nav.scrollTop + nav.clientHeight) nav.scrollTop = a.offsetTop - nav.clientHeight / 3; }, 0); }
+    });
+  });
+}
+function closeNav() { body.classList.remove('nav-open'); $('toc-btn').setAttribute('aria-expanded', 'false'); }
+
+/* ==== withdrawal, over every reference of the corpus ==== */
+var users = null, trace = null;
+function graph() {
+  return get('uses.json').then(function (doc) {
+    if (users) return;
+    users = names.map(function () { return []; });
+    doc.uses.forEach(function (row, i) { for (var x = 0, j = 0; x < row.length; x += 2) { j += row[x]; users[j].push(i, row[x + 1]); } });
+  });
+}
+function impact(roots) {
+  /* 2: it refers to something affected where its meaning is fixed (a statement, a definition).  1: only its proof goes through something affected */
+  var hit = new Map(), todo = [], i, u, pass;
+  roots.forEach(function (r) { hit.set(r, 3); });
+  todo = roots.slice();
+  while (todo.length) { u = users[todo.pop()]; for (i = 0; i < u.length; i += 2) if ((u[i + 1] & 27) && !hit.has(u[i])) { hit.set(u[i], 2); todo.push(u[i]); } }
+  todo = Array.from(hit.keys());
+  while (todo.length) { u = users[todo.pop()]; for (i = 0; i < u.length; i += 2) if (!hit.has(u[i])) { hit.set(u[i], 1); todo.push(u[i]); } }
+  return hit;
+}
+function withdraw(ids) {
+  ids = masked && !shownLayers().length ? [] : ids.filter(function (x, i) { return ids.indexOf(x) === i; });
+  st.w = ids.map(function (i) { return names[i]; });
+  return (ids.length ? graph() : Promise.resolve()).then(function () {
+    if (!ids.length) trace = null;
+    else {
+      var hit = impact(ids), secs = {}, inSub = [], out = [];
+      hit.forEach(function (v, i) {
+        if (v < 3) (S.inside[modOf(i)] ? inSub : out).push(i);
+        if (S.home[i]) (secs[S.home[i]] = secs[S.home[i]] || []).push(i);
+        Object.keys(S.mentions[i] || {}).forEach(function (s) { (secs[s] = secs[s] || []).push(i); });
+      });
+      trace = { roots: ids, hit: hit, secs: secs, inside: inSub.sort(function (a, b) { return a - b; }), outside: out.sort(function (a, b) { return a - b; }), stands: S.ids.filter(function (i) { return !hit.has(i); }) };
+    }
+    paint(); keep();
+  });
+}
+function rootNames(html) { return trace.roots.map(function (i) { return html ? declLink(i) : shortOf(i); }).join(', '); }
+function paint(scope) {
+  var el = scope || document;
+  if (!scope) { all('.wd-badge, .flag').forEach(function (e) { e.remove(); }); all('.wd-root, .wd-hit, .wd-stand').forEach(function (e) { e.classList.remove('wd-root', 'wd-hit', 'wd-stand'); }); }
+  $('impact').hidden = !trace;
+  if (!trace) return;
+  all('.stmt', el).forEach(function (s) {
+    var v = trace.hit.get(+s.getAttribute('data-id'));
+    if (scope) all('.wd-badge', s).forEach(function (b) { b.remove(); });
+    s.classList.add(v === 3 ? 'wd-root' : v ? 'wd-hit' : 'wd-stand');
+    s.querySelector('.status').insertAdjacentHTML('beforeend', '<span class="wd-badge">' + (v === 3 ? 'withdrawn' : v === 2 ? 'affected: its meaning' : v ? 'affected: its proof' : 'stands') + '</span>');
+  });
+  all('a.decl', el).forEach(function (a) { var v = trace.hit.get(+a.getAttribute('data-id')); if (v) a.classList.add(v === 3 ? 'wd-root' : 'wd-hit'); });
+  if (scope) return;
+  var n = 0, F = '<span class="flag">reread</span>', done = {};
+  Object.keys(trace.secs).forEach(function (id) {
+    var s = S.secs[id]; if (!s) return; n++;
+    var h = s.querySelector('h2, h3'); if (h) h.insertAdjacentHTML('beforeend', F);
+    [id, 'g:' + s.getAttribute('data-group')].forEach(function (x) { var a = nav.querySelector('a[data-sec="' + CSS.escape(x) + '"]'); if (a && !done[x]) { done[x] = 1; a.insertAdjacentHTML('beforeend', F); } });
+  });
+  var proofs = trace.inside.filter(function (i) { return trace.hit.get(i) === 1; }).length;
+  var known = (man.layers || {}).exact ? '' : ', as far as uses are ' + (masked ? 'given' : 'recorded');
+  $('impact-line').innerHTML = '<strong>If ' + esc(rootNames()) + (trace.roots.length === 1 ? ' is' : ' are') + ' withdrawn: </strong><span class="full">' + [plural(trace.inside.length, 'declaration needs', 'declarations need') + ' rereading here (' + proofs + ' only for their proof)', plural(trace.outside.length, 'elsewhere', 'elsewhere'), plural(n, 'passage') + ' to reread', plural(trace.stands.length, 'stands', 'stand') + known].join(' · ') +
+    '.</span><span class="brief">' + trace.inside.length + ' to reread here, ' + trace.outside.length + ' elsewhere · ' + trace.stands.length + ' stand' + known + '.</span>';
+}
+
+/* ==== the detail column ==== */
+var stack = [], opener = null;
+var REST = 'Select a statement, or a name in the text, to see what it rests on, what uses it and what would need rereading if it were withdrawn.';
+function openPanel(item, from) {
+  if (from && !panel.contains(from)) { opener = from; stack = []; }
+  var t = stack[stack.length - 1];
+  if (!(t && t.id === item.id && !!t.impact === !!item.impact)) stack.push(item);
+  body.classList.add('panel-open');
+  renderPanel(); panel.focus({ preventScroll: true });
+}
+function closePanel() {
+  stack = []; body.classList.remove('panel-open'); st.d = null; if (S) keep();
+  all('.stmt.sel').forEach(function (s) { s.classList.remove('sel'); });
+  panel.innerHTML = '<p class="p-rest">' + REST + '</p>'; panel.setAttribute('aria-label', 'Declaration details');
+  if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+  opener = null;
+}
+function headOf(title, plain) { return '<div class="p-head"><h2' + (plain ? ' class="plain"' : '') + '>' + (plain ? esc(title) : wbr(title)) + '</h2>' + (stack.length > 1 ? '<button type="button" class="x" data-act="back">Back</button>' : '') + '<button type="button" class="x" data-act="close" aria-label="Close details">Close</button></div>'; }
+function refs(ids, extra, cap) {
+  cap = cap || 60;
+  function li(i) { return '<li>' + declLink(i) + '<span class="w">' + [extra && extra(i), S && S.inside[modOf(i)] ? '§ ' + esc(modTitle(modOf(i))) : esc(mods[modOf(i)].path.join('.')), standingOf(i) === 'adopted' ? 'adopted' : null].filter(Boolean).join(' · ') + '</span></li>'; }
+  return '<ul class="refs">' + ids.slice(0, cap).map(li).join('') + '</ul>' + (ids.length > cap ? '<details data-more="' + ids.slice(cap).join(',') + '"><summary>' + (ids.length - cap) + ' more</summary></details>' : '');
+}
+function layer(b) { var o = []; if ((b | b >> 3) & 1) o.push('statement'); if ((b | b >> 3) & 2) o.push('definition'); if ((b | b >> 3) & 4) o.push('proof'); return o.join(', ') + (b & 7 ? '' : ', through a part Lean generated'); }
+function renderPanel() {
+  var it = stack[stack.length - 1];
+  all('.stmt.sel').forEach(function (s) { s.classList.remove('sel'); });
+  if (!it) return;
+  if (it.impact) { renderImpact(); panel.scrollTop = 0; return; }
+  var id = it.id, k = modOf(id);
+  if (!decls[id]) { panel.innerHTML = headOf(shortOf(id)) + '<p class="p-rest">Reading its module…</p>'; load(k).then(function () { if (stack[stack.length - 1] === it) renderPanel(); }, function (e) { panel.innerHTML = headOf(shortOf(id)) + '<p>' + esc(trouble(e)) + '</p>'; }); return; }
+  var d = decls[id], c = $('d' + id), L = {}, P = parse(d), v = trace && trace.hit.get(id), bits = {};
+  if (c) c.classList.add('sel');
+  st.d = names[id]; keep();
+  panel.setAttribute('aria-label', 'Declaration ' + shortOf(id));
+  var h = headOf(shortOf(id)) + '<p class="p-full"><code>' + wbr(d.name) + '</code></p><p class="p-line">' + pills(d) + (trace ? v === 3 ? '<span class="state root">withdrawn</span>' : v ? '<span class="state hit">affected' + (v === 1 ? ' in its proof only' : ' in its meaning') + '</span>' : '<span class="state stand">stands without ' + esc(rootNames()) + '</span>' : '') + '</p>' + lean(d, true);
+  if (d.doc) h += '<div class="doc">' + markdown(d.doc, k) + '</div>'; else if (!/theorem|instance|wanted/.test(d.kind)) h += '<p class="w">' + (masked ? 'No docstring is given here.' : 'The Lean does not explain it.') + '</p>';
+  h += '<p class="p-where">' + evidence(d) + '</p>';
+  h += '<div class="tools">' + (masked && !shownLayers().length ? '' : '<button type="button" class="act' + (v === 3 ? '' : ' main') + '" data-act="' + (v === 3 ? 'clear' : 'withdraw') + '">' + (v === 3 ? 'Clear the withdrawal' : 'Withdraw it: what would need rereading?') + '</button>') + (trace && v !== 3 ? '<button type="button" class="act" data-act="add">Add to the withdrawal</button>' : '') + (trace ? '<button type="button" class="act" data-act="impact">Show the withdrawal</button>' : '') +
+    (atlas('') ? '<a class="act" href="' + esc(atlas('d=' + E(d.name))) + '">Open in the Atlas</a>' : '') + '</div>';
+  if (masked && (d.missing || []).indexOf('definition value') >= 0) h += '<p class="w">Its value is not given here.</p>';
+  if (d.kind === 'theorem' && masked && !d.sig) h += '<h3>Stipulated premises</h3><p class="w">Not given here, as its statement is not.</p>';
+  else if (d.kind === 'theorem') {
+    var ps = P.binders.filter(function (b) { return b.hyp; }), gi = P.binders.filter(function (b) { return !b.hyp; });
+    h += '<h3>Stipulated premises (' + ps.length + ')</h3>' + (ps.length ? '<ul>' + ps.map(function (b) { return '<li><code>' + esc(b.type) + '</code></li>'; }).join('') + '</ul>' : '<p class="w">None before the colon.' + (/→|^∀/.test(top(P.concl)) ? ' What follows the colon carries conditions of its own.' : '') + '</p>') +
+      (gi.length ? '<p class="w">For any ' + gi.map(function (b) { return '<code>' + esc((b.names ? b.names + ' : ' : '') + b.type) + '</code>'; }).join(', ') + '</p>' : '');
+  }
+  function named(t, xs) { return xs && xs.length ? '<h3>' + t + '</h3><ul class="refs">' + xs.map(function (n) { return '<li>' + linkName(n) + '</li>'; }).join('') + '</ul>' : ''; }
+  h += named('Assumes, though open', d.assumes) + named('Rests on something open', d.rests_on_open) + named('Shows the limit in', d.witness_for) + (d.specializes ? named('A special case of', [].concat(d.specializes)) : '');
+  if (d.wanted) h += '<h3>Its state</h3><p>' + esc(d.wanted.state) + (d.wanted.settled_by ? ', settled by ' + [].concat(d.wanted.settled_by).map(linkName).join(', ') : '') + '</p>' + [['proves', 'Proofs of it'], ['refutes', 'Refutations'], ['assumes', 'Results that assume it'], ['assumes_not', 'Results that assume it fails'], ['conditional', 'It follows, under conditions, by'], ['conditional_not', 'It fails, under conditions, by'], ['equivalent', 'Equivalent forms']].map(function (x) { return named(x[1], [].concat(d.wanted[x[0]] || []).filter(function (y) { return typeof y === 'string'; })); }).join('');
+  h += '<h3>Where it lives</h3><ul class="refs"><li>' + (S && S.home[id] ? '<span class="w">Stated in</span><a href="#" data-home-of="' + id + '">§ ' + esc(modTitle(k)) + '</a>' : '<span class="w">Not in this subject.</span><a href="' + esc(subjectHref(subjectOf(id), mods[k].path.join('.').slice(subjectOf(id).length + 1))) + '">' + esc(mods[k].path.map(words).join(' › ')) + '</a>') + '</li>' +
+    (S && S.mentions[id] ? '<li><span class="w">Mentioned in</span>' + Object.keys(S.mentions[id]).map(function (s) { return '<a href="#" data-sec="' + esc(s) + '">§ ' + esc(s) + '</a>'; }).join(' ') + '</li>' : '') + '</ul>';
+  d.uses.concat(d.used_by).forEach(function (u) { bits[u[0]] = u[1]; });
+  var ub = d.used_by.map(function (u) { return u[0]; }), by = {}; d.used_by.forEach(function (u) { by[u[0]] = u[1]; }); d.uses.forEach(function (u) { L[u[0]] = u[1]; });
+  h += '<h3>What rests on this (' + ub.length + (users && ub.length ? ' directly, ' + (impact([id]).size - 1) + ' in all' : '') + ')</h3>' + (ub.length ? refs(ub, function (i) { return 'in its ' + layer(by[i]); }, 12) : '<p class="w">' + (masked ? 'No use of it is given here.' : 'Nothing in the corpus uses it.') + '</p>') + (usesGiven() ? '<p class="w">' + usesGiven() + '</p>' : '');
+  h += '<h3>What it uses (' + d.uses.length + ')</h3>' + (d.uses.length ? refs(d.uses.map(function (u) { return u[0]; }), function (i) { return 'in its ' + layer(L[i]); }, 12) : '<p class="w">' + (masked ? 'Nothing given here.' : 'Nothing else of Cascade.') + '</p>') + (d.outside ? '<p class="w">And ' + plural(d.outside.count, 'constant') + ' of Mathlib or Lean, not followed.</p>' : '');
+  h += '<details data-src="' + id + '"><summary>' + (d.kind === 'theorem' ? 'Lean source with its proof' : 'Lean source') + '</summary></details>';
+  panel.innerHTML = h; panel.scrollTop = 0;
+  if (trace) all('a.decl', panel).forEach(function (a) { var x = trace.hit.get(+a.getAttribute('data-id')); if (x) a.classList.add(x === 3 ? 'wd-root' : 'wd-hit'); });
+  if (!users) graph().then(function () { if (stack[stack.length - 1] === it) { var y = panel.scrollTop; renderPanel(); panel.scrollTop = y; } }).catch(function () {});
+}
+function renderImpact() {
+  if (!trace) { closePanel(); return; }
+  var t = trace, m = t.inside.filter(function (i) { return t.hit.get(i) === 2; }), p = t.inside.filter(function (i) { return t.hit.get(i) === 1; }), by = {};
+  t.outside.forEach(function (i) { var s = mods[modOf(i)].path[0]; (by[s] = by[s] || []).push(i); });
+  panel.setAttribute('aria-label', 'Withdrawal');
+  panel.innerHTML = headOf('If withdrawn', true) + '<ul class="refs">' + t.roots.map(function (i) { return '<li>' + declLink(i) + '</li>'; }).join('') + '</ul><div class="tools"><button type="button" class="act" data-act="clear">Clear the withdrawal</button></div>' +
+    '<h3>What this establishes</h3><p>As written at this revision, everything listed as affected reaches it through recorded references, and nothing listed as standing does' + ((man.layers || {}).exact ? '.' : masked ? ', as far as this selection gives them. ' + usesGiven() : ', as far as this edition records them: its dependencies are approximate, so a use can be missing.') + '</p><p><strong>It does not establish necessity.</strong> A proof uses what it happens to use. An affected statement may still be true and may have another proof, and nothing here has looked for one. That a statement stands says nothing about whether it is still the one wanted.</p>' +
+    '<h3>Meaning affected here (' + m.length + ')</h3>' + (m.length ? '<p class="w">Their statement or definition refers to it, directly or through another.</p>' + refs(m, null, 25) : '<p class="w">None.</p>') +
+    '<h3>Only the proof affected here (' + p.length + ')</h3>' + (p.length ? '<p class="w">' + (hiddenLayers().length && masked ? 'Among the uses given, only their proof goes through it. ' + usesGiven() : 'They still say the same. The proof on record goes through it.') + '</p>' + refs(p, null, 25) : '<p class="w">None.</p>') +
+    '<h3>Passages to reread (' + Object.keys(t.secs).length + ')</h3><ul class="refs">' + Object.keys(S.secs).filter(function (s) { return t.secs[s]; }).map(function (s) { return '<li><a href="#" data-sec="' + esc(s) + '">' + esc((S.secs[s].querySelector('h2, h3').firstChild || {}).textContent || s) + '</a><span class="w">' + t.secs[s].slice(0, 4).map(shortOf).map(esc).join(', ') + (t.secs[s].length > 4 ? ' and ' + (t.secs[s].length - 4) + ' more' : '') + '</span></li>'; }).join('') + '</ul>' +
+    '<h3>Elsewhere in the ' + (masked ? 'selection' : 'corpus') + ' (' + t.outside.length + ')</h3>' + Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length; }).map(function (s) { return '<details data-more="' + by[s].join(',') + '"><summary>' + esc(words(s)) + ' (' + by[s].length + ')</summary></details>'; }).join('') +
+    '<details data-more="' + t.stands.join(',') + '"><summary>Still standing here (' + t.stands.length + ')</summary></details>';
+}
+panel.addEventListener('toggle', function (e) {
+  var d = e.target; if (!d.open || d.dataset.done) return;
+  if (d.dataset.more != null) { d.dataset.done = 1; d.insertAdjacentHTML('beforeend', refs(d.dataset.more.split(',').filter(Boolean).map(Number), null, 300)); }
+  if (d.dataset.src) {
+    d.dataset.done = 1; var id = +d.dataset.src, k = modOf(id), x = decls[id];
+    d.insertAdjacentHTML('beforeend', '<p class="w">Reading…</p>');
+    get('s/' + k + '.json').then(function (doc) {
+      var t = doc.text[id], repo = (cfg.source || {}).repository, f = doc.file || '';
+      d.lastChild.outerHTML = (t ? '<pre class="lean src"><code>' + esc(t) + '</code></pre>' : '<p class="w">' + (masked ? 'Its Lean text is not given here.' : 'The edition has no source text for it.') + '</p>') + (rev && repo && f && f.indexOf('Cascade:') !== 0 ? '<p class="w"><a href="' + esc(repo + '/blob/' + rev + '/' + f + '#L' + x.line + '-L' + x.end) + '">In the repository</a></p>' : '');
+    }).catch(function (err) { delete d.dataset.done; d.open = false; d.lastChild.outerHTML = '<p>' + esc(trouble(err)) + '</p>'; });
+  }
+}, true);
+panel.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  var a = b.getAttribute('data-act'), it = stack[stack.length - 1];
+  if (a === 'close') closePanel();
+  else if (a === 'back') { stack.pop(); renderPanel(); panel.focus({ preventScroll: true }); }
+  else if (a === 'clear') clear();
+  else if (a === 'impact') openPanel({ impact: true });
+  else if (a === 'withdraw' || a === 'add') withdraw((a === 'add' ? trace.roots : []).concat([it.id])).then(function () { openPanel({ impact: true }); }).catch(function (err) { b.textContent = trouble(err); });
+});
+function clear() { return withdraw([]).then(function () { stack = stack.filter(function (x) { return !x.impact; }); if (stack.length) renderPanel(); else closePanel(); }); }
+$('impact-clear').addEventListener('click', clear);
+$('impact-show').addEventListener('click', function () { openPanel({ impact: true }, this); });
+
+/* ==== search inside a subject ==== */
+var index = null, found = [], active = -1;
+function build() {
+  index = [];
+  all('section[data-sec]', account).forEach(function (s) { var h = s.querySelector('h2, h3'); index.push({ type: 'Section', text: h.textContent.toLowerCase(), main: h.firstChild ? h.textContent.replace(/reread$/, '') : '', sec: s.getAttribute('data-sec'), rank: 0 }); });
+  S.ids.forEach(function (i) { var d = decls[i]; index.push({ type: openState(d) ? 'Open' : d.kind, id: i, name: d.name.toLowerCase(), text: (d.name + ' ' + (d.sig || '') + ' ' + (d.doc || '')).toLowerCase(), rank: S.stated[i] ? 1 : 3 }); });
+  all('section[data-sec] > p, section[data-sec] > ul > li, section[data-sec] > ol > li', account).forEach(function (p) { index.push({ type: 'Passage', text: p.textContent.toLowerCase(), raw: p.textContent, node: p, rank: 4 }); });
+}
+function snippet(raw, ws) {
+  var low = raw.toLowerCase(), at = raw.length; ws.forEach(function (w) { var i = low.indexOf(w); if (i >= 0 && i < at) at = i; });
+  var f = Math.max(0, at - 40); return (f ? '… ' : '') + raw.slice(f, f + 130).replace(/\s+/g, ' ').trim() + (f + 130 < raw.length ? ' …' : '');
+}
+function search() {
+  var ws = q.value.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length || !S) { closeHits(); return; }
+  if (!index) build();
+  var whole = ws.join(' ');
+  found = index.filter(function (x) { return ws.every(function (w) { return x.text.indexOf(w) >= 0; }); });
+  found.forEach(function (x) {
+    x.score = x.rank * 2; if (x.id == null) return;
+    var last = x.name.slice(x.name.lastIndexOf('.') + 1), sh = shortOf(x.id).toLowerCase();
+    if (sh === whole || x.name === whole || last === whole) x.score = -2; else if (last.indexOf(whole) === 0 || sh.indexOf(whole) === 0) x.score -= 1; else if (!ws.every(function (w) { return x.name.indexOf(w) >= 0; })) x.score += 1;
+  });
+  found.sort(function (a, b) { return a.score - b.score || (a.id || 0) - (b.id || 0); });
+  var more = Math.max(0, found.length - 40); found = found.slice(0, 40);
+  if (found.length < 40) for (var i = 0, n = 0; i < names.length && n < 12; i++) if (!S.inside[modOf(i)]) { var low = names[i].toLowerCase(); if (ws.every(function (w) { return low.indexOf(w) >= 0; })) { found.push({ type: 'Elsewhere', id: i, away: true }); n++; } }
+  hits.innerHTML = found.map(function (x, i) {
+    return '<li role="option" id="hit-' + i + '" data-i="' + i + '" aria-selected="false"><span class="t">' + esc(x.type) + '</span><span class="m">' + (x.id != null ? '<code>' + wbr(shortOf(x.id)) + '</code>' : esc(x.main || snippet(x.raw || '', ws))) + '</span>' +
+      (x.id != null ? '<span class="s">' + esc(x.away ? mods[modOf(x.id)].path.join('.') : modTitle(modOf(x.id))) + '</span>' : x.node ? '<span class="s">§ ' + esc(x.node.closest('section').querySelector('h2, h3').textContent) + '</span>' : '') + '</li>';
+  }).join('') || '<li class="none" role="presentation">Nothing matches here. Search looks at names, statements, comments and titles of this subject, and at names elsewhere.</li>';
+  if (more) hits.insertAdjacentHTML('beforeend', '<li class="none" role="presentation">' + plural(more, 'more match', 'more matches') + '. Add a word to narrow the search.</li>');
+  hits.hidden = false; q.setAttribute('aria-expanded', 'true'); setActive(found.length ? 0 : -1);
+}
+function setActive(i) { active = i; all('li[role="option"]', hits).forEach(function (li, k) { li.setAttribute('aria-selected', String(k === i)); if (k === i) li.scrollIntoView({ block: 'nearest' }); }); if (i >= 0) q.setAttribute('aria-activedescendant', 'hit-' + i); else q.removeAttribute('aria-activedescendant'); }
+function closeHits() { hits.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); active = -1; }
+function choose(i) {
+  var x = found[i]; if (!x) return; closeHits();
+  if (x.sec) goSec(x.sec, true); else if (x.node) show(x.node, true);
+  else { var c = x.away ? null : goDecl(x.id); openPanel({ id: x.id }, c || q); }
+}
+q.addEventListener('input', search);
+q.addEventListener('focus', function () { if (q.value.trim() && hits.hidden) search(); });
+q.addEventListener('keydown', function (e) {
+  if (hits.hidden) { if (e.key === 'ArrowDown' && q.value.trim()) { e.preventDefault(); search(); } return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (found.length) setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length); }
+  else if (e.key === 'Enter') { e.preventDefault(); choose(active); }
+});
+hits.addEventListener('mousedown', function (e) { e.preventDefault(); });
+hits.addEventListener('click', function (e) { var li = e.target.closest('li[role="option"]'); if (li) choose(+li.getAttribute('data-i')); });
+
+/* ==== the front: from a question to a subject ==== */
+var STOP = ' the and for are was were what when which who why how does did can could should would will with from that this there these those have has had not any all its into than then them they you your about if is it of on or to in an at by be do ';
+function ask(text) {
+  var ws = (text.toLowerCase().match(/[^\W\d_]{3,}|[a-z]+/g) || []).filter(function (w) { return w.length > 2 && STOP.indexOf(' ' + w + ' ') < 0; });
+  return get('words.json').then(function (doc) {
+    var keys = Object.keys(doc.words), score = {}, why = {}, unknown = [];
+    ws.forEach(function (w) {
+      var stem = w.length > 7 ? w.slice(0, Math.max(6, w.length - 3)) : w.length > 5 ? w.replace(/(ings?|ed|es|s|al|ly)$/, '') : w.replace(/s$/, ''), hit = {};
+      if (stem.length < 3) stem = w;
+      keys.forEach(function (x) { if (x === w || (x.indexOf(stem) === 0 && x.length <= stem.length + 5)) { var k = 0; doc.words[x].forEach(function (g) { k += g; hit[k] = 1; }); } });
+      mods.forEach(function (m, k) { if (m.low.indexOf(stem) >= 0) hit[k] = 4; });
+      var n = Object.keys(hit).length; if (!n) { unknown.push(w); return; }
+      var idf = Math.log(1 + mods.length / n);
+      Object.keys(hit).forEach(function (k) { score[k] = (score[k] || 0) + idf * hit[k]; (why[k] = why[k] || []).push(w); });
+    });
+    Object.keys(score).forEach(function (k) { score[k] *= Math.pow(why[k].length / ws.length, 2); });
+    var ks = Object.keys(score).map(Number).sort(function (a, b) { return score[b] - score[a] || a - b; }), tops = {};
+    ks.slice(0, 40).forEach(function (k) { var t = mods[k].path[0]; tops[t] = (tops[t] || 0) + score[k]; });
+    return { words: ws, unknown: unknown, tops: Object.keys(tops).sort(function (a, b) { return tops[b] - tops[a]; }).slice(0, 5), hits: ks.map(function (k) { return { k: k, why: why[k] }; }) };
+  });
+}
+function front() {
+  S = null; index = null; trace = null; layout.hidden = bar.hidden = true; start.hidden = false; body.classList.remove('panel-open');
+  document.title = 'Explorer · Cascade';
+  mast.innerHTML = '<p>' + (cfg.atlas ? '<a href="/">Cascade</a> · ' : '') + 'Explorer</p><h1>Start from a question</h1><p class="counts">' + [plural(man.counts.declarations, 'declaration'), plural(man.counts.modules, 'module'), man.counts.standing.adopted ? plural(man.counts.standing.adopted, 'adopted', 'adopted') : null, man.counts.standing.wanted ? plural(man.counts.standing.wanted, 'recorded question') : null].filter(Boolean).join(' · ') + '</p>' + edition();
+  var tops = {}; mods.forEach(function (m) { var t = tops[m.path[0]] = tops[m.path[0]] || { n: 0, m: 0, open: 0 }; t.n += m.count; t.m++; t.open += m.open || 0; });
+  var ks = Object.keys(tops).sort();
+  start.innerHTML = '<form role="search"><input id="ask" type="search" aria-label="Your question" placeholder="Ask in your own words" autocomplete="off" value="' + esc(st.q || '') + '"><button>Find</button></form><p class="where">The words of the question are looked up in ' + (masked ? 'the docstrings and module names given here' : 'the comments and titles of the Lean files') + '. Nothing is interpreted, and no answer is written.</p><div id="answers" role="status"></div>' +
+    '<h2>Subjects</h2><p class="where">The first part of a module’s name. Every subject is made the same way from the Lean.</p><ul class="subjects">' + ks.map(function (s) { var t = tops[s]; return '<li><a href="' + esc(subjectHref(s)) + '">' + esc(words(s)) + '</a><span class="m">' + plural(t.n, 'declaration') + ' in ' + plural(t.m, 'module') + (t.open ? ' · ' + t.open + ' open' : '') + '</span></li>'; }).join('') + '</ul>';
+  var form = start.querySelector('form');
+  form.addEventListener('submit', function (e) { e.preventDefault(); st.q = $('ask').value.trim() || null; keep(true); answer(); });
+  if (st.q) answer();
+  window.scrollTo(0, 0);
+}
+function answer() {
+  var box = $('answers'); if (!st.q) { box.innerHTML = ''; return; }
+  box.innerHTML = '<p class="where">Looking…</p>';
+  ask(st.q).then(function (r) {
+    var full = r.hits.filter(function (h) { return h.why.length === r.words.length; }), list = r.hits.slice(0, 12);
+    box.innerHTML = '<h2>' + (masked ? 'Where the selection speaks of it' : 'Where the Lean speaks of it') + '</h2>' + (r.unknown.length ? '<p class="block gap small">' + (masked ? 'Not in the words given here: ' : 'No file uses: ') + r.unknown.map(esc).join(', ') + '.</p>' : '') +
+      (list.length ? '<p class="where">' + (full.length ? plural(full.length, 'module uses', 'modules use') + ' every word.' : 'No module uses every word.') + ' The closest first.</p><p>Subjects: ' + r.tops.map(function (t) { return '<a href="' + esc(subjectHref(t) + '&q=' + E(st.q)) + '">' + esc(words(t)) + '</a>'; }).join(', ') + '.</p><ul class="found">' + list.map(function (h) {
+        var p = mods[h.k].path, sub = p.length > 1 ? p.slice(0, 1).join('.') : p[0], sec = p.slice(1).join('.');
+        return '<li><a class="t" href="' + esc(subjectHref(sub, sec) + '&q=' + E(st.q)) + '">' + inline(modTitle(h.k), h.k).replace(/<\/?a\b[^>]*>/g, '') + '</a><div class="m">in ' + p.map(words).map(esc).join(' › ') + ' · ' + plural(mods[h.k].count, 'declaration') + ' · uses ' + h.why.map(esc).join(', ') + ' · <a href="' + esc(subjectHref(p.join('.')) + '&q=' + E(st.q)) + '">only this module</a></div></li>';
+      }).join('') + '</ul>' : '<p>Nothing here uses any of its words.</p>');
+  }).catch(function (e) { box.innerHTML = '<p>' + esc(trouble(e)) + '</p>'; });
+}
+
+/* ==== clicks and keys ==== */
+document.addEventListener('click', function (e) {
+  var t = e.target; if (!t.closest || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (!t.closest('.search')) closeHits();
+  if (!t.closest('#nav, #toc-btn')) closeNav();
+  var a = t.closest('a');
+  if (a && a.classList.contains('decl') && S) { e.preventDefault(); openPanel({ id: +a.getAttribute('data-id') }, a); return; }
+  if (a && a.hasAttribute('data-sec')) { e.preventDefault(); goSec(a.getAttribute('data-sec'), true); return; }
+  if (a && a.hasAttribute('data-home-of')) { e.preventDefault(); goDecl(+a.getAttribute('data-home-of')); return; }
+  if (a && a.hasAttribute('data-goto')) { e.preventDefault(); setView(a.getAttribute('data-goto')); return; }
+  if (a) {
+    var h = a.getAttribute('href') || '', base = here('');
+    if (h.charAt(0) === '#' && h.length > 1) { if (h === '#main') return; e.preventDefault(); open(h, true); }
+    else if (base && h.indexOf(base + '#') === 0) { e.preventDefault(); open(h.slice(base.length), true); }
+    return;
+  }
+  var c = t.closest('.stmt');
+  if (c && !t.closest('button, input, label')) { var sel = String(window.getSelection() || ''); if (sel.length > 1) return; openPanel({ id: +c.getAttribute('data-id') }, c); }
+});
+document.addEventListener('change', function (e) {
+  var b = e.target.closest && e.target.closest('.try'); if (!b) return;
+  b.querySelector('.say').innerHTML = verdict(listing(decls[+b.getAttribute('data-try')]), all('input', b).filter(function (x) { return x.checked; }).map(function (x) { return x.value; }));
+});
+document.addEventListener('toggle', function (e) { if (e.target.matches && e.target.matches('.fold[data-ids]') && e.target.open) unfold(e.target); }, true);
+document.addEventListener('keydown', function (e) {
+  var t = e.target;
+  if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('stmt')) { e.preventDefault(); openPanel({ id: +t.getAttribute('data-id') }, t); return; }
+  if (e.key === 'Escape') { if (!hits.hidden) closeHits(); else if (body.classList.contains('nav-open')) { closeNav(); $('toc-btn').focus(); } else if (stack.length) closePanel(); else if (t === q) q.blur(); return; }
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')) { e.preventDefault(); var i = S ? q : $('ask'); if (i) { i.focus(); i.select(); } }
+});
+$('toc-btn').addEventListener('click', function () { var o = body.classList.toggle('nav-open'); this.setAttribute('aria-expanded', String(o)); });
+all('.views button').forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
+window.addEventListener('scroll', function () { measure(); spy(); }, { passive: true });
+function moved() { if (location.hash === own) return; open(location.hash || '#', false); }
+window.addEventListener('hashchange', moved);
+window.addEventListener('popstate', moved);
+function measure() { var r = document.documentElement.style; r.setProperty('--bar-h', bar.offsetHeight + 'px'); r.setProperty('--bar-b', Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) + 'px'); }
+if (window.ResizeObserver) new ResizeObserver(measure).observe(bar);
+window.addEventListener('resize', measure);
+
+/* ==== opening ==== */
+var links = [], turn = 0;
+function trouble(e) { return e.status === 410 ? 'The corpus was refreshed while this page was open, so this can no longer be read from the same edition. Reload the page.' : e.status === 404 ? 'Not in this edition: ' + e.message : 'It could not be read (' + e.message + '). Try again.'; }
+function load(k) {
+  if (modules[k]) return Promise.resolve();
+  return get('m/' + k + '.json').then(function (m) {
+    m.outsideNames = {}; m.declarations.forEach(function (d) { decls[d.id] = d; ((d.outside || {}).statement || []).forEach(function (n) { m.outsideNames[n.slice(n.lastIndexOf('.') + 1)] = 1; }); });
+    modules[k] = m;
+  });
+}
+function absent(what, name) {
+  S = null; layout.hidden = bar.hidden = true; start.hidden = false;
+  mast.innerHTML = '<p><a href="' + esc(here('#')) + '" data-home>Explorer</a></p><h1>Not in this ' + (masked ? 'selection' : 'edition') + '</h1>' + edition();
+  var last = name.slice(name.lastIndexOf('.') + 1).toLowerCase(), near = []; for (var i = 0; i < names.length && near.length < 12; i++) if (names[i].toLowerCase().slice(-last.length - 1) === '.' + last) near.push(i);
+  start.innerHTML = '<div class="block gap"><div class="label">Stale link</div><p>' + what + ' <code class="stale">' + wbr(name) + '</code> does not exist ' + (rev ? 'in revision ' + rev.slice(0, 12) : 'here') + '. ' + (masked ? 'The page does not guess why.' : 'It may have been renamed, merged or removed. The page does not guess which.') + '</p></div>' +
+    (near.length ? '<p>Other names that end the same way, which need not be the same thing:</p><ul>' + near.map(function (i) { return '<li>' + declLink(i, names[i]) + '</li>'; }).join('') + '</ul>' : '') + '<p><a href="' + esc(here('#')) + '" data-home>All subjects</a></p>';
+}
+function open(hash, push) {
+  var next = read(hash), me = ++turn, was = S && S.subject, askedBefore = st.q;
+  var id = next.d ? idOf(next.d) : -1;
+  st = next;
+  if (next.d && id < 0 && !next.s) { keep(push); absent('The declaration', next.d); return Promise.resolve(); }
+  if (!next.s && id >= 0) st.s = next.s = subjectOf(id);
+  if (!next.s) { keep(push); front(); return Promise.resolve(); }
+  var ks = modsUnder(next.s); if (!ks.length) { keep(push); absent('The subject', next.s); return Promise.resolve(); }
+  if (push) keep(true);
+  var ready;
+  if (was === next.s && askedBefore === next.q) ready = Promise.resolve();
+  else {
+    start.hidden = true; layout.hidden = bar.hidden = true; stack = []; opener = null; trace = null; index = null; q.value = ''; closeHits();
+    var n = 0; mast.innerHTML = '<p>' + 'Explorer' + '</p><h1>' + esc(words(next.s.split('.').pop())) + '</h1><p id="progress" role="status">Reading ' + plural(ks.length, 'module') + '…</p>';
+    ready = each(ks, 12, function (k) { return load(k).then(function () { n++; if (me === turn && $('progress')) $('progress').textContent = 'Read ' + n + ' of ' + plural(ks.length, 'module') + '…'; }); }).then(function () {
+      if (me !== turn) return;
+      resolve('warm', ks[0]);
+      S = compose(next.s, ks); render(); layout.hidden = bar.hidden = false; measure(); panel.innerHTML = '<p class="p-rest">' + REST + '</p>'; body.classList.remove('panel-open'); body.setAttribute('data-view', 'mathematics'); window.scrollTo(0, 0);
+    });
+  }
+  return ready.then(function () {
+    if (me !== turn) return;
+    var ws = next.w.map(function (x) { return [x, idOf(x)]; });
+    S.missingLinks = ws.filter(function (x) { return x[1] < 0; }).map(function (x) { return x[0]; });
+    if (next.d && id < 0) S.missingLinks.push(next.d);
+    st = next; setView(next.v, true);
+    return withdraw(ws.filter(function (x) { return x[1] >= 0; }).map(function (x) { return x[1]; })).then(function () {
+      st.w = next.w.length ? st.w : [];
+      var known = next.p && (S.secs[next.p] || S.secs['g:' + next.p]);
+      if (next.p && !known) S.missingLinks.push('section ' + next.p);
+      if (known && READINGS[st.v]) goSec(next.p); else if (!next.p && was === next.s && id < 0) window.scrollTo(0, 0);
+      if (S.missingLinks.length) { account.querySelector('section').insertAdjacentHTML('afterbegin', '<div class="block gap stale-link"><div class="label">Stale link</div><p>The link asked for ' + S.missingLinks.map(function (x) { return '<code class="stale">' + wbr(x) + '</code>'; }).join(', ') + ', which this ' + (masked ? 'selection' : 'edition') + ' does not have. The rest of the subject is shown.</p></div>'); }
+      if (id >= 0) { st.d = next.d = names[id]; var c = S.inside[modOf(id)] ? goDecl(id) : null; openPanel({ id: id }, c || account); } else if (trace) openPanel({ impact: true });
+      else if (stack.length) closePanel();
+      keep(); spy(); body.setAttribute('data-ready', next.s);
+      graph().catch(function () {});
+    });
+  }).catch(function (e) { if (me === turn) fail(e); });
+}
+function fail(e) {
+  layout.hidden = bar.hidden = true; start.hidden = false;
+  mast.innerHTML = '<p>Explorer</p><h1>' + (e.status === 410 ? 'This revision is not served now' : 'The corpus cannot be read') + '</h1>';
+  start.innerHTML = '<p>' + esc(e.message) + '</p>' + (e.status === 410 ? '<p>' + (e.revision ? 'The served revision is <code>' + esc(e.revision) + '</code>. ' : '') + '<a href="' + esc(cfg.explorer || '') + esc(location.hash) + '">Look for the same thing there</a>. It may read differently.</p>' : '<p>Nothing else is shown in its place.</p>');
+}
+get('manifest.json').then(function (m) {
+  man = m; rev = m.revision || null; masked = !!(m.population || {}).masked;
+  if (masked) { NOTES.mathematics = 'Objects and results, as far as the selection gives them.'; NOTES.investigation = 'The same, together with the statements recorded as questions.'; NOTES.evidence = 'Everything given, with how each statement is established.'; NOTES.lists = 'Premises, objects, and what this subject rests on and supports, as far as the selection gives them.'; NOTES.coverage = 'What the selection gives for this subject, and what it does not.'; } delete files['manifest.json'];
+  if (rev && !/^[0-9a-f]{40}$/.test(rev)) rev = null;
+  return Promise.all([get('names.json'), get('modules.json')]);
+}).then(function (r) {
+  N = r[0]; names = N.names; nameAt = new Map(); names.forEach(function (n, i) { nameAt.set(n, i); });
+  mods = r[1].modules; mods.imports = r[1].imports; links = r[1].links; mods.forEach(function (m, k) { m.path = pathOf(k); m.low = (m.name + ' ' + (m.title || '')).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase(); });
+  return open(location.hash, false);
+}).catch(fail);
+})();
+</script>
+</body>
+</html>

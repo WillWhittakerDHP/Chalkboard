@@ -29,6 +29,10 @@ the references (clusters, small clusters). Open a disc to see its members, down 
 reference behind it, read from the declarations and compared with the count on the map. The panel shows how a group's
 declarations fall under each other grouping. None of the groupings is the structure of the mathematics.
 
+Going from Dependencies to Groups shows where the declaration or module sits, and it keeps a broken ring while other groups are
+opened. Dependencies then returns to it, with its direction and steps, unless another declaration or module was chosen among the
+groups. Opening one is not choosing it.
+
 | Mark | Meaning |
 |---|---|
 | S, solid blue | a reference in the statement |
@@ -45,7 +49,7 @@ whether the view is complete enough to conclude that. A file that cannot be read
 address of a revision that is not served says so and offers the present one.
 
 Keyboard: every control and list by Tab. On the map of groups the arrow keys move between marks, Enter selects, Space opens
-or closes, `+` and `-` zoom, `0` fits.
+or closes, `+` and `-` zoom, `0` fits. After a group, a connection or a reference is opened the focus is on its button or its title.
 
 ## Addresses
 

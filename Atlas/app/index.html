@@ -125,7 +125,7 @@ dialog a{color:var(--accent)!important}dialog h2:focus{outline:0}#status code{wh
 <div id="app">
 <header>
   <div class="mast">
-    <h1>Cascade <em>Atlas</em></h1><a class="xl" id="toExplorer" hidden>Explorer</a>
+    <h1><span id="toSite">Cascade</span> <em>Atlas</em></h1><a class="xl" id="toExplorer" hidden>Explorer</a>
     <div id="find"><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Find a declaration, module or group" aria-label="Find a declaration, module or group"><div id="hits" role="listbox" aria-label="Found" hidden></div></div>
   </div>
   <div id="status">Reading which edition is served…</div>
@@ -402,11 +402,11 @@ function nodeHTML(it, t, path, Fm, style = "") {
   if (it.kind === "more") return `<button class="nd fold" ${a} data-more-col><b>${num(it.rest.length)} more</b><small>${some(it.n, t.kind)} not drawn; show 40 more</small></button>`;
   if (it.kind === "fold") return `<button class="nd fold ${Fm.computed ? "computed" : ""} ${onp ? "onpath" : ""}" ${a} data-unfold>${folder(Fm.computed)}${esc(short(Fm.groups[it.g].label, 25))}<small>${some(it.n, t.kind)}${Fm.computed ? ", computed group" : ""}; open</small></button>`;
   const T0 = t === T.d, same = T0 && !it.focus && modOf(it.v) === modOf(S.at);
-  return `<button class="nd ${it.focus ? "focus" : ""} ${same ? "same" : ""} ${onp && !sel ? "onpath" : ""}" ${a} data-unit="${it.v}" aria-pressed="${!!sel}" ${it.focus ? 'aria-current="true"' : ""}>${T0 ? ig(it.v) : folder(false)}${esc(short(t.name(it.v), 25))}<small>${T0 ? esc(kindOf(it.v)) + (same ? ", this module" : ", " + esc(short(modName(modOf(it.v)), 20))) : some(M.modules[it.v].count, "declaration")}</small></button>`;
+  return `<button class="nd ${it.focus ? "focus" : ""} ${same ? "same" : ""} ${onp && !sel ? "onpath" : ""}" ${a} data-unit="${it.v}" title="${esc(t.name(it.v))}" aria-pressed="${!!sel}" ${it.focus ? 'aria-current="true"' : ""}>${T0 ? ig(it.v) : folder(false)}${esc(short(t.name(it.v), 25))}<small>${T0 ? esc(kindOf(it.v)) + (same ? ", this module" : ", " + esc(short(modName(modOf(it.v)), 20))) : some(M.modules[it.v].count, "declaration")}</small></button>`;
 }
 const colTitle = (c, t) => c.c === 0 ? "" : `${c.c > 0 ? "Uses" : "Used by"}${Math.abs(c.c) > 1 ? `, ${Math.abs(c.c)} steps away` : ""}: <b>${num(c.total)}</b>`;
 function columns(cols, edges, run, sides, t, path, Fm) {
-  const W = 228, H = 42, gap = 9, GX = 104, view = $("view"), pos = new Map(), top = 34;
+  const H = 42, gap = 9, view = $("view"), pos = new Map(), top = 34;
   const rank = new Map();                                             // order each column by what it is joined to nearer the centre
   for (const c of [...cols].sort((a, b) => Math.abs(a.c) - Math.abs(b.c))) {
     if (c.c) { const w = new Map(); for (const e of edges.values()) { const [m, o] = c.c > 0 ? [e.b, e.a] : [e.a, e.b]; if (rank.has(o.key) && !rank.has(m.key)) (w.get(m.key) || w.set(m.key, []).get(m.key)).push(rank.get(o.key)); }
@@ -416,6 +416,8 @@ function columns(cols, edges, run, sides, t, path, Fm) {
   }
   const empty = sides.filter(s => run[s].levels.length < 2).map(s => ({ c: s, items: [], note: emptyNote(run[s], s, t), total: 0 }));
   cols = [...cols, ...empty].sort((a, b) => a.c - b.c);
+  const room = view.clientWidth - 40, n = cols.length, least = 180 * n + 64 * (n - 1) <= room;       // where the columns can fit they do: first the gaps give way, then the names
+  const GX = least && n > 1 ? Math.max(64, Math.min(104, Math.floor((room - 228 * n) / (n - 1)))) : 104, W = least ? Math.min(228, Math.floor((room - GX * (n - 1)) / n)) : 228;
   const h = c => c.items.length * (H + gap), tall = Math.max(...cols.map(h), 200), box = Math.min(tall, Math.max(200, view.clientHeight - 90)); let html = "";
   cols.forEach((c, j) => { const x = j * (W + GX); const y0 = top + Math.max(0, (box - h(c)) / 2);
     html += c.note ? `<div class="h" style="left:${x}px;top:${top + box / 2 - 30}px;width:${W}px">${c.note}</div>` : `<div class="h" style="left:${x}px;top:8px;width:${W}px">${colTitle(c, t)}</div>`;
@@ -428,7 +430,8 @@ function columns(cols, edges, run, sides, t, path, Fm) {
     svg += `<g opacity="${path?.ids && !lit ? .35 : 1}">${g}</g>`; hits += `<path class="hit" d="${dd(0)}" data-edge="${esc(k)}"/>`; }
   view.innerHTML = `<div style="padding:0 20px 20px"><div id="cols" style="width:${wide}px;height:${high}px"><svg width="${wide}" height="${high}" aria-hidden="true">${svg}${hits}</svg>${html}</div></div>`;
   S.edges = edges; S.items = new Map(cols.flatMap(c => c.items.map(i => [i.key, i]))); S.t = t;
-  const f = view.querySelector(".nd.focus"); if (f && wide + 40 > view.clientWidth) view.scrollLeft = parseFloat(f.style.left) - (view.clientWidth - W) / 2 + 20;
+  const f = view.querySelector(".nd.focus"); if (f && wide + 40 > view.clientWidth) $("caption").insertAdjacentHTML("beforeend", " The drawing is wider than its frame: scroll it sideways to see every column.");
+  if (f && wide + 40 > view.clientWidth) view.scrollLeft = parseFloat(f.style.left) - (view.clientWidth - W) / 2 + 20;
 }
 function rail(cols, edges, run, sides, t, path, Fm) {                 // narrow screens: the same columns, one under the other, joined to a rail
   const far = new Map(cols.flatMap(c => c.items.map(i => [i, Math.abs(c.c)])));
@@ -543,7 +546,8 @@ function paint() {
     else { const r = Math.max(1.8, n.r * cam.k); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = ink.node; ctx.fill(); ctx.strokeStyle = ink.node2; ctx.lineWidth = 1.2; ctx.setLineDash(n.computed && r > 4 ? [4, 3] : []); ctx.stroke(); ctx.setLineDash([]);
       if (n.adopted && r > 5) { ctx.beginPath(); ctx.arc(x, y, r - 2, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * n.adopted / n.size); ctx.strokeStyle = ink.accent; ctx.lineWidth = Math.min(4, r / 4); ctx.stroke(); } }
     if (n === sel || n === other) { ctx.beginPath(); ctx.arc(x, y, Math.max(6, n.r * cam.k) + 4, 0, 7); ctx.strokeStyle = ink.ink; ctx.lineWidth = 2.6; ctx.stroke(); }
-    if (n.i != null && n.i === map.mark) { ctx.beginPath(); ctx.arc(x, y, Math.max(6, n.r * cam.k) + 5, 0, 7); ctx.strokeStyle = ink.focus; ctx.lineWidth = 2.6; ctx.stroke(); } }
+  }
+  if (map.mark && map.mark !== sel) { const n = map.mark; ctx.beginPath(); ctx.arc(X(n.x), Y(n.y), Math.max(6, n.r * cam.k) + 5, 0, 7); ctx.strokeStyle = ink.focus; ctx.lineWidth = 2.6; ctx.setLineDash([7, 4]); ctx.stroke(); ctx.setLineDash([]); }
   if (cursor && document.activeElement === cv) { ctx.beginPath(); ctx.arc(X(cursor.x), Y(cursor.y), Math.max(7, cursor.r * cam.k) + 8, 0, 7); ctx.strokeStyle = ink.focus; ctx.lineWidth = 3; ctx.stroke(); }
   // names, largest first, where they fit
   const boxes = [], write = (t, x, y, bold, must) => { ctx.font = `${bold ? 650 : 560} 12.5px system-ui,sans-serif`; const w = ctx.measureText(t).width, b = [x - w / 2 - 3, y - 9, x + w / 2 + 3, y + 9]; if (!must && (b[0] < 0 || b[2] > W || b[1] < 0 || b[3] > H || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]))) return false;
@@ -560,7 +564,7 @@ function pickAt(x, y) {
 const ref = n => n.i != null ? { in: nameOf(n.i), at: "d" } : { in: unitName(n.first), at: n.L.id };
 const gsel = n => ({ g: S.a.g, open: S.a.open, all: S.a.all, ...(n ? ref(n) : {}) });
 const pairSel = (a, b) => { const t = ref(b); return { ...gsel(a), to: t.in, tat: t.at }; };
-function toggle(n) { if (n.i != null) return; const nm = unitName(n.first), l = splitOpen(S.a.open), k = l.filter(([a, x]) => !(a === n.L.id && lv[a].at(unitAt(x)) === n.id)); if (k.length === l.length) k.push([n.L.id, nm]); camFor = "open"; go({ ...gsel(n), open: joinOpen(k) }); }
+function toggle(n) { if (n.i != null) return; const nm = unitName(n.first), l = splitOpen(S.a.open), k = l.filter(([a, x]) => !(a === n.L.id && lv[a].at(unitAt(x)) === n.id)); if (k.length === l.length) k.push([n.L.id, nm]); camFor = "open"; last.opened = K(n.L, n.id); go({ ...gsel(n), open: joinOpen(k) }); }
 const canOpen = n => n.i == null && (n.L !== map.last || N) && !(S.a.g === "module" && n.j === 0 && map.levels.length > 1);
 const shareText = n => n.adopted == null || !N && !n.adopted ? "" : `, ${num(n.adopted)} adopted`;
 const nodeText = n => n.i != null ? `${nameOf(n.i)}, ${standOf(n.i) || ""} ${kindOf(n.i)}` : `${n.label}, ${some(n.size, N ? "declaration" : "module")}${shareText(n)}${canOpen(n) ? n.open ? ", open" : ", closed" : ""}`;
@@ -592,13 +596,16 @@ async function drawGroups(my) {
     else { sel = resolveNode(S.a.in, at); const up = at === "d" ? levels : levels.slice(0, levels.indexOf(at) + (S.a.at || S.a.to ? 0 : 1)), l = splitOpen(S.a.open), fixed = S.a.g === "module" ? levels.slice(0, -1) : [];   // what holds the selection has to be open for it to be seen
       for (const a of up) if (!fixed.includes(a) && !l.some(([b, n]) => a === b && lv[a].at(unitAt(n) ?? -1) === lv[a].at(i))) l.push([a, S.a.in]);
       S.a.open = joinOpen(l); if (!S.a.at) { S.a.at = at; S.mark = i; } } }
+  const from = last.from && (last.from.d ? idAt?.get(last.from.d) : modAt.get(last.from.card));                                        // what Dependencies was showing keeps its ring here
+  const kept = from == null ? null : last.from.d ? from : N ? N.first[from] : from;
   if (S.a.to && sel) other = resolveNode(S.a.to, S.a.tat || S.a.at);
   const view = $("view"); if (!cv.isConnected) { view.innerHTML = '<div id="tip" hidden></div><div id="zoom"><button aria-label="Zoom in" data-z="1.5">+</button><button aria-label="Zoom out" data-z=".667">−</button><button aria-label="Fit everything" data-z="0">⤢</button></div>'; view.prepend(cv); cam = null; }
   view.classList.add("map"); view.scrollTop = 0; tones(); sizeMap(); buildMap(); notes();
-  const find = n => n && map.nodes.find(x => x.key === (n.i != null ? "d:" + n.i : K(n.L, n.id))); map.sel = find(sel); map.other = find(other); map.mark = S.mark; if (map.sel) cursor = map.sel;
+  const find = n => n && map.nodes.find(x => x.key === (n.i != null ? "d:" + n.i : K(n.L, n.id))); map.sel = find(sel); map.other = find(other); map.mark = S.mark != null ? map.dots.get(S.mark) : kept == null ? null : !last.from.d && map.nodes.find(x => x.key === K(lv.module, from)) || holder(kept); if (map.sel) cursor = map.sel;
+  const sits = kept == null ? "" : ` ${map.mark && map.mark !== map.sel && S.mark == null ? "The broken ring marks where " : ""}<b>${esc(short(last.from.d || last.from.card, 50))}</b>${!last.from.d && G0.computed ? ", by its first declaration," : ""} ${map.mark && map.mark !== map.sel && S.mark == null ? "sits: in " : "sits in "}${(last.from.d ? levels : levels.filter(x => x !== "module")).map(x => esc(short(lv[x].groups[lv[x].at(kept)].label, 40)).replace(/^.*$/, "“$&”")).join(" › ")}.`;
   const fold = map.opened.filter(n => n.L === map.last && N), need = [...new Set(fold.flatMap(n => members(n.L, n.id).map(modOf)))].filter(k => !mods.has(k));
   const cap = () => { const e = map.edges, o = map.nodes.filter(n => !n.open && n.i == null).length, U = N ? "declaration" : "module", s = map.sel, mine = s && !s.open ? e.filter(x => x.a === s || x.b === s).length : 0;
-    $("caption").innerHTML = `${map.failed ? `<div class="miss"><b>${some(map.failed, "module")} could not be read</b>, so links of some declarations drawn are missing. <button data-retry>Try again</button></div>` : ""}<b>${esc(G0.title)}</b>${G0.computed ? "" : ", from module names"}. <span class="wd">${esc(G0.how)} One way of cutting up the same ${U}s.</span>
+    $("caption").innerHTML = `${map.failed ? `<div class="miss"><b>${some(map.failed, "module")} could not be read</b>, so links of some declarations drawn are missing. <button data-retry>Try again</button></div>` : ""}<b>${esc(G0.title)}</b>${G0.computed ? "" : ", from module names"}. <span class="wd">${esc(G0.how)} One way of cutting up the same ${U}s.</span>${sits}
       Drawn: ${some(o, "closed group")}${map.dots.size ? `, ${some(map.dots.size, "declaration")}` : ""} and the ${num(Math.min(LIMIT, e.length))} heaviest of ${some(e.length, "link")} between them.${map.away ? ` ${some(map.away, "link")} to or among smaller groups ${map.away === 1 ? "is" : "are"} not drawn.` : ""}${mine > OWN ? ` Of the ${num(mine)} links of the selection, ${OWN} are drawn; the panel lists them all.` : ""}${map.left ? ` <button data-all>Draw ${num(map.left)} smaller groups too</button> They hold ${some(map.leftSize, U)} and are listed beside.` : S.a.all ? ' <button data-few>Draw only the largest</button>' : ""}${S.l.has("i") && (map.last.id !== "module" || !M.imports) ? " Imports join files, so they are not drawn between computed groups." : ""}`; };
   cap(); $("caption").insertAdjacentHTML("beforeend", need.length ? ` <span id="wait">Reading the references of ${some(need.length, "module")}…</span>` : "");
   $("cv").setAttribute("aria-label", `Map of ${G0.title}: ${map.nodes.length} marks. Arrow keys move, Enter selects, Space opens a group, plus and minus zoom, 0 fits. The same groups are listed under Details.`);
@@ -754,7 +761,14 @@ function startPage() {
   $("view").innerHTML = `<div class="start"><h2>Follow references from one place</h2><p>Search above, or begin here.</p><div class="two"><div><h3>Modules most others refer to</h3>${list(big, ([k, n]) => `<li>${link({ card: modName(k) }, esc(modName(k)))}<span class="n">by ${num(n)}</span></li>`, 14)}</div>${op.length ? `<div><h3>Open statements, ${num(op.length)}</h3>${list(op, i => `<li>${link({ d: nameOf(i) }, `${ig(i)} ${esc(short(nameOf(i), 50))}`)}</li>`, 14)}</div>` : ""}</div></div>`;
   put(`<h2>What a reference is</h2><p>Lean records which declarations each statement, definition and proof names. Those are the lines drawn here, both ways, down to single declarations.</p><p class="small">A reference shows how this proof or definition is written. It does not show that the thing is needed.</p>`);
 }
+// Drawing again removes what had the focus.  Then it goes to the same control if it is still there, or else to the title of the details.
 async function route() {
+  const a = document.activeElement, held = a && a !== document.body && a.closest("#side,#view,#caption,#layers"), again = !held ? null : a.dataset.toggle ? `[data-toggle="${a.dataset.toggle}"]` : a.closest("#layers") ? `#layers input[value="${a.value}"]` : null, my = seq + 1;
+  await render();
+  if (!held || my !== seq || document.activeElement && document.activeElement !== document.body) return;
+  const h = again && document.querySelector(again) || $("side").querySelector("h2"); if (!h) return; if (h.tagName === "H2") h.tabIndex = -1; h.focus({ preventScroll: true });
+}
+async function render() {
   const my = ++seq, raw = parse(); S = { a: { ...DEF, ...raw }, l: new Set((raw.l ?? DEF.l).split("")) }; told = []; lists.length = 0; tip(null);
   if (raw.unknown.length) told.push(`This address asks for ${raw.unknown.map(k => `“${esc(k)}”`).join(", ")}, which this page does not have. The rest of it was followed.`);
   let { d, card, g } = S.a; const view = $("view");
@@ -764,6 +778,7 @@ async function route() {
   view.classList.remove("map"); if (cv.isConnected) view.innerHTML = ""; const same = S.a.inside ? "i" + card : d || card; if (last.dep !== same) { budget = FILES; view.innerHTML = '<p class="busy">Reading…</p>'; } last.dep = same;
   if (REDUCED && d) { try { const c = await answer(`${BASE}data/${REV}/citations.json`), home = Object.keys(c.cards).find(m => d in c.cards[m]); if (my !== seq) return; told.push(home ? `${esc(d)} stands in the module shown. Its own references need the declaration graph, which the server does not have for this edition yet.` : `${esc(d)} is not in revision ${esc(REV.slice(0, 10))}.`); d = S.a.d = null; card = S.a.card = home; S.a.to = null; } catch (e) { told.push(`${esc(d)} could not be looked up: ${esc(e.message)}`); d = null; } }
   if (REDUCED) S.a.inside = null;
+  last.from = d || card ? { ...S.a, d, card } : null;
   notes(); controls(d || card ? "dep" : "start", d ? "declaration" : "module");
   if (!d && !card) return startPage();
   if (card && (S.a.inside || !d)) { const k = modAt.get(card); if (k == null) { $("caption").textContent = "Not found"; view.innerHTML = ""; return put(missing(card)); }
@@ -792,8 +807,11 @@ async function route() {
 })();
 
 // ---------------------------------------------------------------- what the buttons do
-$("mGrp").onclick = () => { const a = S.a; if (a.g) return; const n = a.d || (a.card && (REDUCED ? a.card : N ? unitName(lv.module.first[modAt.get(a.card)] ?? 0) : null)); go(n && unitAt(n) != null ? { g: last.g || (a.d ? "cluster" : "development"), in: n, at: chain(last.g || (a.d ? "cluster" : "development"))[0] } : { g: last.g || "development" }); };
-$("mDep").onclick = () => { const a = S.a; if (!a.g) return; const n = a.in && resolveNode(a.in, a.at || chain(a.g)[0]); go(n?.i != null ? { d: nameOf(n.i) } : n?.L.id === "module" ? { card: modName(n.id) } : { start: 1 }); };
+$("mGrp").onclick = () => { const a = S.a; if (a.g) return; const byFile = g => g && lv[g] && chain(g).includes("module") ? g : "development"; last.opened = null;
+  go(a.d && unitAt(a.d) != null ? { g: last.g || "cluster", in: a.d, at: "d" } : a.card && modAt.has(a.card) ? { g: byFile(last.g), in: N ? unitName(lv.module.first[modAt.get(a.card)]) : a.card, at: "module" } : { g: last.g || "development" }); };
+// back to what Dependencies was showing, unless another declaration or module was chosen among the groups; opening one is not choosing it
+$("mDep").onclick = () => { const a = S.a, f = last.from; if (!a.g) return; const n = a.in && resolveNode(a.in, a.at || chain(a.g)[0]), to = n?.i != null ? { d: nameOf(n.i) } : n?.L.id === "module" ? { card: modName(n.id) } : null;
+  if (f && (!to || (to.d ? to.d === f.d : to.card === f.card && !f.d) || n.L && last.opened === K(n.L, n.id))) { for (const k of ["dir", "steps", "fold"]) S.a[k] = f[k]; go({ d: f.d, to: f.to, card: f.card, inside: f.inside, unfold: f.unfold }); } else go(to || { start: 1 }); };
 $("grouping").onchange = e => { const f = S.a.in; go({ g: e.target.value, ...(f ? { in: f, at: S.a.at === "d" ? "d" : chain(e.target.value).at(-1) === "module" && e.target.value === "module" ? "module" : e.target.value } : {}) }); };
 $("around").onclick = () => amend({ inside: null, d: null, to: null }); $("within").onclick = () => amend({ inside: 1, to: null });
 for (const id of ["dir", "steps", "fold"]) $(id).onchange = e => amend({ [id]: e.target.value, unfold: null });
@@ -802,7 +820,7 @@ $("optsBtn").onclick = () => $("optsBtn").setAttribute("aria-expanded", $("app")
 $("sizeBtn").onclick = () => { const t = $("app").classList.toggle("tall"); $("sizeBtn").setAttribute("aria-expanded", t); $("sizeBtn").textContent = t ? "Show the drawing again" : "More room for details"; if (!t) setTimeout(refit, 30); };
 document.addEventListener("click", async e => {
   const b = e.target.closest("button,a,.hit"); if (!b) return; const D = b.dataset;
-  if (D.rest) { const [items, row] = lists[D.rest]; document.querySelector(`[data-list="${D.rest}"]`).innerHTML = items.map(row).join(""); b.remove(); }
+  if (D.rest) { const [items, row] = lists[D.rest], ul = document.querySelector(`[data-list="${D.rest}"]`), had = ul.children.length; ul.innerHTML = items.map(row).join(""); b.remove(); ul.children[had]?.querySelector("a,button")?.focus({ preventScroll: true }); }
   else if ("copy" in D) { const u = new URL(pageAt(REV) + location.hash, location.href).href; try { await navigator.clipboard.writeText(u); b.textContent = "Copied"; } catch { prompt("The address of this selection", u); } }
   else if (D.z) +D.z ? zoom(W / 2, H / 2, +D.z) : fly(fit(allBox()));
   else if ("retry" in D) { lost.clear(); route(); } else if ("goOn" in D) { budget += FILES; route(); } else if ("stop" in D) { budget = 0; ++seq; queue.length = 0; amend({ steps: "1" }); budget = FILES; }
@@ -810,7 +828,7 @@ document.addEventListener("click", async e => {
   else if (D.toggle) { const [a, id] = D.toggle.split("~"), L = lv[a]; toggle({ L, id: +id, first: L.first[id] }); }
   else if (D.unit) { const v = +D.unit, n = S.t.name(v), me = v === S.at; me ? go(S.t === T.d ? { d: n } : { card: n }) : amend({ to: n }); keep(".nd[data-unit='" + v + "']"); }
   else if ("unfold" in D) { const it = S.items.get(D.key), c = it.key.slice(1).split(":")[0]; amend({ unfold: joinOpen([...splitOpen(S.a.unfold), [c, it.nm]]) }); keep(".nd[data-unit='" + it.vs[0] + "']"); }
-  else if ("moreCol" in D) { const c = D.key.slice(4); shown[c] = (shown[c] || 0) + 40; route(); }
+  else if ("moreCol" in D) { const c = D.key.slice(4); shown[c] = (shown[c] || 0) + 40; const f = S.items.get(D.key).rest[0]; route(); keep(f.kind === "u" ? `.nd[data-unit='${f.v}']` : `[data-key="${CSS.escape(f.key)}"]`); }
   else if (D.edge) { const x = S.edges.get(D.edge), f = [x.a, x.b].find(i => i.kind === "fold"); if (f) return $("view").querySelector(`[data-key="${CSS.escape(f.key)}"]`).click(); if (!x.a.v && x.a.v !== 0 || x.b.v == null) return; const [u, v] = [x.a.v, x.b.v], nmr = S.t.name; if (u === S.at || v === S.at) amend({ to: nmr(u === S.at ? v : u) }); else go(S.t === T.d ? { d: nmr(u), to: nmr(v) } : { card: nmr(u), to: nmr(v) }); }
   else if (D.in) { amend({ d: nameOf(+D.in), to: null }); keep(`[data-in="${D.in}"]`); } else if (D.arc) { const [u, v] = D.arc.split(",").map(Number); amend({ d: nameOf(u), to: nameOf(v) }); }
 });
@@ -837,6 +855,7 @@ async function begin() {
     MAN = { revision: REV, foundation_build: E.foundation_build, release: E.release, generated_at: E.commit_time, counts: { declarations: E.counts.declarations, modules: E.counts.cards, edges: 0 }, complete: false };
   }
   modAt = new Map(M.modules.map((m, k) => [m.name, k])); groupInit(); status(); notes();
+  if (!DIR) $("toSite").innerHTML = '<a href="/">Cascade</a>';
   if (CFG.explorer && !DIR && REV && !REDUCED) { $("toExplorer").hidden = false; $("toExplorer").href = `${CFG.explorer}e/${REV}/`; }
   await route();
 }

@@ -36,7 +36,7 @@ async function selection(dir, page, go, shot) {
   const [subject, s] = Object.entries(big).sort((a, b) => b[1].c - a[1].c)[0]; for (const k of s.ks) ds.push(...json(`m/${k}.json`).declarations);
   const p = await page(DESK); p.on('request', q => { if (!q.url().startsWith(u)) asked.push(q.url()); });
   /* sentences that say something about the Lean, or count as none what was not given */
-  const FALSE = /Missing from the Lean|limits? and counterexamples? ·|\b0 (limits|open obligations)|open obligation|Open obligations \(|counterexamples and obstructions \(|, 0 of them a limit|No opening question|No account of the subject|Only a name|(Modules|Objects) without an explanation|that explain themselves|does not explain it|Nothing in the corpus uses|Nothing else of Cascade|None is recorded|No open statement|No file uses|No worked case|in this subject\.|edition (has|does not have)|this edition|comments and titles of the Lean files|not established|stated as a question, now|None before the colon\.(?=[^]*Its statement is not given)/;
+  const FALSE = /Missing from the Lean|limits? and counterexamples? ·|\b0 (limits|open obligations)|open obligation|Open obligations \(|counterexamples and obstructions? \(|, 0 of them a limit|No opening question|No account of the subject|Only a name|(Modules|Objects) without an explanation|that explain themselves|does not explain it|Nothing in the corpus uses|Nothing else of Cascade|None is recorded|No open statement|No file uses|No worked case|in this subject\.|edition (has|does not have)|this edition|comments and titles of the Lean files|not established|stated as a question, now|None before the colon\.(?=[^]*Its statement is not given)/;
   const said = [], hear = async where => { const t = await p.evaluate(() => { document.querySelectorAll('details').forEach(d => { d.open = true; }); return new Promise(r => setTimeout(() => r(document.body.innerText), 150)); }); const m = FALSE.exec(t); if (m) said.push(where + ': …' + t.slice(Math.max(0, m.index - 60), m.index + 60).replace(/\s+/g, ' ')); return t; };
   await go(p, u, ''); await hear('front'); await p.fill('#ask', 'zyzzyva premise'); await p.keyboard.press('Enter'); await p.waitForFunction(() => /speaks of it/.test(document.getElementById('answers').innerText)); await hear('question');
   await go(p, u, '#d=No.such_name'); await hear('absent');
@@ -75,6 +75,8 @@ async function full(b, errors, page, go, shot, json) {
   ok((await p.innerText('#s-opening')).includes('What still stands'), 'the subject opens from the question');
   ok(await p.locator('#s-opening .gap', { hasText: 'No opening question' }).count() === 1, 'the missing question of the Lean is shown, not written');
   await shot(p, 'withdrawal');
+  ok(!/limit|counterexample/i.test(await p.innerText('#mast')), 'the head does not count limits: they are not recorded', await p.innerText('#mast .counts'));
+  ok(/by its form/.test(await p.locator('.stmt.limit .status').first().innerText()) && await p.locator('.pill.role[title*="some limits do not have"]').count() > 0, 'a mark read from the form of a statement says so');
 
   /* the worked case */
   await go(p, U, '#s=Withdrawal&p=Examples.ShowerStain', 'Withdrawal'); await shot(p, 'shower');
@@ -94,6 +96,7 @@ async function full(b, errors, page, go, shot, json) {
   const here = [...seen.keys()].filter(i => mine(i)).length - 1, away = seen.size - 1 - here;
   await go(p, U, '#d=' + root, null).catch(() => {}); await p.waitForSelector('#panel h2'); await p.waitForTimeout(300);
   ok((await p.innerText('#panel h2')) === 'survives_iff', 'a link to one declaration opens it', await p.innerText('#mast h1'));
+  await p.waitForSelector('body[data-ready="Withdrawal"]'); ok(await p.evaluate(() => { const c = document.querySelector('.stmt.sel'), y = c && c.getBoundingClientRect().top; return c && y >= 0 && y < innerHeight / 2; }), 'in its whole subject, at its place');
   await go(p, U, '#s=Withdrawal&d=' + root, 'Withdrawal'); await shot(p, 'panel');
   ok(/Stipulated premises \(2\)/.test(await p.innerText('#panel')), 'its two premises are listed', (await p.locator('#panel ul li code').allInnerTexts()).slice(0, 2));
   await p.click('#panel details[data-src] summary'); await p.waitForSelector('#panel pre.src');
@@ -108,10 +111,23 @@ async function full(b, errors, page, go, shot, json) {
   ok(man.layers.exact || /stand, as far as uses are recorded/.test(line), 'and the count that stands is qualified where a use can be missing');
   ok(/does not establish necessity/.test(await p.innerText('#panel')), 'the page says what it does not establish');
   ok(await p.locator('.stmt.wd-stand').count() > 0 && await p.locator('.stmt.wd-hit').count() > 0 && await p.locator('#nav .flag').count() > 0, 'affected, standing and passages to reread are marked');
+  const by = new Set(cache[mod(names.indexOf(root))].declarations.find(d => d.name === root).used_by.map(u => u[0]));
+  const marks = await p.evaluate(() => [...document.querySelectorAll('.stmt.wd-hit')].map(s => [+s.dataset.id, s.querySelector('.wd-badge').textContent])), rows = await p.evaluate(() => [...document.querySelectorAll('#panel ul.refs')].slice(1).flatMap(u => [...u.querySelectorAll('li')]).filter(l => l.querySelector('a.decl')).map(l => [+l.querySelector('a.decl').dataset.id, l.textContent]));
+  ok(marks.length && marks.every(([i, x]) => (by.has(i) ? /refers to it$/ : /through others$/).test(x)) && rows.length && rows.every(([i, x]) => (by.has(i) ? /directly, in its/ : /only through others/).test(x)), 'each affected statement is marked as referring to it, or only through others', `${marks.length} marks, ${rows.length} entries, ${by.size} direct`);
   await shot(p, 'withdrawn');
+  for (const a of [p.locator('#panel ul.refs a.decl').nth(3), p.locator('#panel ul.refs a.decl').last()]) { const id = await a.getAttribute('data-id'); await a.click(); await p.waitForTimeout(200); ok(await p.evaluate(i => { const c = document.getElementById('d' + i), r = c && c.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= 0 && r.top < innerHeight / 2; }, id), 'an affected name brings its statement into view', names[id]); await p.click('#panel [data-act=back]'); }
   const kept = await p.evaluate(() => location.hash); await go(p, U, kept, 'Withdrawal');
   ok((await p.innerText('#impact-line')) === line, 'the address keeps the withdrawal');
   await p.click('#impact-clear'); ok(await p.locator('#impact').isHidden() && await p.locator('.wd-hit').count() === 0, 'clearing it clears every mark');
+
+  /* a hypothesis is not a reference: the open statements of the subject that some result assumes */
+  for (const m of mods.modules.map((m, k) => k).filter(k => mods.modules[k].open && mods.modules[k].name.startsWith('CascadeMemory.Withdrawal.'))) for (const d of (await json(p, `${man.revision}/m/${m}.json?view=${man.view}`)).declarations.filter(d => d.wanted && (d.wanted.assumes || []).length)) {
+    const refer = d.used_by.map(u => names[u[0]]), quiet = d.wanted.assumes.filter(n => !refer.includes(n)), short = n => n.split('.').pop(), li = n => p.locator('#panel li', { hasText: short(n) }).first();
+    await go(p, U, '#s=Withdrawal&d=' + encodeURIComponent(d.name), 'Withdrawal'); const said = []; for (const n of d.wanted.assumes) said.push(await li(n).innerText());
+    ok(d.wanted.assumes.every((n, i) => /as a hypothesis/.test(said[i]) && /without referring to it/.test(said[i]) === quiet.includes(n)) && !/Nothing in the corpus uses it/.test(await p.innerText('#panel')) && (!quiet.length || /which is not a reference to it/.test(await p.innerText('#panel'))), `${short(d.name)}: what assumes it is told from what refers to it`, said);
+    await go(p, U, '#s=Withdrawal&w=' + encodeURIComponent(d.name), 'Withdrawal'); ok(new RegExp(`Results that take it as a hypothesis \\(${d.wanted.assumes.length}\\)`).test(await p.innerText('#panel')) && (!quiet.length || /does not refer to it/.test(await li(quiet[0]).innerText())), `${short(d.name)}: so does its withdrawal`);
+  }
+  await go(p, U, '#s=Withdrawal', 'Withdrawal');
 
   /* the readings */
   const open = () => p.evaluate(() => [...document.querySelectorAll('.stmt.open')].filter(x => x.offsetParent).length);
@@ -119,8 +135,12 @@ async function full(b, errors, page, go, shot, json) {
   ok(none === 0 && some === mods.modules.filter(m => m.name.startsWith('CascadeMemory.Withdrawal.')).reduce((a, m) => a + m.open, 0), 'open statements appear under Investigation', some); 
   await p.locator('.stmt.open').first().scrollIntoViewIfNeeded(); await shot(p, 'investigation');
   await p.click('.views [data-view=evidence]'); ok(await p.locator('.stmt .ev').first().isVisible(), 'how a statement is established appears under Evidence');
-  await p.click('.views [data-view=lists]'); await shot(p, 'lists'); ok(/Limits, counterexamples/.test(await p.innerText('#view-lists')), 'lists');
+  await p.click('.views [data-view=lists]'); await shot(p, 'lists'); ok(/form of a limit[^]*some limits are missing and some entries are not limits/.test(await p.innerText('#view-lists')), 'lists: what is read from the form of a statement says so');
   await p.click('.views [data-view=coverage]'); await shot(p, 'coverage'); ok(/No observations/.test(await p.innerText('#view-coverage')), 'coverage says what cannot be generated');
+
+  const place = () => p.evaluate(() => { const y = document.getElementById('bar').getBoundingClientRect().bottom + 24; return [...document.querySelectorAll('#account section')].filter(s => s.getBoundingClientRect().top <= y).pop()?.dataset.sec; }), tab = async v => { const r = await p.locator(`.views [data-view=${v}]`).boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(80); }, moved = [];
+  for (const f of [.2, .5, .8]) { await tab('evidence'); await p.evaluate(f => scrollTo(0, document.documentElement.scrollHeight * f), f); await p.waitForTimeout(80); const a = await place(); for (const [v, w] of [['lists', 'evidence'], ['coverage', 'mathematics']]) { await tab(v); await tab(w); if (await place() !== a) moved.push(`${a} → ${await place()}`); } }
+  ok(!moved.length, 'a tab and back is the same section', moved.join('; ') || null);
 
   /* the keyboard */
   await p.click('.views [data-view=mathematics]'); await p.keyboard.press('/'); ok(await p.evaluate(() => document.activeElement.id === 'q'), '/ goes to the search');
@@ -129,6 +149,12 @@ async function full(b, errors, page, go, shot, json) {
   await p.keyboard.press('Escape'); ok(await p.evaluate(() => document.activeElement.classList.contains('stmt') && !document.body.classList.contains('panel-open')), 'Escape closes it and returns to the statement');
   await p.keyboard.press('Enter'); ok((await p.innerText('#panel h2')) === 'exclusion_survives_iff', 'Enter on a statement opens it');
   await p.keyboard.press('Escape'); await p.fill('#q', ''); await p.keyboard.type('qqzz'); ok(/Nothing matches/.test(await p.innerText('#hits')), 'an empty search says so'); await p.fill('#q', ''); await p.keyboard.press('Escape');
+
+  const at2 = () => p.evaluate(() => { const a = document.activeElement; return a.closest('#nav') ? 'nav' : a.closest('.views') ? 'views' : a.id || a.tagName; });
+  await go(p, U, ''); await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); await p.keyboard.press('Tab'); ok(await at2() === 'ask', 'on the front, skipping to the text leads to the question', await at2());
+  await p.locator('.subjects a', { hasText: /^Withdrawal$/ }).focus(); await p.keyboard.press('Enter'); await p.waitForSelector('body[data-ready="Withdrawal"]'); await p.waitForTimeout(200); const order = []; for (let i = 0; i < 8; i++) { await p.keyboard.press('Tab'); order.push(await at2()); }
+  ok(order.includes('views') && !order.slice(0, order.indexOf('views')).includes('nav'), 'in a subject opened by keyboard the tabs come before the sections', order);
+  await go(p, U, '#s=Withdrawal', 'Withdrawal'); await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); ok(await at2() === 'main' && await p.isVisible('#account'), 'and skipping to the text stays in it', await at2());
 
   /* another subject, the same code */
   await go(p, U, '#s=' + other, other); await shot(p, 'second');

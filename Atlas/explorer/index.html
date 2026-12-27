@@ -84,7 +84,7 @@ main { min-width: 0; }
 
 .viewnote { margin: 0 0 1.25rem; font-size: .84rem; }
 section { margin: 0 0 2.25rem; }
-section:focus, #panel:focus, main:focus { outline: none; }
+section:focus, #panel:focus, main:focus, .start:focus, .mast h1:focus { outline: none; }
 h2, h3, h4, h5 { line-height: 1.25; text-wrap: balance; margin: 2rem 0 .6rem; font-weight: 650; }
 h2 { font-size: 1.4rem; letter-spacing: -.005em; }
 h3 { font-size: 1.12rem; }
@@ -273,7 +273,7 @@ a.decl.wd-root code { background: var(--red-wash); color: var(--red); border-bot
     </div>
   </div>
 </div>
-<div id="start" class="start" hidden></div>
+<div id="start" class="start" tabindex="-1" hidden></div>
 <div class="layout" id="layout" hidden>
   <nav id="nav" aria-label="Sections"></nav>
   <main id="main" tabindex="-1">
@@ -323,11 +323,7 @@ function modsUnder(subject) { var s = subject.split('.'), out = []; for (var k =
 function words(s) { return s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2'); }
 function segName(p) { return words(p[p.length - 1]); }
 function modTitle(k) { return mods[k].title || words(mods[k].path[mods[k].path.length - 1]); }
-function subjectOf(id) {                                                          /* the widest subject around a declaration that is still one reading */
-  var k = modOf(id), p = mods[k].path;
-  for (var i = 1; i < p.length; i++) { var ks = modsUnder(p.slice(0, i).join('.')); if (ks.reduce(function (n, x) { return n + mods[x].count; }, 0) <= 600) return p.slice(0, i).join('.'); }
-  return p.join('.');
-}
+function subjectOf(id) { return mods[modOf(id)].path[0]; }                          /* the whole subject a declaration stands in */
 function idOf(name) { return nameAt.has(name) ? nameAt.get(name) : -1; }
 var nameAt;
 function common(list) {                                                           /* the namespace a module's names share */
@@ -550,6 +546,7 @@ function compose(subject, ks) {
 function secIdOf(k) { return mods[k].path.slice(S.subject.split('.').length).join('.') || 'top'; }
 var ROLE = { characterization: 'characterization', equivalence: 'equivalence', limit: 'limit', separation: 'counterexample', obstruction: 'obstruction', specialization: 'special case', bridge: 'bridge', witness: 'witness' };
 function has(d, r) { return (d.roles || []).indexOf(r) >= 0; }
+var FORM = 'read from the form of the statement, so some limits are missing and some entries are not limits', MARKED = 'read from the form of the statement: some limits do not have such a mark, and some statements that have one are not limits';
 function isLimit(d) { return has(d, 'limit') || has(d, 'separation') || has(d, 'obstruction'); }
 function openState(d) { return d.wanted && (d.wanted.state === 'open' || d.wanted.state === 'undecided'); }
 function mark(d) {
@@ -558,7 +555,8 @@ function mark(d) {
   return '<span class="pill stipulated">' + (d.kind === 'axiom' ? 'axiom' : 'stipulated') + '</span>';
 }
 function pills(d) {
-  var roles = (d.roles || []).filter(function (r) { return !(r === 'limit' && has(d, 'separation')); }).map(function (r) { return '<span class="pill role' + (/limit|separation|obstruction/.test(r) ? ' neg' : '') + '">' + ROLE[r] + '</span>'; }).join('');
+  var roles = (d.roles || []).filter(function (r) { return ROLE[r] && !(r === 'limit' && has(d, 'separation')); }).map(function (r) { return '<span class="pill role' + (/limit|separation|obstruction/.test(r) ? ' neg' : '') + '">' + ROLE[r] + '</span>'; }).join('');
+  if (roles) roles = '<span class="pill role" title="' + esc(MARKED.charAt(0).toUpperCase() + MARKED.slice(1)) + '">by its form:</span>' + roles;
   return mark(d) + (d.standing && d.standing !== 'wanted' ? '<span class="pill ' + d.standing + '">' + d.standing + '</span>' : '') + roles;
 }
 function evidence(d) {
@@ -643,7 +641,7 @@ function moduleBody(k) {
   function drop() { if (fold.length) out += '<details class="fold" data-ids="' + fold.join(',') + '"><summary>' + plural(fold.length, 'more statement') + (masked ? ' without a docstring here' : ' the text does not name') + '</summary></details>'; fold = []; }
   if (worked(k)) {
     var laws = m.declarations.filter(function (d) { return /definition|abbrev|structure|inductive/.test(d.kind) && !d.private; }), th = m.declarations.filter(function (d) { return d.kind === 'theorem' && !d.private; });
-    out += '<div class="block worked"><div class="label">A worked case</div><p class="meta">Its model is stipulated in ' + plural(laws.length, 'definition') + (laws.length ? ': ' + laws.slice(0, 12).map(function (d) { return declLink(d.id); }).join(', ') + (laws.length > 12 ? ' and ' + (laws.length - 12) + ' more' : '') : '') + '. ' + plural(th.length, 'statement follows', 'statements follow') + ' from them' + (masked ? '' : ', ' + th.filter(isLimit).length + ' of them a limit or a counterexample') + '. Whether the model fits a real situation is not something Lean checks.</p></div>';
+    out += '<div class="block worked"><div class="label">A worked case</div><p class="meta">Its model is stipulated in ' + plural(laws.length, 'definition') + (laws.length ? ': ' + laws.slice(0, 12).map(function (d) { return declLink(d.id); }).join(', ') + (laws.length > 12 ? ' and ' + (laws.length - 12) + ' more' : '') : '') + '. ' + plural(th.length, 'statement follows', 'statements follow') + ' from them. Whether the model fits a real situation is not something Lean checks.</p></div>';
   }
   items.forEach(function (it) {
     if (it.note) { drop(); out += it.note; return; }
@@ -679,9 +677,9 @@ function lists() {
   return '<h2>Lists</h2>' +
     (masked ? '<p>Limits, counterexamples, characterizations and open statements are not listed: the selection does not say which they are. ' + usesGiven() + '</p>' + list('Statements recorded as questions', pub.filter(function (d) { return d.kind === 'wanted'; }), place, 'Each asserts nothing. Whether it has been settled is not given.') :
     list('Open obligations', pub.filter(openState), place, 'Statements recorded as open. Each asserts nothing.') +
-    list('Limits, counterexamples and obstructions', pub.filter(isLimit), function (d) { return d.roles.filter(function (r) { return /separation|obstruction/.test(r); }).map(function (r) { return ROLE[r]; }).join(', ') + ' ' + place(d); }, 'Read from the shape of the statement: a denial, or something that holds without something else.')) +
+    list('Statements with the form of a limit, counterexample or obstruction', pub.filter(isLimit), function (d) { return d.roles.filter(function (r) { return /separation|obstruction/.test(r); }).map(function (r) { return ROLE[r]; }).join(', ') + ' ' + place(d); }, 'A denial, or something that holds without something else. This is ' + FORM + '.')) +
     '<h3>Premises the results stipulate (' + hk.length + ')</h3><p class="where">Named conditions in front of the colon, by how many statements here assume them.' + (masked && pub.some(function (d) { return !d.sig; }) ? ' Read only from the statements the selection gives.' : '') + '</p><ul>' + hk.map(function (h) { var r = resolve(h, S.mods[0]); return '<li>' + (r && r.id != null ? declLink(r.id, h) : '<code>' + esc(h) + '</code>') + ' ' + plural(heads[h].length, 'statement') + '</li>'; }).join('') + '</ul>' +
-    (masked ? '' : list('Characterizations and equivalences', pub.filter(function (d) { return has(d, 'characterization') || has(d, 'equivalence'); }), place)) +
+    (masked ? '' : list('Characterizations and equivalences', pub.filter(function (d) { return has(d, 'characterization') || has(d, 'equivalence'); }), place, 'Read from the form of the statement.')) +
     list('Objects', pub.filter(isObject), place) +
     list(masked ? 'Results without a docstring here' : 'Statements the text does not name', pub.filter(function (d) { return d.kind === 'theorem' && !S.named[d.id] && !d.doc; }), place, 'They stand in the account under a fold.') +
     list('What this subject rests on elsewhere', bk.slice(0, 200).map(function (i) { return { id: i }; }), function (d) { return '<span class="where">' + (standingOf(d.id) || '') + ' · used by ' + below[d.id].length + ' here</span>'; }, bk.length > 200 ? 'The 200 used most, of ' + bk.length + '.' : '') +
@@ -717,11 +715,12 @@ function coverage() {
   if (unproved.length) g += part('Theorems that are not established', unproved.length, few(unproved, function (d) { return declLink(d.id); }));
   if (!S.groups.some(function (x) { return x.mods.some(worked); })) g += part('No worked case', null, '<p>No module here is named as an example.</p>');
   if (!open.length) g += part('No open statement', null, '<p>None is recorded in Lean. That does not show that nothing is open.</p>');
+  g += part('No record of which statements are limits', null, '<p>The Lean does not say it. What <a href="#" data-goto="lists">Lists</a> gives is ' + FORM + '.</p>');
   g += part('No observations', null, '<p>An edition holds Lean and its comments. No case, reading or experiment is linked to a declaration in it, so none can be shown as evidence here.</p>');
   g += part('No questions left by comparisons', null, '<p>The research server keeps those for each commission. They are not part of an edition.</p>');
   var p = man.population || {}, L = man.layers || {};
   return '<h2>Current coverage</h2><p>What the Lean of this edition supplies for this subject, and what it does not.</p>' +
-    '<div class="scroll"><table>' + row('Modules read', S.mods.length) + row('… that explain themselves', S.mods.length - bare.length) + row('Objects', objs.length) + row('… explained', objs.length - nodoc.length) + row('Results', th.length) + row('… checked by the kernel', th.length - unproved.length) + row('… named or explained in the text', th.length - silent.length) + row('Limits, counterexamples, obstructions', pub.filter(isLimit).length) + row('Open obligations', open.length) +
+    '<div class="scroll"><table>' + row('Modules read', S.mods.length) + row('… that explain themselves', S.mods.length - bare.length) + row('Objects', objs.length) + row('… explained', objs.length - nodoc.length) + row('Results', th.length) + row('… checked by the kernel', th.length - unproved.length) + row('… named or explained in the text', th.length - silent.length) + row('Open obligations', open.length) +
     (man.revision ? row('Adopted declarations', ds.filter(function (d) { return d.standing === 'adopted'; }).length) + row('Developing declarations', ds.filter(function (d) { return d.standing === 'developing'; }).length) : '') + '</table></div>' +
     '<h3>What is missing (' + S.gaps.length + ')</h3>' + g +
     '<h3>The edition</h3><ul>' + (rev ? '<li>Revision <code>' + rev + '</code>, ' + (man.current ? 'the current one' : 'not the newest: <code>' + esc(man.newest_revision || 'unknown') + '</code> is') + '</li>' : '<li>A selection. It names no revision.</li>') +
@@ -734,7 +733,7 @@ function legend() { return masked ? '<details class="fold"><summary>How to read 
 var LEGEND = '<details class="fold"><summary>How to read the marks</summary><ul><li>Running text is <strong>interpretation</strong>: the authors’ comments in the Lean files, copied. Lean does not check it.</li>' +
   '<li><span class="pill stipulated">stipulated</span> a definition, or a premise a result assumes. It is chosen, and nothing proves it apt.</li><li><span class="pill verified">verified</span> a consequence: Lean’s kernel checked a proof from the stated premises.</li>' +
   '<li><span class="pill obligation">open obligation</span> a statement recorded as open. Shown under Investigation and Evidence.</li><li><span class="pill adopted">adopted</span> in the adopted release. <span class="pill developing">developing</span> in the research corpus, adopted by nobody yet.</li>' +
-  '<li><em>Limit</em>, <em>counterexample</em> and <em>obstruction</em> are read from the form of the statement.</li></ul></details>';
+  '<li>What follows <em>by its form</em>, such as <em>limit</em> or <em>counterexample</em>, is ' + MARKED + '.</li></ul></details>';
 function crumbs() {
   var p = S.subject.split('.'), out = '<a href="' + esc(here('#')) + '" data-home>Explorer</a>';
   p.slice(0, -1).forEach(function (x, i) { out += ' › <a href="' + esc(subjectHref(p.slice(0, i + 1).join('.'))) + '">' + esc(words(x)) + '</a>'; });
@@ -772,10 +771,10 @@ function render() {
     toc += '<a href="#" class="l2" data-sec="g:' + gid + '">' + esc(g.title) + '</a>';
     g.mods.forEach(function (k) { var id = esc(secIdOf(k)); html += '<section id="s-' + id + '" data-sec="' + id + '" data-group="' + gid + '"><h3>' + inline(modTitle(k), k) + '</h3>' + moduleBody(k) + '</section>'; toc += '<a href="#" class="l3" data-group="' + gid + '" data-sec="' + id + '">' + esc(navName(modTitle(k))) + '</a>'; });
   });
-  account.innerHTML = html; nav.innerHTML = toc;
+  account.innerHTML = html; nav.innerHTML = toc; saved = null;
   S.secs = {}; all('section[data-sec]', account).forEach(function (s) { S.secs[s.getAttribute('data-sec')] = s; });
-  var lim = ds.filter(function (d) { return isLimit(d) && !d.private; }).length, go = atlasOf();
-  mast.innerHTML = '<p>' + crumbs() + '</p><h1>' + inline(S.title, S.mods[0]) + '</h1><p class="counts">' + [plural(ds.length, 'declaration'), masked ? null : plural(lim, 'limit or counterexample', 'limits and counterexamples'), masked ? null : plural(open.length, 'open obligation'), plural(S.mods.length, 'module')].filter(Boolean).join(' · ') + '</p>' + edition() + (go ? '<p><a href="' + esc(go) + '">See it in the Atlas</a></p>' : '');
+  var go = atlasOf();
+  mast.innerHTML = '<p>' + crumbs() + '</p><h1>' + inline(S.title, S.mods[0]) + '</h1><p class="counts">' + [plural(ds.length, 'declaration'), masked ? null : plural(open.length, 'open obligation'), plural(S.mods.length, 'module')].filter(Boolean).join(' · ') + '</p>' + edition() + (go ? '<p><a href="' + esc(go) + '">See it in the Atlas</a></p>' : '');
   document.title = S.title.replace(/`/g, '') + ' · Cascade Explorer';
   $('view-lists').innerHTML = $('view-coverage').innerHTML = '';
 }
@@ -788,12 +787,12 @@ function fill() { if (!$('view-coverage').innerHTML) { S.gaps = []; $('view-list
 
 /* ==== readings and places ==== */
 var READINGS = { mathematics: 1, investigation: 1, evidence: 1 }, NOTES = {
-  mathematics: 'The mathematics as it stands: objects, results, limits and the premises they stipulate.',
+  mathematics: 'The mathematics as it stands: objects, results and the premises they stipulate.',
   investigation: 'The mathematics together with the statements recorded as open.',
   evidence: 'Everything, with how each statement is established and where it is written.',
-  lists: 'Open obligations, limits, premises, objects, and what this subject rests on and supports.',
+  lists: 'Open obligations, statements with the form of a limit, premises, objects, and what this subject rests on and supports.',
   coverage: 'What the Lean supplies for this subject now, and what cannot be generated from it.' };
-var st = { s: null, p: null, d: null, v: 'mathematics', w: [], q: null }, own = null, saved = 0;
+var st = { s: null, p: null, d: null, v: 'mathematics', w: [], q: null }, own = null, saved = null;
 function hashOf() {
   var o = [];
   if (st.s) o.push('s=' + E(st.s)); if (st.p && st.p !== 'opening') o.push('p=' + E(st.p)); if (st.d) o.push('d=' + E(st.d));
@@ -808,14 +807,25 @@ function read(h) {
   return o;
 }
 function setView(v, quiet) {
-  var old = body.getAttribute('data-view'), same = READINGS[old] && READINGS[v], cur = same ? currentSection() : null, was = cur ? cur.getBoundingClientRect().top : 0;
-  if (READINGS[old] && !READINGS[v]) saved = window.scrollY;
+  var old = body.getAttribute('data-view');
+  if (READINGS[old] && old !== v) saved = spot();
   if (!READINGS[v]) fill();
   body.setAttribute('data-view', v); st.v = v;
   all('.views button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); });
   $('viewnote').textContent = NOTES[v];
-  if (!quiet) { if (cur) window.scrollBy(0, cur.getBoundingClientRect().top - was); else if (old !== v) window.scrollTo(0, READINGS[v] ? saved : Math.min(window.scrollY, mast.offsetHeight)); keep(); }
+  if (!quiet) { if (old !== v) { if (READINGS[v]) back(saved); else window.scrollTo(0, Math.min(window.scrollY, mast.offsetHeight)); } keep(); }
   spy();
+}
+function spot() {                                                                  /* the place being read: the readings differ in length, so it is a passage and not a height */
+  var sec = currentSection(), line = bar.getBoundingClientRect().bottom + 24, el = sec; if (!sec) return { y: window.scrollY };
+  Array.prototype.forEach.call(sec.children, function (c) { var r = c.getBoundingClientRect(); if (r.height && r.top <= line) el = c; });
+  return { sec: sec, el: el, top: el.getBoundingClientRect().top };
+}
+function back(p) {
+  if (!p || !p.sec) { window.scrollTo(0, p ? p.y : 0); return; }
+  var el = p.el; while (el !== p.sec && !el.getClientRects().length) el = el.previousElementSibling || p.sec;
+  if (el === p.el && p.top != null) window.scrollBy(0, el.getBoundingClientRect().top - p.top);
+  if (el !== p.el || p.top == null || currentSection() !== p.sec) el.scrollIntoView({ block: 'start' });
 }
 function currentSection() { var line = bar.getBoundingClientRect().bottom + 24, cur = null; all('section[data-sec]', account).some(function (s) { if (s.getBoundingClientRect().top > line) return true; cur = s; }); return cur; }
 function openFold(id) { var f = all('.fold[data-ids]', account).filter(function (x) { return x.getAttribute('data-ids').split(',').indexOf(String(id)) >= 0; })[0]; if (f) { f.open = true; unfold(f); } }
@@ -866,19 +876,32 @@ function impact(roots) {
 function withdraw(ids) {
   ids = masked && !shownLayers().length ? [] : ids.filter(function (x, i) { return ids.indexOf(x) === i; });
   st.w = ids.map(function (i) { return names[i]; });
-  return (ids.length ? graph() : Promise.resolve()).then(function () {
+  return (ids.length ? Promise.all([graph()].concat(ids.map(function (i) { return load(modOf(i)); }))) : Promise.resolve()).then(function () {
     if (!ids.length) trace = null;
     else {
-      var hit = impact(ids), secs = {}, inSub = [], out = [];
+      var hit = impact(ids), secs = {}, inSub = [], out = [], near = new Map(), assume = [];
+      ids.forEach(function (r) {                                                   /* what names a root itself, and what takes an open statement as a hypothesis */
+        for (var j = 0, u = users[r]; j < u.length; j += 2) near.set(u[j], near.get(u[j]) | u[j + 1]);
+        assumers(decls[r]).forEach(function (x) { assume.push(x); });
+      });
       hit.forEach(function (v, i) {
         if (v < 3) (S.inside[modOf(i)] ? inSub : out).push(i);
         if (S.home[i]) (secs[S.home[i]] = secs[S.home[i]] || []).push(i);
         Object.keys(S.mentions[i] || {}).forEach(function (s) { (secs[s] = secs[s] || []).push(i); });
       });
-      trace = { roots: ids, hit: hit, secs: secs, inside: inSub.sort(function (a, b) { return a - b; }), outside: out.sort(function (a, b) { return a - b; }), stands: S.ids.filter(function (i) { return !hit.has(i); }) };
+      trace = { roots: ids, hit: hit, near: near, assume: assume, secs: secs, inside: inSub.sort(function (a, b) { return a - b; }), outside: out.sort(function (a, b) { return a - b; }), stands: S.ids.filter(function (i) { return !hit.has(i); }) };
     }
     paint(); keep();
   });
+}
+function assumers(d) {
+  var w = d.wanted || {}, get = function (k, fails) { return [].concat(w[k] || []).filter(function (n) { return typeof n === 'string'; }).map(function (n) { return { name: n, id: idOf(n), fails: fails }; }); };
+  return get('assumes', false).concat(get('assumes_not', true));
+}
+function them() { return trace.roots.length === 1 ? 'it' : 'one of them'; }
+function reach(i) {                                                                /* how an affected declaration comes to a root */
+  var v = trace && trace.hit.get(i); if (!v || v === 3) return null;
+  return trace.near.has(i) ? 'refers to ' + them() + ' directly, in its ' + layer(trace.near.get(i)) : 'only through others';
 }
 function rootNames(html) { return trace.roots.map(function (i) { return html ? declLink(i) : shortOf(i); }).join(', '); }
 function paint(scope) {
@@ -890,7 +913,8 @@ function paint(scope) {
     var v = trace.hit.get(+s.getAttribute('data-id'));
     if (scope) all('.wd-badge', s).forEach(function (b) { b.remove(); });
     s.classList.add(v === 3 ? 'wd-root' : v ? 'wd-hit' : 'wd-stand');
-    s.querySelector('.status').insertAdjacentHTML('beforeend', '<span class="wd-badge">' + (v === 3 ? 'withdrawn' : v === 2 ? 'affected: its meaning' : v ? 'affected: its proof' : 'stands') + '</span>');
+    var id = +s.getAttribute('data-id'), how = trace.near.has(id) ? ' · refers to ' + them() : ' · through others', hyp = trace.assume.some(function (x) { return x.id === id; });
+    s.querySelector('.status').insertAdjacentHTML('beforeend', '<span class="wd-badge">' + (v === 3 ? 'withdrawn' : v === 2 ? 'affected: its meaning' + how : v ? 'affected: its proof' + how : hyp ? 'stands · takes ' + them() + ' as a hypothesis' : 'stands') + '</span>');
   });
   all('a.decl', el).forEach(function (a) { var v = trace.hit.get(+a.getAttribute('data-id')); if (v) a.classList.add(v === 3 ? 'wd-root' : 'wd-hit'); });
   if (scope) return;
@@ -901,9 +925,10 @@ function paint(scope) {
     [id, 'g:' + s.getAttribute('data-group')].forEach(function (x) { var a = nav.querySelector('a[data-sec="' + CSS.escape(x) + '"]'); if (a && !done[x]) { done[x] = 1; a.insertAdjacentHTML('beforeend', F); } });
   });
   var proofs = trace.inside.filter(function (i) { return trace.hit.get(i) === 1; }).length;
+  var direct = trace.inside.filter(function (i) { return trace.near.has(i); }).length, hyps = trace.assume.length;
   var known = (man.layers || {}).exact ? '' : ', as far as uses are ' + (masked ? 'given' : 'recorded');
-  $('impact-line').innerHTML = '<strong>If ' + esc(rootNames()) + (trace.roots.length === 1 ? ' is' : ' are') + ' withdrawn: </strong><span class="full">' + [plural(trace.inside.length, 'declaration needs', 'declarations need') + ' rereading here (' + proofs + ' only for their proof)', plural(trace.outside.length, 'elsewhere', 'elsewhere'), plural(n, 'passage') + ' to reread', plural(trace.stands.length, 'stands', 'stand') + known].join(' · ') +
-    '.</span><span class="brief">' + trace.inside.length + ' to reread here, ' + trace.outside.length + ' elsewhere · ' + trace.stands.length + ' stand' + known + '.</span>';
+  $('impact-line').innerHTML = '<strong>If ' + esc(rootNames()) + (trace.roots.length === 1 ? ' is' : ' are') + ' withdrawn: </strong><span class="full">' + [plural(trace.inside.length, 'declaration needs', 'declarations need') + ' rereading here' + (trace.inside.length ? ' (' + direct + ' directly, ' + (trace.inside.length - direct) + ' through others; ' + proofs + ' only for their proof)' : ''), plural(trace.outside.length, 'elsewhere', 'elsewhere'), plural(n, 'passage') + ' to reread', plural(trace.stands.length, 'stands', 'stand') + known, hyps ? plural(hyps, 'result takes', 'results take') + ' ' + them() + ' as a hypothesis' : null].filter(Boolean).join(' · ') +
+    '.</span><span class="brief">' + trace.inside.length + ' to reread here, ' + trace.outside.length + ' elsewhere · ' + trace.stands.length + ' stand' + known + (hyps ? ' · ' + hyps + (hyps === 1 ? ' takes ' : ' take ') + them() + ' as a hypothesis' : '') + '.</span>';
 }
 
 /* ==== the detail column ==== */
@@ -941,9 +966,9 @@ function renderPanel() {
   if (c) c.classList.add('sel');
   st.d = names[id]; keep();
   panel.setAttribute('aria-label', 'Declaration ' + shortOf(id));
-  var h = headOf(shortOf(id)) + '<p class="p-full"><code>' + wbr(d.name) + '</code></p><p class="p-line">' + pills(d) + (trace ? v === 3 ? '<span class="state root">withdrawn</span>' : v ? '<span class="state hit">affected' + (v === 1 ? ' in its proof only' : ' in its meaning') + '</span>' : '<span class="state stand">stands without ' + esc(rootNames()) + '</span>' : '') + '</p>' + lean(d, true);
+  var h = headOf(shortOf(id)) + '<p class="p-full"><code>' + wbr(d.name) + '</code></p><p class="p-line">' + pills(d) + (trace ? v === 3 ? '<span class="state root">withdrawn</span>' : v ? '<span class="state hit">affected' + (v === 1 ? ' in its proof only' : ' in its meaning') + ': ' + esc(reach(id)) + '</span>' : '<span class="state stand">stands without ' + esc(rootNames()) + '</span>' : '') + '</p>' + lean(d, true);
   if (d.doc) h += '<div class="doc">' + markdown(d.doc, k) + '</div>'; else if (!/theorem|instance|wanted/.test(d.kind)) h += '<p class="w">' + (masked ? 'No docstring is given here.' : 'The Lean does not explain it.') + '</p>';
-  h += '<p class="p-where">' + evidence(d) + '</p>';
+  h += '<p class="p-where">' + evidence(d) + '</p>' + (isLimit(d) ? '<p class="w">What is marked “by its form” is ' + MARKED + '.</p>' : '');
   h += '<div class="tools">' + (masked && !shownLayers().length ? '' : '<button type="button" class="act' + (v === 3 ? '' : ' main') + '" data-act="' + (v === 3 ? 'clear' : 'withdraw') + '">' + (v === 3 ? 'Clear the withdrawal' : 'Withdraw it: what would need rereading?') + '</button>') + (trace && v !== 3 ? '<button type="button" class="act" data-act="add">Add to the withdrawal</button>' : '') + (trace ? '<button type="button" class="act" data-act="impact">Show the withdrawal</button>' : '') +
     (atlas('') ? '<a class="act" href="' + esc(atlas('d=' + E(d.name))) + '">Open in the Atlas</a>' : '') + '</div>';
   if (masked && (d.missing || []).indexOf('definition value') >= 0) h += '<p class="w">Its value is not given here.</p>';
@@ -954,13 +979,19 @@ function renderPanel() {
       (gi.length ? '<p class="w">For any ' + gi.map(function (b) { return '<code>' + esc((b.names ? b.names + ' : ' : '') + b.type) + '</code>'; }).join(', ') + '</p>' : '');
   }
   function named(t, xs) { return xs && xs.length ? '<h3>' + t + '</h3><ul class="refs">' + xs.map(function (n) { return '<li>' + linkName(n) + '</li>'; }).join('') + '</ul>' : ''; }
-  h += named('Assumes, though open', d.assumes) + named('Rests on something open', d.rests_on_open) + named('Shows the limit in', d.witness_for) + (d.specializes ? named('A special case of', [].concat(d.specializes)) : '');
-  if (d.wanted) h += '<h3>Its state</h3><p>' + esc(d.wanted.state) + (d.wanted.settled_by ? ', settled by ' + [].concat(d.wanted.settled_by).map(linkName).join(', ') : '') + '</p>' + [['proves', 'Proofs of it'], ['refutes', 'Refutations'], ['assumes', 'Results that assume it'], ['assumes_not', 'Results that assume it fails'], ['conditional', 'It follows, under conditions, by'], ['conditional_not', 'It fails, under conditions, by'], ['equivalent', 'Equivalent forms']].map(function (x) { return named(x[1], [].concat(d.wanted[x[0]] || []).filter(function (y) { return typeof y === 'string'; })); }).join('');
+  h += named('Assumes, though open', d.assumes) + named('Rests on something open', d.rests_on_open) + named('Used by a statement with the form of a limit', d.witness_for) + (d.specializes ? named('A special case of', [].concat(d.specializes)) : '');
+  var byName = {}; d.used_by.forEach(function (u) { byName[names[u[0]]] = u[1]; });
+  function taking(t, fails) {                                                      /* a hypothesis is not a reference: say of each result which it is */
+    var xs = assumers(d).filter(function (x) { return x.fails === fails; });
+    return xs.length ? '<h3>' + t + '</h3><ul class="refs">' + xs.map(function (x) { return '<li>' + linkName(x.name) + '<span class="w">takes ' + (fails ? 'its failure' : 'it') + ' as a hypothesis, ' + (byName[x.name] ? 'and refers to it in its ' + layer(byName[x.name]) : 'without referring to it') + '</span></li>'; }).join('') + '</ul>' : '';
+  }
+  if (d.wanted) h += '<h3>Its state</h3><p>' + esc(d.wanted.state) + (d.wanted.settled_by ? ', settled by ' + [].concat(d.wanted.settled_by).map(linkName).join(', ') : '') + '</p>' + [['proves', 'Proofs of it'], ['refutes', 'Refutations'], ['assumes'], ['assumes_not'], ['conditional', 'It follows, under conditions, by'], ['conditional_not', 'It fails, under conditions, by'], ['equivalent', 'Equivalent forms']].map(function (x) { return x[0] === 'assumes' ? taking('Results that assume it', false) : x[0] === 'assumes_not' ? taking('Results that assume it fails', true) : named(x[1], [].concat(d.wanted[x[0]] || []).filter(function (y) { return typeof y === 'string'; })); }).join('');
   h += '<h3>Where it lives</h3><ul class="refs"><li>' + (S && S.home[id] ? '<span class="w">Stated in</span><a href="#" data-home-of="' + id + '">§ ' + esc(modTitle(k)) + '</a>' : '<span class="w">Not in this subject.</span><a href="' + esc(subjectHref(subjectOf(id), mods[k].path.join('.').slice(subjectOf(id).length + 1))) + '">' + esc(mods[k].path.map(words).join(' › ')) + '</a>') + '</li>' +
     (S && S.mentions[id] ? '<li><span class="w">Mentioned in</span>' + Object.keys(S.mentions[id]).map(function (s) { return '<a href="#" data-sec="' + esc(s) + '">§ ' + esc(s) + '</a>'; }).join(' ') + '</li>' : '') + '</ul>';
   d.uses.concat(d.used_by).forEach(function (u) { bits[u[0]] = u[1]; });
   var ub = d.used_by.map(function (u) { return u[0]; }), by = {}; d.used_by.forEach(function (u) { by[u[0]] = u[1]; }); d.uses.forEach(function (u) { L[u[0]] = u[1]; });
-  h += '<h3>What rests on this (' + ub.length + (users && ub.length ? ' directly, ' + (impact([id]).size - 1) + ' in all' : '') + ')</h3>' + (ub.length ? refs(ub, function (i) { return 'in its ' + layer(by[i]); }, 12) : '<p class="w">' + (masked ? 'No use of it is given here.' : 'Nothing in the corpus uses it.') + '</p>') + (usesGiven() ? '<p class="w">' + usesGiven() + '</p>' : '');
+  var silent = assumers(d).filter(function (x) { return !byName[x.name]; });
+  h += '<h3>What rests on this (' + ub.length + (users && ub.length ? ' directly, ' + (impact([id]).size - 1) + ' in all' : '') + ')</h3>' + (ub.length ? refs(ub, function (i) { return 'in its ' + layer(by[i]); }, 12) : '<p class="w">' + (masked ? 'No use of it is given here.' : silent.length ? 'Nothing in the corpus refers to it.' : 'Nothing in the corpus uses it.') + '</p>') + (silent.length ? '<p class="w">Only references are counted. ' + plural(silent.length, 'result', 'results') + ' above ' + (silent.length === 1 ? 'takes' : 'take') + ' it as a hypothesis, which is not a reference to it.</p>' : '') + (usesGiven() ? '<p class="w">' + usesGiven() + '</p>' : '');
   h += '<h3>What it uses (' + d.uses.length + ')</h3>' + (d.uses.length ? refs(d.uses.map(function (u) { return u[0]; }), function (i) { return 'in its ' + layer(L[i]); }, 12) : '<p class="w">' + (masked ? 'Nothing given here.' : 'Nothing else of Cascade.') + '</p>') + (d.outside ? '<p class="w">And ' + plural(d.outside.count, 'constant') + ' of Mathlib or Lean, not followed.</p>' : '');
   h += '<details data-src="' + id + '"><summary>' + (d.kind === 'theorem' ? 'Lean source with its proof' : 'Lean source') + '</summary></details>';
   panel.innerHTML = h; panel.scrollTop = 0;
@@ -971,18 +1002,21 @@ function renderImpact() {
   if (!trace) { closePanel(); return; }
   var t = trace, m = t.inside.filter(function (i) { return t.hit.get(i) === 2; }), p = t.inside.filter(function (i) { return t.hit.get(i) === 1; }), by = {};
   t.outside.forEach(function (i) { var s = mods[modOf(i)].path[0]; (by[s] = by[s] || []).push(i); });
+  function first(xs) { return xs.filter(function (i) { return t.near.has(i); }).concat(xs.filter(function (i) { return !t.near.has(i); })); }
+  function split(xs) { var n = xs.filter(function (i) { return t.near.has(i); }).length; return n.toLocaleString('en') + (n === 1 ? ' refers' : ' refer') + ' to ' + them() + ' directly, ' + (xs.length - n).toLocaleString('en') + ' only through others.'; }
   panel.setAttribute('aria-label', 'Withdrawal');
   panel.innerHTML = headOf('If withdrawn', true) + '<ul class="refs">' + t.roots.map(function (i) { return '<li>' + declLink(i) + '</li>'; }).join('') + '</ul><div class="tools"><button type="button" class="act" data-act="clear">Clear the withdrawal</button></div>' +
     '<h3>What this establishes</h3><p>As written at this revision, everything listed as affected reaches it through recorded references, and nothing listed as standing does' + ((man.layers || {}).exact ? '.' : masked ? ', as far as this selection gives them. ' + usesGiven() : ', as far as this edition records them: its dependencies are approximate, so a use can be missing.') + '</p><p><strong>It does not establish necessity.</strong> A proof uses what it happens to use. An affected statement may still be true and may have another proof, and nothing here has looked for one. That a statement stands says nothing about whether it is still the one wanted.</p>' +
-    '<h3>Meaning affected here (' + m.length + ')</h3>' + (m.length ? '<p class="w">Their statement or definition refers to it, directly or through another.</p>' + refs(m, null, 25) : '<p class="w">None.</p>') +
-    '<h3>Only the proof affected here (' + p.length + ')</h3>' + (p.length ? '<p class="w">' + (hiddenLayers().length && masked ? 'Among the uses given, only their proof goes through it. ' + usesGiven() : 'They still say the same. The proof on record goes through it.') + '</p>' + refs(p, null, 25) : '<p class="w">None.</p>') +
+    (t.assume.length ? '<h3>Results that take ' + them() + ' as a hypothesis (' + t.assume.length + ')</h3><p class="w">A hypothesis is not a reference. One of these is counted as affected only where it also refers to ' + them() + '.</p><ul class="refs">' + t.assume.map(function (x) { return '<li>' + linkName(x.name) + '<span class="w">' + (x.fails ? 'assumes that it fails; ' : '') + (reach(x.id) || (t.hit.has(x.id) ? 'withdrawn' : 'does not refer to ' + them())) + '</span></li>'; }).join('') + '</ul>' : '') +
+    '<h3>Meaning affected here (' + m.length + ')</h3>' + (m.length ? '<p class="w">Their statement or definition goes back to ' + them() + '. ' + split(m) + '</p>' + refs(first(m), reach, 25) : '<p class="w">None.</p>') +
+    '<h3>Only the proof affected here (' + p.length + ')</h3>' + (p.length ? '<p class="w">' + (hiddenLayers().length && masked ? 'Among the uses given, only their proof goes through it. ' + usesGiven() : 'They still say the same. The proof on record goes through it.') + ' ' + split(p) + '</p>' + refs(first(p), reach, 25) : '<p class="w">None.</p>') +
     '<h3>Passages to reread (' + Object.keys(t.secs).length + ')</h3><ul class="refs">' + Object.keys(S.secs).filter(function (s) { return t.secs[s]; }).map(function (s) { return '<li><a href="#" data-sec="' + esc(s) + '">' + esc((S.secs[s].querySelector('h2, h3').firstChild || {}).textContent || s) + '</a><span class="w">' + t.secs[s].slice(0, 4).map(shortOf).map(esc).join(', ') + (t.secs[s].length > 4 ? ' and ' + (t.secs[s].length - 4) + ' more' : '') + '</span></li>'; }).join('') + '</ul>' +
-    '<h3>Elsewhere in the ' + (masked ? 'selection' : 'corpus') + ' (' + t.outside.length + ')</h3>' + Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length; }).map(function (s) { return '<details data-more="' + by[s].join(',') + '"><summary>' + esc(words(s)) + ' (' + by[s].length + ')</summary></details>'; }).join('') +
+    '<h3>Elsewhere in the ' + (masked ? 'selection' : 'corpus') + ' (' + t.outside.length + ')</h3>' + (t.outside.length ? '<p class="w">' + split(t.outside) + '</p>' : '') + Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length; }).map(function (s) { return '<details data-more="' + first(by[s]).join(',') + '"><summary>' + esc(words(s)) + ' (' + by[s].length + ')</summary></details>'; }).join('') +
     '<details data-more="' + t.stands.join(',') + '"><summary>Still standing here (' + t.stands.length + ')</summary></details>';
 }
 panel.addEventListener('toggle', function (e) {
   var d = e.target; if (!d.open || d.dataset.done) return;
-  if (d.dataset.more != null) { d.dataset.done = 1; d.insertAdjacentHTML('beforeend', refs(d.dataset.more.split(',').filter(Boolean).map(Number), null, 300)); }
+  if (d.dataset.more != null) { d.dataset.done = 1; d.insertAdjacentHTML('beforeend', refs(d.dataset.more.split(',').filter(Boolean).map(Number), (stack[stack.length - 1] || {}).impact ? reach : null, 300)); }
   if (d.dataset.src) {
     d.dataset.done = 1; var id = +d.dataset.src, k = modOf(id), x = decls[id];
     d.insertAdjacentHTML('beforeend', '<p class="w">Reading…</p>');
@@ -1107,13 +1141,17 @@ document.addEventListener('click', function (e) {
   if (!t.closest('.search')) closeHits();
   if (!t.closest('#nav, #toc-btn')) closeNav();
   var a = t.closest('a');
-  if (a && a.classList.contains('decl') && S) { e.preventDefault(); openPanel({ id: +a.getAttribute('data-id') }, a); return; }
+  if (a && a.classList.contains('decl') && S) {
+    e.preventDefault(); var id = +a.getAttribute('data-id');
+    if (trace && panel.contains(a) && S.inside[modOf(id)]) goDecl(id);
+    openPanel({ id: id }, a); return;
+  }
   if (a && a.hasAttribute('data-sec')) { e.preventDefault(); goSec(a.getAttribute('data-sec'), true); return; }
   if (a && a.hasAttribute('data-home-of')) { e.preventDefault(); goDecl(+a.getAttribute('data-home-of')); return; }
   if (a && a.hasAttribute('data-goto')) { e.preventDefault(); setView(a.getAttribute('data-goto')); return; }
   if (a) {
     var h = a.getAttribute('href') || '', base = here('');
-    if (h.charAt(0) === '#' && h.length > 1) { if (h === '#main') return; e.preventDefault(); open(h, true); }
+    if (h.charAt(0) === '#' && h.length > 1) { e.preventDefault(); if (h !== '#main') open(h, true); else { var text = layout.hidden ? start : $('main'); text.scrollIntoView({ block: 'start' }); text.focus({ preventScroll: true }); } }
     else if (base && h.indexOf(base + '#') === 0) { e.preventDefault(); open(h.slice(base.length), true); }
     return;
   }
@@ -1151,6 +1189,10 @@ function load(k) {
     modules[k] = m;
   });
 }
+function settle(node) {                                                             /* a link that opened this is gone with its page: begin at the title, before the tabs */
+  var a = document.activeElement; if (turn < 2 || a && a !== body && a.getClientRects().length) return;
+  var h = node || mast.querySelector('h1'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+}
 function absent(what, name) {
   S = null; layout.hidden = bar.hidden = true; start.hidden = false;
   mast.innerHTML = '<p><a href="' + esc(here('#')) + '" data-home>Explorer</a></p><h1>Not in this ' + (masked ? 'selection' : 'edition') + '</h1>' + edition();
@@ -1162,10 +1204,10 @@ function open(hash, push) {
   var next = read(hash), me = ++turn, was = S && S.subject, askedBefore = st.q;
   var id = next.d ? idOf(next.d) : -1;
   st = next;
-  if (next.d && id < 0 && !next.s) { keep(push); absent('The declaration', next.d); return Promise.resolve(); }
+  if (next.d && id < 0 && !next.s) { keep(push); absent('The declaration', next.d); settle(); return Promise.resolve(); }
   if (!next.s && id >= 0) st.s = next.s = subjectOf(id);
-  if (!next.s) { keep(push); front(); return Promise.resolve(); }
-  var ks = modsUnder(next.s); if (!ks.length) { keep(push); absent('The subject', next.s); return Promise.resolve(); }
+  if (!next.s) { keep(push); front(); settle(); return Promise.resolve(); }
+  var ks = modsUnder(next.s); if (!ks.length) { keep(push); absent('The subject', next.s); settle(); return Promise.resolve(); }
   if (push) keep(true);
   var ready;
   if (was === next.s && askedBefore === next.q) ready = Promise.resolve();
@@ -1188,11 +1230,11 @@ function open(hash, push) {
       st.w = next.w.length ? st.w : [];
       var known = next.p && (S.secs[next.p] || S.secs['g:' + next.p]);
       if (next.p && !known) S.missingLinks.push('section ' + next.p);
-      if (known && READINGS[st.v]) goSec(next.p); else if (!next.p && was === next.s && id < 0) window.scrollTo(0, 0);
+      if (known && !READINGS[st.v]) saved = { sec: known, el: known }; else if (known) goSec(next.p); else if (!next.p && was === next.s && id < 0) window.scrollTo(0, 0);
       if (S.missingLinks.length) { account.querySelector('section').insertAdjacentHTML('afterbegin', '<div class="block gap stale-link"><div class="label">Stale link</div><p>The link asked for ' + S.missingLinks.map(function (x) { return '<code class="stale">' + wbr(x) + '</code>'; }).join(', ') + ', which this ' + (masked ? 'selection' : 'edition') + ' does not have. The rest of the subject is shown.</p></div>'); }
       if (id >= 0) { st.d = next.d = names[id]; var c = S.inside[modOf(id)] ? goDecl(id) : null; openPanel({ id: id }, c || account); } else if (trace) openPanel({ impact: true });
       else if (stack.length) closePanel();
-      keep(); spy(); body.setAttribute('data-ready', next.s);
+      settle(known && READINGS[st.v] ? known : null); keep(); spy(); body.setAttribute('data-ready', next.s);
       graph().catch(function () {});
     });
   }).catch(function (e) { if (me === turn) fail(e); });

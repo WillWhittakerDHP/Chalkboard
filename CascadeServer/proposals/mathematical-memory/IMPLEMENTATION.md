@@ -130,9 +130,9 @@ Under [issue #16](https://github.com/WillWhittakerDHP/Chalkboard/issues/16). Wha
 | Part | What holds | Open |
 |---|---|---|
 | A · Successive editions | An edition that holds the corpus is compared whole with the edition before it, or not at all, and the next one can be packaged over it. Two editions of a small disposable corpus over the real foundation went through discovery, merges, migration and an unchanged rerun. | Neither was built with Lake, kernel-checked or registered. Before such an edition is adopted, `cascade-corpus-refresh` has to pass `--edition` with that edition's reading. Until then it gives no number. |
-| B · Application readiness | An uncoached reader reached the warranted decision on two synthetic cases. | Phase D stays closed. Opening it takes D in the registry, the gateway and the directory patterns, a start line in the hook, and two sentences of guidance: leave a binder open where the case does not establish it, and a Bench run supports the implementation, never a hypothesis. |
+| B · Application readiness | An uncoached reader reached the warranted decision on two synthetic cases. | Phase D stays closed (Owner, 27 December 2026). An actual application is the occasion to reconsider a bounded pilot, and nothing is built for it before. Opening it takes D in the registry, the gateway and the directory patterns, a start line in the hook, and two sentences of guidance: leave a binder open where the case does not establish it, and a Bench run supports the implementation, never a hypothesis. |
 | C · Landing efficiency | A landing can wait for the one before it, a retry repeats only what has not passed, and `without` in [`ci/checks.json`](../../../ci/checks.json) spares a check the files it demonstrably does not read. | Only these two plan files are spared, and only from `gateway-retrieval`. |
-| D · Public readers | The [Atlas](https://cascadelab.dev/atlas/lean/) and the [Explorer](https://cascadelab.dev/atlas/explorer/) read one graph of the served corpus, made at each refresh. | Both are open to anyone, so a reader who must not see them needs a room without network or connector. An edition links no evidence to a declaration, and most subjects have no opening question in their Lean. |
+| D · Public readers | The [Atlas](https://cascadelab.dev/atlas/lean/) and the [Explorer](https://cascadelab.dev/atlas/explorer/) read one graph of the served corpus, made at each refresh. | Both are open to anyone, so a reader who must not see them needs a room without network or connector. An edition links no evidence to a declaration. Subjects need not carry an opening question in their Lean (Owner, 27 December 2026). |
 
 ## Executable realizations and composition
 
@@ -245,6 +245,8 @@ The [engine](../../../CascadeMemory/consolidation/README.md#the-comparison-engin
 **Context counts.** Local structure, definition closure and proof grounding are reported separately. A declaration whose own text is unchanged while its defining context changed is shown as *locally identical, upstream changed*. A dependency's class is never propagated blindly, and the underlying change is reported once with what it affects. A change of proof alone doesn't disqualify M0.
 
 **M2 is directional.** The new declaration must supply what the old one promised, at the old scope, with every binder and instance constraint accounted for. Record whether recovery is one-way or checked both ways: only the latter warrants interchangeability at that scope. A bare equivalence between proved conclusions is no such evidence, and a failed search proves no inequivalence.
+
+**A dependent needs recovery at its own scope (Owner, 27 December 2026).** That a definition was recovered in both directions does not make its dependents M2. Without checked recovery at its own scope a dependent stays unresolved, which is the default. One general checked construction may supply that recovery for many dependents at once, and generated Lean witnesses count as written ones do. Recovery of mathematical use, definitional equality, computability and executable behaviour stay distinct.
 
 **Axioms, computability and attributes.**
 

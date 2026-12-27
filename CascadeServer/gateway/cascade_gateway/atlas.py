@@ -11,7 +11,11 @@ its statements. Two things, kept apart so each can change without the other:
   the data   the served corpus edition's `views/atlas.json` and facts (edition.py). The page fetches it; nothing in
              the page is data, so a refresh of the data never touches a visual edit.
 
-Readers: anyone (the site is open, Owner 9 Dec 2026). /atlas/ leads there; any other address under /atlas/ answers 410
+The Explorer, at /atlas/explorer/, is a second page of the same branch over the same edition. Both read the corpus as linked
+declarations from /atlas/lean/graph/<revision>/ (the edition's `graph/`, CascadeMemory/consolidation/graph.py): a file at a time,
+of the served revision only. Another revision answers 410 with the present one, and nothing stands in for a missing file.
+
+Readers: anyone (the site is open, Owner 9 Dec 2026). /atlas/ leads to the map; any other address under /atlas/ answers 410
 with the present one.
 """
 from __future__ import annotations
@@ -27,6 +31,7 @@ from . import core as C, edition as ED, facts as F, lessons as LS
 
 BRANCH = "atlas"
 PAGE = C.ATLAS_PAGE
+EXPLORER_PAGE = "Atlas/explorer/index.html"
 README = "Atlas/README.md"
 SOURCE_URL = os.environ.get("CASCADE_ATLAS_SOURCE_URL", C.REPO_URL)
 SOURCE_GIT = C.STATE / "atlas" / "source.git"
@@ -70,19 +75,21 @@ def _fetch_source(force=False):
     return _src["commit"]
 
 
-async def source():
+async def source(path=PAGE):
     if _src["lock"] is None:
         _src["lock"] = asyncio.Lock()
     async with _src["lock"]:
         commit = await asyncio.to_thread(_fetch_source)
-    page = await asyncio.to_thread(_git, "show", f"{commit}:{PAGE}")
+    page = await asyncio.to_thread(_git, "show", f"{commit}:{path}", check=path == PAGE)
+    if not page:
+        raise C.NotFound(f"the {BRANCH} branch has no {path}")
     return commit, page.decode("utf-8", errors="replace")
 
 
-def source_info(commit=None):
+def source_info(commit=None, page=PAGE):
     repo = SOURCE_URL.removesuffix(".git")
-    return {"repository": repo, "branch": BRANCH, "page": PAGE, "readme": README, "commit": commit,
-            "view_source": f"{repo}/blob/{BRANCH}/{PAGE}",
+    return {"repository": repo, "branch": BRANCH, "page": page, "readme": README, "commit": commit,
+            "view_source": f"{repo}/blob/{BRANCH}/{page}",
             "edit": ("Claude Code: git checkout atlas, edit Atlas/app/index.html, push to atlas (the served page "
                      "follows within a minute). Any Lab client (ChatGPT included): workspace_create(\"atlas-<name>\", "
                      "base=\"atlas\"), file_read/file_write Atlas/app/index.html in the `ws` it returns, open the preview "
@@ -112,6 +119,9 @@ def gated(fn):
             return denied
         try:
             return await fn(r)
+        except Gone as e:
+            return _gone_page() if r.url.path.endswith("/") else JSONResponse(
+                {"ok": False, "gone": True, "error": str(e), "revision": e.revision}, 410, headers={"Cache-Control": "no-store"})
         except C.NotFound as e:
             return JSONResponse({"ok": False, "error": str(e)}, 404)
         except C.GatewayError as e:
@@ -134,10 +144,12 @@ async def api_source(r: Request):
 # ------------------------------------------------------------------------------------------- pages
 
 LEAN = "/atlas/lean/"
+EXPLORER = "/atlas/explorer/"
 
 
-def _page(page, config, source_commit):
-    config = dict(config, base=LEAN, corpus=True, url=public_url("lean/"), source=source_info(source_commit))
+def _page(page, config, source_commit, at=LEAN, path=PAGE):
+    config = dict(config, base=LEAN, graph=LEAN + "graph/", atlas=LEAN, explorer=EXPLORER, corpus=True,
+                  url=public_url(at.removeprefix("/atlas/")), source=source_info(source_commit, path))
     return HTMLResponse(_inject(page, config), headers={"Cache-Control": "no-store",
                                                          "Content-Security-Policy": "frame-ancestors 'none'"})
 
@@ -148,9 +160,10 @@ async def page_latest(r: Request):
 
 async def gone(r: Request):
     """Any address under /atlas/ that is not one of the present map's."""
-    denied = _ours(r)
-    if denied is not None:
-        return denied
+    return _ours(r) or _gone_page()
+
+
+def _gone_page():
     url = public_url("lean/")
     return HTMLResponse(f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Atlas</title><p>There is nothing at this '
                         f'address; the Atlas is at <a href="{html.escape(url)}">{html.escape(url)}</a>.</p></html>', 410,
@@ -181,6 +194,10 @@ def _corpus_editions():
 class Gone(C.NotFound):
     status = 410
 
+    def __init__(self, message, revision=None):
+        super().__init__(message)
+        self.revision = revision                # the one served now
+
 
 def _corpus_edition(at=None):
     d, doc = ED.served()
@@ -190,7 +207,7 @@ def _corpus_edition(at=None):
         return {"commit": doc["revision"], "commit_time": doc.get("built_at"), "dir": d, "build": doc.get("foundation_build")}
     hits = [e for e in _corpus_editions() if HEX.fullmatch(at) and e["commit"].startswith(at)]
     if len(hits) != 1:
-        raise Gone(f"This address showed an earlier map. The corpus as it stands: {public_url('lean/')}")
+        raise Gone(f"The revision {at[:40]} is not the one served. The corpus as it stands: {public_url('lean/')}", (doc or {}).get("revision"))
     return hits[0]
 
 
@@ -228,6 +245,46 @@ def _module(at, name):
     return {"commit": e["commit"], "id": name, "title": name, "body": "\n".join(out) or "Only private declarations.",
             "frontmatter": {"kind": tier, "file": rows[0]["file"]}, "version_flag": None,
             "lean": [r["name"] for r in rows if not r.get("private")][:60], "retired": False, "heads": []}
+
+
+GRAPH_FILE = re.compile(r"(?:files|modules|names|groups)\.json|[ms]/(?:0|[1-9][0-9]{0,5})\.json")
+
+
+def _graph(at, name, view=None):
+    """(revision, bytes) of one file of the served edition's graph. The manifest says also which edition this is."""
+    e = _corpus_edition(at)
+    d = e["dir"] / "graph"
+    manifest = ED._read(d / "manifest.json")
+    if not manifest:
+        why = (((ED._read(e["dir"] / "EDITION.json") or {}).get("stages") or {}).get("graph") or {}).get("failed")
+        raise C.NotFound(f"the served edition ({e['commit'][:12]}) has no declaration graph: "
+                         + ("making it failed" if why else "it was made before there was one; the next refresh makes it"))
+    if view and view != manifest["view"]:
+        raise Gone(f"the view {view[:32]} was made again: read the manifest", e["commit"])
+    if name == "manifest.json":
+        now = ED.stamp()
+        doc = {**manifest, "revision": e["commit"], "edition": e["dir"].name, "generated_at": e["commit_time"], "foundation_build": e["build"],
+               "release": str(e["build"] or "").split("+")[0], "current": now["current"], "newest_revision": (ED._read(ED.home() / "wanted.json") or {}).get("source_revision")}
+        return e["commit"], json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
+    if not GRAPH_FILE.fullmatch(name) or not (d / name).is_file():
+        raise C.NotFound(f"no file {name[:80]!r} in this view; files.json lists them")
+    return e["commit"], (d / name).read_bytes()
+
+
+async def lean_graph(r: Request):
+    at, name = r.path_params["commit"].lower(), r.path_params["name"]
+    commit, raw = await asyncio.to_thread(_graph, None if at == "latest" else at, name, r.query_params.get("view"))
+    # only an address that names the view as well can never mean something else later
+    kept = at != "latest" and name != "manifest.json" and r.query_params.get("view")
+    return _data_response(commit, raw, None if kept else {"X-Atlas-Resolved": commit})
+
+
+async def explorer_page(r: Request):
+    commit, page = await source(EXPLORER_PAGE)
+    at = r.path_params.get("commit")
+    if at is not None:
+        await asyncio.to_thread(_corpus_edition, at.lower())
+    return _page(page, {"mode": "edition" if at else "latest", "edition": at and at.lower()}, commit, EXPLORER, EXPLORER_PAGE)
 
 
 async def lean_page(r: Request):
@@ -285,6 +342,9 @@ ROUTES = [Route("/atlas", to_slash), Route("/atlas/", gated(page_latest)),
           Route("/atlas/lean/e/{commit}", to_slash), Route("/atlas/lean/e/{commit}/", gated(lean_page)),
           Route("/atlas/lean/data/latest", gated(lean_data)), Route("/atlas/lean/data/{commit}.json", gated(lean_data)),
           Route("/atlas/lean/data/{commit}/citations.json", gated(lean_citations)),
+          Route("/atlas/lean/graph/{commit}/{name:path}", gated(lean_graph)),
+          Route("/atlas/explorer", to_slash), Route("/atlas/explorer/", gated(explorer_page)),
+          Route("/atlas/explorer/e/{commit}", to_slash), Route("/atlas/explorer/e/{commit}/", gated(explorer_page)),
           Route("/atlas/lean/api/card", gated(lean_card)), Route("/atlas/lean/api/editions", gated(lean_editions)),
           Route("/atlas/lean/api/changes", gated(lean_changes)), Route("/atlas/lean/api/source", gated(api_source)),
           Route("/atlas/preview/{ws}", to_slash), Route("/atlas/preview/{ws}/", gated(page_preview)),

@@ -9,7 +9,7 @@ Run as cascade-lean with ELAN_HOME set. Steps, each recorded in the identity fil
   2. extract the pinned archive and verify every native file against its manifest (the research runner's
      own verify_source); nothing outside the manifest is admitted;
   3. copy NATIVE/LEAN to a deployment project and apply ONLY the registered adaptation (toolchain and Mathlib
-     pins); .lean files are never edited — a content check proves it;
+     pins, and the build's `lake_settings`: true or false options of the package); .lean files are never edited — a content check proves it;
   4. fetch Mathlib's official compiled cache (the complete library, not only the import closure) and run
      `lake build` for the project's default targets, recording every failing module; zero-pad any `.hash` file
      the cache wrote short (lake_hashes.py), which Lake would otherwise rewrite in the read-only store;
@@ -87,6 +87,14 @@ def lake_check(project, env, log_path):
             "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
+def with_setting(lakefile, key, value):
+    """One option of the package itself, set in its first table; a key that stands there already is not overridden."""
+    head, sep, rest = lakefile.read_text().partition("\n[")
+    if not re.fullmatch(r"[A-Za-z]{1,40}", key) or not isinstance(value, bool) or re.search(rf"(?m)^{key}\s*=", head):
+        raise SystemExit(f"lake_settings: {key} is not an option that can be set here")
+    lakefile.write_text(f"{head.rstrip()}\n{key} = {str(value).lower()}\n{sep}{rest}")
+
+
 def lean_tree_digest(root):
     rows = []
     for d, dirs, names in os.walk(root):
@@ -153,6 +161,8 @@ def main():
         new = re.sub(r'(?m)^(rev = ")[0-9a-f]{40}(")', lambda m: m[1] + spec["mathlib_rev"] + m[2], text, count=1)
         if new != text:
             lf.write_text(new); adapted.append("lakefile.toml Mathlib rev")
+        for k, v in sorted((b.get("lake_settings") or {}).items()):
+            with_setting(lf, k, v); adapted.append(f"lakefile.toml {k} = {str(v).lower()}")
         steps = {}
         if adapted:
             steps["lake update mathlib"] = run(["lake", "update", "mathlib"], project, log, env); adapted.append("lake-manifest.json (Lake)")

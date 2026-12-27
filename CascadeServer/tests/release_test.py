@@ -104,11 +104,15 @@ class Release(T.World):
 
     def test_a_kernel_that_dies_or_lies_has_no_verdict(self):
         b, nc = self.box(), self.top / "nc"; nc.mkdir(); real = b.step
+        caps = []
         def step(script, minutes, **kw):
+            caps.append(kw["memory"])
             return real(f"mkdir -p /deps/v-con-ron; echo '{json.dumps({'kernel': 'con-ron', 'status': 'accepted'})}' > /deps/v-con-ron/con-ron.json; exit {self.rc}", minutes)
         b.step = step
         self.rc = 137; self.R.verdict(b, A, "con-ron", "e" * 64, nc, "/x", ":", "")
         self.assertEqual(json.loads((nc / "con-ron.json").read_text())["status"], "error")
+        self.assertIn("memory cap 32G", json.loads((nc / "con-ron.json").read_text())["verdict_line"])
+        self.R.verdict(b, A, "lean4lean", "e" * 64, nc, "/x", ":", ""); self.assertEqual(caps, ["32G", "20G"])
         self.rc = 0; self.R.verdict(b, A, "con-ron", "e" * 64, nc, "/x", ":", "")
         self.assertEqual(json.loads((nc / "con-ron.json").read_text())["status"], "accepted")
 

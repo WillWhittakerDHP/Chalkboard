@@ -383,7 +383,7 @@ async function drawDep(my, t, u) {
   const path = toPath(t, u);
   const total = s => run[s] ? run[s].depth.size - 1 : 0, bit = s => { const r = run[s]; if (!r) return "";
     const n = total(s), st = r.levels.length - 1, what = s > 0 ? "uses" : "is used by";
-    let x = `${what} <b>${num(n)}</b> ${n === 1 ? t.kind : t.kind + "s"}${steps > 1 ? ` within ${S.a.steps === "all" ? "any number of steps" : some(steps, "step")}${st ? `, the farthest ${st} away` : ""}` : ""}`;
+    let x = `${what} ${r.capped || r.failed.length ? "at least " : ""}<b>${num(n)}</b> ${n === 1 ? t.kind : t.kind + "s"}${steps > 1 ? ` within ${S.a.steps === "all" ? "any number of steps" : some(steps, "step")}${st ? `, the farthest ${st} away` : ""}` : ""}`;
     return x; };
   const warn = sides.flatMap(s => { const r = run[s], o = [], way = s > 0 ? "what it uses" : "what uses it"; if (r.capped) o.push(`<div class="miss"><b>Incomplete trace of ${way}.</b> It stopped after ${num(budget)} files; ${some(r.capped, "declaration")} not followed. <button data-go-on>Read on</button></div>`);
     if (r.failed.length) o.push(`<div class="miss"><b>Incomplete trace of ${way}.</b> ${some(r.failed.length, "module")} could not be read: ${esc(r.failed.slice(0, 3).map(k => modName(k) + " (" + lost.get(k) + ")").join(", "))}${r.failed.length > 3 ? " and others" : ""}. What they refer to is not here. <button data-retry>Try again</button></div>`); return o; }).join("");
@@ -615,7 +615,7 @@ const countText = (c, im) => COLS.map((l, j) => c[j] && on(l) ? `${num(c[j])} ${
 const srcUrl = (file, d) => { if (DIR || !file || !REV) return null; const own = file.startsWith("Cascade:"), p = own ? file.slice(8) : file; return (own ? `https://github.com/WillWhittakerDHP/Cascade/blob/v${MAN.release || (MAN.foundation_build || "").split("+")[0]}/` : `${CFG.source?.repository || "https://github.com/WillWhittakerDHP/Chalkboard"}/blob/${REV}/`) + p.split("/").map(encodeURIComponent).join("/") + (d?.line ? `#L${d.line}${d.end ? "-L" + d.end : ""}` : ""); };
 function md(t) {
   const inl = s => esc(s).replace(/`([^`]+)`/g, (_, c) => { const i = idAt?.get(c.replace(/&#39;/g, "'")); return i != null ? `<a href="${href({ d: nameOf(i) })}"><code>${c}</code></a>` : `<code>${c}</code>`; }).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
-  return String(t || "").split(/(```[\s\S]*?(?:```|$))/).map(b => b.startsWith("```") ? `<pre>${esc(b.replace(/^```\w*\n?|\n?```$/g, ""))}</pre>` : b.split(/\n\s*\n/).filter(x => x.trim()).map(p => { p = p.trim(); const h = p.match(/^(#{1,6})\s+(.*)/); if (h) return `<h4>${inl(h[2])}</h4>` + (p.includes("\n") ? `<p>${inl(p.slice(p.indexOf("\n") + 1))}</p>` : "");
+  return String(t || "").split(/(```[\s\S]*?(?:```|$))/).map(b => b.startsWith("```") ? `<pre>${esc(b.replace(/^```\w*\n?|\n?```$/g, ""))}</pre>` : b.split(/\n\s*\n|\n(?=\s*[-*] )/).filter(x => x.trim()).map(p => { p = p.trim(); const h = p.match(/^(#{1,6})\s+(.*)/); if (h) return `<h4>${inl(h[2])}</h4>` + (p.includes("\n") ? `<p>${inl(p.slice(p.indexOf("\n") + 1))}</p>` : "");
     if (/^[-*] /.test(p)) return "<ul>" + p.split(/\n(?=[-*] )/).map(x => `<li>${inl(x.slice(2))}</li>`).join("") + "</ul>"; return `<p>${inl(p)}</p>`; }).join("")).join("");
 }
 const tokens = /[\p{L}_«][\p{L}\p{N}_'!?₀-₉.«»]*/gu;

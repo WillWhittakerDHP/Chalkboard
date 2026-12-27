@@ -4,7 +4,7 @@
     assess.py judge --a FACTS --b FACTS [--evidence FILE ...] [--cited FILE | --cited-url URL] [--out DIR]
     assess.py pair --base COMMIT [--data DIR] [--cited-url URL] [--out DIR] [--summary FILE]
                     build and read both revisions here (Lean), then judge; before landing: --base its merge-base
-    assess.py published --dump DIR --out DIR --revision COMMIT [--previous DIR]
+    assess.py published --dump DIR --out DIR --revision COMMIT [--previous DIR] [--edition READING]
                     what the server's refresh publishes with each corpus edition: this reading, the comparison with
                     the reading before it, and the comparison with the last adopted edition
     assess.py plan --base COMMIT
@@ -48,6 +48,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+import zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -318,9 +319,23 @@ def text(doc):
     return "\n".join(L)
 
 
-def published(dump, out, revision, previous=None):
+def edition_held(repo):
+    """The adopted release's NATIVE/EDITION.json, when that release is an edition that holds the corpus (releases.py)."""
+    v = json.loads((pathlib.Path(repo) / "VERSIONS.json").read_text(encoding="utf-8"))
+    found = v.get("foundations", {}).get(v["cascade"]["releases"][v["cascade"]["active_release"]].get("source"), {})
+    if not found.get("archive"):
+        return None
+    with zipfile.ZipFile(pathlib.Path(repo) / found["archive"]) as z:
+        return json.loads(z.read("NATIVE/EDITION.json")) if "NATIVE/EDITION.json" in z.namelist() else None
+
+
+def published(dump, out, revision, previous=None, edition=None):
     """`reading.json.gz` (what is compared of this revision), `since.json` (against the reading served before it, `previous`) and `edition.json` (against the last adopted
-    edition: until the unifying edition that is the adopted release beneath the corpus)."""
+    edition: the adopted release beneath the corpus, or, where that release holds the corpus, the reading `edition` of the
+    revision it was made from; without that reading there is no such comparison, and no number)."""
+    held = edition_held(HERE.parents[1])
+    if bool(edition) and not held:
+        raise SystemExit("--edition: the adopted release holds no corpus, so it is read beneath this one")
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     release = release_of((HERE.parents[1] / "VERSIONS.json").read_text(encoding="utf-8"))
@@ -335,15 +350,25 @@ def published(dump, out, revision, previous=None):
                          activated=before.identity.get("release") != release)
         doc["records"] = [r for r in res.get("records") or () if r["status"] == "unresolved" or r.get("class") != "M0"][:2000]
         said["since"] = doc
-    if now.adopted:
+    base = None
+    if held:
+        if edition:
+            base = C.load_facts(edition)
+            if base.identity.get("revision") != held["corpus"]["commit"]:
+                raise SystemExit(f"--edition: a reading of {base.identity.get('revision')}, and the adopted edition was made from {held['corpus']['commit']}")
+        else:
+            print(f"edition: not compared: {release} holds the corpus of {held['corpus']['commit']}, and its reading was not given (--edition)")
+    elif now.adopted:
         base = C.Facts([dict(d) for d in now.decls if d["module"] in now.adopted],
                        None if now.externals is None else list(now.externals.values()),
                        identity={"release": release, "foundation": now.identity.get("foundation")},
                        imports={m: x for m, x in now.imports.items() if m in now.adopted}, slimmed=True)
         base.adopted = set(now.adopted)
+    if base:
         said["edition"] = judge(base, now, historical=past)[0]
         said["edition"]["edition"] = release
-        said["edition"]["reads"] = ("The adopted release is read as the corpus stands on it. Until the unifying edition "
+        said["edition"]["reads"] = (f"The adopted edition is read as it was at {held['corpus']['commit']}, its corpus included." if held else
+                                    "The adopted release is read as the corpus stands on it. Until the unifying edition "
                                     "it is a separate, pinned source, so its own declarations cannot differ here; what "
                                     "the corpus adds is counted as additions.")
     for name, doc in said.items():
@@ -444,11 +469,12 @@ def main(argv=None):
     for name in ("--dump", "--out", "--revision"):
         q.add_argument(name, required=True)
     q.add_argument("--previous")
+    q.add_argument("--edition")
     q = sub.add_parser("plan")
     q.add_argument("--base", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "published":
-        published(a.dump, a.out, a.revision, a.previous)
+        published(a.dump, a.out, a.revision, a.previous, a.edition)
         return 0
     if a.cmd == "plan":
         import tree

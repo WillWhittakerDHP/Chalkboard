@@ -5,10 +5,10 @@ import Mathlib.Tactic.FinCases
 /-!
 # Limits of the two criteria for laws given by blocks
 
-* `Copies`: a coherent law of which no constraint is frozen, though it is frozen when given by one block.  Over its
-  blocks no condition on the constraints one by one is equivalent to coherence (`Copies.no_blockwise_criterion`), and
-  there is no weakest one that ensures it (`Copies.no_weakest_criterion`).  So `frozen_of_criterion` needs that the
-  constraints with fixed values are admitted.
+* `Copies`: a coherent law of which no constraint is frozen (`Copies.coherent_not_frozen`), though it is frozen when
+  given by one block.  Over its blocks no condition on the constraints one by one is equivalent to coherence
+  (`Copies.no_blockwise_criterion`), and there is no weakest one that ensures it (`Copies.no_weakest_criterion`).  So
+  `frozen_of_criterion` needs that the constraints with fixed values are admitted.
 * `Exclusive`: a frozen constraint that changes with the present state although one of its coordinates is unaffected.
 * `Outside`: frozen constraints, one of which reads the next state outside its block, and a law that is not coherent.
 * `Path`: three blocks in a row, whose neighbours agree on the coordinate they share.  The middle block ties its two
@@ -52,11 +52,12 @@ theorem not_frozen (i : Bool) : ¬ Frozen (fun _ _ => True) B i copy := by
   intro h
   exact Bool.noConfusion ((congrFun (h (fun _ => true) fun _ => false) fun _ => true).mp rfl)
 
+theorem coherent_not_frozen (i : Bool) : Coherent (fun _ _ => True) copy ∧ ¬ Frozen (fun _ _ => True) B i copy :=
+  ⟨by simpa only [forall_const] using coherent, not_frozen i⟩
+
 theorem frozen_alone : Frozen (fun _ _ => True) (fun _ : Unit => (Set.univ : Set Unit)) () copy := by
-  have h : Coherent (fun _ _ => True) copy := fun _ c' _ hd =>
-    ⟨c', rfl, fun _ hy => (hy () trivial).symm.trans (Eq.symm hd)⟩
   exact (frozen_iff_coherent (B := fun _ : Unit => Set.univ) (readsOnly _)
-    (by rw [shared_eq_empty]; exact Set.disjoint_empty _)).2 h
+    (by rw [shared_eq_empty]; exact Set.disjoint_empty _)).2 (coherent_not_frozen true).1
 
 theorem not_coherent_mixed : ¬ Coherent (fun _ _ => True) fun c d => ∀ i : Bool, (if i then copy else reset) c d := by
   intro h

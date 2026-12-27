@@ -16,6 +16,7 @@ set_option autoImplicit false
 namespace Cascade.Standin.HiddenRoutes.ExactCap
 
 open Cascade.Standin Prep
+open Combined (ge)
 
 /-! ## Set cover -/
 

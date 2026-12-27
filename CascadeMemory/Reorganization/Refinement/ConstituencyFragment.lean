@@ -3,8 +3,8 @@ import CascadeMemory.Reorganization.Refinement.Subhierarchy
 /-!
 # Questions that read only constituency
 
-With no further kind of atom allowed, `fsem_org` is `fsem_constituency`: the formulas allowed are the same, and on them
-the renaming (`orgOK_false`, `mapOrg_eq_mapConst`).
+With no further kind of atom allowed, `fsem_org` is `fsem_constituency`: the formulas allowed are the same
+(`orgOK_false`), and they are exactly the formulas on which the two renamings always agree (`mapOrg_eq_mapConst_iff`).
 
 For such questions, constraints that read only constituency, and laws that read no organization, all nesting can be
 removed from an organization whose hierarchy is acyclic: make every blob atomic and place at it its constituents
@@ -22,8 +22,9 @@ open FinHigraph
 theorem orgOK_false (φ : Fml) : φ.orgOK false false false = φ.constOnly := by
   induction φ <;> simp_all [Fml.orgOK, Fml.constOnly]
 
-theorem mapOrg_eq_mapConst (g : ℕ → ℕ) {φ : Fml} (h : φ.constOnly = true) : φ.mapOrg g = φ.mapConst g := by
-  induction φ <;> simp_all [Fml.mapOrg, Fml.mapConst, Fml.constOnly]
+theorem mapOrg_eq_mapConst_iff {φ : Fml} : (∀ g, φ.mapOrg g = φ.mapConst g) ↔ φ.constOnly = true := by
+  have h (X : ℕ) : ¬ ∀ g : ℕ → ℕ, g X = X := fun h => Nat.succ_ne_self X (h Nat.succ)
+  induction φ <;> simp_all [Fml.mapOrg, Fml.mapConst, Fml.constOnly, forall_and]
 
 theorem mapConst_id (φ : Fml) : φ.mapConst id = φ := by
   induction φ <;> simp_all [Fml.mapConst]

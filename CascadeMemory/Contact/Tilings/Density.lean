@@ -3,12 +3,11 @@ import CascadeMemory.Contact.Tilings.Contact
 /-!
 # Density and gap patterns in the contact of tilings
 
-1. Density is needed in `IsTiling.meets_iff_adj` and `Sorted.adj_of_meets`.  In `ℤ`, with the clauses of `Sorted`
-   written out:
-   * `int_covers_not_meets`: `[0,1]`, `[2,3]` are nondegenerate, sorted, with disjoint open
-     interiors, their union is `[0,3]`, yet they do not meet;
-   * `int_meets_nonadjacent`: `[0,2]`, `[1,3]`, `[2,4]` are likewise nondegenerate, sorted and with disjoint
-     open interiors, yet intervals 0 and 2 meet (`Sorted.adj_of_meets` fails).
+1. Density is needed in `IsTiling.meets_iff_adj` and `Sorted.adj_of_meets`.  In `ℤ`:
+   * `int_covers_not_meets`: `[0,1]`, `[2,3]` are sorted and their union is `[0,3]`, yet they share no endpoint and do
+     not meet;
+   * `int_meets_nonadjacent`: `[0,2]`, `[1,3]`, `[2,4]` are sorted, yet intervals 0 and 2 meet
+     (`Sorted.adj_of_meets` fails).
 2. `leftOrder_const_on_sorted`: on the sorted families the left-endpoint order is the index
    order, so it is constant there.
 3. `contact_iff_gapPattern`: on the sorted families contact is determined by the gap pattern (which consecutive
@@ -28,11 +27,8 @@ def ia : Fin 2 → ℤ := ![0, 2]
 def ib : Fin 2 → ℤ := ![1, 3]
 
 theorem int_covers_not_meets :
-    (∀ i, ia i < ib i) ∧ Monotone ia ∧
-    (∀ i j, i ≠ j → Disjoint (Ioo (ia i) (ib i)) (Ioo (ia j) (ib j))) ∧
-    (⋃ i, Icc (ia i) (ib i)) = Icc (ia 0) (ib (Fin.last 1)) ∧
-    ¬ ∃ x, x ∈ Icc (ia 0) (ib 0) ∧ x ∈ Icc (ia 1) (ib 1) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    Sorted ia ib ∧ Covers ia ib ∧ ¬ LocalNoGap ia ib ∧ ¬ Meets ia ib 0 1 := by
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, fun h => absurd (h 0 1 rfl) (by decide), ?_⟩
   · intro i; fin_cases i <;> simp [ia, ib]
   · intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [ia, ib]
   · intro i j hij
@@ -51,10 +47,8 @@ def ja : Fin 3 → ℤ := ![0, 1, 2]
 def jb : Fin 3 → ℤ := ![2, 3, 4]
 
 theorem int_meets_nonadjacent :
-    (∀ i, ja i < jb i) ∧ Monotone ja ∧
-    (∀ i j, i ≠ j → Disjoint (Ioo (ja i) (jb i)) (Ioo (ja j) (jb j))) ∧
-    ∃ x, x ∈ Icc (ja 0) (jb 0) ∧ x ∈ Icc (ja 2) (jb 2) := by
-  refine ⟨?_, ?_, ?_, ⟨2, ?_, ?_⟩⟩
+    Sorted ja jb ∧ Meets ja jb 0 2 ∧ ¬ Adj (0 : Fin 3) 2 := by
+  refine ⟨⟨?_, ?_, ?_⟩, ⟨2, ?_, ?_⟩, by unfold Adj; decide⟩
   · intro i; fin_cases i <;> simp [ja, jb]
   · intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [ja, jb, Fin.le_def]
   · intro i j hij

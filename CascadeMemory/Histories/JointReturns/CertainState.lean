@@ -5,7 +5,8 @@ import CascadeMemory.Histories.JointReturns.UnavoidableCuts
 
 If every letter of a part changes its state, one fixed joint state recurs in every joint word exactly when it does so
 at two fixed cuts, which every joint word passes (`certainState_iff_identifiedReturn`); `identifiedReturn_iff` gives
-these as a condition on cuts.  Without the condition on letters this fails: `Examples.ReturnGrades.ex2_not_identified`.
+these as a condition on cuts.  Without the condition on letters this fails:
+`Examples.ReturnGrades.ex2_certainState_not_identified`.
 
 Under that condition some joint word meets a given state at unavoidable cuts only (`exists_realizes_unavoidable`).
 Between two shared letters the consistent cuts form a rectangle, whose corners are unavoidable.  A state of one part

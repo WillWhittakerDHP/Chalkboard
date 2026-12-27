@@ -1,4 +1,5 @@
 import CascadeMemory.Standin.HiddenRoutes.ExactCap
+import Combined.Op
 
 /-!
 # Examples for the exact hidden-slot cap
@@ -15,9 +16,7 @@ import CascadeMemory.Standin.HiddenRoutes.ExactCap
 
 namespace Cascade.Standin.HiddenRoutes.ExactCap.Examples
 open Cascade Cascade.Standin Prep Reduce HiddenRoutes ExactCap
-
-/-- An ungated edge. -/
-def ge (a b : Nat) : GEdge := ⟨a, b, .always⟩
+open Combined (ge)
 
 namespace KnownForced
 

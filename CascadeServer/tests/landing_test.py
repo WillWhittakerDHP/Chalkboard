@@ -10,6 +10,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 SERVER = HERE.parent
 REPO = SERVER.parent
 APP_ID, OWNER_ID, REPO_ID = 77, 141931024, 4242
+# `extra` is for x/, whatever is in x/notes/; the other names these tests use call for no check of the table
+TABLE = {"workflows": {"extra": ["x/**"]}, "without": {"extra": ["x/notes/**"]},
+         "elsewhere": [*"abc", "other", "broken", "old.dump", "deep/**", "maths/**", "ci/**", ".github/**", ".gitattributes", ".reading", "reading"]}
 
 
 def load(name, path):
@@ -125,13 +128,13 @@ class World(unittest.TestCase):
         self.remote, self.repo = self.top / "remote/o/r", self.top / "work"
         self.git("init", "-q", "--bare", "-b", "main", str(self.remote), at=self.top)
         self.git("clone", "-q", str(self.remote), str(self.repo), at=self.top)
-        self.commit("a", "1\n2\n3\n"); self.commit("ci/checks.json", json.dumps({"workflows": {"extra": ["x/**"]}}))
+        self.commit("a", "1\n2\n3\n"); self.commit("ci/checks.json", json.dumps(TABLE))
         self.git("push", "-q", "origin", "HEAD:main")
         self.calls, self.tokens, self.checked, self.hooks = [], {}, {}, {}
         self.installed, self.expired, self.says_name = True, False, True
         self.app_permissions = {"contents": "write", "checks": "write", "metadata": "read"}
         srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), type("G", (self.handler,), {"w": self}))
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        threading.Thread(target=srv.serve_forever, args=(0.02,), daemon=True).start()
         self.addCleanup(srv.server_close); self.addCleanup(srv.shutdown)
         src = self.top / "src"
         (src / "CascadeServer/config").mkdir(parents=True); (src / "ci").mkdir()
@@ -211,7 +214,7 @@ class Landing(World):
     def test_evidence_is_for_one_commit_one_runner_one_day(self):
         c, main = self.change(); self.land(c, main, "check")
         e = next((self.top / "state/evidence").iterdir()); d = json.loads(e.read_text())
-        e.write_text(json.dumps({**d, "passed_at": time.time() - 25 * 3600}))
+        d["passed"]["base"]["passed_at"] = time.time() - 25 * 3600; e.write_text(json.dumps(d))
         self.assertNotIn("evidence", self.land(c, main, "check"))
         self.policy["checks"]["r"]["base"]["steps"][0]["run"] = "false"; self.write_policy()
         r = self.land(c, main)
@@ -367,14 +370,74 @@ class Landing(World):
         r = self.land(c, self.at("main"))
         self.assertEqual(r["state"], "refused"); self.assertIn("conflict", r["outcome"])
 
+    def held(self, then=lambda: None, seconds=0.6):
+        """Another landing holds the repository for a while and does `then` before it ends."""
+        (self.top / "state").mkdir(exist_ok=True); self.L.LOOK_SECONDS = 0.05
+        f = open(self.top / "state/r.lock", "a"); fcntl.flock(f, fcntl.LOCK_EX)
+        t = threading.Thread(target=lambda: (time.sleep(seconds), then(), f.close())); t.start(); self.addCleanup(t.join)
+
     def test_two_landings_at_once(self):
+        c, main = self.change(); self.L.WAIT_SECONDS = 0.1; self.held()
+        r = self.land(c, main)
+        self.assertEqual((r["state"], self.at("main"), "checks" in r), ("refused", main, False)); self.assertIn("another landing", r["outcome"])
+
+    def test_one_that_waited_lands_on_the_main_it_names(self):
+        c, main = self.change("b", branch="first"); d, _ = self.change("c", branch="second"); seen = []
+        first = self.land(c, main, "check")["commit"]                 # what main will be, known before it is
+        real = self.L.examine; self.L.examine = lambda *a: (seen.append(self.at("main")), real(*a))[1]
+        def lands():
+            self.git("fetch", "-q", str(self.top / "state/repos/r.git"), first); self.git("push", "-q", "origin", f"{first}:main")
+        self.held(lands)
+        r = self.land(d, first)                                       # its own branch still stands on the old main
+        self.assertEqual((r["state"], r["main"], r["waited_seconds"] >= 0), ("landed", first, True))
+        self.assertEqual(seen, [first])                               # nothing was checked before the other had ended
+        self.assertEqual(self.git("diff", "--name-only", first, r["landed"], at=self.remote), "c")
+
+    def test_one_that_waited_for_a_landing_that_failed(self):
+        c, main = self.change("b", branch="first"); d, _ = self.change("c", branch="second")
+        first = self.land(c, main, "check")["commit"]; self.held()
+        r = self.land(d, first)
+        self.assertEqual((r["state"], self.at("main"), "checks" in r), ("refused", main, False)); self.assertIn(f"main is at {main}, not {first}", r["outcome"])
+
+    def test_waiting_does_not_adopt_the_main_that_came(self):
+        c, main = self.change(); self.held(self.advance)
+        r = self.land(c, main)
+        self.assertEqual((r["state"], "checks" in r), ("refused", False)); self.assertIn("not " + main, r["outcome"])
+
+    def test_the_policy_is_the_one_deployed_when_the_wait_ends(self):
         c, main = self.change()
-        import fcntl
-        (self.top / "state").mkdir(exist_ok=True)
-        with open(self.top / "state/r.lock", "w") as f:
-            fcntl.flock(f, fcntl.LOCK_EX)
-            r = self.land(c, main)
-        self.assertEqual((r["state"], self.at("main")), ("refused", main)); self.assertIn("another landing", r["outcome"])
+        def deploy():
+            self.policy["checks"]["r"]["base"]["steps"][0]["run"] = "false"; self.write_policy()
+        self.held(deploy)
+        self.assertEqual((self.land(c, main)["checks"], self.at("main")), ({"base": "failed"}, main))
+
+    def test_a_program_replaced_while_it_waited_does_not_go_on(self):
+        c, main = self.change(); self.held(lambda: setattr(self.L, "RUNNER", b"older"))
+        r = self.land(c, main)
+        self.assertEqual((r["state"], self.at("main")), ("refused", main)); self.assertIn("same arguments", r["outcome"])
+
+    def test_a_stale_main_needs_a_second_look_and_no_new_branch(self):
+        self.change("b", "1\n"); c = self.commit("a", "1\n2\n3\nmine\n"); self.git("push", "-qf", "origin", "HEAD:topic"); main = self.at("main")
+        self.advance("a", "theirs\n1\n2\n3\n"); now = self.at("main")
+        r = self.land(c, main, message="both")
+        self.assertEqual((r["state"], r["look_again"]), ("refused", {"main_changed": ["a"], "main_changed_files": 1, "changed_by_both": ["a"]}))
+        r = self.land(c, now, message="both")
+        self.assertEqual((r["state"], self.git("show", f"{r['landed']}:a", at=self.remote)), ("landed", "theirs\n1\n2\n3\nmine"))
+
+    def test_a_retry_repeats_only_what_has_not_passed(self):
+        ran, real = [], self.L.examine; self.L.examine = lambda *a: (ran.append(a[2]), real(*a))[1]
+        c, main = self.change("x/bad")
+        self.assertEqual(self.land(c, main)["checks"], {"base": "passed", "extra": "failed"})
+        flag = self.top / "up"; self.policy["checks"]["r"]["extra"]["steps"][0]["run"] = f"test -e {flag}"; self.write_policy()
+        r = self.land(c, main); self.assertEqual((r["state"], r["checks"]["extra"]), ("refused", "failed")); flag.write_text("")
+        r = self.land(c, main)
+        self.assertEqual((r["state"], ran), ("landed", ["base", "extra", "extra", "extra"])); self.assertIn("base: checked at", r["evidence"])
+
+    def test_no_pass_outlives_its_main(self):
+        ran, real = [], self.L.examine; self.L.examine = lambda *a: (ran.append(a[2]), real(*a))[1]
+        c, main = self.change("x/ok"); self.land(c, main, "check"); self.advance()
+        self.assertEqual(self.land(c, self.at("main"))["state"], "landed")
+        self.assertEqual(ran, ["base", "extra"] * 2)
 
     def test_the_commit_must_be_on_a_branch(self):
         c, main = self.change(); self.land(c, main, "check")        # the server has it from an earlier call
@@ -415,6 +478,59 @@ class Landing(World):
         self.commit("x/bad", "1"); c = self.commit("ci/checks.json", json.dumps({"workflows": {}})); self.git("push", "-qf", "origin", "HEAD:topic")
         r = self.land(c, self.at("main"), message="drop it")
         self.assertEqual((r["state"], r["checks"]["extra"]), ("refused", "failed")); self.assertIn("ci/checks.json", r["changed_examiners"])
+
+    def table(self, **change):
+        """The topic branch with another table; what is deployed and on main stays."""
+        return self.commit("ci/checks.json", json.dumps({**TABLE, **change}))
+
+    def test_a_path_no_table_knows_needs_every_check(self):
+        for name in ("new.md", "newdir/x.py"):
+            r = self.land(*self.change(name, branch="u"), "check")
+            self.assertEqual(set(r["checks"]), {"base", "extra"}, name)
+        self.assertEqual(set(self.land(*self.change("b", branch="u"), "check")["checks"]), {"base"})
+        self.git("fetch", "-q"); self.git("checkout", "-q", "-B", "topic", "origin/main")     # and saying that it is known does not help the change that says it
+        self.commit("new.md", "1"); c = self.table(elsewhere=[*TABLE["elsewhere"], "new.md"]); self.git("push", "-qf", "origin", "HEAD:topic")
+        self.assertIn("extra", self.land(c, self.at("main"), "check", "m")["checks"])
+
+    def test_a_check_is_not_run_for_files_it_runs_without(self):
+        self.policy["checks"]["r"]["base"]["steps"][0]["run"] = "test -e x/notes/n"      # `base` reads them
+        self.write_policy()
+        r = self.land(*self.change("x/notes/n"))
+        self.assertEqual((r["state"], r["checks"]), ("landed", {"base": "passed"}))
+        # a mixed change runs it, and there it cannot see them: not in the files, the index, the commit or the main it compares with
+        self.policy["checks"]["r"]["extra"]["steps"][0]["run"] = ("test -e x/ok; test ! -e x/notes; ! git ls-files | grep notes; ! git log -1 --format= --name-only | grep notes; "
+            "test -z \"$(git status --porcelain)\"; ! git cat-file -e origin/main:x/notes/n; test \"$(git rev-parse HEAD^)\" = \"$(git rev-parse origin/main)\"")
+        self.policy["checks"]["r"]["extra"]["steps"][0]["run"] = "set -e -o pipefail\n" + "\n".join(
+            f"if {x[2:]}; then exit 7; fi" if x.startswith("! ") else x for x in self.policy["checks"]["r"]["extra"]["steps"][0]["run"].split("; "))
+        self.write_policy()
+        self.git("fetch", "-q"); self.git("checkout", "-q", "-B", "topic", "origin/main"); self.commit("x/notes/n", "2"); c = self.commit("x/ok", "")
+        self.git("push", "-qf", "origin", "HEAD:topic"); r = self.land(c, self.at("main"), message="mixed")
+        self.assertEqual((r["state"], set(r["checks"])), ("landed", {"base", "extra"}), r["failures"])
+        self.assertEqual(self.git("show", f"{r['landed']}:x/notes/n", at=self.remote), "2")          # what lands is whole
+
+    def test_a_change_does_not_excuse_itself(self):
+        # it says that `extra` does not depend on x/bad: the deployed table and main's still ask, and `extra` still sees it
+        self.policy["checks"]["r"]["extra"]["steps"][0]["run"] = "test ! -e x/bad"; self.write_policy()
+        self.git("fetch", "-q"); self.git("checkout", "-q", "-B", "topic", "origin/main")
+        self.commit("x/bad", "1"); c = self.table(without={"extra": ["x/bad"]}); self.git("push", "-qf", "origin", "HEAD:topic")
+        r = self.land(c, self.at("main"), message="excuse")
+        self.assertEqual((r["state"], r["checks"]["extra"]), ("refused", "failed"))
+
+    def test_a_new_claim_is_tried_before_it_counts(self):
+        # `extra` reads x/ok, and the change says that it does not
+        self.git("fetch", "-q"); self.git("checkout", "-q", "-B", "topic", "origin/main")
+        self.commit("x/ok", "1"); c = self.table(without={"extra": ["x/ok"]}); self.git("push", "-qf", "origin", "HEAD:topic")
+        r = self.land(c, self.at("main"), message="claim")
+        self.assertEqual((r["state"], r["checks"]["extra"]), ("refused", "failed"))
+
+    def test_one_table_of_three_is_enough_to_ask(self):
+        deployed = self.top / "src/ci/checks.json"; loose = json.dumps({**TABLE, "without": {"extra": ["x/**"]}})
+        for where in ("deployed", "main", "change"):
+            tables = {k: loose for k in ("deployed", "main", "change")} | {where: json.dumps(TABLE)}
+            deployed.write_text(tables["deployed"]); show = self.L.show
+            c, main = self.change("x/ok", branch="t")
+            self.L.show = lambda repo, rev, path: tables["main" if rev == main else "change"]
+            self.assertIn("extra", self.land(c, main, "check")["checks"], where); self.L.show = show
 
     def test_a_check_the_server_cannot_run(self):
         del self.policy["checks"]["r"]["extra"]; self.write_policy()
@@ -619,9 +735,26 @@ class Policy(unittest.TestCase):
         self.assertEqual(set(table) | {"repository", "operations"}, set(self.p["checks"]["cascade"]))
 
     def test_every_path_of_the_table_exists(self):
-        for patterns in json.loads((REPO / "ci/checks.json").read_text())["workflows"].values():
+        t = json.loads((REPO / "ci/checks.json").read_text())
+        for patterns in (*t["workflows"].values(), *t["without"].values(), t["elsewhere"]):
             for p in patterns:
                 self.assertTrue((REPO / p.removesuffix("/**")).exists(), p)
+
+    def test_what_a_check_may_run_without(self):
+        """Never a file that performs or decides a check, and only by a check the table asks for: the others run on every change."""
+        t, L = json.loads((REPO / "ci/checks.json").read_text()), load("cascade_land", SERVER / "sbin/cascade-land")
+        self.assertLessEqual(set(t["without"]), set(t["workflows"]) - set(self.p["repositories"]["cascade"]["always"]))
+        self.assertIn("repository", self.p["repositories"]["cascade"]["always"])         # it reads every file
+        files = [str(p.relative_to(REPO)) for p in REPO.rglob("*") if p.is_file() and ".git" not in p.relative_to(REPO).parts[:1]]
+        for w, patterns in t["without"].items():
+            hidden = [f for f in files if L.matches(f, patterns)]
+            self.assertTrue(hidden, w); self.assertEqual(L.examiners(hidden), [], w)
+
+    def test_every_file_is_known_to_the_table(self):
+        """A file no pattern matches would call for every check: say in ci/checks.json which it needs."""
+        t, L = json.loads((REPO / "ci/checks.json").read_text()), load("cascade_land", SERVER / "sbin/cascade-land")
+        files = subprocess.run(["git", "ls-files", "-z"], cwd=REPO, capture_output=True, text=True, check=True).stdout.split("\0")
+        self.assertEqual([f for f in files if f and not L.matches(f, [*t["elsewhere"], *(q for p in t["workflows"].values() for q in p)])], [])
 
     def test_every_test_exists_and_every_server_test_is_run(self):
         steps = "\n".join(s["run"] for c in self.p["checks"]["cascade"].values() for s in c["steps"])

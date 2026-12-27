@@ -45,6 +45,8 @@ class Views(unittest.TestCase):
         (self.facts / "headers.json").write_text(json.dumps({"CascadeMemory/Stove/Heat.lean": "# Heating\nA pot on a stove."}))
         self.load, D.load = D.load, lambda where=None: self.g
         self.addCleanup(setattr, D, "load", self.load)
+        self.fresh, D.freshness = D.freshness, lambda g: {"checkout_is_what_was_read": True}
+        self.addCleanup(setattr, D, "freshness", self.fresh)
         self.imports, G.imports_of = G.imports_of, lambda dump: {
             "CascadeMemory.Stove.Heat": {"inside": ["Cascade.Pan"], "outside": ["Mathlib.Order.Basic"]}, "CascadeMemory.Bare": {"inside": [], "outside": []}}
         self.addCleanup(setattr, G, "imports_of", self.imports)
@@ -87,6 +89,10 @@ class Views(unittest.TestCase):
         m = self.made()["manifest.json"]
         self.assertFalse(m["complete"])
         self.assertIn("1 units were not read", m["why_incomplete"][0])
+        D.freshness = lambda g: {"checkout_is_what_was_read": False}
+        self.assertIn("left out", self.made()["manifest.json"]["why_incomplete"][-1])
+        self.assertFalse(G.Sources(None, corpus=False).file("CascadeMemory/consolidation/README.md"))
+        D.freshness = lambda g: {"checkout_is_what_was_read": True}
         self.g = graph()
         self.write_facts(POP[1:])
         m = self.made()["manifest.json"]
@@ -109,8 +115,13 @@ class Views(unittest.TestCase):
         self.assertEqual(len(G.check(self.d / "a")), 2)
 
     def test_the_text_is_the_declarations_own_lines(self):
-        (self.d / "Pan.lean").write_text("one\ntwo\nthree\n")
-        of = G.lean_text(self.d)
+        (self.d / "Pan.lean").write_text("import Pot\ntwo\nthree\n")
+        (self.d / "Pot.lean").write_text("import Mathlib.Order.Basic\n")
+        src = G.Sources(self.d)
+        files = {"Pan": "Cascade:NATIVE/LEAN/Pan.lean", "Pot": "Cascade:NATIVE/LEAN/Pot.lean"}
+        self.assertEqual(src.imports(files), {"Pan": {"inside": ["Pot"], "outside": []}, "Pot": {"inside": [], "outside": ["Mathlib.Order.Basic"]}})
+        self.assertIsNone(src.imports({**files, "Gone": "Cascade:NATIVE/LEAN/Gone.lean"}))
+        of = src.text
         self.assertEqual(of({"file": "Cascade:NATIVE/LEAN/Pan.lean", "line": 2, "end": 3}), "two\nthree")
         self.assertIsNone(of({"file": "Cascade:NATIVE/LEAN/Gone.lean", "line": 2, "end": 3}))
 

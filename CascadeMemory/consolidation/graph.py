@@ -97,19 +97,29 @@ def room_rows(doc):
     return sorted(rows, key=lambda r: r["module"])                 # the table's order within a module
 
 
-def lean_text(foundation):
-    """row -> the declaration's own lines, of the file it was compiled from; None where that file is not here."""
-    files = {}
+class Sources:
+    """The Lean files a graph was compiled from: the corpus's here (only if they are the ones that were read) and the foundation's."""
 
-    def of(r):
-        name = r["file"] or ""
-        if name not in files:
-            path = pathlib.Path(foundation) / name.split("NATIVE/LEAN/", 1)[1] if name.startswith("Cascade:") and foundation else \
-                None if name.startswith("Cascade:") else tree.REPO / name
-            files[name] = path.read_text(encoding="utf-8").split("\n") if path and path.is_file() else None
-        lines = files[name]
+    def __init__(self, foundation, corpus=True):
+        self.foundation, self.corpus, self.files = foundation and pathlib.Path(foundation), corpus, {}
+
+    def file(self, name):
+        if name not in self.files:
+            path = (self.foundation and self.foundation / name.split("NATIVE/LEAN/", 1)[1]) if name.startswith("Cascade:") else self.corpus and tree.REPO / name
+            self.files[name] = path.read_text(encoding="utf-8").split("\n") if path and path.is_file() else None
+        return self.files[name]
+
+    def text(self, r):
+        """A declaration's own lines, or None where its file is not here."""
+        lines = self.file(r["file"] or "")
         return "\n".join(lines[r["line"] - 1:r["end"]]) if lines and r["line"] and r["end"] else None
-    return of
+
+    def imports(self, files):
+        """module -> {inside, outside} from the import lines of `files` (module -> file), or None when one of them is not here."""
+        if not all(self.file(f or "") for f in files.values()):
+            return None
+        named = {m: {n for *_, n in tree.import_spans("\n".join(self.file(f)))} for m, f in files.items()}
+        return {m: {"inside": sorted(ns & files.keys()), "outside": sorted(ns - files.keys())} for m, ns in named.items()}
 
 
 # -- groupings
@@ -321,8 +331,8 @@ def write(out, files):
 
 
 def imports_of(where):
-    """module -> {inside, outside} from a dump's own record, or None where there is none (an edition carries no dump)."""
-    units = tree.read_json(pathlib.Path(where) / "INDEX.json").get("units") if where else None
+    """module -> {inside, outside} from a dump's own record: what Lean had imported."""
+    units = tree.read_json(pathlib.Path(where) / "INDEX.json").get("units")
     if not units:
         return None
     return {u["module"]: {"inside": sorted({units[x]["module"] for x in u.get("imports", ())} - {u["module"]}), "outside": u.get("external_imports") or []}
@@ -337,8 +347,12 @@ def build(facts_dir, out, where=None, foundation=None, log=print):
     if g.about["from"] == "dump":
         import finder
         dump = pathlib.Path(where) if where not in (None, "dump") else finder.DUMP
-    rows, gone = corpus_rows(g, facts_dir, lean_text(foundation))
+    same = D.freshness(g)["checkout_is_what_was_read"] is True
+    src = Sources(foundation, same)
+    rows, gone = corpus_rows(g, facts_dir, src.text)
     whole, why = D.standing(g)
+    if not same:
+        whole, why = False, [*why, "the Lean files here are not the ones that were read, so the corpus's text is left out"]
     if gone["without_facts"]:
         whole, why = False, [*why, f"{len(gone['without_facts'])} declarations have no facts: the graph and the facts are of different builds"]
     inputs = {"references": D.identity(g)["digest"], **{n: tree.file_sha(facts_dir / n) for n in ("facts.jsonl", "wanted.json", "headers.json") if (facts_dir / n).is_file()},
@@ -353,7 +367,7 @@ def build(facts_dir, out, where=None, foundation=None, log=print):
              "complete": whole, "why_incomplete": why, "foundation": ab.get("foundation"), "inputs": inputs, "generator": made}
     view = tree.digest_obj([inputs, made])[:16]
     headers = tree.read_json(facts_dir / "headers.json") if (facts_dir / "headers.json").is_file() else {}
-    said = write(out, compose(rows, view, about, headers, imports_of(dump)))
+    said = write(out, compose(rows, view, about, headers, imports_of(dump) if dump else src.imports({r["module"]: r["file"] for r in rows})))
     log(json.dumps({"view": view, "declarations": len(rows), "complete": whole, **said}))
     return said
 

@@ -1644,10 +1644,11 @@ class ClaimsFollowTheLean(unittest.TestCase):
         decls = [{"declaration": self.OLD, "premises": [{"premise": "one source"}, {"premise": "read once", "evidence": "A gauge read once"}, {"premise": "tried", "evidence": run}]}]
         r = self.A.record(self.wd, cid, decls, "lead", "C-1", outstanding=["steady"], request_id="open-1")
         got = self.A.open_premises(self.wd)
-        self.assertEqual([(x["premise"], x.get("run")) for x in got], [("one source", None), ("tried", run), ("steady", None)])
+        self.assertEqual([(x["premise"], x.get("run")) for x in got if "said" not in x], [("one source", None), ("tried", run), ("steady", None)])
+        self.assertEqual([x["said"] for x in got if "said" in x], [["one source", "read once", "tried", "steady"]])
         self.assertFalse([w for w in (cid, f, r["application_id"], "gauge", "C-1", "lead") if w in json.dumps(got)])
         self.A.record(self.wd, cid, decls, "lead", "C-1", relation="built-from", request_id="open-2")
-        self.assertEqual(len(self.A.open_premises(self.wd)), 3)                     # a witness's source has no premise to hold
+        self.assertEqual(self.A.open_premises(self.wd), got)                     # a witness's source has no premise to hold
         # under a seal that somebody has still to open, drawn and closed: nobody is told
         seal = self.S.seal(self.wd, "C-2", "claim", "lead", claim_record=self.OTHER)
         mine, _ = self.drawn("open-0001", "C-2", "banker-1", close=False, seal_id=seal["seal_id"])
@@ -1673,7 +1674,7 @@ class ClaimsFollowTheLean(unittest.TestCase):
         self.assertEqual(self.A.open_premises(self.wd), before)
         # evidence supplied by the application that replaces it settles it
         self.A.record(self.wd, cid, [{"declaration": self.OLD, "premises": [{"premise": "one source", "evidence": "A gauge read once"}]}], "lead", "C-1", replaces=r["application_id"], request_id="open-4")
-        self.assertFalse([x for x in self.A.open_premises(self.wd) if x["premise"] in ("one source", "steady")])
+        self.assertFalse([x for x in self.A.open_premises(self.wd) if x.get("premise") in ("one source", "steady")])
 
     def test_families_that_share_a_source_are_counted_as_one(self):
         with self.assertRaisesRegex(SystemExit, "shares_with"):

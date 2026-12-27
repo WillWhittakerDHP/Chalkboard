@@ -201,7 +201,8 @@ def record(wd, case_id, declarations, participant_id, commission, relation="appl
 
 def open_premises(wd):
     """What present applications leave open, without a word of any case: the declarations' references, the hypothesis, and,
-    where a saved run is what was named for it, that run's path, for whoever can say whether it stands.
+    where a saved run is what was named for it, that run's path, for whoever can say whether it stands. A row with `said`
+    gives every hypothesis that an application speaks of, for whoever can read the statement and say which it leaves out.
 
     Everybody is told the same, and a draw changes nothing in it: an application made before its family was drawn stays
     through the draw, so that comparing two answers says nothing of what was drawn. One made while a draw holds the family,
@@ -220,6 +221,7 @@ def open_premises(wd):
     for a in apps:
         refs, about = [x["declaration"] for x in a["declarations"]], {"concludes": bool(a.get("conclusion"))}
         for x in a["declarations"]:
+            out.append({"declarations": [x["declaration"]], "said": [p["premise"] for p in x["premises"]] + list(a.get("outstanding") or ()), **about})
             for p in x["premises"]:
                 run = p.get("evidence") if RUN.fullmatch(p.get("evidence") or "") else None
                 if p["status"] == "outstanding" or run:

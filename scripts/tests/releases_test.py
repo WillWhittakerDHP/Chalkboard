@@ -103,6 +103,38 @@ class Manifest(unittest.TestCase):
             with self.assertRaises(R.Problem):
                 R.candidate("9.9.9-rc.1", Path(t) / "four", other)
 
+    def test_an_edition_over_one_that_holds_the_corpus_takes_the_corpus_of_its_own_commit(self):
+        with tempfile.TemporaryDirectory() as t:
+            repo, t = Path(t) / "repo", Path(t)
+            subprocess.run(["git", "clone", "-q", "--shared", str(R.REPO), str(repo)], check=True)
+            git = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=F", "-c", "user.email=f@example.invalid", *a], check=True)  # noqa: E731
+            (repo / "scripts/releases.py").write_bytes(Path(R.__file__).read_bytes())
+            git("add", "-A"); git("commit", "-q", "--allow-empty", "-m", "the packager under test")
+            first = R.candidate("9.9.9-rc.1", t / "first", repo)
+            archive = repo / "sources/first.zip"
+            with R.zipfile.ZipFile(archive, "w", R.zipfile.ZIP_DEFLATED) as z:
+                for p in sorted((t / "first").rglob("*")):
+                    if p.is_file():
+                        z.write(p, p.relative_to(t / "first").as_posix())
+            v = json.loads((repo / "VERSIONS.json").read_text())
+            c, base = v["cascade"], v["cascade"]["active_release"]
+            v["foundations"]["9.9.9"] = {**v["foundations"][c["releases"][base]["source"]], "archive": "sources/first.zip",
+                                         "archive_sha256": R.hashlib.sha256(archive.read_bytes()).hexdigest(), "native_manifest_sha256": first["native_manifest_sha256"]}
+            c["releases"]["9.9.9"] = {**c["releases"][base], "source": "9.9.9"}
+            c["active_release"] = "9.9.9"
+            (repo / "VERSIONS.json").write_text(json.dumps(v))
+            _, _, graph, _, _, _ = R.sources(R.REPO)
+            gone = min(set(graph) - {d for ds in graph.values() for d in ds})           # one that no other imports
+            (repo / "CascadeMemory" / gone).unlink()
+            git("add", "-A"); git("commit", "-q", "-m", "the first stands as adopted, and one module goes")
+            second = R.candidate("9.10.0-rc.1", t / "second", repo)
+            read = lambda d: {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file()}  # noqa: E731
+            one, two, module = read(t / "first"), read(t / "second"), f"NATIVE/LEAN/CascadeMemory/{gone}"
+            self.assertEqual((second["over"], second["adopted"]["archive_sha256"]), ("9.9.9", v["foundations"]["9.9.9"]["archive_sha256"]))
+            self.assertEqual((second["adopted"]["modules"], second["corpus"]["modules"]), (first["adopted"]["modules"], first["corpus"]["modules"] - 1))
+            self.assertEqual(one.keys() - two.keys(), {module})
+            self.assertEqual({n for n in two if one.get(n) != two[n]}, {"NATIVE_MANIFEST.sha256", "NATIVE/EDITION.json", "NATIVE/BOOK/SOURCES.sha256", "NATIVE/LEAN/CorpusAudit.lean"})
+
 
 if __name__ == "__main__":
     unittest.main()

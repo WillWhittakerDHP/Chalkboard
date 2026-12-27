@@ -284,10 +284,9 @@ partial def bareIffs (e : Expr) (acc : Nat := 0) : MetaM Nat := do
     let mut n := acc
     if f.isConstOf ``Iff.intro && args.size == 4 then
       for d in #[args[2]!, args[3]!] do
-        let d' ← if d.consumeMData.isLambda then pure d.consumeMData else etaExpand d
-        match d' with
-        | .lam _ _ b _ => if !b.hasLooseBVar 0 then n := n + 1
-        | _ => n := n + 1
+        -- a direction that is no `fun` is applied to its hypothesis, so it uses it
+        if let .lam _ _ b _ := d.consumeMData then
+          if !b.hasLooseBVar 0 then n := n + 1
     n ← bareIffs f n
     for a in args do n ← bareIffs a n
     return n

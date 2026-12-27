@@ -131,6 +131,9 @@ def check(where, repo, again=True):
     hold(sha(raw) == found["archive_sha256"], "the archive at that commit is the registered one", "the archive at that commit is not the registered one")
     with zipfile.ZipFile(BytesIO(raw)) as z:
         adopted = {n.removeprefix("NATIVE/"): z.read(n) for n in z.namelist() if n.startswith("NATIVE/") and not n.endswith("/")}
+    # an adopted edition that held the corpus lends the next one its other files alone: the corpus is that of the commit
+    earlier = {n for n in adopted if n.startswith("LEAN/CascadeMemory/") or n in ("LEAN/CorpusAudit.lean", "EDITION.json")} if "EDITION.json" in adopted else set()
+    adopted = {n: b for n, b in adopted.items() if n not in earlier}
     kept = adopted.keys() - WRITTEN
     differ = [n for n in kept if data.get(n) != adopted[n]]
     hold(not differ, f"the {len(kept)} files of the adopted release that the packager leaves alone are there unchanged", f"files of the adopted release are missing or changed: {few(differ)}")
@@ -149,6 +152,8 @@ def check(where, repo, again=True):
     before, after = (x.decode().splitlines() for x in (adopted["LEAN/lakefile.toml"], data.get("LEAN/lakefile.toml", b"")))
     lost = [x for x in before if x not in after and not x.startswith("defaultTargets")]
     targets = [set(re.findall(r'"([^"]+)"', next((x for x in xs if x.startswith("defaultTargets")), ""))) for xs in (before, after)]
+    if earlier:
+        targets[0] -= {"CascadeMemory", "CorpusAudit"}
     added = [x for x in after if x not in before and x.strip() and not x.startswith(("#", "defaultTargets"))]
     hold(not lost and targets[0] < targets[1] and set(added) <= {'name = "CascadeMemory"', 'globs = ["CascadeMemory.+"]', 'name = "CorpusAudit"'},
          "the project is the adopted one with the corpus and its audit added", f"the project was changed otherwise: {few([*lost, *added])}")

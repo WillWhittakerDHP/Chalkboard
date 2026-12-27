@@ -28,8 +28,8 @@ def ops(*a):
 
 
 # ---- landing: one operation, its message on stdin, one at a time for a repository
-def lops(*a, message=""):
-    r = subprocess.run([sys.executable, "-I", str(OPS), "land", *a], capture_output=True, text=True, input=message, env=dict(ENV, CASCADE_OPS_DIR=T + "/ops-land", CASCADE_OPS_TEST_BUSY="1"))
+def lops(*a, message="", **env):
+    r = subprocess.run([sys.executable, "-I", str(OPS), "land", *a], capture_output=True, text=True, input=message, env={**ENV, "CASCADE_OPS_DIR": T + "/ops-land", "CASCADE_OPS_TEST_BUSY": "1", **env})
     return r.returncode, json.loads(r.stdout.strip().splitlines()[-1])
 
 
@@ -43,6 +43,33 @@ rc, no = lops("ann", "scheduler", Y, X)
 check(rc != 0 and r["op"] in no["error"], "land: another one waits its turn", no)
 rc, r = lops("ann", "cascade", X, Y, "--check")
 check(rc == 0 and json.loads((Path(T) / "ops-land" / f"{r['op']}.json").read_text())["asked"][3] == "check", "land: another repository does not wait", r)
+# behind a landing that runs: only on the main it will leave, one at a time, and with nothing taken for granted
+LANDING, Z, W = Path(T) / "cascade-land", "c" * 40, "d" * 40
+LANDING.write_text(f"#!/bin/sh\ncat {T}/ahead.json\n"); LANDING.chmod(0o755)
+
+
+def ahead(n, state="checking", mode="land", **more):
+    """A first landing of X on Y in a place of its own, as its record says it stands."""
+    (Path(T) / "ahead.json").write_text(json.dumps({"state": state, "mode": mode, "source": X, "main": Y, **more}))
+    env = dict(CASCADE_OPS_DIR=f"{T}/behind{n}", CASCADE_OPS_LAND=str(LANDING))
+    return lops("ann", "cascade", X, Y, **env)[1]["op"], env
+
+
+first, env = ahead(1, commit=Z)
+rc, no = lops("ann", "cascade", W, Y, **env)
+check(rc != 0 and f"expected_main {Z}" in no["error"], "land: a change for the main of now is told which main to look at", no)
+rc, r = lops("ann", "cascade", W, Z, **env)
+check(rc == 0 and r["started"] and r["behind"] == first, "land: one made for the main that will be waits behind the landing", r)
+rc, again = lops("ann", "cascade", W, Z, **env)
+check(rc == 0 and again["op"] == r["op"] and not again["started"], "land: the same waiting call joins itself", again)
+rc, no = lops("ann", "cascade", "e" * 40, Z, **env)
+check(rc != 0 and r["op"] in no["error"] and first in no["error"], "land: only one waits", no)
+first, env = ahead(2)
+rc, no = lops("ann", "cascade", W, Z, **env)
+check(rc != 0 and "not made its commit yet" in no["error"], "land: before it has made its commit nothing can wait for it", no)
+for n, how in ((3, {"mode": "check"}), (4, {"state": "refused"})):
+    first, env = ahead(n, commit=Z, **how)
+    check(lops("ann", "cascade", W, Z, **env)[0] != 0 and lops("ann", "cascade", W, Y, **env)[1].get("behind") == first, f"land: one that leaves main where it is ({how}) offers that main", how)
 for bad in (("ann", "cascade-publication", X, Y), ("ann", "cascade", X[:7], Y), ("ann", "cascade", X, "main"), ("a b", "cascade", X, Y), ("ann", "cascade", X, Y, "--force")):
     check(lops(*bad)[0] != 0, f"land: refused {bad[1:]}")
 
@@ -91,6 +118,21 @@ rc, r = gops("alerts", CASCADE_OPS_TEST_UNIT=json.dumps({"cascade-backup.service
     "result": "success", "last_ended": "Wed 2020-01-01 00:00:00 UTC"}}))
 keys = [x["key"] for x in r.get("alerts", [])]
 check(keys == ["backup-stale", "drill-stale"], "alerts: an old successful backup and an old drill are stale", keys)
+
+# a failed operation's unit never runs again: a later operation of its kind and target answers it
+def ended(op, **r):
+    (Path(T) / "ops-made" / f"{op}.json").write_text(json.dumps({"op": op, "state": "done", "exit": 0, **r}))
+(Path(T) / "ops-made").mkdir()
+dead = "deploy-20260101T000000Z-aaaaaa"; ended(dead, state="running", exit=None)
+def told():
+    _, r = gops("alerts", CASCADE_OPS_TEST_FAILED=json.dumps([f"cascade-ops-{dead}.service"]), CASCADE_OPS_DIR=str(Path(T) / "ops-made"))
+    return any(x["key"].startswith("unit-failed:cascade-ops-") for x in r["alerts"])
+check(told(), "alerts: an operation that died is reported")
+ended("deploy-20251231T000000Z-bbbbbb"); ended("e2e-20260102T000000Z-bbbbbb"); ended("deploy-20260102T000000Z-cccccc", exit=1)
+ended("deploy-20260102T000000Z-dddddd", target="scheduler")
+check(told(), "alerts: an earlier one, another kind, another target or another failure does not answer it")
+ended("deploy-20260103T000000Z-eeeeee")
+check(not told(), "alerts: a later one that ended well does")
 
 # ---- cascade-ops: what it accepts
 rc, r = ops("deploy", "lead-engineer", "e53e24c", "60", "65")

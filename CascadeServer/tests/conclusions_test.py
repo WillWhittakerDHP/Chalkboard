@@ -69,7 +69,7 @@ for _ in range(100):
         break
     time.sleep(0.1)
 sys.path.insert(0, str(REPO / "CascadeServer/gateway"))
-from cascade_gateway import app as A, core as C, facts as F, open_premises as OP, reviews as RV  # noqa: E402
+from cascade_gateway import app as A, core as C, facts as F, open_premises as OP, reviews as RV, stated as ST  # noqa: E402
 
 F.load = lambda *a: (Facts(), None)
 ADMIN = C.Principal("t00000000", "conclusions-test", ["admin"])
@@ -241,6 +241,33 @@ try:
     C.bank_request = keep
     OP._LAST.clear()
     check("did not answer" in x.get("open_premises", ""), "a bank that does not answer is not a list without entries", x)
+
+    # ---- a hypothesis the application says nothing of is as open as one listed without evidence
+    ROWS["T.main"]["binders"] = [["d", 1], ["d", 1]]
+    def count():
+        OP._LAST.clear()
+        return {r["premise"]: r["applications"] for r in run(OP.current())}
+    before = count()
+    c = say([{"declaration": "T.main", "premises": []}], replaces=b["application_id"])
+    look(fourth); review(c["application_id"])
+    x = look(fourth)
+    check(st(x)["standing"] == "conditional" and st(x)["conditional_on"] == ["h : oneSource g", "h1 : readOnce g"]
+          and st(x)["hypotheses_not_mentioned"] == {"T.main": st(x)["conditional_on"]}, "an application that lists no premise is conditional on every hypothesis", x)
+    check({("T.main", "h : oneSource g", True), ("T.main", "h1 : readOnce g", True)} <= set(still()), "and each is shown where open statements are", still())
+    during = count()
+    c = say(premises(one=words, read=words), replaces=c["application_id"])
+    check("hypotheses_not_mentioned" not in st(look(fourth)) and count() == before and during == {k: n + 1 for k, n in before.items()},
+          "one that lists them all, with evidence, leaves none open: only those of the other cases remain", (before, during, count()))
+    del ROWS["T.main"]["binders"]
+    row = {"sig": "T.x.{u} {M N : Type} {Rel : M → N → Prop}\n  [DecidablePred app] (hc : Lift.Cov Rel Γ Δ) (h h' : ∀ m ∈ Γ, (app m ↔ q m)) (n : ℕ) :\n  0 < n → P n",
+           "binders": [["i", 0], ["i", 0], ["i", 0], ["c", 0], ["d", 1], ["d", 1], ["d", 1], ["d", 0], ["d", 1]]}
+    left = lambda *p: ST.not_mentioned(row, p)  # noqa: E731
+    every = ["hc : Lift.Cov Rel Γ Δ", "h : ∀ m ∈ Γ, (app m ↔ q m)", "h' : ∀ m ∈ Γ, (app m ↔ q m)", "1 more after its colon"]
+    check(left() == every and left("M", "Prop", "Γ") == every, "only propositions are hypotheses, and a stray word mentions none", left("M", "Prop", "Γ"))
+    check(left("hc", "app m ↔ q m", "0 < n") == [] and left("Cascade.Organization.Lift.Cov") == every[1:], "by name, by a piece, by the declaration it states", left("Cascade.Organization.Lift.Cov"))
+    inst = {"sig": "T.z {A : I → Type} [∀ (i : I), Finite (A i)] (hv : ∀ (p : I), P p) : Q", "binders": [["i", 0], ["c", 0], ["d", 1]]}
+    check(ST.not_mentioned(inst, ()) == ["hv : ∀ (p : I), P p"], "an unnamed instance with a colon in it is one binder", ST.not_mentioned(inst, ()))
+    check("could not be read" in ST.not_mentioned({**row, "binders": row["binders"][:3]}, ())[0] and ST.not_mentioned({"sig": "T.y (h : P) : Q"}, ()) is None, "where print and facts disagree it is said, and nothing guessed")
 
     seal = run(A.op_bank_seal("B002", "every such case has one source", "lead"))["seal_id"]
     blind = svc("/commission/participant", commission="B002", role="banker")["participant_id"]

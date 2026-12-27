@@ -2,7 +2,7 @@
 
 An open statement of the mathematics is a `Cascade.Wanted`: results assume it by name, and a proof or a refutation in Lean
 settles it. An open premise is the same thing for a situation: a hypothesis of a declaration that was applied to a case,
-which nothing in the record yet shows to hold of that case. What is concluded there is conditional on it by name, and
+which nothing in the record yet shows to hold of that case, whether the application lists it or says nothing of it. What is concluded there is conditional on it by name, and
 evidence about the case settles it, never a proof. So it stays in the case bank and is no `Wanted`.
 
 What is shown is the declaration and the hypothesis as Lean writes it, and nothing of a case: not which, how many families,
@@ -33,14 +33,21 @@ def unsupported(p):
 def _named(rows, f):
     """(declaration, hypothesis) -> how many applications leave it open, and whether something is concluded there."""
     out = {}
+
+    def add(name, premise, concludes):
+        n, concluded = out.get((name, premise), (0, False))
+        out[name, premise] = n + 1, concluded or concludes
     for r in rows:
+        if "said" in r:
+            for name in r["declarations"]:
+                for p in (f.get(name) and ST.not_mentioned(f.get(name), r["said"])) or ():
+                    add(name, p, r["concludes"])
+            continue
         if r.get("run") and not unsupported({"execution": EX.resolve(r["run"]) or {"state": "unreadable"}}):
             continue
         for name in r["declarations"]:
             if f.get(name) and ST.hypothesis(r["premise"], f, ST.statements([name], f)):
-                key = name, " ".join(r["premise"].split())
-                n, concluded = out.get(key, (0, False))
-                out[key] = n + 1, concluded or r["concludes"]
+                add(name, " ".join(r["premise"].split()), r["concludes"])
                 break
     return [{"declaration": n, "premise": p, "applications": k, "conclusion_conditional_on_it": c} for (n, p), (k, c) in sorted(out.items())]
 

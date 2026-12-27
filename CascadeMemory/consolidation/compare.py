@@ -34,6 +34,7 @@ import sys
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))                   # a server job starts Python isolated (-I), which leaves this directory out
 
 SCHEMA = "CASCADE-COMPARISON-1"
 ENTRY_SCHEMA = "CASCADE-MIGRATION-ENTRY-1"

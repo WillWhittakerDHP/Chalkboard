@@ -51,6 +51,8 @@ ok(len(g) == 16 and ID.ED.stamp()["generator"] != g, "a view says which generato
 ID.ED.served, ID.F.load = real
 said = {**said, "unresolved": 1, "version": {"status": "lower_bound", "level": "minor", "no_number_because": ["1 declarations are unresolved"]}}
 p = ID.prospective(); ok("number" not in p and p["at_least"] == f"{x}.{int(y) + 1}.0" and p["label"] == f"{REL}+dev.{b[:12]}" and p["no_number_because"], "while something is unresolved there is a lower bound and no number", p)
+said = {**said, "edition": "0.0.9"}; ok(ID.prospective() is None, "a comparison with an earlier release gives the new one no number", ID.prospective())
+said = None; p = ID.identity(a)["prospective"]; ok(p == {"absent": ID.NOT_COMPARED}, "an edition that was not compared says so", p)
 c = commit("notes.txt", "n"); git(C.MIRROR, "fetch", "-q"); s = ID.identity(b)["software"]["s"]
 ok(s["is"] == f"1.0.0+1.g{b[:12]}" and s["main_is_ahead_by"] == 0, "changes elsewhere do not make it stale", s)
 ok("software" not in ID.identity("f" * 40), "a commit the mirror lacks has no version", ID.identity("f" * 40))

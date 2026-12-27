@@ -66,6 +66,33 @@ class Edition(unittest.TestCase):
         self.assertEqual(r["problems"], [])
         self.assertIn("that it builds", r["not_established"])
 
+    def test_an_edition_over_one_that_holds_the_corpus(self):
+        with tempfile.TemporaryDirectory() as t:
+            repo, out, archive = Path(t) / "repo", Path(t) / "out", "sources/first.zip"
+            subprocess.run(["git", "clone", "-q", "--shared", str(self.repo), str(repo)], check=True)
+            with E.zipfile.ZipFile(repo / archive, "w", E.zipfile.ZIP_DEFLATED) as z:
+                for p in sorted(self.out.rglob("*")):
+                    if p.is_file():
+                        z.write(p, p.relative_to(self.out).as_posix())
+            v = json.loads((repo / "VERSIONS.json").read_text())
+            c, base = v["cascade"], v["cascade"]["active_release"]
+            v["foundations"]["9.9.8"] = {**v["foundations"][c["releases"][base]["source"]], "archive": archive, "archive_sha256": E.sha((repo / archive).read_bytes()),
+                                         "native_manifest_sha256": E.sha((self.out / "NATIVE_MANIFEST.sha256").read_bytes())}
+            c["releases"]["9.9.8"], c["active_release"] = {**c["releases"][base], "source": "9.9.8"}, "9.9.8"
+            (repo / "VERSIONS.json").write_text(json.dumps(v))
+            graph = {p.relative_to(self.lean).as_posix() for p in self.modules}
+            used = {d.replace(".", "/") + ".lean" for p in self.modules for d in E.imports(p.read_text())}
+            gone = min(graph - used)
+            (repo / gone).unlink()
+            for a in (["add", "-A", "-f", "sources", "VERSIONS.json", "CascadeMemory"], ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "over the first"]):
+                subprocess.run(["git", "-C", str(repo), *a], check=True)
+            p = packaged(repo, out)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            r = E.check(out, repo)
+            self.assertEqual((r["holds"], r["problems"]), (True, []))
+            (out / "NATIVE/LEAN" / gone).write_bytes((self.lean / gone).read_bytes())       # what the first held and the commit does not
+            self.assertTrue(any("not that commit's" in x for x in E.check(out, repo, False)["problems"]))
+
     def test_each_kind_of_change_is_found_though_the_manifest_agrees(self):
         m, n = self.modules[0], self.modules[1]
         adopted = next(p for p in (self.lean / "Cascade").rglob("*.lean"))

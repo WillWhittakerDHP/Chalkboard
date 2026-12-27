@@ -1,9 +1,9 @@
 # Lessons
 
-Teaching pages for Cascade, served openly at `https://cascadelab.dev`: anyone can read the lessons, `/slides/`, `/books/` and the Atlas, the map of the current corpus, at `/atlas/lean/`, with no invitation (Owner, 9 Dec 2026). A lesson is a teaching page, not a research record.
+Teaching pages for Cascade, served openly at `https://cascadelab.dev`: anyone can read the lessons, `/slides/`, `/books/`, the Atlas, the map of the current corpus, at `/atlas/lean/`, and the Explorer, which reads one subject of it at a time, at `/atlas/explorer/`, with no invitation (Owner, 9 Dec 2026). A lesson is a teaching page, not a research record.
 
 The directory at `/` (`Lessons/home.html`) links to Chalkboard and the Scheduler. It names the adopted version of Cascade, from `VERSIONS.json` when the site is built, and the one in development, which `/_lesson/versions` gives. The interactive slide deck opens at `/slides/`. Root URLs with a station fragment still open that station.
-The `/books/` page currently says “Coming soon.” Its source is `Lessons/books.html`.
+The `/books/` page says “Coming soon.” Its source is `Lessons/books.html`, and the directory does not link to it.
 
 ## Readers
 

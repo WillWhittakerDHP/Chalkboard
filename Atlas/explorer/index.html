@@ -221,8 +221,9 @@ a.decl.wd-root code { background: var(--red-wash); color: var(--red); border-bot
   .impact p { flex-basis: 100%; }
   .impact .full { display: none; }
   .impact .brief { display: inline; }
-  .views button { padding: .35rem .5rem; font-size: .86rem; }
-  .views .sep { margin: 0 .2rem; }
+  .views { justify-content: space-between; gap: 0; }
+  .views button { padding: .35rem .32rem; font-size: .8rem; }
+  .views .sep { margin: 0; }
   .search { flex: 1 1 8rem; min-width: 0; margin-left: 0; position: static; }
   input[type="search"] { font-size: 1rem; }
   #hits { left: .5rem; right: .5rem; top: 100%; width: auto; max-height: 60vh; }
@@ -290,7 +291,7 @@ a.decl.wd-root code { background: var(--red-wash); color: var(--red); border-bot
 var cfg = {}; try { cfg = JSON.parse(document.getElementById('atlas-config').textContent); } catch (e) {}
 var body = document.body, $ = function (id) { return document.getElementById(id); };
 var mast = $('mast'), bar = $('bar'), nav = $('nav'), account = $('account'), panel = $('panel'), start = $('start'), layout = $('layout'), q = $('q'), hits = $('hits');
-var man, rev, names, mods, N, files = {};
+var man, rev, names, mods, N, files = {}, masked = false;      /* masked: a selection.  What it does not give is not known here; it is never counted as none */
 function all(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function plural(n, one, many) { return n.toLocaleString('en') + ' ' + (n === 1 ? one : many || one + 's'); }
@@ -395,7 +396,7 @@ function inline(text, k, seen) {
       if (r && r.many && seen) seen.many[c] = r.many;
       if (r && r.many) return '<code title="' + esc('several declarations have this name: ' + r.many.slice(0, 6).map(function (i) { return names[i]; }).join(', ')) + '">' + wbr(c) + '</code>';
       if (r && r.stale) { if (seen) seen.stale[c] = r.far == null ? 1 : names[r.far];
-        if (r.far != null) return '<code class="stale" title="Nothing near this module has the name. Elsewhere there is ' + esc(names[r.far]) + ', which need not be meant.">' + wbr(c) + '</code>'; return '<code class="stale" title="No declaration of this edition has this name. It may belong to Mathlib or Lean, which are not followed here, or it may be out of date.">' + wbr(c) + '</code>'; }
+        if (r.far != null) return '<code class="stale" title="Nothing near this module has the name. Elsewhere there is ' + esc(names[r.far]) + ', which need not be meant.">' + wbr(c) + '</code>'; return '<code class="stale" title="' + (masked ? 'Nothing in this selection has this name.' : 'No declaration of this edition has this name. It may belong to Mathlib or Lean, which are not followed here, or it may be out of date.') + '">' + wbr(c) + '</code>'; }
       return '<code>' + wbr(c) + '</code>';
     }
     return esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,;:]|$)/g, '$1<em>$2</em>')
@@ -552,7 +553,7 @@ function has(d, r) { return (d.roles || []).indexOf(r) >= 0; }
 function isLimit(d) { return has(d, 'limit') || has(d, 'separation') || has(d, 'obstruction'); }
 function openState(d) { return d.wanted && (d.wanted.state === 'open' || d.wanted.state === 'undecided'); }
 function mark(d) {
-  if (d.kind === 'wanted') return openState(d) ? '<span class="pill obligation">open obligation</span>' : '<span class="pill">stated as a question, now ' + esc(d.wanted && d.wanted.state) + '</span>';
+  if (d.kind === 'wanted') return masked && !d.wanted ? '<span class="pill">stated as a question</span>' : openState(d) ? '<span class="pill obligation">open obligation</span>' : '<span class="pill">stated as a question, now ' + esc(d.wanted && d.wanted.state) + '</span>';
   if (d.kind === 'theorem') return d.established === 'proved' ? '<span class="pill verified">verified</span>' : d.established ? '<span class="pill unproved">' + esc(d.established) + '</span>' : '<span class="pill">not checked here</span>';
   return '<span class="pill stipulated">' + (d.kind === 'axiom' ? 'axiom' : 'stipulated') + '</span>';
 }
@@ -562,7 +563,7 @@ function pills(d) {
 }
 function evidence(d) {
   var f = (modules[modOf(d.id)] || {}).file, t = [];
-  if (d.kind === 'theorem') t.push(d.established === 'proved' ? 'checked by Lean’s kernel' + (d.axioms && d.axioms.length ? ' · axioms ' + d.axioms.join(', ') : ' · standard axioms only') : 'not established');
+  if (d.kind === 'theorem') t.push(d.established === 'proved' ? 'checked by Lean’s kernel' + (d.axioms && d.axioms.length ? ' · axioms ' + esc(d.axioms.join(', ')) : ' · standard axioms only') : masked && !d.established ? 'whether it is proved is not given' : 'not established');
   else if (d.kind === 'wanted') t.push('asserts nothing');
   else t.push('elaborated by Lean');
   if (d.sorry) t.push('its proof has a gap below it');
@@ -571,21 +572,22 @@ function evidence(d) {
 }
 var KW = { theorem: 'theorem', definition: 'def', wanted: 'open', declaration: '' };
 function lean(d, full) {
-  var name = shortOf(d.id), s = d.sig ? (d.sig.indexOf(d.name) === 0 ? d.sig.slice(d.name.length) : ' ' + d.sig) : '', kw = KW[d.kind] == null ? d.kind : KW[d.kind];
+  var name = shortOf(d.id), s = d.sig ? (d.sig.indexOf(d.name) === 0 ? d.sig.slice(d.name.length) : ' ' + d.sig) : '', kw = d.kind === 'wanted' && !openState(d) ? 'question' : KW[d.kind] == null ? d.kind : KW[d.kind];
   if (d.kind === 'wanted' && d.wanted && d.wanted.statement) s = ' :\n  ' + d.wanted.statement;
   if (d.value && (full || d.value.length < 500)) s += ' :=\n  ' + d.value.replace(/\n/g, '\n  '); else if (d.value) s += ' := …';
   if (d.parts) s += d.parts.map(function (p) { var j = p.search(/\s/), h = j < 0 ? p : p.slice(0, j); return '\n  | ' + h.slice(h.lastIndexOf('.') + 1) + (j < 0 ? '' : p.slice(j).replace(/\n\s*/g, ' ')); }).join('');
+  var asks = masked && d.kind === 'wanted' && d.sig && !d.value ? '<p class="where">What it asks is not given here.</p>' : '';
   return '<pre class="lean"><code>' + (name + s).split('\n').map(function (l, i) {
     var ind = l.match(/^ */)[0].length;
     return '<span class="ln" style="--i:' + ind + '">' + (i ? esc(l) : '<span class="kw">' + esc(kw) + '</span> <b>' + wbr(name) + '</b>' + esc(l.slice(name.length))) + '</span>';
-  }).join('') + '</code></pre>' + (d.sig || d.kind === 'wanted' ? '' : '<p class="where">The edition has no printed statement for it.</p>');
+  }).join('') + '</code></pre>' + asks + (d.sig || (d.wanted || {}).statement ? '' : '<p class="where">' + (masked ? 'Its statement is not given here.' : 'The edition has no printed statement for it.') + '</p>');
 }
 function premLine(d) {
   var ps = premises(d), a = d.assumes || [];
   if (!ps.length && !a.length) return '';
   return '<div class="prem">Stipulated ' + (ps.length === 1 ? 'premise' : 'premises') + ': ' + ps.map(function (b) { return '<code>' + esc(b.type.length > 140 ? b.type.slice(0, 140) + '…' : b.type) + '</code>'; }).join(' · ') + (a.length ? ' <strong>Assumes the open statement ' + a.map(linkName).join(', ') + '</strong>' : '') + '</div>';
 }
-function linkName(n) { var i = idOf(n); return i < 0 ? '<code class="stale" title="not in this edition">' + wbr(n) + '</code>' : declLink(i); }
+function linkName(n) { var i = idOf(n); return i < 0 ? '<code class="stale" title="not in this ' + (masked ? 'selection' : 'edition') + '">' + wbr(n) + '</code>' : declLink(i); }
 function card(d) {
   var inv = d.kind === 'wanted';
   return '<div class="stmt' + (inv ? ' open' : isLimit(d) ? ' limit' : '') + '" id="d' + d.id + '" data-id="' + d.id + '" tabindex="0" role="button" aria-label="' + esc(shortOf(d.id)) + '">' + lean(d) + (d.kind === 'theorem' ? premLine(d) : '') +
@@ -605,6 +607,19 @@ function verdict(l, kept) {
   }).join('') + '</ul>';
 }
 
+/* what a selection leaves unsaid about these declarations, as sentences */
+function shownLayers() { return (man.layers || {}).shown || []; }
+function hiddenLayers() { return ['statement', 'definition', 'proof'].filter(function (l) { return shownLayers().indexOf(l) < 0; }); }
+function usesGiven() { var h = hiddenLayers(); return !masked || !h.length ? '' : h.length === 3 ? 'The selection does not give what refers to what.' : 'The selection does not give what stands in ' + h.map(function (l) { return 'a ' + l; }).join(' or ') + '.'; }
+function notGiven(ds) {
+  var lost = {}, bare = ds.filter(function (d) { return !d.doc; }).length, out = ['The comments of the Lean files: no opening question, account of the subject or explanation of a module can be read here.', 'Which statements are limits, counterexamples, obstructions, characterizations or equivalences.', 'Which questions are still open, and what rests on one.', 'What is adopted, and where each statement is written.'];
+  ds.forEach(function (d) { (d.missing || []).forEach(function (w) { lost[w] = (lost[w] || 0) + 1; }); });
+  [['statement', 'The statement'], ['definition value', 'The value'], ['text', 'The Lean text']].forEach(function (x) { if (lost[x[0]]) out.push(x[1] + ' of ' + plural(lost[x[0]], 'declaration') + '.'); });
+  if (bare) out.push('A docstring for ' + bare.toLocaleString('en') + ' of the ' + plural(ds.length, 'declaration') + '.');
+  if (usesGiven()) out.push(usesGiven());
+  return '<ul>' + out.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p>That something is not given here does not show that the Lean lacks it.</p>';
+}
+function isObject(d) { return !/theorem|wanted|instance/.test(d.kind); }
 function gap(title, text, small) { return '<div class="block gap' + (small ? ' small' : '') + '"><div class="label">Missing from the Lean</div><p><strong>' + title + '</strong> ' + text + '</p></div>'; }
 function moduleBody(k) {
   var m = modules[k], sec = secIdOf(k), seen = { named: {}, stale: {}, many: {} }, out = '', items = [], head = '';
@@ -616,7 +631,7 @@ function moduleBody(k) {
   var notes = (m.notes || []).map(function (n) { return { line: n[0], html: markdown(n[1], k, seen) }; });
   var docs = {};
   m.declarations.forEach(function (d) { if (d.doc) docs[d.id] = markdown(d.doc, k, seen); });
-  if (!m.header && S.masked !== true) out += gap('No explanation of this module.', 'Its file opens without a comment.', true);
+  if (!m.header && !masked) out += gap('No explanation of this module.', 'Its file opens without a comment.', true);
   out += head;
   var shown = m.declarations.filter(function (d) { return seen.named[d.id] || (!d.private && (docs[d.id] || !/theorem|instance/.test(d.kind) || isLimit(d) || d.assumes || listing(d) || (d.kind === 'theorem' && d.established !== 'proved'))); });
   if (!shown.some(function (d) { return d.kind === 'theorem'; })) shown = shown.concat(m.declarations.filter(function (d) { return d.kind === 'theorem' && !d.private; }).sort(function (a, b) { return b.used_by.length - a.used_by.length || a.id - b.id; }).slice(0, 3));
@@ -625,10 +640,10 @@ function moduleBody(k) {
   notes.forEach(function (n) { items.push({ line: n.line, note: n.html }); });
   items.sort(function (a, b) { return a.line - b.line; });
   var fold = [];
-  function drop() { if (fold.length) out += '<details class="fold" data-ids="' + fold.join(',') + '"><summary>' + plural(fold.length, 'more statement') + ' the text does not name</summary></details>'; fold = []; }
+  function drop() { if (fold.length) out += '<details class="fold" data-ids="' + fold.join(',') + '"><summary>' + plural(fold.length, 'more statement') + (masked ? ' without a docstring here' : ' the text does not name') + '</summary></details>'; fold = []; }
   if (worked(k)) {
     var laws = m.declarations.filter(function (d) { return /definition|abbrev|structure|inductive/.test(d.kind) && !d.private; }), th = m.declarations.filter(function (d) { return d.kind === 'theorem' && !d.private; });
-    out += '<div class="block worked"><div class="label">A worked case</div><p class="meta">Its model is stipulated in ' + plural(laws.length, 'definition') + (laws.length ? ': ' + laws.slice(0, 12).map(function (d) { return declLink(d.id); }).join(', ') + (laws.length > 12 ? ' and ' + (laws.length - 12) + ' more' : '') : '') + '. ' + plural(th.length, 'statement follows', 'statements follow') + ' from them, ' + th.filter(isLimit).length + ' of them a limit or a counterexample. Whether the model fits a real situation is not something Lean checks.</p></div>';
+    out += '<div class="block worked"><div class="label">A worked case</div><p class="meta">Its model is stipulated in ' + plural(laws.length, 'definition') + (laws.length ? ': ' + laws.slice(0, 12).map(function (d) { return declLink(d.id); }).join(', ') + (laws.length > 12 ? ' and ' + (laws.length - 12) + ' more' : '') : '') + '. ' + plural(th.length, 'statement follows', 'statements follow') + ' from them' + (masked ? '' : ', ' + th.filter(isLimit).length + ' of them a limit or a counterexample') + '. Whether the model fits a real situation is not something Lean checks.</p></div>';
   }
   items.forEach(function (it) {
     if (it.note) { drop(); out += it.note; return; }
@@ -650,7 +665,7 @@ function moduleBody(k) {
 function lists() {
   var ds = S.ids.map(function (i) { return decls[i]; }), pub = ds.filter(function (d) { return !d.private; });
   function list(title, xs, extra, note) {
-    return '<h3>' + title + ' (' + xs.length + ')</h3>' + (note ? '<p class="where">' + note + '</p>' : '') + (xs.length ? '<details class="fold"' + (xs.length <= 25 ? ' open' : '') + '><summary>' + plural(xs.length, 'entry', 'entries') + '</summary><ul>' + xs.map(function (d) { return '<li>' + declLink(d.id) + (extra ? ' ' + extra(d) : '') + '</li>'; }).join('') + '</ul></details>' : '<p>None in this subject.</p>');
+    return '<h3>' + title + ' (' + xs.length + ')</h3>' + (note ? '<p class="where">' + note + '</p>' : '') + (xs.length ? '<details class="fold"' + (xs.length <= 25 ? ' open' : '') + '><summary>' + plural(xs.length, 'entry', 'entries') + '</summary><ul>' + xs.map(function (d) { return '<li>' + declLink(d.id) + (extra ? ' ' + extra(d) : '') + '</li>'; }).join('') + '</ul></details>' : '<p>None ' + (masked ? 'given here' : 'in this subject') + '.</p>');
   }
   var place = function (d) { return '<span class="where">§ ' + esc(modTitle(modOf(d.id))) + '</span>'; };
   var heads = {}, below = {}, above = {};
@@ -662,16 +677,25 @@ function lists() {
   var hk = Object.keys(heads).sort(function (a, b) { return heads[b].length - heads[a].length || cmp(a, b); }).slice(0, 30);
   var bk = Object.keys(below).map(Number).sort(function (a, b) { return below[b].length - below[a].length || a - b; });
   return '<h2>Lists</h2>' +
+    (masked ? '<p>Limits, counterexamples, characterizations and open statements are not listed: the selection does not say which they are. ' + usesGiven() + '</p>' + list('Statements recorded as questions', pub.filter(function (d) { return d.kind === 'wanted'; }), place, 'Each asserts nothing. Whether it has been settled is not given.') :
     list('Open obligations', pub.filter(openState), place, 'Statements recorded as open. Each asserts nothing.') +
-    list('Limits, counterexamples and obstructions', pub.filter(isLimit), function (d) { return d.roles.filter(function (r) { return /separation|obstruction/.test(r); }).map(function (r) { return ROLE[r]; }).join(', ') + ' ' + place(d); }, 'Read from the shape of the statement: a denial, or something that holds without something else.') +
-    '<h3>Premises the results stipulate (' + hk.length + ')</h3><p class="where">Named conditions in front of the colon, by how many statements here assume them.</p><ul>' + hk.map(function (h) { var r = resolve(h, S.mods[0]); return '<li>' + (r && r.id != null ? declLink(r.id, h) : '<code>' + esc(h) + '</code>') + ' ' + plural(heads[h].length, 'statement') + '</li>'; }).join('') + '</ul>' +
-    list('Characterizations and equivalences', pub.filter(function (d) { return has(d, 'characterization') || has(d, 'equivalence'); }), place) +
-    list('Objects', pub.filter(function (d) { return !/theorem|wanted|instance/.test(d.kind); }), place) +
-    list('Statements the text does not name', pub.filter(function (d) { return d.kind === 'theorem' && !S.named[d.id] && !d.doc; }), place, 'They stand in the account under a fold.') +
+    list('Limits, counterexamples and obstructions', pub.filter(isLimit), function (d) { return d.roles.filter(function (r) { return /separation|obstruction/.test(r); }).map(function (r) { return ROLE[r]; }).join(', ') + ' ' + place(d); }, 'Read from the shape of the statement: a denial, or something that holds without something else.')) +
+    '<h3>Premises the results stipulate (' + hk.length + ')</h3><p class="where">Named conditions in front of the colon, by how many statements here assume them.' + (masked && pub.some(function (d) { return !d.sig; }) ? ' Read only from the statements the selection gives.' : '') + '</p><ul>' + hk.map(function (h) { var r = resolve(h, S.mods[0]); return '<li>' + (r && r.id != null ? declLink(r.id, h) : '<code>' + esc(h) + '</code>') + ' ' + plural(heads[h].length, 'statement') + '</li>'; }).join('') + '</ul>' +
+    (masked ? '' : list('Characterizations and equivalences', pub.filter(function (d) { return has(d, 'characterization') || has(d, 'equivalence'); }), place)) +
+    list('Objects', pub.filter(isObject), place) +
+    list(masked ? 'Results without a docstring here' : 'Statements the text does not name', pub.filter(function (d) { return d.kind === 'theorem' && !S.named[d.id] && !d.doc; }), place, 'They stand in the account under a fold.') +
     list('What this subject rests on elsewhere', bk.slice(0, 200).map(function (i) { return { id: i }; }), function (d) { return '<span class="where">' + (standingOf(d.id) || '') + ' · used by ' + below[d.id].length + ' here</span>'; }, bk.length > 200 ? 'The 200 used most, of ' + bk.length + '.' : '') +
     '<h3>Subjects that use this one (' + Object.keys(above).length + ')</h3><ul>' + Object.keys(above).sort(function (a, b) { return Object.keys(above[b]).length - Object.keys(above[a]).length; }).map(function (t) { return '<li><a href="' + esc(subjectHref(t)) + '">' + esc(words(t)) + '</a> <span class="where">' + plural(Object.keys(above[t]).length, 'declaration') + '</span></li>'; }).join('') + '</ul>';
 }
+function selected() {                                                             /* the coverage of a selection: only what it gives is counted */
+  var ds = S.ids.map(function (i) { return decls[i]; }), n = function (f) { return ds.filter(f).length; }, th = ds.filter(function (d) { return d.kind === 'theorem'; });
+  return '<h2>Current coverage</h2><p>What this selection gives for this subject, and what it does not.</p><div class="scroll"><table>' +
+    [['Modules', S.mods.length], ['Objects', n(isObject)], ['… with a docstring here', n(function (d) { return isObject(d) && d.doc; })], ['Results', th.length], ['… given as checked by the kernel', th.filter(function (d) { return d.established === 'proved'; }).length], ['… with a docstring here', th.filter(function (d) { return d.doc; }).length], ['Statements recorded as questions', n(function (d) { return d.kind === 'wanted'; })]].map(function (x) { return '<tr><td>' + x[0] + '</td><td class="r">' + x[1].toLocaleString('en') + '</td></tr>'; }).join('') + '</table></div>' +
+    '<h3>Not given in this selection</h3>' + notGiven(ds) + (S.stale.length ? '<h3>Names in the docstrings that match nothing here (' + S.stale.length + ')</h3><ul>' + S.stale.slice(0, 40).map(function (x) { return '<li><code class="stale">' + wbr(x.name) + '</code></li>'; }).join('') + (S.stale.length > 40 ? '<li>and ' + (S.stale.length - 40) + ' more</li>' : '') + '</ul>' : '') +
+    '<h3>The selection</h3><ul><li>It names no revision.</li><li>' + esc((man.population || {}).scope || '') + '</li><li>View <code>' + esc(man.view) + '</code></li></ul>';
+}
 function coverage() {
+  if (masked) return selected();
   var ds = S.ids.map(function (i) { return decls[i]; }), pub = ds.filter(function (d) { return !d.private; }), objs = pub.filter(function (d) { return !/theorem|wanted|instance/.test(d.kind); });
   var bare = S.mods.filter(function (k) { return !modules[k].header; }), nodoc = objs.filter(function (d) { return !d.doc; }), lost = ds.filter(function (d) { return d.missing; });
   var th = pub.filter(function (d) { return d.kind === 'theorem'; }), silent = th.filter(function (d) { return !S.named[d.id] && !d.doc; }), open = pub.filter(openState), unproved = th.filter(function (d) { return d.established !== 'proved'; });
@@ -706,6 +730,7 @@ function coverage() {
     '<li>Read: ' + esc(p.scope || '') + (Object.keys(p.units_left_out || {}).length ? '. Left out: ' + Object.keys(p.units_left_out).length + ' files' : '') + '</li>' +
     '<li>View <code>' + esc(man.view) + '</code>, made by ' + Object.keys(man.generator || {}).map(function (n) { return '<code>' + esc(n) + ' ' + esc(man.generator[n].slice(0, 12)) + '</code>'; }).join(', ') + '</li></ul>';
 }
+function legend() { return masked ? '<details class="fold"><summary>How to read the marks</summary><ul><li>Running text is <strong>interpretation</strong>: the authors’ docstrings, where they are given. Lean does not check it.</li><li><span class="pill stipulated">stipulated</span> a definition, or a premise a result assumes. It is chosen, and nothing proves it apt.</li><li><span class="pill verified">verified</span> a consequence: Lean’s kernel checked a proof from the stated premises.</li><li><span class="pill">stated as a question</span> asserts nothing. Shown under Investigation and Evidence.</li></ul></details>' : LEGEND; }
 var LEGEND = '<details class="fold"><summary>How to read the marks</summary><ul><li>Running text is <strong>interpretation</strong>: the authors’ comments in the Lean files, copied. Lean does not check it.</li>' +
   '<li><span class="pill stipulated">stipulated</span> a definition, or a premise a result assumes. It is chosen, and nothing proves it apt.</li><li><span class="pill verified">verified</span> a consequence: Lean’s kernel checked a proof from the stated premises.</li>' +
   '<li><span class="pill obligation">open obligation</span> a statement recorded as open. Shown under Investigation and Evidence.</li><li><span class="pill adopted">adopted</span> in the adopted release. <span class="pill developing">developing</span> in the research corpus, adopted by nobody yet.</li>' +
@@ -718,7 +743,7 @@ function crumbs() {
 function atlasOf() { var p = S.subject.split('.'), one = S.mods.length === 1; return atlas(one ? 'card=' + E(mods[S.mods[0]].name) : p.length < 3 ? 'g=' + (p.length === 1 ? 'development' : 'part') + '&in=' + E(names[mods[S.mods[0]].first]) : 'card=' + E(mods[S.mods[0]].name)); }
 function render() {
   var ds = S.ids.map(function (i) { return decls[i]; }), one = S.mods.length === 1, exact = S.mods.filter(function (k) { return mods[k].path.join('.') === S.subject; })[0];
-  S.stated = {}; S.missingLinks = []; S.masked = !!(man.population || {}).masked;
+  S.stated = {}; S.missingLinks = [];
   S.title = one ? modTitle(S.mods[0]) : words(S.subject.split('.').pop());
   S.whole = one || (exact != null && modules[exact].header);
   /* the first question the files ask, the subject's own module before the others */
@@ -731,31 +756,31 @@ function render() {
   var html = '<section id="s-opening" data-sec="opening"><h2 hidden>Opening</h2>';
   if (st.q) html += '<div class="block asked"><div class="label">You asked</div><p class="big">' + esc(st.q) + '</p></div>';
   html += S.question ? '<div class="block asked"><div class="label">The question, as the corpus asks it</div><p class="big">' + inline(S.question.text, S.question.k) + '</p><p class="meta">In <a href="#" data-sec="' + esc(secIdOf(S.question.k)) + '">' + esc(modTitle(S.question.k)) + '</a></p></div>'
-    : gap('No opening question.', (S.asked.length ? 'Some modules ask one of their own, below, but none is asked of ' + esc(S.title) + ' as a whole.' : 'No comment in this subject’s files asks one.') + ' The page does not write one.');
+    : masked ? '<div class="block gap"><div class="label">Not given in this selection</div>' + notGiven(ds) + '</div>' : gap('No opening question.', (S.asked.length ? 'Some modules ask one of their own, below, but none is asked of ' + esc(S.title) + ' as a whole.' : 'No comment in this subject’s files asks one.') + ' The page does not write one.');
   var open = ds.filter(openState);
   if (open.length) html += '<p>' + plural(open.length, 'statement is', 'statements are') + ' recorded as open here: ' + open.slice(0, 9).map(function (d) { return declLink(d.id); }).join(', ') + (open.length > 9 ? ' and more' : '') + '.</p>';
-  if (!S.whole) html += gap('No account of the subject as a whole.', 'Each module explains itself below. Their order is computed: a section comes after what it uses.', true);
+  if (!S.whole && !masked) html += gap('No account of the subject as a whole.', 'Each module explains itself below. Their order is computed: a section comes after what it uses.', true);
   if (S.asked.length) html += '<p>Questions its modules ask:</p><ul>' + S.asked.slice(0, 6).map(function (x) { return '<li>' + inline(x.text, x.k) + ' <a class="where" href="#" data-sec="' + esc(secIdOf(x.k)) + '">§ ' + esc(modTitle(x.k)) + '</a></li>'; }).join('') + '</ul>';
-  html += LEGEND + '</section>';
+  html += legend() + '</section>';
   var toc = '<p class="nav-h">Sections</p><a href="#" data-sec="opening" class="l2">Opening</a>';
   S.groups.forEach(function (g) {
     var gid = esc(g.id);
     if (g.one) { html += '<section id="s-' + gid + '" data-sec="' + gid + '" data-group="' + gid + '"><h2>' + inline(g.title, g.mods[0]) + '</h2>' + moduleBody(g.mods[0]) + '</section>'; toc += '<a href="#" class="l2" data-sec="' + gid + '">' + esc(navName(g.title)) + '</a>'; return; }
     var lead = g.mods.filter(function (k) { return secIdOf(k) === g.id; })[0];
     g.explained = lead != null && !!modules[lead].header;
-    html += '<section id="s-g:' + gid + '" data-sec="g:' + gid + '" data-group="' + gid + '"><h2>' + esc(g.title) + '</h2>' + (g.explained ? '' : gap('Only a name.', 'No module says what these ' + g.mods.length + ' have in common.', true)) + '</section>';
+    html += '<section id="s-g:' + gid + '" data-sec="g:' + gid + '" data-group="' + gid + '"><h2>' + esc(g.title) + '</h2>' + (g.explained || masked ? '' : gap('Only a name.', 'No module says what these ' + g.mods.length + ' have in common.', true)) + '</section>';
     toc += '<a href="#" class="l2" data-sec="g:' + gid + '">' + esc(g.title) + '</a>';
     g.mods.forEach(function (k) { var id = esc(secIdOf(k)); html += '<section id="s-' + id + '" data-sec="' + id + '" data-group="' + gid + '"><h3>' + inline(modTitle(k), k) + '</h3>' + moduleBody(k) + '</section>'; toc += '<a href="#" class="l3" data-group="' + gid + '" data-sec="' + id + '">' + esc(navName(modTitle(k))) + '</a>'; });
   });
   account.innerHTML = html; nav.innerHTML = toc;
   S.secs = {}; all('section[data-sec]', account).forEach(function (s) { S.secs[s.getAttribute('data-sec')] = s; });
   var lim = ds.filter(function (d) { return isLimit(d) && !d.private; }).length, go = atlasOf();
-  mast.innerHTML = '<p>' + crumbs() + '</p><h1>' + inline(S.title, S.mods[0]) + '</h1><p class="counts">' + [plural(ds.length, 'declaration'), plural(lim, 'limit or counterexample', 'limits and counterexamples'), plural(open.length, 'open obligation'), plural(S.mods.length, 'module')].join(' · ') + '</p>' + edition() + (go ? '<p><a href="' + esc(go) + '">See it in the Atlas</a></p>' : '');
+  mast.innerHTML = '<p>' + crumbs() + '</p><h1>' + inline(S.title, S.mods[0]) + '</h1><p class="counts">' + [plural(ds.length, 'declaration'), masked ? null : plural(lim, 'limit or counterexample', 'limits and counterexamples'), masked ? null : plural(open.length, 'open obligation'), plural(S.mods.length, 'module')].filter(Boolean).join(' · ') + '</p>' + edition() + (go ? '<p><a href="' + esc(go) + '">See it in the Atlas</a></p>' : '');
   document.title = S.title.replace(/`/g, '') + ' · Cascade Explorer';
   $('view-lists').innerHTML = $('view-coverage').innerHTML = '';
 }
 function edition() {
-  if (!rev) return '<p>A selection of declarations.</p>';
+  if (!rev) return '<p>A selection of declarations.' + (S && masked ? ' What it does not give is listed under <a href="#" data-goto="coverage">Coverage</a>.' : '') + '</p>';
   return '<p>Lean at revision <code title="' + rev + '">' + rev.slice(0, 12) + '</code>, build ' + esc(man.foundation_build || man.release || '') + '. ' + (man.complete ? '' : 'Dependencies are incomplete' + (S ? '; see <a href="#" data-goto="coverage">Coverage</a>. ' : '. ')) + 'Every statement is copied from the Lean; no explanation was written for this page.</p>' +
     (man.current === false ? '<p class="warn">This is not the newest corpus. Revision ' + esc((man.newest_revision || 'unknown').slice(0, 12)) + ' is still being prepared, so what is here may be out of date.</p>' : '');
 }
@@ -839,7 +864,7 @@ function impact(roots) {
   return hit;
 }
 function withdraw(ids) {
-  ids = ids.filter(function (x, i) { return ids.indexOf(x) === i; });
+  ids = masked && !shownLayers().length ? [] : ids.filter(function (x, i) { return ids.indexOf(x) === i; });
   st.w = ids.map(function (i) { return names[i]; });
   return (ids.length ? graph() : Promise.resolve()).then(function () {
     if (!ids.length) trace = null;
@@ -850,7 +875,7 @@ function withdraw(ids) {
         if (S.home[i]) (secs[S.home[i]] = secs[S.home[i]] || []).push(i);
         Object.keys(S.mentions[i] || {}).forEach(function (s) { (secs[s] = secs[s] || []).push(i); });
       });
-      trace = { roots: ids, hit: hit, secs: secs, inside: inSub.sort(function (a, b) { return a - b; }), outside: out.sort(function (a, b) { return a - b; }), stands: S.ids.filter(function (i) { return !hit.has(i) && !decls[i].private; }) };
+      trace = { roots: ids, hit: hit, secs: secs, inside: inSub.sort(function (a, b) { return a - b; }), outside: out.sort(function (a, b) { return a - b; }), stands: S.ids.filter(function (i) { return !hit.has(i); }) };
     }
     paint(); keep();
   });
@@ -876,8 +901,9 @@ function paint(scope) {
     [id, 'g:' + s.getAttribute('data-group')].forEach(function (x) { var a = nav.querySelector('a[data-sec="' + CSS.escape(x) + '"]'); if (a && !done[x]) { done[x] = 1; a.insertAdjacentHTML('beforeend', F); } });
   });
   var proofs = trace.inside.filter(function (i) { return trace.hit.get(i) === 1; }).length;
-  $('impact-line').innerHTML = '<strong>If ' + esc(rootNames()) + (trace.roots.length === 1 ? ' is' : ' are') + ' withdrawn: </strong><span class="full">' + [plural(trace.inside.length, 'declaration needs', 'declarations need') + ' rereading here (' + proofs + ' only for their proof)', plural(trace.outside.length, 'elsewhere', 'elsewhere'), plural(n, 'passage') + ' to reread', plural(trace.stands.length, 'stands', 'stand')].join(' · ') +
-    '.</span><span class="brief">' + trace.inside.length + ' to reread here, ' + trace.outside.length + ' elsewhere · ' + trace.stands.length + ' stand.</span>';
+  var known = (man.layers || {}).exact ? '' : ', as far as uses are ' + (masked ? 'given' : 'recorded');
+  $('impact-line').innerHTML = '<strong>If ' + esc(rootNames()) + (trace.roots.length === 1 ? ' is' : ' are') + ' withdrawn: </strong><span class="full">' + [plural(trace.inside.length, 'declaration needs', 'declarations need') + ' rereading here (' + proofs + ' only for their proof)', plural(trace.outside.length, 'elsewhere', 'elsewhere'), plural(n, 'passage') + ' to reread', plural(trace.stands.length, 'stands', 'stand') + known].join(' · ') +
+    '.</span><span class="brief">' + trace.inside.length + ' to reread here, ' + trace.outside.length + ' elsewhere · ' + trace.stands.length + ' stand' + known + '.</span>';
 }
 
 /* ==== the detail column ==== */
@@ -916,11 +942,13 @@ function renderPanel() {
   st.d = names[id]; keep();
   panel.setAttribute('aria-label', 'Declaration ' + shortOf(id));
   var h = headOf(shortOf(id)) + '<p class="p-full"><code>' + wbr(d.name) + '</code></p><p class="p-line">' + pills(d) + (trace ? v === 3 ? '<span class="state root">withdrawn</span>' : v ? '<span class="state hit">affected' + (v === 1 ? ' in its proof only' : ' in its meaning') + '</span>' : '<span class="state stand">stands without ' + esc(rootNames()) + '</span>' : '') + '</p>' + lean(d, true);
-  if (d.doc) h += '<div class="doc">' + markdown(d.doc, k) + '</div>'; else if (!/theorem|instance|wanted/.test(d.kind)) h += '<p class="w">The Lean does not explain it.</p>';
+  if (d.doc) h += '<div class="doc">' + markdown(d.doc, k) + '</div>'; else if (!/theorem|instance|wanted/.test(d.kind)) h += '<p class="w">' + (masked ? 'No docstring is given here.' : 'The Lean does not explain it.') + '</p>';
   h += '<p class="p-where">' + evidence(d) + '</p>';
-  h += '<div class="tools"><button type="button" class="act' + (v === 3 ? '' : ' main') + '" data-act="' + (v === 3 ? 'clear' : 'withdraw') + '">' + (v === 3 ? 'Clear the withdrawal' : 'Withdraw it: what would need rereading?') + '</button>' + (trace && v !== 3 ? '<button type="button" class="act" data-act="add">Add to the withdrawal</button>' : '') + (trace ? '<button type="button" class="act" data-act="impact">Show the withdrawal</button>' : '') +
+  h += '<div class="tools">' + (masked && !shownLayers().length ? '' : '<button type="button" class="act' + (v === 3 ? '' : ' main') + '" data-act="' + (v === 3 ? 'clear' : 'withdraw') + '">' + (v === 3 ? 'Clear the withdrawal' : 'Withdraw it: what would need rereading?') + '</button>') + (trace && v !== 3 ? '<button type="button" class="act" data-act="add">Add to the withdrawal</button>' : '') + (trace ? '<button type="button" class="act" data-act="impact">Show the withdrawal</button>' : '') +
     (atlas('') ? '<a class="act" href="' + esc(atlas('d=' + E(d.name))) + '">Open in the Atlas</a>' : '') + '</div>';
-  if (d.kind === 'theorem') {
+  if (masked && (d.missing || []).indexOf('definition value') >= 0) h += '<p class="w">Its value is not given here.</p>';
+  if (d.kind === 'theorem' && masked && !d.sig) h += '<h3>Stipulated premises</h3><p class="w">Not given here, as its statement is not.</p>';
+  else if (d.kind === 'theorem') {
     var ps = P.binders.filter(function (b) { return b.hyp; }), gi = P.binders.filter(function (b) { return !b.hyp; });
     h += '<h3>Stipulated premises (' + ps.length + ')</h3>' + (ps.length ? '<ul>' + ps.map(function (b) { return '<li><code>' + esc(b.type) + '</code></li>'; }).join('') + '</ul>' : '<p class="w">None before the colon.' + (/→|^∀/.test(top(P.concl)) ? ' What follows the colon carries conditions of its own.' : '') + '</p>') +
       (gi.length ? '<p class="w">For any ' + gi.map(function (b) { return '<code>' + esc((b.names ? b.names + ' : ' : '') + b.type) + '</code>'; }).join(', ') + '</p>' : '');
@@ -932,8 +960,8 @@ function renderPanel() {
     (S && S.mentions[id] ? '<li><span class="w">Mentioned in</span>' + Object.keys(S.mentions[id]).map(function (s) { return '<a href="#" data-sec="' + esc(s) + '">§ ' + esc(s) + '</a>'; }).join(' ') + '</li>' : '') + '</ul>';
   d.uses.concat(d.used_by).forEach(function (u) { bits[u[0]] = u[1]; });
   var ub = d.used_by.map(function (u) { return u[0]; }), by = {}; d.used_by.forEach(function (u) { by[u[0]] = u[1]; }); d.uses.forEach(function (u) { L[u[0]] = u[1]; });
-  h += '<h3>What rests on this (' + ub.length + (users && ub.length ? ' directly, ' + (impact([id]).size - 1) + ' in all' : '') + ')</h3>' + (ub.length ? refs(ub, function (i) { return 'in its ' + layer(by[i]); }, 12) : '<p class="w">Nothing in the corpus uses it.</p>');
-  h += '<h3>What it uses (' + d.uses.length + ')</h3>' + (d.uses.length ? refs(d.uses.map(function (u) { return u[0]; }), function (i) { return 'in its ' + layer(L[i]); }, 12) : '<p class="w">Nothing else of Cascade.</p>') + (d.outside ? '<p class="w">And ' + plural(d.outside.count, 'constant') + ' of Mathlib or Lean, not followed.</p>' : '');
+  h += '<h3>What rests on this (' + ub.length + (users && ub.length ? ' directly, ' + (impact([id]).size - 1) + ' in all' : '') + ')</h3>' + (ub.length ? refs(ub, function (i) { return 'in its ' + layer(by[i]); }, 12) : '<p class="w">' + (masked ? 'No use of it is given here.' : 'Nothing in the corpus uses it.') + '</p>') + (usesGiven() ? '<p class="w">' + usesGiven() + '</p>' : '');
+  h += '<h3>What it uses (' + d.uses.length + ')</h3>' + (d.uses.length ? refs(d.uses.map(function (u) { return u[0]; }), function (i) { return 'in its ' + layer(L[i]); }, 12) : '<p class="w">' + (masked ? 'Nothing given here.' : 'Nothing else of Cascade.') + '</p>') + (d.outside ? '<p class="w">And ' + plural(d.outside.count, 'constant') + ' of Mathlib or Lean, not followed.</p>' : '');
   h += '<details data-src="' + id + '"><summary>' + (d.kind === 'theorem' ? 'Lean source with its proof' : 'Lean source') + '</summary></details>';
   panel.innerHTML = h; panel.scrollTop = 0;
   if (trace) all('a.decl', panel).forEach(function (a) { var x = trace.hit.get(+a.getAttribute('data-id')); if (x) a.classList.add(x === 3 ? 'wd-root' : 'wd-hit'); });
@@ -945,11 +973,11 @@ function renderImpact() {
   t.outside.forEach(function (i) { var s = mods[modOf(i)].path[0]; (by[s] = by[s] || []).push(i); });
   panel.setAttribute('aria-label', 'Withdrawal');
   panel.innerHTML = headOf('If withdrawn', true) + '<ul class="refs">' + t.roots.map(function (i) { return '<li>' + declLink(i) + '</li>'; }).join('') + '</ul><div class="tools"><button type="button" class="act" data-act="clear">Clear the withdrawal</button></div>' +
-    '<h3>What this establishes</h3><p>As written at this revision, everything listed as affected reaches it through recorded references, and nothing listed as standing does' + ((man.layers || {}).exact ? '.' : ', as far as this edition records them: its dependencies are approximate, so a use can be missing.') + '</p><p><strong>It does not establish necessity.</strong> A proof uses what it happens to use. An affected statement may still be true and may have another proof, and nothing here has looked for one. That a statement stands says nothing about whether it is still the one wanted.</p>' +
+    '<h3>What this establishes</h3><p>As written at this revision, everything listed as affected reaches it through recorded references, and nothing listed as standing does' + ((man.layers || {}).exact ? '.' : masked ? ', as far as this selection gives them. ' + usesGiven() : ', as far as this edition records them: its dependencies are approximate, so a use can be missing.') + '</p><p><strong>It does not establish necessity.</strong> A proof uses what it happens to use. An affected statement may still be true and may have another proof, and nothing here has looked for one. That a statement stands says nothing about whether it is still the one wanted.</p>' +
     '<h3>Meaning affected here (' + m.length + ')</h3>' + (m.length ? '<p class="w">Their statement or definition refers to it, directly or through another.</p>' + refs(m, null, 25) : '<p class="w">None.</p>') +
-    '<h3>Only the proof affected here (' + p.length + ')</h3>' + (p.length ? '<p class="w">They still say the same. The proof on record goes through it.</p>' + refs(p, null, 25) : '<p class="w">None.</p>') +
+    '<h3>Only the proof affected here (' + p.length + ')</h3>' + (p.length ? '<p class="w">' + (hiddenLayers().length && masked ? 'Among the uses given, only their proof goes through it. ' + usesGiven() : 'They still say the same. The proof on record goes through it.') + '</p>' + refs(p, null, 25) : '<p class="w">None.</p>') +
     '<h3>Passages to reread (' + Object.keys(t.secs).length + ')</h3><ul class="refs">' + Object.keys(S.secs).filter(function (s) { return t.secs[s]; }).map(function (s) { return '<li><a href="#" data-sec="' + esc(s) + '">' + esc((S.secs[s].querySelector('h2, h3').firstChild || {}).textContent || s) + '</a><span class="w">' + t.secs[s].slice(0, 4).map(shortOf).map(esc).join(', ') + (t.secs[s].length > 4 ? ' and ' + (t.secs[s].length - 4) + ' more' : '') + '</span></li>'; }).join('') + '</ul>' +
-    '<h3>Elsewhere in the corpus (' + t.outside.length + ')</h3>' + Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length; }).map(function (s) { return '<details data-more="' + by[s].join(',') + '"><summary>' + esc(words(s)) + ' (' + by[s].length + ')</summary></details>'; }).join('') +
+    '<h3>Elsewhere in the ' + (masked ? 'selection' : 'corpus') + ' (' + t.outside.length + ')</h3>' + Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length; }).map(function (s) { return '<details data-more="' + by[s].join(',') + '"><summary>' + esc(words(s)) + ' (' + by[s].length + ')</summary></details>'; }).join('') +
     '<details data-more="' + t.stands.join(',') + '"><summary>Still standing here (' + t.stands.length + ')</summary></details>';
 }
 panel.addEventListener('toggle', function (e) {
@@ -960,7 +988,7 @@ panel.addEventListener('toggle', function (e) {
     d.insertAdjacentHTML('beforeend', '<p class="w">Reading…</p>');
     get('s/' + k + '.json').then(function (doc) {
       var t = doc.text[id], repo = (cfg.source || {}).repository, f = doc.file || '';
-      d.lastChild.outerHTML = (t ? '<pre class="lean src"><code>' + esc(t) + '</code></pre>' : '<p class="w">The edition has no source text for it.</p>') + (rev && repo && f && f.indexOf('Cascade:') !== 0 ? '<p class="w"><a href="' + esc(repo + '/blob/' + rev + '/' + f + '#L' + x.line + '-L' + x.end) + '">In the repository</a></p>' : '');
+      d.lastChild.outerHTML = (t ? '<pre class="lean src"><code>' + esc(t) + '</code></pre>' : '<p class="w">' + (masked ? 'Its Lean text is not given here.' : 'The edition has no source text for it.') + '</p>') + (rev && repo && f && f.indexOf('Cascade:') !== 0 ? '<p class="w"><a href="' + esc(repo + '/blob/' + rev + '/' + f + '#L' + x.line + '-L' + x.end) + '">In the repository</a></p>' : '');
     }).catch(function (err) { delete d.dataset.done; d.open = false; d.lastChild.outerHTML = '<p>' + esc(trouble(err)) + '</p>'; });
   }
 }, true);
@@ -1053,7 +1081,7 @@ function front() {
   mast.innerHTML = '<p>' + (cfg.atlas ? '<a href="/">Cascade</a> · ' : '') + 'Explorer</p><h1>Start from a question</h1><p class="counts">' + [plural(man.counts.declarations, 'declaration'), plural(man.counts.modules, 'module'), man.counts.standing.adopted ? plural(man.counts.standing.adopted, 'adopted', 'adopted') : null, man.counts.standing.wanted ? plural(man.counts.standing.wanted, 'recorded question') : null].filter(Boolean).join(' · ') + '</p>' + edition();
   var tops = {}; mods.forEach(function (m) { var t = tops[m.path[0]] = tops[m.path[0]] || { n: 0, m: 0, open: 0 }; t.n += m.count; t.m++; t.open += m.open || 0; });
   var ks = Object.keys(tops).sort();
-  start.innerHTML = '<form role="search"><input id="ask" type="search" aria-label="Your question" placeholder="Ask in your own words" autocomplete="off" value="' + esc(st.q || '') + '"><button>Find</button></form><p class="where">The words of the question are looked up in the comments and titles of the Lean files. Nothing is interpreted, and no answer is written.</p><div id="answers" role="status"></div>' +
+  start.innerHTML = '<form role="search"><input id="ask" type="search" aria-label="Your question" placeholder="Ask in your own words" autocomplete="off" value="' + esc(st.q || '') + '"><button>Find</button></form><p class="where">The words of the question are looked up in ' + (masked ? 'the docstrings and module names given here' : 'the comments and titles of the Lean files') + '. Nothing is interpreted, and no answer is written.</p><div id="answers" role="status"></div>' +
     '<h2>Subjects</h2><p class="where">The first part of a module’s name. Every subject is made the same way from the Lean.</p><ul class="subjects">' + ks.map(function (s) { var t = tops[s]; return '<li><a href="' + esc(subjectHref(s)) + '">' + esc(words(s)) + '</a><span class="m">' + plural(t.n, 'declaration') + ' in ' + plural(t.m, 'module') + (t.open ? ' · ' + t.open + ' open' : '') + '</span></li>'; }).join('') + '</ul>';
   var form = start.querySelector('form');
   form.addEventListener('submit', function (e) { e.preventDefault(); st.q = $('ask').value.trim() || null; keep(true); answer(); });
@@ -1065,7 +1093,7 @@ function answer() {
   box.innerHTML = '<p class="where">Looking…</p>';
   ask(st.q).then(function (r) {
     var full = r.hits.filter(function (h) { return h.why.length === r.words.length; }), list = r.hits.slice(0, 12);
-    box.innerHTML = '<h2>Where the Lean speaks of it</h2>' + (r.unknown.length ? '<p class="block gap small">No file uses: ' + r.unknown.map(esc).join(', ') + '.</p>' : '') +
+    box.innerHTML = '<h2>' + (masked ? 'Where the selection speaks of it' : 'Where the Lean speaks of it') + '</h2>' + (r.unknown.length ? '<p class="block gap small">' + (masked ? 'Not in the words given here: ' : 'No file uses: ') + r.unknown.map(esc).join(', ') + '.</p>' : '') +
       (list.length ? '<p class="where">' + (full.length ? plural(full.length, 'module uses', 'modules use') + ' every word.' : 'No module uses every word.') + ' The closest first.</p><p>Subjects: ' + r.tops.map(function (t) { return '<a href="' + esc(subjectHref(t) + '&q=' + E(st.q)) + '">' + esc(words(t)) + '</a>'; }).join(', ') + '.</p><ul class="found">' + list.map(function (h) {
         var p = mods[h.k].path, sub = p.length > 1 ? p.slice(0, 1).join('.') : p[0], sec = p.slice(1).join('.');
         return '<li><a class="t" href="' + esc(subjectHref(sub, sec) + '&q=' + E(st.q)) + '">' + inline(modTitle(h.k), h.k).replace(/<\/?a\b[^>]*>/g, '') + '</a><div class="m">in ' + p.map(words).map(esc).join(' › ') + ' · ' + plural(mods[h.k].count, 'declaration') + ' · uses ' + h.why.map(esc).join(', ') + ' · <a href="' + esc(subjectHref(p.join('.')) + '&q=' + E(st.q)) + '">only this module</a></div></li>';
@@ -1125,9 +1153,9 @@ function load(k) {
 }
 function absent(what, name) {
   S = null; layout.hidden = bar.hidden = true; start.hidden = false;
-  mast.innerHTML = '<p><a href="' + esc(here('#')) + '" data-home>Explorer</a></p><h1>Not in this edition</h1>' + edition();
+  mast.innerHTML = '<p><a href="' + esc(here('#')) + '" data-home>Explorer</a></p><h1>Not in this ' + (masked ? 'selection' : 'edition') + '</h1>' + edition();
   var last = name.slice(name.lastIndexOf('.') + 1).toLowerCase(), near = []; for (var i = 0; i < names.length && near.length < 12; i++) if (names[i].toLowerCase().slice(-last.length - 1) === '.' + last) near.push(i);
-  start.innerHTML = '<div class="block gap"><div class="label">Stale link</div><p>' + what + ' <code class="stale">' + wbr(name) + '</code> does not exist ' + (rev ? 'in revision ' + rev.slice(0, 12) : 'here') + '. It may have been renamed, merged or removed. The page does not guess which.</p></div>' +
+  start.innerHTML = '<div class="block gap"><div class="label">Stale link</div><p>' + what + ' <code class="stale">' + wbr(name) + '</code> does not exist ' + (rev ? 'in revision ' + rev.slice(0, 12) : 'here') + '. ' + (masked ? 'The page does not guess why.' : 'It may have been renamed, merged or removed. The page does not guess which.') + '</p></div>' +
     (near.length ? '<p>Other names that end the same way, which need not be the same thing:</p><ul>' + near.map(function (i) { return '<li>' + declLink(i, names[i]) + '</li>'; }).join('') + '</ul>' : '') + '<p><a href="' + esc(here('#')) + '" data-home>All subjects</a></p>';
 }
 function open(hash, push) {
@@ -1161,7 +1189,7 @@ function open(hash, push) {
       var known = next.p && (S.secs[next.p] || S.secs['g:' + next.p]);
       if (next.p && !known) S.missingLinks.push('section ' + next.p);
       if (known && READINGS[st.v]) goSec(next.p); else if (!next.p && was === next.s && id < 0) window.scrollTo(0, 0);
-      if (S.missingLinks.length) { account.querySelector('section').insertAdjacentHTML('afterbegin', '<div class="block gap stale-link"><div class="label">Stale link</div><p>The link asked for ' + S.missingLinks.map(function (x) { return '<code class="stale">' + wbr(x) + '</code>'; }).join(', ') + ', which this edition does not have. The rest of the subject is shown.</p></div>'); }
+      if (S.missingLinks.length) { account.querySelector('section').insertAdjacentHTML('afterbegin', '<div class="block gap stale-link"><div class="label">Stale link</div><p>The link asked for ' + S.missingLinks.map(function (x) { return '<code class="stale">' + wbr(x) + '</code>'; }).join(', ') + ', which this ' + (masked ? 'selection' : 'edition') + ' does not have. The rest of the subject is shown.</p></div>'); }
       if (id >= 0) { st.d = next.d = names[id]; var c = S.inside[modOf(id)] ? goDecl(id) : null; openPanel({ id: id }, c || account); } else if (trace) openPanel({ impact: true });
       else if (stack.length) closePanel();
       keep(); spy(); body.setAttribute('data-ready', next.s);
@@ -1175,7 +1203,8 @@ function fail(e) {
   start.innerHTML = '<p>' + esc(e.message) + '</p>' + (e.status === 410 ? '<p>' + (e.revision ? 'The served revision is <code>' + esc(e.revision) + '</code>. ' : '') + '<a href="' + esc(cfg.explorer || '') + esc(location.hash) + '">Look for the same thing there</a>. It may read differently.</p>' : '<p>Nothing else is shown in its place.</p>');
 }
 get('manifest.json').then(function (m) {
-  man = m; rev = m.revision || null; delete files['manifest.json'];
+  man = m; rev = m.revision || null; masked = !!(m.population || {}).masked;
+  if (masked) { NOTES.mathematics = 'Objects and results, as far as the selection gives them.'; NOTES.investigation = 'The same, together with the statements recorded as questions.'; NOTES.evidence = 'Everything given, with how each statement is established.'; NOTES.lists = 'Premises, objects, and what this subject rests on and supports, as far as the selection gives them.'; NOTES.coverage = 'What the selection gives for this subject, and what it does not.'; } delete files['manifest.json'];
   if (rev && !/^[0-9a-f]{40}$/.test(rev)) rev = null;
   return Promise.all([get('names.json'), get('modules.json')]);
 }).then(function (r) {

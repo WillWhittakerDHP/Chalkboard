@@ -27,10 +27,15 @@ something affected; *its proof* when only the proof does. This says what to rere
 ## Addresses
 
 `…/explorer/e/<revision>/#s=<subject>&p=<section>&d=<declaration>&v=<reading>&w=<withdrawn, …>&q=<question>`, each part optional. A name the edition does not
-have is said to be missing. A subject opened from a directory, with `{"graph": "./", "directory": true}` as its configuration, reads that directory alone and links to nothing else:
-that is how a controlled population is shown.
+have is said to be missing.
+
+## A selection
+
+With `{"graph": "./", "directory": "./"}` as its configuration (the Atlas takes the same) the page reads the directory it stands in and links to nothing else.
+That is how a controlled population is shown. Its files say `population.masked`, and then the page counts only what they give: roles, open statements, module comments
+and standings are never in them, and a stage can hold back statements, values, docstrings, uses or Lean text. The page lists what is not given, and calls none of it zero or missing from the Lean.
 
 ## Checking a change
 
-`check.js` does in a browser what a reader does (its head says how to run it). A draft in a server workspace made with `base="atlas"` is at
+`check.js` does in a browser what a reader does (its head says how to run it); `--masked` takes directories made by `graph.py room`. A draft in a server workspace made with `base="atlas"` is at
 `/atlas/preview/<workspace>/explorer/`, and `atlas_accept` takes it.

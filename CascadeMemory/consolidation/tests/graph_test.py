@@ -79,6 +79,38 @@ class Views(unittest.TestCase):
         self.assertEqual(m["imports"], [[ix.index("CascadeMemory.Stove.Heat"), ix.index("Cascade.Pan")]])
         self.assertEqual(m["modules"][ix.index("CascadeMemory.Stove.Heat")]["title"], "Heating")
 
+    def test_every_edge_at_once_and_words(self):
+        f = self.made()
+        rows = {x["id"]: x for k, v in f.items() if k.startswith("m/") for x in v["declarations"]}
+        for i, row in enumerate(f["uses.json"]["uses"]):
+            j, read = 0, []
+            for step, b in zip(row[::2], row[1::2]):
+                j += step
+                read.append([j, b])
+            self.assertEqual(read, rows[i]["uses"])
+        heat = [m["name"] for m in f["modules.json"]["modules"]].index("CascadeMemory.Stove.Heat")
+        self.assertEqual(f["words.json"]["words"]["stove"], [heat])                                             # from the opening comment, by steps
+        self.assertEqual(f["words.json"]["words"]["says"], [0, 1, 1, 1])                                        # and from the docstrings of every module
+        p = self.d / "out" / "uses.json"
+        doc = json.loads(p.read_text())
+        doc["uses"][1] = []
+        files = json.loads((self.d / "out/files.json").read_text())
+        p.write_bytes(G.packed(doc))
+        files["files"]["uses.json"][1] = G.tree.file_sha(p)
+        (self.d / "out/files.json").write_bytes(G.packed(files))
+        self.assertEqual(G.check(self.d / "out"), ["1 edges of uses.json and of the modules differ"])
+
+    def test_module_comments(self):
+        base = self.d / "lean"
+        (base / "Cascade").mkdir(parents=True)
+        (base / "Cascade/Pan.lean").write_text("/-!\n# Pans\n-/\n/-- not this -/\n\n/-! ## Full\nof water -/\n")
+        src = G.Sources(base)
+        self.assertEqual(src.comments("Cascade:NATIVE/LEAN/Cascade/Pan.lean"), [[1, "# Pans"], [6, "## Full\nof water"]])
+        self.assertEqual(src.comments("Cascade:NATIVE/LEAN/Cascade/Gone.lean"), [])
+        rows = [{"name": "Cascade.Pan.Pot", "kind": "structure", "module": "Cascade.Pan", "file": "f", "standing": "adopted", "uses": {}}]
+        m = G.compose(rows, "v", {}, {"f": "# Pans"}, None, {"f": [[6, "## Full\nof water"]]})
+        self.assertEqual((m["m/0.json"]["header"], m["m/0.json"]["notes"], m["words.json"]["words"]["water"]), ("# Pans", [[6, "## Full\nof water"]], [0]))
+
     def test_what_is_missing_is_said(self):
         f = self.made()
         lit = next(x for k, v in f.items() if k.startswith("m/") for x in v["declarations"] if x["name"].endswith("lit"))

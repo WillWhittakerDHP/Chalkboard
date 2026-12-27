@@ -12,8 +12,10 @@ The edges are `dependencies.py`'s and the rest is `facts.py`'s; nothing here rea
     files.json      every other file with its size and SHA-256
     modules.json    modules in order, with counts; module links by layer; the import edges Lean records
     names.json      every declaration's name, kind and standing, by id
+    uses.json       every edge at once, for a reader that follows them through the whole corpus
+    words.json      which modules use a word in their comments and docstrings, so that a question in ordinary words finds them
     groups.json     groupings to draw: by module name, and clusters computed from the references.  No grouping is a dependency
-    m/K.json        one module's declarations in full, with `uses` and `used_by`
+    m/K.json        one module's declarations in full, with `uses` and `used_by`, and the module comments between them (`notes`)
     s/K.json        their Lean text, proofs included
 
 A declaration's id is its place in names.json: modules by name, each in the order it is written.  Ids belong to one `view` (the
@@ -31,6 +33,7 @@ import hashlib
 import json
 import math
 import pathlib
+import re
 import shutil
 import sys
 
@@ -113,6 +116,11 @@ class Sources:
         """A declaration's own lines, or None where its file is not here."""
         lines = self.file(r["file"] or "")
         return "\n".join(lines[r["line"] - 1:r["end"]]) if lines and r["line"] and r["end"] else None
+
+    def comments(self, name):
+        """[line, text] of every module comment of a file, the opening one first; none where the file is not here."""
+        raw = "\n".join(self.file(name or "") or ())
+        return [[raw.count("\n", 0, m.start()) + 1, m.group(1).strip()] for m in re.finditer(r"/-!(.*?)-/", raw, re.S)]
 
     def imports(self, files):
         """module -> {inside, outside} from the import lines of `files` (module -> file), or None when one of them is not here."""
@@ -247,9 +255,19 @@ def title_of(text):
     return views.one_line(next((x.strip("# ").strip() for x in (text or "").split("\n") if x.strip("# ").strip()), ""), 160)
 
 
-def compose(rows, view, about, headers=None, imports=None):
-    """name -> JSON value of every file but files.json.  `imports`: module -> {module: 1}, and the outside ones by name."""
-    headers = headers or {}
+def word_index(texts):
+    """word -> the modules whose text uses it, as steps from one to the next.  A word of more than a quarter of them finds nothing."""
+    at = {}
+    for k, text in enumerate(texts):
+        for w in sorted(set(re.findall(r"[^\W\d_]{3,}", text.lower()))):
+            at.setdefault(w, []).append(k)
+    return {w: [b - a for a, b in zip([0, *ks], ks)] for w, ks in sorted(at.items()) if len(ks) <= max(4, len(texts) // 4)}
+
+
+def compose(rows, view, about, headers=None, imports=None, notes=None):
+    """name -> JSON value of every file but files.json.  `imports`: module -> {module: 1}, and the outside ones by name;
+    `headers` and `notes`: file -> its opening comment, and [line, text] of the later ones."""
+    headers, notes = headers or {}, notes or {}
     at = {r["name"]: i for i, r in enumerate(rows)}
     if len(at) != len(rows):
         raise SystemExit("a name stands twice in one view")
@@ -267,7 +285,7 @@ def compose(rows, view, about, headers=None, imports=None):
     if len(set(mods)) != len(mods):
         raise SystemExit("the rows are not in module order")
     mod_at, ends = {m: k for k, m in enumerate(mods)}, [*first[1:], len(rows)]
-    files, cards = {}, []
+    files, cards, said = {}, [], []
     lost = collections.Counter()
     for k, m in enumerate(mods):
         ds, src = [], {}
@@ -283,8 +301,10 @@ def compose(rows, view, about, headers=None, imports=None):
                 lost.update(missing)
             ds.append(d)
         file = rows[first[k]].get("file")
-        head = headers.get(file)
-        files[f"m/{k}.json"] = {"view": view, "module": k, "name": m, "file": file, **({"header": head} if head else {}), "declarations": ds}
+        head, later = headers.get(file), notes.get(file)
+        said.append(" ".join([head or "", *(t for _, t in later or ()), *(d["doc"] for d in ds if d.get("doc"))]))
+        files[f"m/{k}.json"] = {"view": view, "module": k, "name": m, "file": file, **({"header": head} if head else {}),
+                               **({"notes": later} if later else {}), "declarations": ds}
         files[f"s/{k}.json"] = {"view": view, "module": k, "name": m, "file": file, "text": src}
         ext = sorted((imports or {}).get(m, {}).get("outside", ()))
         cards.append({"name": m, "first": first[k], "count": ends[k] - first[k], "kinds": dict(collections.Counter(d["kind"] for d in ds)),
@@ -298,6 +318,9 @@ def compose(rows, view, about, headers=None, imports=None):
                            "kind": [KINDS.index(r["kind"]) if r["kind"] in KINDS else None for r in rows],
                            "standing": [STANDINGS.index(r["standing"]) if r["standing"] else None for r in rows],
                            "first": first}
+    files["uses.json"] = {"view": view, "row": "[step to the next id, bits, …] for each declaration by id: what it refers to",
+                          "uses": [[x for (j, b), (before, _) in zip(es, [(0, 0), *es]) for x in (j - before, b)] for es in uses]}
+    files["words.json"] = {"view": view, "row": "word: steps from one module that uses it to the next", "words": word_index(said)}
     files["groups.json"] = {"view": view, "link_columns": LINK, "groupings": groupings(rows, edges)}
     layer = {n: sum(1 for *_, b in edges if b & v) for n, v in BITS.items()}
     layer["generated_only"] = sum(1 for *_, b in edges if not b & 7)
@@ -355,8 +378,9 @@ def build(facts_dir, out, where=None, foundation=None, log=print):
         whole, why = False, [*why, "the Lean files here are not the ones that were read, so the corpus's text is left out"]
     if gone["without_facts"]:
         whole, why = False, [*why, f"{len(gone['without_facts'])} declarations have no facts: the graph and the facts are of different builds"]
+    comments = {f: src.comments(f) for f in sorted({r["file"] or "" for r in rows})}
     inputs = {"references": D.identity(g)["digest"], **{n: tree.file_sha(facts_dir / n) for n in ("facts.jsonl", "wanted.json", "headers.json") if (facts_dir / n).is_file()},
-              "text": tree.digest_obj([r.get("source") for r in rows])}
+              "text": tree.digest_obj([r.get("source") for r in rows]), "comments": tree.digest_obj(comments)}
     made = {n: tree.file_sha(HERE / n) for n in TOOLS}
     ab = g.about
     about = {"population": {"scope": "every declaration somebody wrote in the adopted foundation and the developing corpus", "masked": False,
@@ -366,8 +390,9 @@ def build(facts_dir, out, where=None, foundation=None, log=print):
              "layers": {"exact": ab["layers"] == "exact", "read_from": ab["from"], "shown": ["statement", "definition", "proof"], "limits": ab.get("limits") or []},
              "complete": whole, "why_incomplete": why, "foundation": ab.get("foundation"), "inputs": inputs, "generator": made}
     view = tree.digest_obj([inputs, made])[:16]
-    headers = tree.read_json(facts_dir / "headers.json") if (facts_dir / "headers.json").is_file() else {}
-    said = write(out, compose(rows, view, about, headers, imports_of(dump) if dump else src.imports({r["module"]: r["file"] for r in rows})))
+    headers = {**{f: c[0][1] for f, c in comments.items() if c}, **(tree.read_json(facts_dir / "headers.json") if (facts_dir / "headers.json").is_file() else {})}
+    said = write(out, compose(rows, view, about, headers, imports_of(dump) if dump else src.imports({r["module"]: r["file"] for r in rows}),
+                              {f: c[1:] for f, c in comments.items()}))
     log(json.dumps({"view": view, "declarations": len(rows), "complete": whole, **said}))
     return said
 
@@ -406,6 +431,14 @@ def check(directory):
                 n += 1
                 out |= {(x["id"], j, b) for j, b in x["uses"]}
                 into |= {(i, x["id"], b) for i, b in x["used_by"]}
+    whole = set()
+    for i, row in enumerate(tree.read_json(d / "uses.json")["uses"]):
+        j = 0
+        for step, b in zip(row[::2], row[1::2]):
+            j += step
+            whole.add((i, j, b))
+    if out != whole:
+        bad.append(f"{len(out ^ whole)} edges of uses.json and of the modules differ")
     counts = tree.read_json(d / "manifest.json")["counts"]
     if out != into:
         bad.append(f"{len(out ^ into)} edges stand on one side only")

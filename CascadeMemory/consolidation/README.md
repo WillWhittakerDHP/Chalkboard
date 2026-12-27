@@ -244,7 +244,8 @@ tokens) and the extended one 109,000. A development's page is at most 27,500; th
 its statement, docstring, standing, axioms and Lean text, and its references both ways, told apart by where they stand
 (statement, definition, proof, or only in parts Lean generated). The references are [`dependencies.py`](dependencies.py)'s, read from the dump, and the
 rest is `facts.py`'s. Import edges and groupings (by module name, or computed from the references) are separate files, each named for what it is.
-There is one file for each module, so that a page fetches only what it shows; the manifest counts what is missing, and `graph.py check DIR` compares
+There is one file for each module, with the comments its file holds, so that a page fetches only what it shows. `uses.json` has every reference at once,
+for following them through the corpus, and `words.json` the modules that use a word, for a question in ordinary words. The manifest counts what is missing, and `graph.py check DIR` compares
 the files with it. `graph.py room ID --out DIR` makes the same files from the table a [controlled population](#experiments)'s
 reader is given, and from nothing else, so that what is withheld from the reader is not in them. The gateway serves the edition's files at
 `/atlas/lean/graph/<revision>/`.

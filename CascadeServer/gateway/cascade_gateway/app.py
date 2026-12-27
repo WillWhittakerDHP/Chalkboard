@@ -1395,7 +1395,8 @@ async def bank_applications(declaration: str | None = None, case_id: str | None 
     `declaration`, `case_id`): the hypotheses, the observations taken to satisfy them, what is outstanding, whether the
     declaration is still what was assessed, the reviews of the application, and for a conclusion its present standing
     (`provisional`, `conditional` or `concluded`) with what is missing and, in `conditional_on`, the premises that are open:
-    nothing is named for them, or only a run that did not pass or no longer stands. A premise is `supplied` when something was named for it, which does not say that it is satisfied. Where that is a saved run of a
+    nothing is named for them, or only a run that did not pass or no longer stands. `hypotheses_not_mentioned`: those of its
+    declarations that the application leaves out; they change no standing and lie outside its scope. A premise is `supplied` when something was named for it, which does not say that it is satisfied. Where that is a saved run of a
     Bench trial, `execution` gives what ran, its verdict and whether it is still about the files on main (`current`,
     `stale`, `unchecked`, `unreadable`). Reading is recorded like a bank_find reading: each family shown is
     excluded from evaluation draws by you under this commission. Cases in an open draw, reserved, or that you are

@@ -403,6 +403,20 @@ async def of_applications(principal, apps):
             for k, v in res["applications"].items()}
 
 
+def _silent(app):
+    """{declaration: its hypotheses that the application says nothing of}. It changes no standing: a conclusion's scope is the
+    hypotheses listed with it, and this is what a reader has to know lies outside."""
+    f, _ = F.load()
+    out = {}
+    for d in app.get("declarations") or []:
+        name = ((d.get("now") or {}).get("now") or {}).get("name") or d["declaration"].rsplit("@", 1)[0]
+        row = f.get(name) if f else None
+        said = [p.get("premise") for p in d.get("premises") or []] + list(app.get("outstanding") or [])
+        if row and (left := ST.not_mentioned(row, said)):
+            out[name] = left
+    return out
+
+
 def conclusion(app, evidence, judged):
     """How a conclusion about the world stands: `concluded` only while a draw of its own line of
     work counts for it, a review from another line stands at the present digests and none fails, and no premise is open;
@@ -445,8 +459,10 @@ def conclusion(app, evidence, judged):
                        "(review_declaration with application=" + app["application_id"] + ")")
     conditional = [p["premise"] for d in app.get("declarations") or [] for p in d.get("premises") or []
                    if OP.unsupported(p) and p.get("premise")] + list(app.get("outstanding") or [])
+    silent = _silent(app)
     return {k: v for k, v in {
-        "standing": "provisional" if missing else "conditional" if conditional else "concluded", "conditional_on": conditional, "missing": missing, "evidence": counted,
+        "standing": "provisional" if missing else "conditional" if conditional else "concluded", "conditional_on": conditional,
+        "hypotheses_not_mentioned": silent, "missing": missing, "evidence": counted,
         "evidence_not_counted": left_out, "reviews": [r["id"] for r in good],
         "narrowed_to": [r["scope"] for r in good if r["verdict"] == "narrowed" and r.get("scope")]}.items() if v}
 

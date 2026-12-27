@@ -35,7 +35,7 @@ Record one with `bank_apply(…, concludes=true, evidence=[request ids of draws]
 
 Then it is `concluded`, or `conditional` on each premise that is still open, by name.
 
-An **open premise** is to a situation what a `Wanted` is to the mathematics: a hypothesis the conclusion rests on and nobody has yet settled. It is open while nothing is named for it, or only a run that did not pass or no longer stands. Evidence about the situation settles it, never a proof, so it stays in the case bank and is not written as a `Wanted`. It is shown wherever open statements are: in the landscape, developments, declarations, searches and the Atlas. Those name the declaration and the hypothesis, and nothing of the case.
+An **open premise** is to a situation what a `Wanted` is to the mathematics: a hypothesis the conclusion rests on and nobody has yet settled. It is open while nothing is named for it, or only a run that did not pass or no longer stands. Evidence about the situation settles it, never a proof, so it stays in the case bank and is not written as a `Wanted`. It is shown wherever open statements are: in the landscape, developments, declarations, searches and the Atlas. Those name the declaration and the hypothesis, and nothing of the case. A hypothesis that the application leaves out altogether is shown with the conclusion as not mentioned: it lies outside the scope, and the standing does not reflect it.
 
 A changed declaration, a failing review or a replacement makes a conclusion provisional again. `bank_applications` shows the standing and what is missing. The server checks that the draws and the review exist and are independent. Whether they engage the claim stays a judgment for people.
 

@@ -65,6 +65,19 @@ class Headers(unittest.TestCase):
 
 
 class Provenance(unittest.TestCase):
+    def test_a_comparison_is_made_again_for_another_base(self):
+        with tempfile.TemporaryDirectory() as d:
+            one, two = (pathlib.Path(d) / n for n in ("one", "two"))
+            for at in (one, two):
+                at.mkdir()
+                (at / "reading.json.gz").write_bytes(at.name.encode())
+            said = [R.named("comparison", "r", *x) for x in ((), (one,), (two,), (one, two / "reading.json.gz"))]
+            self.assertEqual(len({T.digest_obj(x) for x in said}), 4)
+            (two / "reading.json.gz").write_bytes(b"one")                       # the same reading elsewhere is the same base
+            self.assertEqual(R.named("comparison", "r", two), said[1])
+        self.assertEqual(R.named("index", "r", "x"), {"revision": "r"})
+        self.assertEqual(R.named("facts", "r", "x"), {})
+
     def test_every_recorded_input_exists(self):
         for stage, (code, config, reads) in R.STAGES.items():
             for name in code + config:

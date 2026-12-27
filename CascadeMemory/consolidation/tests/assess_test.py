@@ -9,6 +9,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -228,6 +229,42 @@ class Assess(unittest.TestCase):
         other = [dict(r, value={"d": "V10", "c": ["Nat"]}) if r["name"] == "h1" else r for r in b]
         self.assertIn("(M3)", json.dumps(judged(ROWS, other, told)))
         self.assertEqual(A.said("nothing about any declaration"), [])
+
+    def test_an_edition_that_holds_the_corpus_is_compared_whole_or_not_at_all(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t)
+            ground = [dict(copy.deepcopy(ROWS[0]), module=ADOPTED, name="ground")]
+            for d, rows in (("a", ROWS), ("b", without(ROWS, ROWS[-1]["name"]))):
+                (t / d).mkdir()
+                dump(copy.deepcopy(ground + rows), t / d)
+            repo = t / "repo"
+            (repo / "CascadeMemory/consolidation").mkdir(parents=True)
+
+            def release(held):
+                with zipfile.ZipFile(repo / "A.zip", "w") as z:
+                    z.writestr("NATIVE/LEAN/Adopted.lean", "")
+                    if held:
+                        z.writestr("NATIVE/EDITION.json", json.dumps({"corpus": {"commit": held}}))
+                (repo / "VERSIONS.json").write_text(json.dumps({"cascade": {"active_release": "1", "releases": {"1": {"source": "1"}}}, "foundations": {"1": {"archive": "A.zip"}}}))
+
+            def number(out, revision, d, **kw):
+                A.published(t / d, t / out, revision, **kw)
+                p = t / out / "edition.json"
+                return json.loads(p.read_text()) if p.is_file() else None
+            with mock.patch.object(A, "HERE", repo / "CascadeMemory/consolidation"), mock.patch.object(A, "historical_module", lambda: lambda m: False):
+                release(None)
+                first = number("first", "A", "a")
+                self.assertEqual((first["coverage"]["declarations_a"], first["version"]["level"]), (1, "minor"))
+                release("A")
+                self.assertIsNone(number("bare", "B", "b"))                           # no reading of it, no number
+                with self.assertRaises(SystemExit):
+                    number("other", "B", "b", edition=t / "bare/reading.json.gz")          # a reading of another revision
+                second = number("second", "B", "b", edition=t / "first/reading.json.gz")
+                self.assertEqual(second["inputs"]["a"]["facts_digest"], first["inputs"]["b"]["facts_digest"])
+                self.assertEqual((second["inputs"]["a"]["revision"], second["classes"]["M3"] > 0, second["version"]["level"]), ("A", True, "major"))
+                release(None)
+                with self.assertRaises(SystemExit):
+                    number("none", "B", "b", edition=t / "first/reading.json.gz")
 
     def test_a_packed_file_is_the_dump(self):
         with tempfile.TemporaryDirectory() as t:

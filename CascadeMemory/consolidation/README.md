@@ -373,7 +373,7 @@ Everything else is shown: other changes in meaning, uncited removals, attributes
 
 The server answers one thing for this check, without a token: `POST /status/cited {"names": […], "closures": […]}` returns every citation of one of those names or closure digests, as `{"name", "closure"}`, and nothing about which record makes it.
 
-`assess.py published` makes the comparisons an edition carries: against the edition before it, and of the whole corpus against the adopted release.
+`assess.py published` makes the comparisons an edition carries: against the edition before it (`--previous`), and of the whole corpus against the adopted release. A release that holds the corpus itself is compared as it was: `--edition` takes the `reading.json.gz` of the revision that release was made from, any other reading is refused, and without one there is no comparison with it and no number.
 
 ### Bringing a workspace up to date (`sync.py`)
 
@@ -642,7 +642,7 @@ Run it with the server's `python_script` in a research workspace that holds the 
 
 | Purpose | `args` |
 |---|---|
-| **Plan** (the default; edits no tracked file): where does this stand, and what would `apply` do? | `["plan", "CascadeMemory/Support/Grounds/Grounds.lean"]`. The target is a file or directory of the tree (with or without the tree's prefix), a module name or prefix (`"Research.B005"`), or a declaration name (`"Cascade.Observation.Resolves"`); several are allowed; `"--whole-tree"` takes everything. `"--no-build"` reports from the results already in the workspace and marks what is stale or missing. `"--no-widen"` does not ask the stored index about copies in files outside the built set. `"--json"` gives one JSON document. |
+| **Plan** (the default; edits no tracked file): where does this stand, and what would `apply` do? | `["plan", "CascadeMemory/Support/Grounds/Grounds.lean"]`. The target is a file or directory of the tree (with or without the tree's prefix), a module name or prefix (`"Research.B005"`), or a declaration name (`"Cascade.Observation.Resolves"`); several are allowed; `"--whole-tree"` takes everything. `"--no-build"` reports from the results already in the workspace and marks what is stale or missing. `"--no-widen"` does not ask the stored index about copies in files outside the built set. `"--review", "FILE"` also asks that every family that still stands was [reviewed](#a-review-of-what-stands). `"--json"` gives one JSON document. |
 | **Apply**: carry out the supported merges, in rounds, until none is left | `["apply", "--label", "grounds", "--commission", "C001", "CascadeMemory/Support/Grounds/Grounds.lean"]` (or `"--whole-tree"`); `"--max-rounds", "N"` (default 8), `"--participant", "ID"`. In a server job, which has no git, add `"--source-revision", "<the workspace's base commit>"` so that the refreshed index can name the tree. |
 | Continue a label after a stop or an interruption | `["apply", "--label", "b005-scope", "--resume"]`; with `"--whole-tree"` it widens the label to the whole tree |
 | What is running now, the last finished result and the checkpoints | `["status"]`, or `["status", "--label", "b005-scope"]`; `"--json"`; `"--expect-build", "<build id>"` to be sure the answer is that build's |
@@ -745,6 +745,15 @@ failing files (and a lookup that was not made, or an index not refreshed), famil
 merges already tried; the line names the others. Every verdict line, `clean` included, also counts the families of the
 set that are not consolidated, and the report names them with their relation. Families that are only leads (something to read)
 do not block.
+
+<a id="a-review-of-what-stands"></a>**A review of what stands.** `clean` means that the engine has nothing to merge, and it names the families that stand all
+the same: a proved equivalence is one. `plan --whole-tree --review FILE` is `clean` only when FILE gives every one of them a
+standing, and `blocked` with the family's id otherwise:
+`{"schema": "CASCADE-CONSOLIDATION-REVIEW-1", "families": {"E-8c48…": {"as_it_is": "0b71…", "standing": "kept", "witness": "Cascade.X.not_same"}}}`.
+`--json` gives the ids and each `as_it_is` under `review.needs`; that digest is over the family's members, so a review does
+not outlast them. `standing` is `kept`, `open` or `blocked`. A `witness` is optional, and one that is given must be a theorem
+of this population about two of the members, proved on standard axioms. The check sees that somebody took a position on
+the family as it is, not that the position is right. Leads and families wholly inside the foundation are not asked for.
 
 **Who may run `apply`.** `apply` edits Lean sources and deletes declarations, so it belongs to whoever holds
 authority over those sources under a commission: the Archivist carrying out a DIGEST or an ENACT, the Phase C

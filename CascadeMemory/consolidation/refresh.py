@@ -156,8 +156,18 @@ def copy_tools(to):
             shutil.copyfile(p, to / p.name)
 
 
+def named(stage, revision, previous=None, edition=None):
+    """What a stage is told beside its inputs.  The index and the population name the revision they were made at, so a new
+    revision writes them again; a comparison is with these readings, over this release, and with no others."""
+    if stage not in ("index", "population", "comparison"):
+        return {}
+    return {"revision": revision, **({"previous": digest_path(pathlib.Path(previous) / "reading.json.gz") if previous else None,
+                                      "edition": digest_path(pathlib.Path(edition)) if edition else None,
+                                      "release": digest_path(REPO / "VERSIONS.json")} if stage == "comparison" else {})}
+
+
 def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a, flush=True), stop_after=None,
-          previous=None):
+          previous=None, edition=None):
     out = pathlib.Path(out).resolve()
     if (out / "EDITION.json").exists():
         raise SystemExit(f"{out} already holds an edition; build into a new directory")
@@ -188,7 +198,7 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     def compare():
         shutil.rmtree(comparison, ignore_errors=True)
         run("assess.py", "published", "--dump", DATA / "dump", "--out", comparison, "--revision", revision,
-            *(["--previous", previous] if previous else []), log=log)
+            *(["--previous", previous] if previous else []), *(["--edition", edition] if edition else []), log=log)
 
     # a file of the tree that does not compile is left out and named, so tree.py's own exit code is not a failure
     # of the refresh; an unfinished build has no complete receipt and the dump refuses it
@@ -209,9 +219,7 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
         t0 = time.time()
         by = made_by(stage)
         inputs = {r: outputs[r] for r in reads}
-        # the index and the population name the revision they were made at, so a new revision writes them again
-        named = {"revision": revision} if stage in ("index", "population", "comparison") else {}
-        want = tree.digest_obj([by, inputs, named])
+        want = tree.digest_obj([by, inputs, named(stage, revision, previous, edition)])
         old = memo.get(stage) or {}
         reuse = (stage not in ("tree", "dump")              # these two decide file by file what to redo
                  and old.get("want") == want and all(p.exists() for p in results[stage])
@@ -297,6 +305,7 @@ def main(argv=None):
     b.add_argument("--out", required=True)
     b.add_argument("--source-revision", required=True, help="the full commit the sources are at")
     b.add_argument("--previous", help="the comparison/ of the edition served now, to compare this one with")
+    b.add_argument("--edition", help="the reading.json.gz of the last adopted edition, where that edition holds the corpus")
     b.add_argument("--foundation-build", help="the server's name of the foundation build")
     b.add_argument("-j", type=int, default=3)
     b.add_argument("--stop-after", choices=list(STAGES), help="stop after this stage, writing no edition")
@@ -307,7 +316,7 @@ def main(argv=None):
         return 0
     if not re.fullmatch(r"[0-9a-f]{40}", a.source_revision):
         raise SystemExit("--source-revision takes a full 40-character commit")
-    build(a.out, a.source_revision, a.j, a.foundation_build, stop_after=a.stop_after, previous=a.previous)
+    build(a.out, a.source_revision, a.j, a.foundation_build, stop_after=a.stop_after, previous=a.previous, edition=a.edition)
     return 0
 
 

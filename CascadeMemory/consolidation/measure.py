@@ -8,6 +8,9 @@ TRIAL.json, kept by whoever runs the trial and never where a reader is:
     {"tasks": {"reuse": {"kind": "genuine reuse" | "exception" | "false proposal" | "transfer", "targets": ["A.b", …]}, …},
      "arms":  {"ordinary": {"record": "ordinary.json"}, "with rooms": {"room": "some-id", "judged": "judged.json", "minutes": 40}, …}}
 
+A packed reader keeps its log beside itself: name it with `"log": "log.jsonl"`.  `"by"` picks one reader's
+tries where several used the room (`room.py try --by`).
+
 `targets` are the declarations a task turns on: for a genuine reuse those to be found, for a false proposal those it wrongly
 offers.  An arm is a room, whose own log and tries are read, or a record of what was observed otherwise:
 
@@ -47,12 +50,14 @@ def lines(path):
         return [json.loads(x) for x in fh if x.strip()]
 
 
-def of_room(name, arm):
+def of_room(name, arm, here):
     room, key = R.home_of(name)
     back = {v: k for k, v in key["names"].items()}
     real = lambda ns: {back.get(n, n) for n in ns}          # noqa: E731
     doc = json.loads(gzip.decompress((room / "reader" / "table.json.gz").read_bytes()))
-    log, tries = lines(room / "reader" / "log.jsonl"), lines(room / "key" / "tries.jsonl")
+    log, tries = lines(here / arm["log"] if "log" in arm else room / "reader" / "log.jsonl"), lines(room / "key" / "tries.jsonl")
+    if tries is not None and "by" in arm:
+        tries = [x for x in tries if x.get("by") == arm["by"]]
     seen = {"available": real(r["name"] for r in doc["declarations"]), "delivered": None, "consulted": None, "used": None, "verified": None}
     cost = {"questions": None, "tries": None, "failed_tries": None, "lean_secs": None, "minutes": arm.get("minutes")}
     if log is not None:
@@ -83,7 +88,7 @@ def report(path):
             raise R.Refused(f"task {n}: a kind among {KINDS}, and targets")
     out, revisions = {}, set()
     for name, arm in arms.items():
-        seen, cost, source = of_room(arm["room"], arm) if "room" in arm else of_record(path.parent / arm["record"])
+        seen, cost, source = of_room(arm["room"], arm, path.parent) if "room" in arm else of_record(path.parent / arm["record"])
         judged = json.loads((path.parent / arm["judged"]).read_text(encoding="utf-8")) if arm.get("judged") else None
         revisions.add(source.get("of"))
         rows = {}

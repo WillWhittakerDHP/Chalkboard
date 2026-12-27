@@ -13,8 +13,8 @@ reach one conclusion from different premises are `reasoning.py leads --kind same
 `vary` compiles the module of NAME and what it imports.  Each variant is a statement Lean built, not text:
 
     proved     automation closed it and Lean's kernel accepted the proof: the variant holds
-    refuted    automation proved its negation: the variant is false, so with a premise left out that premise is needed for this
-               statement as it stands
+    refuted    Lean accepted a proof of its negation, found by automation or from a small `counterexample` (numbers, truth values,
+               small types): the variant is false, so with a premise left out that premise is needed for this statement as it stands
     open       neither.  This says how far this automation goes, and nothing about the mathematics
 
 `settle` separates what a settlement of either sign gives outright (`now without it`), what still waits on other open statements
@@ -124,30 +124,79 @@ def tactics (ty : Expr) : TermElabM Syntax := do
   | .ok stx => return stx
   | .error e => throwError e
 
-/-- A kernel-checked proof of the closed statement by general automation, within the budget. -/
-def close (ty : Expr) (lps : List Name) (beats : Nat) : TermElabM Bool := do
+/-- A proof of the closed statement by the tactic, within the budget. -/
+def attempt (ty : Expr) (tac : Syntax) (beats : Nat) : TermElabM (Option Expr) := do
   let s ← saveState
   let r ← tryCatchRuntimeEx (do
       withTheReader Core.Context (fun c => { c with maxHeartbeats := beats * 1000 }) <| withCurrHeartbeats do
         let m ← mkFreshExprSyntheticOpaqueMVar ty
-        let gs ← Tactic.run m.mvarId! (evalTactic (← tactics ty))
-        unless gs.isEmpty do return false
+        let gs ← Tactic.run m.mvarId! (evalTactic tac)
+        unless gs.isEmpty do return none
         let v ← instantiateMVars m
-        if v.hasExprMVar || v.hasLevelMVar || v.hasSorry then return false
-        let name ← mkFreshUserName `PremisesProbe.found
-        addDecl (.thmDecl { name := name, levelParams := lps, type := ty, value := v })
-        return true)
-    (fun _ => pure false)
+        return if v.hasExprMVar || v.hasLevelMVar || v.hasSorry then none else some v)
+    (fun _ => pure none)
   s.restore
   return r
+
+/-- Whether Lean's kernel accepts `v` as a proof of `ty`. -/
+def accepted (ty v : Expr) (lps : List Name) : TermElabM Bool := do
+  let s ← saveState
+  let r ← tryCatchRuntimeEx (do
+      addDecl (.thmDecl { name := ← mkFreshUserName `PremisesProbe.found, levelParams := lps, type := ty, value := v })
+      return true) (fun _ => pure false)
+  s.restore
+  return r
+
+def close (ty : Expr) (lps : List Name) (beats : Nat) : TermElabM Bool := do
+  match ← attempt ty (← tactics ty) beats with
+  | some v => accepted ty v lps
+  | none => return false
+
+/-- Small values to try for a variable: numbers, truth values, propositions, small types. -/
+def small (d : Expr) (bi : BinderInfo) : TermElabM (Array Expr) := do
+  let num (t : Expr) (k : Nat) : TermElabM Expr := mkNumeral t k
+  if bi.isInstImplicit then
+    return match ← trySynthInstance d with | .some i => #[i] | _ => #[]
+  match ← whnfR d with
+  | .const ``Nat _ => (#[0, 1, 2, 3] : Array Nat).mapM (num d)
+  | .const ``Int _ => return (← (#[0, 1, 2] : Array Nat).mapM (num d)).push (← mkAppM ``Neg.neg #[← num d 1])
+  | .const ``Bool _ => return #[mkConst ``false, mkConst ``true]
+  | .sort .zero => return #[mkConst ``False, mkConst ``True]
+  | .sort (.succ .zero) => return #[mkConst ``Unit, mkConst ``Bool]
+  | _ => return #[]
+
+/-- A proof that a statement about all values fails at some small ones, with those values. -/
+partial def counterexample (ty : Expr) (vals : Array String) (fuel : IO.Ref Nat) (tac : Syntax) (beats : Nat) :
+    TermElabM (Option (Expr × Array String)) := do
+  if let .forallE _ d b bi := ty then
+    let cs ← small d bi
+    unless cs.isEmpty do
+      for c in cs do
+        if (← fuel.get) == 0 then return none
+        let shown := toString (← ppExpr c)
+        if let some (p, vs) ← counterexample (b.instantiate1 c) (if bi.isInstImplicit then vals else vals.push shown) fuel tac beats then
+          return some (← withLocalDeclD `H ty fun H => do mkLambdaFVars #[H] (mkApp p (mkApp H c)), vs)
+      return none
+  if vals.isEmpty then return none
+  fuel.modify (· - 1)
+  return (← attempt (mkNot ty) tac beats).map (·, vals)
 
 def said (e : Expr) : MetaM String := return toString (← ppExpr e)
 
 def variant (kind : String) (about : Json) (ty : Expr) (lps : List Name) (beats : Nat) : TermElabM Json := do
   let ok ← isTypeCorrect ty
-  let state ← if !ok then pure "ill formed" else if ← close ty lps beats then pure "proved"
-    else if ← close (mkNot ty) lps beats then pure "refuted" else pure "open"
-  return Json.mkObj [("variant", kind), ("about", about), ("statement", ← said ty), ("state", state)]
+  let mut state := "open"
+  let mut more : List (String × Json) := []
+  if !ok then state := "ill formed"
+  else if ← close ty lps beats then state := "proved"
+  else if ← close (mkNot ty) lps beats then state := "refuted"
+  else
+    let .ok tac := Parser.runParserCategory (← getEnv) `tactic "first | decide | omega | simp | grind | aesop" | throwError "tactic"
+    if let some (p, vs) ← counterexample ty #[] (← IO.mkRef 64) tac (beats / 16 + 1) then
+      if ← accepted (mkNot ty) p lps then
+        state := "refuted"
+        more := [("counterexample", toJson vs)]
+  return Json.mkObj ([("variant", Json.str kind), ("about", about), ("statement", ← said ty), ("state", state)] ++ more)
 
 def probe (n : Name) (beats : Nat) : TermElabM Unit := do
   let some c := (← getEnv).find? n | throwError "no declaration {n}"
@@ -214,7 +263,7 @@ def vary(names, file=None, seconds=20):
                 raise SystemExit(f"{n}: the probe gave no answer: " + (p.stdout + p.stderr)[-2000:])
             got[0]["variants"].sort(key=lambda v: (v["variant"] != "without", RANK.get(v["state"], 3), v["about"]["position"]))
             out.append(got[0])
-    return {"foundation": foundation["build_id"], "automation": "omega, grind, simp_all, aesop, exact?", "budget_each": f"{max(1, seconds) * 1000}k heartbeats", "theorems": out}
+    return {"foundation": foundation["build_id"], "automation": "omega, grind, simp_all, aesop, exact?; 64 small instances for a counterexample", "budget_each": f"{max(1, seconds) * 1000}k heartbeats", "theorems": out}
 
 
 def quoted(name):

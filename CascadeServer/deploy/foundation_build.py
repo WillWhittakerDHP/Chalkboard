@@ -18,7 +18,7 @@ Run as cascade-lean with ELAN_HOME set. Steps, each recorded in the identity fil
 The build id binds source archive, native manifest, toolchain commit and the exact Lake inputs. A failed
 build is published too (status "incompatible") so its evidence is inspectable, but is never selectable.
 """
-import hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time, zipfile
+import hashlib, importlib.util, json, os, re, shutil, signal, subprocess, sys, tempfile, threading, time, zipfile
 from pathlib import Path
 
 
@@ -31,11 +31,40 @@ def canon(x):
     return json.dumps(x, sort_keys=True, separators=(",", ":")).encode()
 
 
+ONE_MODULE = 10 << 20                                       # KiB one compiler process may hold of its own
+STOPPED = []
+
+
+def watch(group, ended, limit=ONE_MODULE):
+    """Stop a compiler process of this build that holds more than `limit` of its own. Its module then fails and is recorded; without
+    this, a proof that runs away under another Lean takes the whole build with it. Library files Lean maps are not counted, which
+    is why this is no resource limit."""
+    while not ended.wait(2):
+        for d in Path("/proc").glob("[0-9]*"):
+            try:
+                if os.getpgid(int(d.name)) != group:
+                    continue
+                own = re.search(r"(?m)^RssAnon:\s+(\d+) kB", (d / "status").read_text())
+                if own and int(own[1]) > limit:
+                    words = (d / "cmdline").read_bytes().decode(errors="replace").split("\0")
+                    os.kill(int(d.name), signal.SIGKILL)
+                    STOPPED.append({"source": next((w for w in words if w.endswith(".lean")), " ".join(words)[:300]), "held_kib": int(own[1])})
+            except (OSError, ValueError):
+                continue                                       # it ended meanwhile
+
+
 def run(argv, cwd, log, env):
     t0 = time.time()
     with open(log, "ab") as f:
         f.write(f"\n$ {' '.join(argv)}\n".encode())
-        p = subprocess.run(argv, cwd=cwd, env=env, stdout=f, stderr=subprocess.STDOUT)
+        f.flush()
+        p = subprocess.Popen(argv, cwd=cwd, env=env, stdout=f, stderr=subprocess.STDOUT, process_group=0)
+        ended = threading.Event()
+        w = threading.Thread(target=watch, args=(p.pid, ended), daemon=True); w.start()
+        try:
+            p.wait()
+        finally:
+            ended.set(); w.join()
     return p.returncode, round(time.time() - t0, 1)
 
 
@@ -90,7 +119,7 @@ def main():
     tool, src = b["toolchain_pin"], b["source_pin"]
     elan = Path(os.environ["ELAN_HOME"])
     env = {"PATH": f"{elan}/bin:/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"), "ELAN_HOME": str(elan),
-           "LANG": "C.UTF-8"}
+           "LANG": "C.UTF-8", "LEAN_NUM_THREADS": "4"}             # so many modules at once
 
     spec_r = importlib.util.spec_from_file_location("research_lean", repo / "scripts/research-lean.py")
     rl = importlib.util.module_from_spec(spec_r); spec_r.loader.exec_module(rl)
@@ -141,6 +170,7 @@ def main():
         ident["steps"] = {k: {"exit": v[0], "secs": v[1]} for k, v in steps.items()}
         out = log.read_text(errors="replace")
         ident["failed_modules"] = sorted(set(re.findall(r"(?m)^✖ \[\d+/\d+\] Building (\S+)", out)))
+        ident["stopped_for_memory"] = [{**x, "source": x["source"].replace(f"{project}/", "")} for x in STOPPED]
         ident["errors"] = sorted(set(re.findall(r"(?m)^error: (.{0,300})", out)))[:50]
         ok = all(v[0] == 0 for v in steps.values())
         ident["status"] = "verified-build" if ok else "incompatible"

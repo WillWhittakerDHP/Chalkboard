@@ -12,6 +12,7 @@ DIR then holds one subdirectory per artifact and EDITION.json, which is written 
     facts/       one row per written declaration: digests, references, status, roles, open statements (facts.py)
     resolver/    each declaration by its name and by its digests, for what cites one (resolver.py)
     views/       the landscape and one page per development, rendered from the facts (views.py)
+    graph/       every declaration with its references both ways, a file for each module (graph.py; the Atlas and the Explorer read it)
     leads/       what an Architect or a Lexicographer might look at first (leads.py)
     reasoning/   what proofs establish on the way, and what Lean's kernel made of each proposed reuse (reasoning.py)
     reader/      this code and the key of the compiled reader (`tool/`): what a Lean check uses to look up what it accepted, and
@@ -57,12 +58,13 @@ STAGES = {
     "facts": (["facts.py", "Status.lean", "families.py", "population.py", "/" + TRACE], list(LISTS), ["dump"]),
     "resolver": (["resolver.py"], [], ["facts"]),
     "views": (["views.py"], ["views.json"], ["facts"]),
+    "graph": (["graph.py", "dependencies.py", "families.py", "finder.py", "tree.py", "views.py"], ["settings.json"], ["dump", "facts"]),
     "leads": (["leads.py", "integrity.py", "/CascadeServer/research/commission_labels.py"],
               ["integrity.json", "/ci/commission-labels.json"], ["dump", "index", "facts"]),
     "reasoning": (["reasoning.py", "Reasoning.lean", "finder.py", "population.py", "tree.py"], ["settings.json"], ["tree"]),
     "comparison": (["assess.py", "compare.py", "resolver.py", "families.py"], ["integrity.json", "settings.json"], ["dump"]),
 }
-SPARED = ("reasoning",)       # an edition is made without one of these if it fails, and says so
+SPARED = ("reasoning", "graph")       # an edition is made without one of these if it fails, and says so
 
 
 def path_of(name):
@@ -179,6 +181,7 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     memo = tree.read_json(memo_path)
     index_tmp, pop_dir = DATA / "refresh" / "index", DATA / "population"
     facts_dir, views_dir = DATA / "facts", DATA / "views"
+    graph_dir = DATA / "graph"
     resolver = DATA / "resolver" / "resolver.json"
     leads = DATA / "leads" / "leads.json"
     comparison = DATA / "comparison"
@@ -187,13 +190,17 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
                "families": [DATA / "families" / "families.json"],
                "index": [index_tmp],
                "population": [pop_dir / "structure.jsonl", pop_dir / "POPULATION.json"],
-               "facts": [facts_dir / n for n in FACTS], "resolver": [resolver], "views": [views_dir], "leads": [leads],
+               "facts": [facts_dir / n for n in FACTS], "resolver": [resolver], "views": [views_dir], "graph": [graph_dir], "leads": [leads],
                "reasoning": reasoning, "comparison": [comparison]}
 
     def build_index():
         shutil.rmtree(index_tmp, ignore_errors=True)
         run("index.py", "build", "--source-revision", revision, "--out", index_tmp, log=log)
         run("index.py", "check", "--index", index_tmp, log=log)
+
+    def build_graph():
+        run("graph.py", "build", "--facts", facts_dir, "--from", "dump", "--out", graph_dir, log=log)
+        run("graph.py", "check", graph_dir, log=log)
 
     def compare():
         shutil.rmtree(comparison, ignore_errors=True)
@@ -210,6 +217,7 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
             "facts": lambda: run("facts.py", "build", log=log),
             "resolver": lambda: run("resolver.py", "build", "--facts", facts_dir, "--out", resolver, log=log),
             "views": lambda: run("views.py", "build", "--facts", facts_dir, "--out", views_dir, log=log),
+            "graph": build_graph,
             "leads": lambda: run("leads.py", "build", "--index", index_tmp, "--facts", facts_dir, "--out", leads, log=log),
             "reasoning": lambda: run("reasoning.py", "build", log=log),
             "comparison": compare}
@@ -261,6 +269,8 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     (out / "resolver").mkdir()
     shutil.copyfile(resolver, out / "resolver" / "resolver.json")
     shutil.copytree(views_dir, out / "views")
+    if "failed" not in stages["graph"]:
+        shutil.copytree(graph_dir, out / "graph")
     (out / "leads").mkdir()
     shutil.copyfile(leads, out / "leads" / "leads.json")
     shutil.copytree(comparison, out / "comparison")

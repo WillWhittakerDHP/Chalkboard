@@ -238,6 +238,18 @@ Measured on 26,484 written declarations in 83 developments: the compact landscap
 tokens) and the extended one 109,000. A development's page is at most 27,500; the full page of the largest is over
 500,000, which is why the budgeted page is the default.
 
+### Linked declarations (`graph.py`)
+
+`graph.py build` writes the corpus for the two pages that read it, the Atlas and the Explorer: every written declaration with
+its statement, docstring, standing, axioms and Lean text, and its references both ways, told apart by where they stand
+(statement, definition, proof, or only in parts Lean generated). The references are [`dependencies.py`](dependencies.py)'s, read from the dump, and the
+rest is `facts.py`'s. Import edges and groupings (by module name, or computed from the references) are separate files, each named for what it is.
+There is one file for each module, with the comments its file holds, so that a page fetches only what it shows. `uses.json` has every reference at once,
+for following them through the corpus, and `words.json` the modules that use a word, for a question in ordinary words. The manifest counts what is missing, and `graph.py check DIR` compares
+the files with it. `graph.py room ID --out DIR` makes the same files from the table a [controlled population](#experiments)'s
+reader is given, and from nothing else, so that what is withheld from the reader is not in them. The gateway serves the edition's files at
+`/atlas/lean/graph/<revision>/`.
+
 ## The comparison engine
 
 [compare.py](compare.py) answers one question mechanically, with no model calls: *what is the
@@ -442,6 +454,7 @@ tree build and one dump, in this order.
 | facts | `facts.py build` | `facts/` |
 | resolver | `resolver.py build` | `resolver/` |
 | views | `views.py build` | `views/` |
+| graph | `graph.py build` and `check` | `graph/` |
 | leads | `leads.py build` | `leads/` |
 | reasoning | `reasoning.py build` | `reasoning/` |
 
@@ -619,6 +632,7 @@ checkout without it has the tools and the read-only part above.
 | `consolidate.py` | [The routine](#the-consolidation-routine): one call over the tools above and below, read-only by default, with a verdict. |
 | `negative_controls.json` | Optional. Tree files that are meant to fail, each with the error it must fail with; the routine counts them apart. |
 | `facts.py`, `Status.lean`, `views.py` | [Facts](#status-over-the-whole-corpus-factspy) about every written declaration, and the [views](#generated-views-viewspy) made from them. |
+| `graph.py` | [Linked declarations](#linked-declarations-graphpy): the files that the Atlas and the Explorer read. |
 | `resolver.py` | [The shared resolver](#the-shared-resolver-resolverpy): which present declaration a citation means. The bank, the research service and the gateway read its table. |
 | `sync.py` | [Bringing a workspace up to date with `main`](#bringing-a-workspace-up-to-date-syncpy) by name, with a plan first. |
 | `assess.py` | [What a change does to the existing mathematics](#before-a-change-joins-main-assesspy), and whether it may join `main`. |

@@ -365,13 +365,14 @@ def get_ws(ws, principal: Principal | None = None):
 
 
 ATLAS_PAGE = "Atlas/app/index.html"
+ATLAS_PAGES = (ATLAS_PAGE, "Atlas/explorer/index.html")          # the map, and the Explorer
 
 
 def lean_ws(ws):
-    """A workspace that works on Lean. A draft of the Atlas page is not one: it holds the page, and nothing else is put in it."""
+    """A workspace that works on Lean. A draft of the Atlas page is not one: it holds the page and the Explorer's, and nothing else is put in it."""
     m = get_ws(ws)
     if m.get("base") == "atlas":
-        raise GatewayError(f"{ws} is a draft of the Atlas page: {ATLAS_PAGE} is edited in it, previewed, and taken with atlas_accept")
+        raise GatewayError(f"{ws} is a draft of the Atlas page: {' or '.join(ATLAS_PAGES)} is edited in it, previewed, and taken with atlas_accept")
     return m
 
 
@@ -526,10 +527,10 @@ PROSE = (".md", ".txt", ".log", ".out", ".zip", ".tex", ".html", ".pdf")
 
 
 def leave_out_prose(ws, lessons=False, page=False):
-    """`lessons`: the workspace is a teacher's, whose checkout has Lessons/. `page`: a draft of the Atlas page has the page alone."""
+    """`lessons`: the workspace is a teacher's, whose checkout has Lessons/. `page`: a draft of the Atlas page has the two pages of that branch alone."""
     f = ws_gitdir(ws) / "info" / "sparse-checkout"
     f.parent.mkdir(exist_ok=True)
-    f.write_text(f"/{ATLAS_PAGE}\n" if page else "/*\n" + ("" if lessons else "!/Lessons/\n") + "".join(f"!/{d}/**/*{x}\n" for d in PAST for x in PROSE))
+    f.write_text("".join(f"/{x}\n" for x in ATLAS_PAGES) if page else "/*\n" + ("" if lessons else "!/Lessons/\n") + "".join(f"!/{d}/**/*{x}\n" for d in PAST for x in PROSE))
     git(ws, "config", "core.sparseCheckout", "true")
     git(ws, "config", "core.sparseCheckoutCone", "false")
 
@@ -1297,7 +1298,7 @@ def may_write(ws, path, role=None):
 
 def write_file(ws, path, content: str):
     parts = _rel_parts(path)
-    (get_ws if "/".join(parts) == ATLAS_PAGE else lean_ws)(ws)
+    (get_ws if "/".join(parts) in ATLAS_PAGES else lean_ws)(ws)
     raw = content.encode()
     if len(raw) > MAX_FILE:
         raise GatewayError("file too large")

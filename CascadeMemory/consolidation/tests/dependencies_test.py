@@ -221,5 +221,31 @@ class Distinctions(unittest.TestCase):
         self.assertEqual(about["sizes"], {"A": 2})
 
 
+class Dump(unittest.TestCase):
+    def test_a_part_realized_in_another_module_belongs_to_what_it_unfolds(self):
+        """`g` in module B unfolds `f` of module A by `f.eq_1`, which Lean realized in B."""
+        import families
+        row = lambda i, name, unit, kind="theorem", uses=(), parent=None: {  # noqa: E731
+            "i": i, "name": name, "unit": unit, "kind": kind, "module": unit, "type": {"c": []}, "value": {"c": list(uses)}, "parent": parent}
+        rows = [row(0, "f", "A", "definition"), row(1, "f.eq_1", "B", uses=["f"], parent="f"), row(2, "g", "B", uses=["f.eq_1", "Nat.add"]),
+                row(3, "lost.eq_1", "B", parent="lost"), row(4, "h", "B", uses=["lost.eq_1"])]
+        at = {d["name"]: d["i"] for d in rows}
+
+        class Analysis(families.Analysis):
+            def __init__(self, dump):
+                self.pop = type("P", (), {"decls": rows, "file": {"A": "A.lean", "B": "B.lean"}, "tier": {"A": "research", "B": "research"},
+                                          "index": {"units": {"A": {"state": "ok"}, "B": {"state": "ok"}}}, "resolve": staticmethod(lambda n, unit: at.get(n))})()
+                self.root, self.B = [d["i"] for d in rows], type("B", (), {"dig": [""] * len(rows)})()
+
+            def top(self, d):
+                return not d["name"].endswith("eq_1")
+        was, families.Analysis = families.Analysis, Analysis
+        try:
+            g = D.read_dump("nowhere")
+        finally:
+            families.Analysis = was
+        said = {n: {g.names[j]: b for j, b in g.out[g.at[n]].items()} for n in g.names}
+        self.assertEqual(said, {"f": {}, "g": {"f": D.BIT["proof"]}, "h": {}})
+
 if __name__ == "__main__":
     unittest.main()

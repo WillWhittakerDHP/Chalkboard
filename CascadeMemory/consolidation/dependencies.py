@@ -150,6 +150,19 @@ def read_dump(dump):
              "line": (D[i].get("range") or [None])[0], "end": (D[i].get("range") or [None, None])[1]} for i in tops]
     out = [{} for _ in tops]
     outside, unowned = [set() for _ in tops], collections.Counter()
+
+    def written(j):
+        """The place of the written declaration that row j belongs to. Lean realizes `f.eq_1` in the module that first unfolds f, so
+        the owner of a generated part can stand in another module than the part."""
+        seen = set()
+        while j is not None and j not in seen:
+            seen.add(j)
+            j = an.root[j]
+            if j in index:
+                return index[j]
+            p = an.owner(D[j])
+            j = pop.resolve(p, D[j]["unit"]) if p else None
+        return None
     for d in D:
         root = an.root[d["i"]]
         me = index.get(root)
@@ -169,7 +182,7 @@ def read_dump(dump):
                 if j is None:
                     outside[me].add(c)
                     continue
-                j = index.get(an.root[j])
+                j = written(j)
                 if j is not None and j != me:
                     out[me][j] = out[me].get(j, 0) | BIT[layer] * (1 if own else VIA)
     for me, es in enumerate(out):

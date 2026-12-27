@@ -1,0 +1,5 @@
+# Codex · Exchange II · Statements
+
+1. There are n possible worlds, with n positive, and a question has exactly k distinct answers across them, one answer per world. Each available action is a total function on the worlds and may be repeated. Two worlds are distinguishable if some finite sequence of actions gives different final answers, allowing the empty sequence. Show that every distinguishable pair can be distinguished in at most n − k actions. Is this sharp for every 2 ≤ k ≤ n even with a single action?
+
+2. Each world allows a nonempty set of answers. A public record is any function of the world. Call it sufficient if every nonempty group of worlds with the same record has a common allowed answer. A record is coarser than another if it never separates worlds that the other identifies. For finitely many worlds, characterize when there is a coarsest sufficient record. Does that characterization change if sufficiency must hold after every common finite sequence of deterministic actions, with the chosen answer allowed to depend on the sequence but the record taken only at the start?

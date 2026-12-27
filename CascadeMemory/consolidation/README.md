@@ -517,6 +517,42 @@ integrity.py prose --base REV                                                # t
 integrity.py labels [--dump DIR] [--accept-stale-labels] [--report-out FILE]   # labelled components grouped by label
 ```
 
+## Experiments
+
+Optional instruments for asking how the mathematics hangs together and how it is found. Each runs through
+`python_script` in a research workspace, writes only under the git-ignored `.work/`, and names in its answer the
+revision, build and digest it read. None ranks a hypothesis or proposes a classification: labels, selections and changes are the
+investigator's. Each program's opening text defines its terms and its limits; `--help` prints it.
+
+| Question | Call |
+|---|---|
+| What does this rest on, or who uses it: all of it, by layer? | `dependencies.py` `["used-by", NAME, "--transitive", "--limit", "200"]`, `["uses", NAME, "--layers", "proof"]`, `["export", "--out", FILE]` |
+| Is an empty or short answer the whole answer? | `complete`, `why_not` and `nothing` in it; `["coverage"]` |
+| Does a route run through my labels in this order, and come back? | `["word", "--labels", FILE, "A B A"]`, `["returns", "--labels", FILE]`, and the same question with the labels dealt again: `["controls", …]` |
+| Where must these dependencies pass? | `["cut", A, B]`, `["path", A, B]` |
+| What happens without this, with a weaker law, or with another construction? | `intervene.py` `["plan", SPEC]`, `["run", SPEC]`, then `["show", ID]`. `["control", SPEC]` rebuilds the same files unchanged |
+| Is a finished run still about what is here, and does it come out the same? | `["show", ID]` says `current` or `stale` and what changed; `["replay", ID]` does it again in a new copy |
+| Which other premises reach this conclusion? Which premises are not needed, and which converses hold? | `premises.py` `["sets", NAME]`, `["vary", NAME]` |
+| What would settling an open statement give, and what else is needed with it? | `premises.py` `["settle", WANTED, "--as", "proved"]` |
+| How do I give a reader a population with something withheld? | `room.py` `["make", SPEC]`, `["check", ID, "--plant"]`, `["open", ID]`, `["pack", ID, "--out", FILE]` |
+| Can a reader's Lean be tried without what is withheld? | `room.py` `["build", ID]`, `["try", ID, FILE]` |
+| What could be consolidated in the whole population, and does an earlier answer still stand? | `preview.py`, `["--out", FILE]`, `["--against", FILE]` |
+| Which leads were there, shown, opened, used and verified? | `measure.py` `[TRIAL]` |
+
+**Reading a dependency answer.** An edition's graph is approximate for the adopted release, and every answer over it says so
+(`layers`). A workspace that has built the whole tree (`tree.py build`, `finder.py dump`) gets exact layers. In a workspace that takes
+hours, because a job has 6 GB; an intervention builds only what it touches.
+
+**What an intervention shows.** `broken` says that this proof needed what was changed. Only a refutation of the statement without it, or a
+proof that every route needs it, says more. `kept` with `given` rests on statements the copy assumes.
+
+**How far a room isolates.** `check` covers the content of the reader's part. It cannot cover what else the reader can reach: with a
+connector, a clone or this workspace, that is the whole corpus. Give an independent reader the packed file in a client that has none
+of them, and report any other arrangement as masked. A subagent is such an
+arrangement: it starts with its coordinator's instructions, the repository's and the memory index in view. The adopted release stays compiled in every workspace.
+
+Tests: `tests/dependencies_test.py` and `tests/experiments_test.py` (no Lean), `tests/intervene_test.py` (Lean).
+
 ## Rename and relocation (`relocate.py`, `migrate.py rename|move`)
 
 One batch is a mapping σ over declarations, namespaces and module paths
@@ -588,6 +624,7 @@ checkout without it has the tools and the read-only part above.
 | `assess.py` | [What a change does to the existing mathematics](#before-a-change-joins-main-assesspy), and whether it may join `main`. |
 | `leads.py` | [Opening leads](#opening-leads-leadspy) for the Architect and the Lexicographer. |
 | `reasoning.py`, `Reasoning.lean` | [What proofs establish on the way](#what-proofs-establish-on-the-way-reasoningpy), and reuses tried in Lean's kernel. |
+| `dependencies.py`, `intervene.py`, `premises.py`, `room.py`, `room_reader.py`, `preview.py`, `measure.py` | [Experiments](#experiments): the whole dependency graph, changes tried in a disposable copy, controlled populations, and what came of a trial. |
 | `refresh.py` | [One coherent edition](#refresh) of the index, population, facts, resolver and views from one build; what the server serves. |
 | `index.py`, `index/` | The stored index an ordinary question reads, generated from the dump and families, with its provenance. |
 | `existing.py` | The reader: by name, by file being written, by family; residuals and coverage. Read-only. |

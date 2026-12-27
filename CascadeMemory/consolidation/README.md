@@ -545,7 +545,8 @@ proof that every route needs it, says more. `kept` with `given` rests on stateme
 
 **How far a room isolates.** `check` covers the content of the reader's part. It cannot cover what else the reader can reach: with a
 connector, a clone or this workspace, that is the whole corpus. Give an independent reader the packed file in a client that has none
-of them, and report any other arrangement as masked. The adopted release stays compiled in every workspace.
+of them, and report any other arrangement as masked. A subagent is such an
+arrangement: it starts with its coordinator's instructions, the repository's and the memory index in view. The adopted release stays compiled in every workspace.
 
 Tests: `tests/dependencies_test.py` and `tests/experiments_test.py` (no Lean), `tests/intervene_test.py` (Lean).
 

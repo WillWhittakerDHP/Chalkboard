@@ -72,8 +72,8 @@ theorem sames_crossed : (crossed a b R x).sames = [] := by
 abbrev LeavesOf (P : Pres) (G : Comp) (x : ℕ) := {l // l ∈ G.leaves ∧ P.den G x l}
 
 theorem crossed_holds_iff (hab : Function.Injective (Sum.elim a b)) :
-    (∃ w, (crossed a b R x).holds P G w) ↔ Nonempty (Pairs (fun i j => R i j = true) ↪ LeavesOf P G x) := by
-  rw [← realizesPairs_iff]
+    (∃ w, (crossed a b R x).holds P G w) ↔ Nonempty ({p : Fin m × Fin n // R p.1 p.2 = true} ↪ LeavesOf P G x) := by
+  refine Iff.trans ?_ (realizesPairs_iff fun i j => R i j = true)
   have read (w : LVal) : (crossed a b R x).holds P G w ↔ (∀ i j, R i j = true ↔ CoSup P G w (a i) (b j) x) ∧
       (∀ i j, i ≠ j → ¬ CoSup P G w (a i) (a j) x) ∧ ∀ i j, i ≠ j → ¬ CoSup P G w (b i) (b j) x := by
     simp only [crossed, SF.holds, SF.holds_all, List.forall_mem_map, List.mem_filter, List.mem_product,
@@ -215,7 +215,7 @@ theorem exists_flags_hold_needing (hx : x ∈ P.openI) (hh : P.isHolder x = true
     · exact congrArg _ (Subsingleton.elim _ _)
   refine ⟨crossed _ _ (fun _ _ => true) x, sames_crossed, crossed_test_holds hx hh hab, fun G => ?_⟩
   rw [crossed_holds_iff hab]
-  let e : Pairs (fun (_ : Fin k) (_ : Fin 1) => true = true) ≃ Fin k :=
+  let e : {_p : Fin k × Fin 1 // true = true} ≃ Fin k :=
     (Equiv.subtypeUnivEquiv fun _ => rfl).trans (Equiv.prodUnique _ _)
   exact ⟨fun ⟨f⟩ => ⟨e.symm.toEmbedding.trans f⟩, fun ⟨f⟩ => ⟨e.toEmbedding.trans f⟩⟩
 

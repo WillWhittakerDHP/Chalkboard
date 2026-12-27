@@ -1,4 +1,5 @@
 import Form.OpenGlue
+import Form.OpenGlue.Excursion
 
 /-!
 # A sealed cut as the fibre product of halves with conditions of their own
@@ -35,10 +36,6 @@ def keep (b : Bool) (s : Side) : Prop :=
 def atInside (side : Nat → Side) (e : Edge) : Prop :=
   side e.1 = .ins ∨ side e.2 = .ins
 
-/-- In the part `p` the leaf `a` belongs to an owner at or below the referent `x`. -/
-def denotes (R : Pres) (p : Part) (x a : Nat) : Prop :=
-  ∃ o, p.owner a = some o ∧ x ∈ R.ups o
-
 /-- The side of an owner; a leaf without an owner counts as outside. -/
 def tag (C : Cut R) : Option Nat → Side
   | some o => C.side o
@@ -58,9 +55,9 @@ structure LocalHalf (b : Bool) (p : Part) : Prop where
   assign : ∀ e ∈ p.E, atInside nm e ↔ b = true
   lic : ∀ e ∈ p.E, R.lic (p.owner e.1) (p.owner e.2) = true
   pres : ∀ x ∈ R.refs, x ∉ R.unsettled → keep b (C.side x) →
-    ∃ a ∈ p.leaves, denotes R p x a
+    ∃ a ∈ p.leaves, denP R p x a
   kn : ∀ e ∈ R.known, (atInside C.side e ↔ b = true) →
-    ∃ f ∈ p.E, denotes R p e.1 f.1 ∧ denotes R p e.2 f.2
+    ∃ f ∈ p.E, denP R p e.1 f.1 ∧ denP R p e.2 f.2
 
 /-- The inside or the outside part of `G`. -/
 def piece (b : Bool) (G : Comp) : Part := if b then C.ins G else C.out G
@@ -144,7 +141,7 @@ private theorem project {G : Comp} (h : G ∈ C.fam nm) (b : Bool) :
     obtain ⟨a,ha,hd⟩ := h.pres x hx hu
     have hm := (leaf C b G a).mpr ⟨ha, by rwa [den_tag C h ha hd]⟩
     refine ⟨a, hm, ?_⟩
-    unfold denotes
+    unfold denP
     rw [owner C b G hm]
     exact hd
   · intro e he ht
@@ -158,7 +155,7 @@ private theorem project {G : Comp} (h : G ∈ C.fam nm) (b : Bool) :
       exact ht
     obtain ⟨hm1,hm2⟩ := endpoint C h b hm
     refine ⟨f, hm, ?_⟩
-    unfold denotes
+    unfold denP
     rw [owner C b G hm1, owner C b G hm2]
     exact ⟨hl,hr⟩
 

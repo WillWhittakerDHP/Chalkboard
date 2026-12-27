@@ -6,7 +6,8 @@ import Mathlib.Data.Set.Card
 
 Give each position of a word a place.  If the part between two positions with one place can always be cut out of a
 shortest word of a set, and its positions have their places in `R`, then the set contains a word at most as long as `R`
-is large (`exists_length_le_encard_of_cut`).
+is large (`exists_length_le_encard_of_cut`).  The place of a position may depend on the whole word: the state reached
+there, a pair of states, or what the rest of the word can still do.
 -/
 
 set_option autoImplicit false

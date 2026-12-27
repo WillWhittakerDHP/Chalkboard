@@ -15,7 +15,8 @@ Trees and plans are finite, of any depth. Of the 256 Boolean targets 36 are sett
 by a fixed plan (`card_fixSettle`), and depth 2 suffices for each (`adSettle_iff_depth_le_two`,
 `fixSettle_iff_length_le_two`). If `a` is disclosed only after `k ≥ 1` destructive tests, the targets that can be
 settled are those of the fixed plans (`lateSettle_iff_fixSettle`); for `k = 1` they are those for which one destructive
-test leaves both slices settleable (`lateSettle_one_iff_W`).
+test leaves both slices settleable (`lateSettle_one_iff_W`). If `a` is disclosed at once, a target that no fixed plan
+settles can be settled (`lateSettle_zero_not_fixSettle`).
 -/
 
 namespace Cascade.Inquiry.DisturbingTests.DestructiveSettling
@@ -546,6 +547,11 @@ theorem lateSettle_iff_fixSettle {k : Nat} (hk : 1 ≤ k) (f : X → Bool) :
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
   rw [fixSettle_iff_slices]
   exact ⟨slices_of_lateSettle, fun h => lateSettle_of_slices h j⟩
+
+theorem lateSettle_zero_not_fixSettle : LateSettle 0 w ∧ ¬ FixSettle w := by
+  refine ⟨⟨.disclose fun a => AdaptivePlans.preset [if a then .B else .C], fun a => ?_⟩, ?_⟩
+  · rw [Tree.settles_iff_ok]; cases a <;> decide
+  · rw [fixSettle_iff_slices]; decide
 
 theorem lateSettle_one_iff_W (f : X → Bool) :
     LateSettle 1 f ↔ ∃ e, InW false f e ∧ InW true f e := by

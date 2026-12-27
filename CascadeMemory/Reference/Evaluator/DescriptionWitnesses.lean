@@ -1,12 +1,14 @@
 import Cascade.Reference.Evaluator
 import Cascade.Examples.Supplied
 import Cascade.Relations
+import CascadeMemory.Reference.Placement.ExistenceRule
 import CascadeMemory.Reference.Refusal.Guards
 import CascadeMemory.Reference.Tokens.Identification
 
 open Cascade.Reference.Refusal (I1 D0 adm_I1)
-open Cascade.Reference.Tokens (Iat qC Wat adm_Wat)
-open Cascade.Examples.Supplied (Ione)
+open Cascade.Reference.Tokens (Iat Wat adm_Wat)
+open Cascade.Reference.Placement.ExistenceRule (Wnone q0)
+open Cascade.Examples.Supplied (Ione qRoom)
 
 
 /-!
@@ -35,11 +37,8 @@ def K1 (p : Policy) : InputA := ⟨1, [[some 0, none]], [⟨0, 0, 0, true⟩], [
 
 /-- About description 1, which no report mentions. -/
 def qAttr1 : Question := ⟨.tt, .attrIs 0 (.d 1) true⟩
-/-- About bearer token 0. -/
-def qEx0 : Question := ⟨.tt, .exists_ 0⟩
 
 def Wn : World := ⟨fun d => if d = 1 then some 0 else none, fun _ => true, fun _ _ => false⟩
-def Wm : World := ⟨fun _ => none, fun _ => false, fun _ _ => false⟩
 
 theorem C1b_other_description (A : Atoms) :
     PossibleAnsA A (K .ifDenotes) qAttr1 .no ∧ ¬ PossibleAnsA A (K .strict) qAttr1 .no := by
@@ -60,12 +59,12 @@ theorem C1b_other_description (A : Atoms) :
     simp [answerOfA, qAttr1, fsemA, Tm.eval, hd, hv] at hA
 
 theorem C1b_bearer_token (A : Atoms) :
-    PossibleAnsA A (K1 .ifDenotes) qEx0 .no ∧ ¬ PossibleAnsA A (K1 .strict) qEx0 .no := by
+    PossibleAnsA A (K1 .ifDenotes) q0 .no ∧ ¬ PossibleAnsA A (K1 .strict) q0 .no := by
   constructor
-  · refine ⟨Wm, ⟨fun d => ?_, fun d b _ h => by simp [Wm] at h, by simp [K1], fun r hr => ?_⟩, ?_⟩
-    · rcases d with _ | d <;> simp [Wm, K1, InputA.candOf]
-    · simp [K1] at hr; subst hr; simp [K1, InputA.policyOf, reportHolds, Wm]
-    · simp [answerOfA, qEx0, fsemA, Wm]
+  · refine ⟨Wnone false, ⟨fun d => ?_, fun d b _ h => by simp [Wnone] at h, by simp [K1], fun r hr => ?_⟩, ?_⟩
+    · rcases d with _ | d <;> simp [Wnone, K1, InputA.candOf]
+    · simp [K1] at hr; subst hr; simp [K1, InputA.policyOf, reportHolds, Wnone]
+    · simp [answerOfA, q0, fsemA, Wnone]
   · rintro ⟨W, hW, hA⟩
     have hr := hW.rep ⟨0, 0, 0, true⟩ (by simp [K1])
     simp [K1, InputA.policyOf, reportHolds] at hr
@@ -74,7 +73,7 @@ theorem C1b_bearer_token (A : Atoms) :
     simp [K1, InputA.candOf, hb] at hd0
     subst hd0
     have he := hW.exist 0 0 (by simp [K1]) hb
-    simp [answerOfA, qEx0, fsemA, he] at hA
+    simp [answerOfA, q0, fsemA, he] at hA
 
 /-! ## Undeclared, and declared with nothing as only candidate -/
 
@@ -139,7 +138,7 @@ theorem run_unbound_var_refused :
 
 theorem renaming_inputs_in_scope :
     Supplied.checkWF (Iat 0) 1 = true ∧ Supplied.checkWF (Iat 1) 1 = true ∧
-    Supplied.checkQ (Iat 0) 1 qC = true ∧ Supplied.checkQ (Iat 1) 1 qC = «true» := by
+    Supplied.checkQ (Iat 0) 1 qRoom = true ∧ Supplied.checkQ (Iat 1) 1 qRoom = «true» := by
   decide
 
 end Cascade.Reference.Evaluator.DescriptionWitnesses

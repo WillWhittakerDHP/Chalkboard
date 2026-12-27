@@ -20,9 +20,9 @@ outside part, satisfy the inside evidence and give the same answer to `q`.
   part the condition is sufficient but not necessary (`isolates_everywhere_not_necessary`).
 * If the inside evidence may only be a condition on the answer to `q`, the field equations say `LocalAmalg` under the
   trivial inside evidence (`fieldEqQ_answer_iff`).  Under the trivial inside evidence every constant question is local
-  (`localAmalg_const`), while on the diagonal of `Bool × Bool`, which does not amalgamate, the identity is not
-  (`diag_id_not_local`).  Under trivial evidences on both sides the field equation holds for every question
-  (`fieldEqQ_trivial`).
+  (`localAmalg_const`), also on the diagonal of `Bool × Bool`, which does not amalgamate
+  (`diag_const_local_not_amalg`); there the identity is not local (`diag_id_not_local`).  Under trivial evidences on
+  both sides the field equation holds for every question (`fieldEqQ_trivial`).
 * For the identity question and a class of outside evidences the field equations say `LocalAmalg` of the exchanged
   pre-surgery `swapS S` at a constant question (`fieldEqQ_dual_iff`).
 
@@ -227,6 +227,9 @@ theorem fieldEqQ_trivial (S : PreSurgery Γ X Y I) (q : X → A) :
 
 theorem diag_not_amalg : ¬ Amalg diagS :=
   fun h => diag_not_fieldEq ((fieldEq_iff_amalg diagS).2 h _ _)
+
+theorem diag_const_local_not_amalg : LocalAmalg diagS (fun _ => ()) {fun _ => True} ∧ ¬ Amalg diagS :=
+  ⟨localAmalg_const _ _, diag_not_amalg⟩
 
 theorem diag_id_not_local : ¬ LocalAmalg diagS id {fun _ => True} :=
   fun h => diag_not_amalg ((amalg_iff_localAmalg_id diagS).2 h)

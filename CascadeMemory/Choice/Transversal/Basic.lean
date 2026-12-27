@@ -21,8 +21,8 @@ non-resolving parts that contains a part of every obstruction left by `A` (`suff
 non-resolving part of `Γ` contains a minimal obstruction (`ObsComplete`; always so for finite `Γ`), and `∅ ∈ I`,
 breaking the minimal obstructions is enough (`sufficient_union_iff_isObstruction`, `sufficient_iff_hits_minimal`);
 neither condition can be dropped (`hits_minimal_needs_finite`, `hits_minimal_needs_empty_mem`).  If `I` is pairwise
-witnessed, separating the unresolved pairs is enough (`sufficient_iff_separates_pairs`); in general it is not
-(`pair_separation_not_sufficient`).
+witnessed, separating the unresolved pairs (`ExactConverses.PairCriterion`) is enough
+(`sufficient_iff_separates_pairs`); in general it is not (`pair_separation_not_sufficient`).
 
 One choice suffices whenever another does, possibly of other tests, for every downward-closed issue, exactly when
 agreement on it implies agreement on the other (`forall_sufficient_imp_iff`).  Two choices suffice for the same
@@ -50,6 +50,10 @@ def Sufficient (I : Issue X) (t : ι → X → O) (J : Set ι) (Γ : Set X) : Pr
 /-- Test `i` breaks `S`: it takes two different values on `S`. -/
 def Breaks (t : ι → X → O) (i : ι) (S : Set X) : Prop :=
   ∃ x ∈ S, ∃ y ∈ S, t i x ≠ t i y
+
+/-- The choice `J` separates every pair of `Γ` that does not resolve `I`. -/
+def ExactConverses.PairCriterion (I : Issue X) (t : ι → X → O) (J : Set ι) (Γ : Set X) : Prop :=
+  ∀ x ∈ Γ, ∀ y ∈ Γ, ({x, y} : Set X) ∉ I → ∃ i ∈ J, t i x ≠ t i y
 
 /-- An obstruction for `J`: a nonempty, non-resolving subset of `Γ` that `J` cannot split.  At `I = mentionSome R` this
 is `S ⊆ Γ` with `Settling.Obstructions.AccessWitness.IsAObstruction R t J S` (`obstruction_mentionSome_iff`). -/
@@ -186,8 +190,7 @@ theorem sufficient_iff_hits_minimal (hI : IsLowerSet I) (h0 : (∅ : Set X) ∈ 
   simpa [Settling.Inseparable] using sufficient_union_iff_isObstruction (t := t) (A := ∅) (B := J) hI h0 hc
 
 theorem sufficient_iff_separates_pairs (hI : IsLowerSet I) (hP : PairwiseWitnessed I) :
-    Sufficient I t J Γ ↔
-      ∀ x ∈ Γ, ∀ y ∈ Γ, ({x, y} : Set X) ∉ I → ∃ i ∈ J, t i x ≠ t i y := by
+    Sufficient I t J Γ ↔ ExactConverses.PairCriterion I t J Γ := by
   rw [sufficient_iff_hits hI]
   constructor
   · intro h x hx y hy hxy
@@ -218,7 +221,7 @@ theorem sufficient_partIssue_iff {A : Type} [Nonempty A] (q : X → A) :
     constructor
     · rintro ⟨b, h1, h2⟩; exact h1.trans h2.symm
     · intro h; exact ⟨q y, h, rfl⟩
-  simp only [hp]
+  simp only [ExactConverses.PairCriterion, hp]
 
 /-! ### Comparing two choices -/
 
@@ -304,10 +307,7 @@ theorem Tri_split_sufficient : Sufficient (mentionSome Tri) split0 Set.univ Set.
 
 theorem pair_separation_not_sufficient :
     ∃ (I : Issue (Fin 3)) (t : Unit → Fin 3 → Bool) (J : Set Unit),
-      IsLowerSet I ∧
-      (∀ x ∈ (Set.univ : Set (Fin 3)), ∀ y ∈ (Set.univ : Set (Fin 3)),
-        ({x, y} : Set (Fin 3)) ∉ I → ∃ i ∈ J, t i x ≠ t i y) ∧
-      ¬ Sufficient I t J Set.univ :=
+      IsLowerSet I ∧ ExactConverses.PairCriterion I t J Set.univ ∧ ¬ Sufficient I t J Set.univ :=
   ⟨_, split0, ∅, mentionSome_down Tri, Tri_empty_separates_unresolved_pairs,
     Tri_empty_not_sufficient⟩
 

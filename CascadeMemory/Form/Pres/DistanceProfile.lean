@@ -32,26 +32,25 @@ def Direct (P : Pres) (G : Comp) (x y : ℕ) : Prop :=
 
 namespace Examples.OpenMiddle
 
-/-- Points `1` and `3` and an open holder `2`. -/
-def P : Pres := ⟨[1, 2, 3], [], [2], [], [], [], [], []⟩
+open _root_.Organization.Redescription.Joint.Atomic (Pc)
 
 /-- Leaves `7` and `8` belong to `2`. -/
 def G (E : List Edge) : Comp :=
   ⟨[1, 3, 7, 8], fun a => if a = 1 ∨ a = 3 then some a else if a = 7 ∨ a = 8 then some 2 else none, E⟩
 
-theorem dist_not_metric : P.Completes (G [(1, 7), (8, 3)]) ∧
-    P.dist (G [(1, 7), (8, 3)]) 1 2 = some 1 ∧ P.dist (G [(1, 7), (8, 3)]) 2 3 = some 1 ∧
-    P.dist (G [(1, 7), (8, 3)]) 1 3 = none ∧ P.dist (G [(1, 7), (8, 3)]) 2 1 = none ∧
-    P.dist (G [(1, 7), (8, 3)]) 1 1 = none := by
-  have h : P.Completes (G [(1, 7), (8, 3)]) := (P.completesB_iff _).1 (by decide)
+theorem dist_not_metric : Pc.Completes (G [(1, 7), (8, 3)]) ∧
+    Pc.dist (G [(1, 7), (8, 3)]) 1 2 = some 1 ∧ Pc.dist (G [(1, 7), (8, 3)]) 2 3 = some 1 ∧
+    Pc.dist (G [(1, 7), (8, 3)]) 1 3 = none ∧ Pc.dist (G [(1, 7), (8, 3)]) 2 1 = none ∧
+    Pc.dist (G [(1, 7), (8, 3)]) 1 1 = none := by
+  have h : Pc.Completes (G [(1, 7), (8, 3)]) := (Pc.completesB_iff _).1 (by decide)
   simp only [← distB_eq h]
   exact ⟨h, by decide⟩
 
 theorem direct_not_determined :
-    P.Completes (G [(1, 7), (7, 3), (1, 3)]) ∧ P.Completes (G [(1, 7), (8, 3), (1, 3)]) ∧
-    Agreement.Agree (routeObs P) (G [(1, 7), (7, 3), (1, 3)]) (G [(1, 7), (8, 3), (1, 3)]) ∧
-      ¬ Direct P (G [(1, 7), (7, 3), (1, 3)]) 1 3 ∧ Direct P (G [(1, 7), (8, 3), (1, 3)]) 1 3 := by
-  refine ⟨(P.completesB_iff _).1 (by decide), (P.completesB_iff _).1 (by decide),
+    Pc.Completes (G [(1, 7), (7, 3), (1, 3)]) ∧ Pc.Completes (G [(1, 7), (8, 3), (1, 3)]) ∧
+    Agreement.Agree (routeObs Pc) (G [(1, 7), (7, 3), (1, 3)]) (G [(1, 7), (8, 3), (1, 3)]) ∧
+      ¬ Direct Pc (G [(1, 7), (7, 3), (1, 3)]) 1 3 ∧ Direct Pc (G [(1, 7), (8, 3), (1, 3)]) 1 3 := by
+  refine ⟨(Pc.completesB_iff _).1 (by decide), (Pc.completesB_iff _).1 (by decide),
     ((routeAgree?_eq_some (b := true)).1 (by decide)).2.2.2.1 rfl, fun h => h.2 ?_, ?_, ?_⟩
   · simp only [← denB_iff]
     exact ⟨1, 7, 3, by decide, by decide, by decide, by decide, by decide,

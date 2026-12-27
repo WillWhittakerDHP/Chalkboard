@@ -52,12 +52,12 @@ def A1 : Module.End ℚ (ℚ × ℚ × ℚ) where
   map_smul' c x := by simp
 
 def C1 : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ := LinearMap.fst ℚ ℚ (ℚ × ℚ)
-def F1 : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ := (LinearMap.fst ℚ ℚ ℚ).comp (LinearMap.snd ℚ ℚ (ℚ × ℚ))
+def FJ {K : Type} [Field K] : K × K × K →ₗ[K] K := (LinearMap.fst K K K).comp (LinearMap.snd K K (K × K))
 
-theorem history_resolves : Resolves Set.univ (histMap A1 C1 2) F1 := by
+theorem history_resolves : Resolves Set.univ (histMap A1 C1 2) FJ := by
   intro x _ x' _ h
   have := congrFun h ⟨1, by norm_num⟩
-  simpa [histMap, C1, F1, A1] using this
+  simpa [histMap, C1, FJ, A1] using this
 
 theorem A1_pow_third (k : ℕ) (c : ℚ) : (A1 ^ k) (0, 0, c) = (0, 0, c) := by
   induction k with
@@ -88,7 +88,6 @@ def AJ : Module.End K (K × K × K) where
   map_smul' c x := by simp
 
 def CJ : K × K × K →ₗ[K] K := (LinearMap.snd K K K).comp (LinearMap.snd K K (K × K))
-def FJ : K × K × K →ₗ[K] K := (LinearMap.fst K K K).comp (LinearMap.snd K K (K × K))
 
 /-- `(λ I - A) x`. -/
 def pencil (l : K) (x : K × K × K) : K × K × K := l • x - AJ x

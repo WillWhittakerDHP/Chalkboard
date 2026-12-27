@@ -9,6 +9,10 @@ finitely many assignments that vanish elsewhere and satisfy the ground constrain
 worlds (`answerExact_solutions`), and reading their answer codes gives the semantic answer
 (`enumerate_eq_semanticAnswer`).  Every input and question have an answer-exact list of at most three worlds
 (`exists_answerExact`).
+
+The ground constraints are those of `Cascade.Input.constraintsG` (`ground_eq`), whose compiler recurses on a measure and
+does not reduce in Lean's kernel.  `compileTo` recurses on the formula and a bound on the law calls, so `enumerate` does,
+and `decide` settles what it returns for a given input.
 -/
 
 set_option autoImplicit false
@@ -151,6 +155,14 @@ theorem enumerate_eq_semanticAnswer (hc : I.org.H.acyclicCheck = true) : enumera
   have h := key .yes; have h' := key .no; have h'' := key .inapplicable
   simp only [Ans.code, Poss.has] at h h' h''
   simp only [enumerate, semanticAnswer, h, h', h'']
+
+/-! One description that may denote nothing, asked through a law whether it denotes: open, and settled by a constraint. -/
+
+example : enumerate ⟨1, [[some 0, none]], ⟨0, .mk' 0 [] [] [], fun _ => []⟩, [], [], [],
+    [⟨1, .denotes (.v 0)⟩]⟩ ⟨.tt, .law 0 [.d 0]⟩ = .underdetermined ⟨true, true, false⟩ := by decide
+
+example : enumerate ⟨1, [[some 0, none]], ⟨0, .mk' 0 [] [] [], fun _ => []⟩, [], [], [.law 0 [.d 0]],
+    [⟨1, .denotes (.v 0)⟩]⟩ ⟨.tt, .law 0 [.d 0]⟩ = .determined .yes := by decide
 
 theorem decode_solution (hc : I.org.H.acyclicCheck = true) {w : GV → ℕ} (hw : w ∈ solutions I q) :
     Admissible I (decode w) ∧ (answerOf I q (decode w)).code = w .ans := by

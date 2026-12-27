@@ -17,6 +17,7 @@ A bearer token's role is fixed for the whole family by the input (candidate list
 
 namespace Cascade.Reference.Tokens
 open Cascade Cascade.Reference
+open Cascade.Examples.Supplied (qRoom)
 
 /-- One description, sole candidate bearer `b`. -/
 def Iat (b : Nat) : InputA := ⟨1, [[some b]], [], [], [], []⟩
@@ -24,9 +25,6 @@ def Iat (b : Nat) : InputA := ⟨1, [[some b]], [], [], [], []⟩
 /-- A supplier in which exactly bearer `c` is a constituent of whole 0. -/
 def Aat (c : Nat) : Atoms := ⟨fun X b => X = 0 ∧ b = c, fun _ _ => False, fun _ _ _ => False,
   fun _ _ _ => False⟩
-
-/-- "Is the description a constituent of whole 0?" -/
-def qC : Question := ⟨.tt, .constituent 0 (.d 0)⟩
 
 /-- The world in which description 0 denotes `b` and nothing else denotes. -/
 def Wat (b : Nat) : World := ⟨fun d => if d = 0 then some b else none, fun _ => true, fun _ _ => false⟩
@@ -39,37 +37,37 @@ theorem ref_of_adm {A : Atoms} {b : Nat} {W : World} (h : AdmissibleA A (Iat b) 
     W.ref 0 = some b := by
   have hd := h.dom 0; simpa [Iat, InputA.candOf] using hd
 
-theorem answer_qC {b c : Nat} {W : World} (h : AdmissibleA (Aat c) (Iat b) W) :
-    answerOfA (Aat c) (Iat b) qC W = if b = c then .yes else .no := by
+theorem answer_qRoom {b c : Nat} {W : World} (h : AdmissibleA (Aat c) (Iat b) W) :
+    answerOfA (Aat c) (Iat b) qRoom W = if b = c then .yes else .no := by
   have hr := ref_of_adm h
   by_cases e : b = c
-  · simp [answerOfA, qC, fsemA, Tm.eval, hr, Aat, e]
-  · simp [answerOfA, qC, fsemA, Tm.eval, hr, Aat, e]
+  · simp [answerOfA, qRoom, fsemA, Tm.eval, hr, Aat, e]
+  · simp [answerOfA, qRoom, fsemA, Tm.eval, hr, Aat, e]
 
-theorem poss_qC (b c : Nat) (a : Ans) :
-    PossibleAnsA (Aat c) (Iat b) qC a ↔ a = if b = c then .yes else .no := by
+theorem poss_qRoom (b c : Nat) (a : Ans) :
+    PossibleAnsA (Aat c) (Iat b) qRoom a ↔ a = if b = c then .yes else .no := by
   constructor
-  · rintro ⟨W, hW, rfl⟩; exact answer_qC hW
-  · rintro rfl; exact ⟨Wat b, adm_Wat _ b, answer_qC (adm_Wat _ b)⟩
+  · rintro ⟨W, hW, rfl⟩; exact answer_qRoom hW
+  · rintro rfl; exact ⟨Wat b, adm_Wat _ b, answer_qRoom (adm_Wat _ b)⟩
 
-theorem verdict_qC_eq {b c : Nat} (e : b = c) : semanticAnswerA (Aat c) (Iat b) qC = .determined .yes := by
+theorem verdict_qRoom_eq {b c : Nat} (e : b = c) : semanticAnswerA (Aat c) (Iat b) qRoom = .determined .yes := by
   have hr : (if b = c then Ans.yes else Ans.no) = .yes := if_pos e
   rw [Examples.Supplied.verdict_of ⟨true, false, false⟩ (fun a => by
-    rw [poss_qC, hr]; cases a <;> decide)]
+    rw [poss_qRoom, hr]; cases a <;> decide)]
   rfl
 
-theorem verdict_qC_ne {b c : Nat} (e : b ≠ c) : semanticAnswerA (Aat c) (Iat b) qC = .determined .no := by
+theorem verdict_qRoom_ne {b c : Nat} (e : b ≠ c) : semanticAnswerA (Aat c) (Iat b) qRoom = .determined .no := by
   have hr : (if b = c then Ans.yes else Ans.no) = .no := if_neg e
   rw [Examples.Supplied.verdict_of ⟨false, true, false⟩ (fun a => by
-    rw [poss_qC, hr]; cases a <;> decide)]
+    rw [poss_qRoom, hr]; cases a <;> decide)]
   rfl
 
 theorem partial_renaming_changes_answer :
-    semanticAnswerA (Aat 0) (Iat 0) qC = .determined .yes ∧
-    semanticAnswerA (Aat 0) (Iat 1) qC = .determined .no ∧
-    semanticAnswerA (Aat 1) (Iat 0) qC = .determined .no ∧
-    semanticAnswerA (Aat 1) (Iat 1) qC = .determined .yes :=
-  ⟨verdict_qC_eq rfl, verdict_qC_ne (by decide), verdict_qC_ne (by decide), verdict_qC_eq rfl⟩
+    semanticAnswerA (Aat 0) (Iat 0) qRoom = .determined .yes ∧
+    semanticAnswerA (Aat 0) (Iat 1) qRoom = .determined .no ∧
+    semanticAnswerA (Aat 1) (Iat 0) qRoom = .determined .no ∧
+    semanticAnswerA (Aat 1) (Iat 1) qRoom = .determined .yes :=
+  ⟨verdict_qRoom_eq rfl, verdict_qRoom_ne (by decide), verdict_qRoom_ne (by decide), verdict_qRoom_eq rfl⟩
 
 theorem relabel_not_admissible (A : Atoms) :
     AdmissibleA A (Iat 0) (Wat 0) ∧ ¬ AdmissibleA A (Iat 0) (BearerRenaming.World.ren (Equiv.swap 0 1) (Wat 0)) := by

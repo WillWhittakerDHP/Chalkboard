@@ -609,47 +609,43 @@ end Composition
 
 namespace Examples.CompositionWitness
 
-def Ψ₁ : Set (Set Bool) := {{true}}
-def Ψ₂ : Set (Set Bool) := {{true}}
-def E₁par : Set (Bool × Bool) := {(false, false), (true, true)}
-def E₁cross : Set (Bool × Bool) := {(false, true), (true, false)}
+open Separation (Hpar Hcross)
+open TypeNotMinimal (sat_true Ψ)
+
 def E₂ : Set (Bool × Unit) := univ
 
-open TypeNotMinimal (sat_true)
-
-abbrev Dpar := D fin3 (liftΨ Ψ₁ Ψ₂) (comp E₁par E₂)
-abbrev Dcross := D fin3 (liftΨ Ψ₁ Ψ₂) (comp E₁cross E₂)
+abbrev Dpar := D fin3 (liftΨ Ψ Ψ) (comp Hpar E₂)
+abbrev Dcross := D fin3 (liftΨ Ψ Ψ) (comp Hcross E₂)
 
 theorem empty_sub {α : Type*} (S : Set (Set α)) : ↑(∅ : Finset (Set α)) ⊆ S := by simp
 
 theorem forget_interface :
-    (∀ F₁ : Finset (Set Bool), ↑F₁ ⊆ Ψ₁ → ∀ c,
+    (∀ F₁ : Finset (Set Bool), ↑F₁ ⊆ Ψ → ∀ c,
         (joint F₁ ∅ ∈ Dpar c ↔ joint F₁ ∅ ∈ Dcross c)) ∧
-    (∀ F₂ : Finset (Set Bool), ↑F₂ ⊆ Ψ₂ → ∀ c,
+    (∀ F₂ : Finset (Set Bool), ↑F₂ ⊆ Ψ → ∀ c,
         (joint ∅ F₂ ∈ Dpar c ↔ joint ∅ F₂ ∈ Dcross c)) ∧
     joint {{true}} {{true}} ∈ Dpar () ∧ joint {{true}} {{true}} ∉ Dcross () := by
-  have h1 : ↑({{true}} : Finset (Set Bool)) ⊆ Ψ₁ := by simp [Ψ₁]
-  have h2 : ↑({{true}} : Finset (Set Bool)) ⊆ Ψ₂ := by simp [Ψ₂]
+  have h : ↑({{true}} : Finset (Set Bool)) ⊆ Ψ := by simp [Ψ]
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro F₁ hF₁ c
     rw [joint_mem_D_iff _ _ _ _ _ _ hF₁ (empty_sub _) c,
       joint_mem_D_iff _ _ _ _ _ _ hF₁ (empty_sub _) c]
-    exact ⟨fun _ => ⟨false, trivial, by simp, true, by simp [E₁cross], sat_true hF₁⟩,
-      fun _ => ⟨true, trivial, by simp, true, by simp [E₁par], sat_true hF₁⟩⟩
+    exact ⟨fun _ => ⟨false, trivial, by simp, true, by simp [Hcross], sat_true hF₁⟩,
+      fun _ => ⟨true, trivial, by simp, true, by simp [Hpar], sat_true hF₁⟩⟩
   · intro F₂ hF₂ c
     rw [joint_mem_D_iff _ _ _ _ _ _ (empty_sub _) hF₂ c,
       joint_mem_D_iff _ _ _ _ _ _ (empty_sub _) hF₂ c]
-    exact ⟨fun _ => ⟨true, trivial, sat_true hF₂, false, by simp [E₁cross], by simp⟩,
-      fun _ => ⟨true, trivial, sat_true hF₂, true, by simp [E₁par], by simp⟩⟩
-  · rw [joint_mem_D_iff _ _ _ _ _ _ h1 h2]
-    exact ⟨true, trivial, by simp, true, by simp [E₁par], by simp⟩
-  · rw [joint_mem_D_iff _ _ _ _ _ _ h1 h2]
+    exact ⟨fun _ => ⟨true, trivial, sat_true hF₂, false, by simp [Hcross], by simp⟩,
+      fun _ => ⟨true, trivial, sat_true hF₂, true, by simp [Hpar], by simp⟩⟩
+  · rw [joint_mem_D_iff _ _ _ _ _ _ h h]
+    exact ⟨true, trivial, by simp, true, by simp [Hpar], by simp⟩
+  · rw [joint_mem_D_iff _ _ _ _ _ _ h h]
     rintro ⟨b, -, hb, a, hab, ha⟩
     have hb' : b ∈ ({true} : Set Bool) := hb {true} (Finset.mem_singleton_self _)
     have ha' : a ∈ ({true} : Set Bool) := ha {true} (Finset.mem_singleton_self _)
     rw [Set.mem_singleton_iff] at hb' ha'
     subst hb' ha'
-    simp [E₁cross] at hab
+    simp [Hcross] at hab
 
 end Examples.CompositionWitness
 
@@ -657,15 +653,16 @@ end Examples.CompositionWitness
 
 namespace Examples.RichnessNeeded
 
+open TypeNotMinimal (v)
+
 def Ψ : Set (Set Bool) := {{true}, {false}}
-def w : Bool → Unit := fun _ => ()
 def σ : Bool → Bool → Prop := fun z z' => z' = z
 
 theorem singleton_sub (b : Bool) : ↑({{b}} : Finset (Set Bool)) ⊆ Ψ := by
   cases b <;> simp [Ψ]
 
 theorem mem_iff_D (H : Set Bool) (b : Bool) :
-    ({{b}} : Finset (Set Bool)) ∈ D (w ∘ id) Ψ H () ↔ b ∈ H := by
+    ({{b}} : Finset (Set Bool)) ∈ D (v ∘ id) Ψ H () ↔ b ∈ H := by
   constructor
   · rintro ⟨-, h, hh, -, hs⟩
     have : h ∈ ({b} : Set Bool) := hs {b} (Finset.mem_singleton_self _)
@@ -678,9 +675,9 @@ theorem mem_iff_D (H : Set Bool) (b : Bool) :
     exact Set.mem_singleton b
 
 theorem converse_needs_richness :
-    (∀ H H' : Set Bool, D (w ∘ id) Ψ H = D (w ∘ id) Ψ H' →
+    (∀ H H' : Set Bool, D (v ∘ id) Ψ H = D (v ∘ id) Ψ H' →
         D' id σ id Ψ H = D' id σ id Ψ H') ∧
-      ¬ ∃ T : Unit → Bool → Prop, ∀ z y', (∃ z', σ z z' ∧ id z' = y') ↔ T (w z) y' := by
+      ¬ ∃ T : Unit → Bool → Prop, ∀ z y', (∃ z', σ z z' ∧ id z' = y') ↔ T (v z) y' := by
   constructor
   · intro H H' h
     have : H = H' := by
@@ -700,7 +697,8 @@ end Examples.RichnessNeeded
 
 namespace Examples.WithdrawalWitness
 
-def Ψ : Set (Set Bool) := {{true}}
+open TypeNotMinimal (Ψ)
+
 def ψ : Set Bool := {true}
 def H₁ : Set Bool := {true}
 def H₂ : Set Bool := univ

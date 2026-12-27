@@ -158,31 +158,28 @@ def W2 : List (List Ev) := [[a, b, c], [b, a, c], [b, c, a]]
 theorem ex2_realizes_iff (w : List Ev) : Realizes A B w u2 v2 ↔ w ∈ W2 :=
   realizes_iff_of W2 (by decide) (by decide) w
 
-theorem ex2_certainState : CertainState A B u2 v2 sA2 sB2 := by
-  refine ⟨(0, 0), fun w hw => ?_⟩
-  rw [Set.mem_setOf_eq, ex2_realizes_iff] at hw
-  simp only [W2, List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl
-  · exact ⟨0, 1, ⟨by decide, by decide, by decide⟩, by decide⟩
-  · exact ⟨0, 1, ⟨by decide, by decide, by decide⟩, by decide⟩
-  · exact ⟨0, 1, ⟨by decide, by decide, by decide⟩, by decide⟩
-
 theorem ex2_unavoidable_iff (c : ℕ × ℕ) :
     Unavoidable A B u2 v2 c ↔ c ∈ [(0, 0), (1, 2)] :=
   unavoidable_iff_of W2 ex2_realizes_iff [(0, 0), (1, 2)] (by decide)
     (by intro c hc; simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
         rcases hc with rfl | rfl <;> exact ⟨by decide, by decide⟩) c
 
-theorem ex2_not_identified : ¬ IdentifiedReturn A B u2 v2 sA2 sB2 := by
-  rw [identifiedReturn_iff A B (by decide) (by decide) (by decide)]
-  rintro ⟨c₁, c₂, h₁, h₂, hne, -, eB⟩
-  rw [ex2_unavoidable_iff] at h₁ h₂
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at h₁ h₂
-  rcases h₁ with rfl | rfl <;> rcases h₂ with rfl | rfl
-  · exact hne rfl
-  · exact absurd eB (by decide)
-  · exact absurd eB (by decide)
-  · exact hne rfl
+theorem ex2_certainState_not_identified :
+    CertainState A B u2 v2 sA2 sB2 ∧ ¬ IdentifiedReturn A B u2 v2 sA2 sB2 := by
+  constructor
+  · refine ⟨(0, 0), fun w hw => ⟨0, 1, ?_⟩⟩
+    rw [Set.mem_setOf_eq, ex2_realizes_iff] at hw
+    simp only [W2, List.mem_cons, List.not_mem_nil, or_false] at hw
+    rcases hw with rfl | rfl | rfl <;> exact ⟨⟨by decide, by decide, by decide⟩, by decide⟩
+  · rw [identifiedReturn_iff A B (by decide) (by decide) (by decide)]
+    rintro ⟨c₁, c₂, h₁, h₂, hne, -, eB⟩
+    rw [ex2_unavoidable_iff] at h₁ h₂
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h₁ h₂
+    rcases h₁ with rfl | rfl <;> rcases h₂ with rfl | rfl
+    · exact hne rfl
+    · exact absurd eB (by decide)
+    · exact absurd eB (by decide)
+    · exact hne rfl
 
 /-! ## Example 3: (i) possible, but not (ii) certain somewhere
 

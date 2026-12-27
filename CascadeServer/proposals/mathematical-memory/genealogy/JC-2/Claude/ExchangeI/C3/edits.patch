@@ -1,0 +1,360 @@
+--- a/./CascadeMemory/Organization/Occupancy/LosingLinks.lean
++++ b/./CascadeMemory/Organization/Occupancy/LosingLinks.lean
+@@ -169,14 +169,13 @@
+       (probing st key move loses).asks t (cut m x) = (probing st key move loses).asks t x ∧
+         (probing st key move loses).final ((probing st key move loses).asks t x) (cut m x) =
+           cut m ((probing st key move loses).final ((probing st key move loses).asks t x) x) := by
+-  induction t generalizing x with
+-  | done => exact ⟨rfl, rfl, rfl⟩
+-  | ask e k ih =>
+-    simp only [Model.asks, List.forall_mem_cons] at h
+-    obtain ⟨hr, he⟩ := step_cut (st := st) (key := key) (move := move) (loses := loses) h.1 x
+-    obtain ⟨h1, h2, h3⟩ := ih _ h.2
+-    refine ⟨by simp only [Model.run, hr, he, h1], by simp only [Model.asks, hr, he, h2], ?_⟩
+-    simp only [Model.asks, Model.final_cons, he, h3]
++  obtain ⟨h1, h2, -, -, -, h3⟩ := Model.perform_congr (M' := probing st key move loses)
++    (ρ := fun t x x' => (∀ e ∈ (probing st key move loses).asks t x, ¬ st e ≤ m) ∧ x' = cut m x)
++    (fun e k x _ ⟨h, hx⟩ => by
++      subst hx
++      simp only [Model.asks, List.forall_mem_cons] at h
++      exact ⟨(step_cut h.1 x).1.symm, h.2, (step_cut h.1 x).2⟩) ⟨h, rfl⟩
++  exact ⟨h1.symm, h2.symm, h2 ▸ h3⟩
+ 
+ theorem imposes_of_original {t : Tree ε Prop} {j : I} {X ℓ b : ℕ}
+     (ht : separates (disagreements (· ∈ family I B) fun x => (inEffect x.1.org (x.1.on j)).holds (.reaches X ℓ) b)
+--- a/./CascadeMemory/Inquiry/DisturbingTests/AdaptivePlans.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/AdaptivePlans.lean
+@@ -58,10 +58,21 @@
+ namespace Model
+ variable (M : Model X E Y)
+ 
+-def run : Tree E Y → X → List Y
++/-- The readings obtained by performing a strategy, whatever its answers. -/
++def run {A : Type*} : BoundedDisturbance.Tree E Y A → X → List Y
+   | .done _, _ => []
+   | .ask e k, x => M.read e x :: run (k (M.read e x)) (M.effect e x)
+ 
++/-- The tests performed, in order. -/
++def asks {A : Type*} : BoundedDisturbance.Tree E Y A → X → List E
++  | .done _, _ => []
++  | .ask e k, x => e :: asks (k (M.read e x)) (M.effect e x)
++
++/-- The answer reached. -/
++def answer {A : Type*} : BoundedDisturbance.Tree E Y A → X → A
++  | .done a, _ => a
++  | .ask e k, x => answer (k (M.read e x)) (M.effect e x)
++
+ /-- State after running the list `w`. -/
+ def final (w : List E) (x : X) : X := after M.effect w x
+ 
+@@ -71,6 +82,21 @@
+ 
+ theorem final_append (p w : List E) (x : X) : M.final (p ++ w) x = M.final w (M.final p x) := List.foldl_append
+ 
++variable {M} in
++/-- **Comparison.** Let `ρ` relate what remains of a strategy to two states, of two instruments perhaps.  If `ρ` makes
++the next readings agree and passes to the next position, related states give the same readings, tests and answers, and
++`ρ` holds at the end. -/
++theorem perform_congr {A X' : Type*} {M' : Model X' E Y} {ρ : BoundedDisturbance.Tree E Y A → X → X' → Prop}
++    (step : ∀ e k x x', ρ (.ask e k) x x' →
++      M.read e x = M'.read e x' ∧ ρ (k (M.read e x)) (M.effect e x) (M'.effect e x')) :
++    ∀ {t : BoundedDisturbance.Tree E Y A} {x : X} {x' : X'}, ρ t x x' →
++      M.run t x = M'.run t x' ∧ M.asks t x = M'.asks t x' ∧ M.answer t x = M'.answer t x' ∧
++        ∃ a, ρ (.done a) (M.final (M.asks t x) x) (M'.final (M'.asks t x') x')
++  | .done a, _, _, h => ⟨rfl, rfl, rfl, a, h⟩
++  | .ask e k, x, x', h => by
++    obtain ⟨hr, hρ⟩ := step e k x x' h
++    simpa only [run, asks, answer, final_cons, ← hr, List.cons.injEq, true_and] using perform_congr step hρ
++
+ /-- On the family `F`, `t` tells apart whatever `t'` does. -/
+ def Refines (F : X → Prop) (t t' : Tree E Y) : Prop :=
+   ∀ x x', F x → F x' → M.run t x = M.run t x' → M.run t' x = M.run t' x'
+@@ -83,7 +109,7 @@
+   fun u v => ∃ y, M.branch D e y u v
+ 
+ def fixed (D : Pairs X) : Prop := ∃ w : List E, separates D (M.run (preset w))
+-def adaptive (D : Pairs X) : Prop := ∃ t, separates D (M.run t)
++def adaptive (D : Pairs X) : Prop := ∃ t : Tree E Y, separates D (M.run t)
+ 
+ theorem ask_iff (D : Pairs X) (e : E) (k : Y → Tree E Y) :
+     separates D (M.run (.ask e k)) ↔
+--- a/./CascadeMemory/Inquiry/DisturbingTests/ForkExclusion.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/ForkExclusion.lean
+@@ -50,12 +50,9 @@
+       exact ⟨h [] a (by simp), fun p e hp => h (a :: p) e (List.cons_prefix_cons.2 ⟨rfl, hp⟩)⟩
+ 
+ theorem run_eq_of_read_final (t : Tree E Y) {x x' : X}
+-    (h : ∀ p e, M.read e (M.final p x) = M.read e (M.final p x')) : M.run t x = M.run t x' := by
+-  induction t generalizing x x' with
+-  | done => rfl
+-  | ask e k ih =>
+-    have h0 : M.read e x = M.read e x' := h [] e
+-    simp only [run, h0, ih _ fun p e' => h (e :: p) e']
++    (h : ∀ p e, M.read e (M.final p x) = M.read e (M.final p x')) : M.run t x = M.run t x' :=
++  (perform_congr (ρ := fun _ x x' => ∀ p e, M.read e (M.final p x) = M.read e (M.final p x'))
++    (fun e _ _ _ h => ⟨h [] e, fun p => h (e :: p)⟩) h).1
+ 
+ end Model
+ 
+--- a/./CascadeMemory/Inquiry/DisturbingTests/ExperimentPlans.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/ExperimentPlans.lean
+@@ -89,14 +89,9 @@
+ 
+ theorem transcript_factors_joint (obs : E → M → O) (σ : Tree E O) :
+     ∀ m m' : M, view obs m = view obs m' →
+-      (AdaptivePlans.Model.mk obs fun _ m => m).run σ m = (AdaptivePlans.Model.mk obs fun _ m => m).run σ m' := by
+-  induction σ with
+-  | done => intro m m' _; rfl
+-  | ask e k ih =>
+-    intro m m' h
+-    have he : obs e m = obs e m' := congrFun h e
+-    simp only [AdaptivePlans.Model.run, he]
+-    rw [ih (obs e m') m m' h]
++      (AdaptivePlans.Model.mk obs fun _ m => m).run σ m = (AdaptivePlans.Model.mk obs fun _ m => m).run σ m' :=
++  fun _ _ h => (AdaptivePlans.Model.perform_congr (ρ := fun _ m m' => view obs m = view obs m')
++    (fun e _ _ _ h => ⟨congrFun h e, h⟩) h).1
+ 
+ theorem adaptive_le_joint_of_repeatable {Γ : Set M} {obs : E → M → O} {q : M → A}
+     (σ : Tree E O) (h : Resolves Γ ((AdaptivePlans.Model.mk obs fun _ m => m).run σ) q) :
+--- a/./CascadeMemory/Inquiry/DisturbingTests/ConcealedReadings.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/ConcealedReadings.lean
+@@ -46,7 +46,7 @@
+     · exact (ih none (covered := false) (by simpa [Model.run, model] using h)).cons_cons _
+ 
+ theorem exists_settles_iff (price : Act → ℝ≥0) (covered : Bool) (B : ℝ≥0) :
+-    (∃ t, model.run t (true, covered) ≠ model.run t (false, covered) ∧
++    (∃ t : Tree Act (Option Bool), model.run t (true, covered) ≠ model.run t (false, covered) ∧
+       ∀ x, ((model.asks t (x, covered)).map price).sum ≤ B) ↔ ((needed covered).map price).sum ≤ B := by
+   refine ⟨fun ⟨t, h, hB⟩ => (((sublist_asks h true).map price).sum_le_sum (by simp)).trans (hB true), fun h =>
+     ⟨preset (needed covered), ?_, fun x => ?_⟩⟩
+--- a/./CascadeMemory/Inquiry/DisturbingTests/HarmlessTests.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/HarmlessTests.lean
+@@ -38,16 +38,11 @@
+   simp [key]
+ 
+ theorem run_eq_of_asks_subset (h : ∀ e e' x, M.read e' (M.effect e x) = M.read e' x) {t : Tree E Y} {w : List E}
+-    {x x' : X} (ht : M.asks t x ⊆ w) (hw : M.run (preset w) x = M.run (preset w) x') : M.run t x = M.run t x' := by
+-  rw [run_preset_eq_iff_of_read_effect h] at hw
+-  have hw' : ∀ e ∈ w, M.read e x = M.read e x' := hw
+-  induction t generalizing x x' with
+-  | done => rfl
+-  | ask e k ih =>
+-    rw [asks, List.cons_subset] at ht
+-    have he := hw e ht.1
+-    have hw₁ : ∀ e' ∈ w, M.read e' (M.effect e x) = M.read e' (M.effect e x') := by simpa only [h] using hw
+-    simp only [run, ← he, ih _ ht.2 hw₁ hw₁]
++    {x x' : X} (ht : M.asks t x ⊆ w) (hw : M.run (preset w) x = M.run (preset w) x') : M.run t x = M.run t x' :=
++  (perform_congr (ρ := fun t x x' => M.asks t x ⊆ w ∧ ∀ e ∈ w, M.read e x = M.read e x')
++    (fun e k x x' ⟨ht, hw⟩ => by
++      rw [asks, List.cons_subset] at ht
++      exact ⟨hw e ht.1, ht.2, by simpa only [h] using hw⟩) ⟨ht, (run_preset_eq_iff_of_read_effect h).1 hw⟩).1
+ 
+ theorem run_restoring_eq_iff {u : E → E} {t : Tree E Y} {x : X}
+     (hu : ∀ e ∈ (Model.mk M.read fun _ x => x).asks t x, ∀ z, M.effect (u e) (M.effect e z) = z)
+--- a/./CascadeMemory/Inquiry/DisturbingTests/TripleLists.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/TripleLists.lean
+@@ -109,9 +109,9 @@
+ def block (e : Test) (k : ℕ) : Tree Test Bool := preset (List.replicate k e ++ [.A])
+ 
+ theorem blocks (k : ℕ) :
+-    (∀ t, ∃ e ∈ [Test.B, .C], ∀ x x', model.run (block e (k + 1)) (x, k + 1) = model.run (block e (k + 1)) (x', k + 1) →
++    (∀ t : Tree Test Bool, ∃ e ∈ [Test.B, .C], ∀ x x', model.run (block e (k + 1)) (x, k + 1) = model.run (block e (k + 1)) (x', k + 1) →
+       model.run t (x, k + 1) = model.run t (x', k + 1)) ∧
+-    ¬ ∃ t, ∀ e ∈ [Test.B, .C], ∀ x x', model.run t (x, k + 1) = model.run t (x', k + 1) →
++    ¬ ∃ t : Tree Test Bool, ∀ e ∈ [Test.B, .C], ∀ x x', model.run t (x, k + 1) = model.run t (x', k + 1) →
+       model.run (block e (k + 1)) (x, k + 1) = model.run (block e (k + 1)) (x', k + 1) := by
+   have last : ∀ e ∈ [Test.B, .C], ∀ n x x', model.run (block e n) (x, n) = model.run (block e n) (x', n) →
+       x.1 = x'.1 := by
+--- a/./CascadeMemory/Inquiry/DisturbingTests/CorrectedCells.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/CorrectedCells.lean
+@@ -27,7 +27,7 @@
+ variable (M : Model X E Y) (H : Set (F × X)) (g : F → Z)
+ 
+ theorem adaptive_unsettled_iff : M.adaptive (unsettled H g) ↔
+-    ∃ t, ∀ p ∈ H, ∀ q ∈ H, M.run t p.2 = M.run t q.2 → g p.1 = g q.1 :=
++    ∃ t : Tree E Y, ∀ p ∈ H, ∀ q ∈ H, M.run t p.2 = M.run t q.2 → g p.1 = g q.1 :=
+   exists_congr fun _ => ⟨fun h _ hp _ hq he => by_contra fun hn => h _ _ ⟨_, _, hp, hq, hn⟩ he,
+     fun h _ _ ⟨_, _, hf, hf', hn⟩ he => hn (h _ hf _ hf' he)⟩
+ 
+--- a/./CascadeMemory/Inquiry/DisturbingTests/FirstTests.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/FirstTests.lean
+@@ -99,7 +99,7 @@
+ def guided : Bool → Tree Test Bool := fun a => preset [if a then .B else .C]
+ 
+ theorem order : (∀ f, model.Dominates (fun _ => True) .A f) ∧
+-    (∀ e ≠ .A, ∀ k, ∃ x x', model.run (.ask e k) x = model.run (.ask e k) x' ∧
++    (∀ e ≠ .A, ∀ k : Bool → Tree Test Bool, ∃ x x', model.run (.ask e k) x = model.run (.ask e k) x' ∧
+       model.run (.ask .A guided) x ≠ model.run (.ask .A guided) x') ∧
+     ¬ model.Dominates (fun _ => True) .B .C ∧ ¬ model.Dominates (fun _ => True) .C .B := by
+   refine ⟨model.dominates_of_effect_id fun _ _ => rfl, fun e he k => ?_, fun h => ?_, fun h => ?_⟩
+@@ -150,7 +150,7 @@
+     rfl
+   · intro h
+     obtain ⟨k, hk⟩ := h fun _ => .done ()
+-    have key : ∀ t, ∃ x x', x ≠ x' ∧ (model n).run t (true, x) = (model n).run t (true, x') := by
++    have key : ∀ t : Tree _ ℕ, ∃ x x', x ≠ x' ∧ (model n).run t (true, x) = (model n).run t (true, x') := by
+       intro t
+       induction t with
+       | done => exact ⟨0, 1, by simp, rfl⟩
+--- a/./CascadeMemory/Inquiry/DisturbingTests/ListReplacement.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/ListReplacement.lean
+@@ -20,13 +20,9 @@
+ variable {X E Y : Type*} (M : Model X E Y) (F : X → Prop)
+ 
+ theorem run_eq_of_run_preset_eq (t : Tree E Y) {x x' : X} (h : ∀ w, M.run (preset w) x = M.run (preset w) x') :
+-    M.run t x = M.run t x' := by
+-  induction t generalizing x x' with
+-  | done => rfl
+-  | ask e k ih =>
+-    have he : M.read e x = M.read e x' := by simpa [run, preset] using h [e]
+-    simp only [run, he]
+-    exact congrArg _ (ih _ fun w => (List.cons.inj (h (e :: w))).2)
++    M.run t x = M.run t x' :=
++  (perform_congr (ρ := fun _ x x' => ∀ w, M.run (preset w) x = M.run (preset w) x')
++    (fun e _ _ _ h => ⟨(List.cons.inj (h [e])).1, fun w => (List.cons.inj (h (e :: w))).2⟩) h).1
+ 
+ variable {M F}
+ 
+--- a/./CascadeMemory/Inquiry/DisturbingTests/RecordedFirst.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/RecordedFirst.lean
+@@ -83,7 +83,7 @@
+ theorem precedence :
+     (∀ t, model.Refines (fun _ => True) (preset [.passive, .force true false]) t) ∧
+     ¬ model.Refines (fun _ => True) (preset [.force true false, .passive]) (preset [.passive]) ∧
+-    (∃ t, separates (disagreements (fun _ => True) fun x => x.1 && pflow x) (model.run t) ∧
++    (∃ t : Tree VExp Bool, separates (disagreements (fun _ => True) fun x => x.1 && pflow x) (model.run t) ∧
+       ∀ x, (model.asks t x).length = if pflow x then 2 else 1) ∧
+     ∀ w, separates (disagreements (fun _ => True) fun x => x.1 && pflow x) (model.run (preset w)) → 2 ≤ w.length := by
+   refine ⟨fun t x x' _ _ he => Model.run_eq_of_read ?_ ?_ t, fun h => ?_, ?_, fun w hw => ?_⟩
+--- a/./CascadeMemory/Inquiry/DisturbingTests/PresentQuestions.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/PresentQuestions.lean
+@@ -133,13 +133,9 @@
+   List.ext_getElem? fun i => by rw [asks_getElem?, asks_getElem?, h]
+ 
+ theorem run_eq_of_run_asks {t : Tree E Y} {x x' : X}
+-    (h : M.run (preset (M.asks t x)) x' = M.run (preset (M.asks t x)) x) : M.run t x' = M.run t x := by
+-  induction t generalizing x x' with
+-  | done => rfl
+-  | ask e k ih =>
+-    simp only [asks, preset, run, List.cons.injEq] at h
+-    simp only [run, h.1, List.cons.injEq, true_and]
+-    exact ih _ h.2
++    (h : M.run (preset (M.asks t x)) x' = M.run (preset (M.asks t x)) x) : M.run t x' = M.run t x :=
++  (perform_congr (ρ := fun t x x' => M.run (preset (M.asks t x)) x' = M.run (preset (M.asks t x)) x)
++    (fun e k x x' h => ⟨(List.cons.inj h).1.symm, (List.cons.inj h).2⟩) h).1.symm
+ 
+ theorem run_append_eq_iff {w v : List E} {x x' : X} :
+     M.run (preset (w ++ v)) x = M.run (preset (w ++ v)) x' ↔ M.run (preset w) x = M.run (preset w) x' ∧
+@@ -259,15 +255,10 @@
+ theorem settlesPresent_map_iff {X' A : Type} {M' : Model X' E Y} {j : X → X'}
+     (hr : ∀ e x, M'.read e (j x) = M.read e x) (he : ∀ e x, M'.effect e (j x) = j (M.effect e x)) {g : X' → A}
+     {t : Tree E Y} : M'.SettlesPresent (j '' F) (partIssue g) t ↔ M.SettlesPresent F (partIssue (g ∘ j)) t := by
+-  have h1 (x : X) : M'.run t (j x) = M.run t x ∧ M'.asks t (j x) = M.asks t x := by
+-    induction t generalizing x with
+-    | done => exact ⟨rfl, rfl⟩
+-    | ask e k ih => simp only [run, asks, hr, he, (ih _ _).1, (ih _ _).2, and_self]
+-  have h2 (w : List E) (x : X) : M'.final w (j x) = j (M.final w x) := by
+-    induction w generalizing x with
+-    | nil => rfl
+-    | cons e w ih => rw [final_cons, final_cons, he, ih]
+-  simp only [settlesPresent_partIssue_iff, Set.forall_mem_image, (h1 _).1, (h1 _).2, h2, Function.comp_apply]
++  have h (x : X) := perform_congr (M := M) (M' := M') (ρ := fun _ x x' => x' = j x) (t := t)
++    (fun e _ x _ h => by subst h; exact ⟨(hr e x).symm, he e x⟩) (x := x) rfl
++  simp only [settlesPresent_partIssue_iff, Set.forall_mem_image, ← (h _).1, (h _).2.2.2.choose_spec,
++    Function.comp_apply]
+ 
+ theorem exists_lasting_iff (hF : F.Finite) (hcl : ∀ e, ∀ x ∈ F, M.effect e x ∈ F)
+     (hI : ∀ s t : Set X, t ⊆ s → s ∈ I → t ∈ I) :
+--- a/./CascadeMemory/Inquiry/DisturbingTests/ListPartitions.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/ListPartitions.lean
+@@ -36,7 +36,7 @@
+       rw [run_preset_append, run_preset_append, run_preset_append, run_preset_append, hC x hx x' hx',
+         (h w x x').1 (hC x hx x' hx')] at this
+       simpa [run, preset] using this
+-    have hk (y' : Y') : ∃ t', ∀ x ∈ C, ∀ x' ∈ C, M'.read e (M'.final w x) = y' → M'.read e (M'.final w x') = y' →
++    have hk (y' : Y') : ∃ t' : Tree E Y', ∀ x ∈ C, ∀ x' ∈ C, M'.read e (M'.final w x) = y' → M'.read e (M'.final w x') = y' →
+         (M.run (k (M.read e (M.final w x))) (M.effect e (M.final w x)) =
+             M.run (k (M.read e (M.final w x))) (M.effect e (M.final w x')) ↔
+           M'.run t' (M'.effect e (M'.final w x)) = M'.run t' (M'.effect e (M'.final w x'))) := by
+--- a/./CascadeMemory/Inquiry/DisturbingTests/BooleanComparison.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/BooleanComparison.lean
+@@ -26,7 +26,7 @@
+ variable {X E Y Z : Type} (M : Model X E Y) (F : X → Prop) (e : E)
+ 
+ /-- Some strategy beginning with `e` settles the target `g` on the family `F`. -/
+-def SettledAfter (g : X → Z) : Prop := ∃ k, separates (disagreements F g) (M.run (.ask e k))
++def SettledAfter (g : X → Z) : Prop := ∃ k : Y → Tree E Y, separates (disagreements F g) (M.run (.ask e k))
+ 
+ theorem dominates_iff_settledAfter (f : E) :
+     M.Dominates F e f ↔ ∀ (Z : Type) (g : X → Z), M.SettledAfter F f g → M.SettledAfter F e g := by
+@@ -84,7 +84,7 @@
+     boolean_decides_iff.2 (fun _ _ => settledAfter_of_finest hk) E Y M f h
+ 
+ theorem dominates_of_boolean {f : E} (h : ∀ g : X → Bool, M.SettledAfter F f g → M.SettledAfter F e g)
+-    (h₂ : ∀ k, ∃ g : X → Bool, ∀ x x', F x → F x' → (M.run (.ask f k) x = M.run (.ask f k) x' ↔ g x = g x')) :
++    (h₂ : ∀ k : Y → Tree E Y, ∃ g : X → Bool, ∀ x x', F x → F x' → (M.run (.ask f k) x = M.run (.ask f k) x' ↔ g x = g x')) :
+     M.Dominates F e f := by
+   intro k
+   obtain ⟨g, hg⟩ := h₂ k
+@@ -116,7 +116,7 @@
+     · exact h₂ rfl
+     · exact h₃ (hm i j (by simpa [run, preset, model] using he))
+   · rintro ⟨k, hk⟩
+-    have twins : ∀ t, ∃ i j : Fin 3, i ≠ j ∧ model.run t (some i) = model.run t (some j) := by
++    have twins : ∀ t : Tree _ Bool, ∃ i j : Fin 3, i ≠ j ∧ model.run t (some i) = model.run t (some j) := by
+       intro t
+       induction t with
+       | done => exact ⟨0, 1, by decide, rfl⟩
+--- a/./CascadeMemory/Inquiry/DisturbingTests/PerformedTests.lean
++++ b/./CascadeMemory/Inquiry/DisturbingTests/PerformedTests.lean
+@@ -25,11 +25,6 @@
+ namespace Model
+ variable (M : Model X E Y)
+ 
+-/-- The tests performed by the strategy on `x`, in order. -/
+-def asks : Tree E Y → X → List E
+-  | .done _, _ => []
+-  | .ask e k, x => e :: asks (k (M.read e x)) (M.effect e x)
+-
+ theorem run_preset_asks (t : Tree E Y) (x : X) : M.run (preset (M.asks t x)) x = M.run t x := by
+   induction t generalizing x with
+   | done => rfl
+--- a/./CascadeMemory/Choice/Transversal/DisturbedSequences.lean
++++ b/./CascadeMemory/Choice/Transversal/DisturbedSequences.lean
+@@ -53,9 +53,7 @@
+   simp [ordered, h, hord]
+ 
+ /-- The response reached when the question tree is performed on `s`, each test changing the state after it is read. -/
+-def answer : Tree ι O Y → S → Y
+-  | .done y, _ => y
+-  | .ask i k, s => answer (k (r i s)) (e i s)
++abbrev answer : Tree ι O Y → S → Y := (Cascade.Inquiry.DisturbingTests.AdaptivePlans.Model.mk r e).answer
+ 
+ /-- The question tree with each question replaced by its history: the tests `τ` performed before it, and it. -/
+ def onHistories (τ : List ι) : Tree ι O Y → Tree (List ι × ι) O Y
+--- a/./CascadeMemory/Reference/Presentations/OrganizationExperiments.lean
++++ b/./CascadeMemory/Reference/Presentations/OrganizationExperiments.lean
+@@ -28,17 +28,16 @@
+ 
+ theorem Experiments.run_eq (S : Experiments P E Y) {o o' : P.O} (φ : P.Cfg o → P.Cfg o')
+     (h : ∀ e, (S o e).map (fun g f => (g f).map id φ) = (S o' e).map fun g f => g (φ f))
+-    (t : Tree E (Option Y)) (f : P.Cfg o) : S.model.run t ⟨o, f⟩ = S.model.run t ⟨o', φ f⟩ := by
+-  induction t generalizing f with
+-  | done => rfl
+-  | ask e k ih =>
++    (t : Tree E (Option Y)) (f : P.Cfg o) : S.model.run t ⟨o, f⟩ = S.model.run t ⟨o', φ f⟩ :=
++  (Model.perform_congr (ρ := fun _ x x' => ∃ f, x = ⟨o, f⟩ ∧ x' = ⟨o', φ f⟩) (fun e _ _ _ ⟨f, h1, h2⟩ => by
++    subst h1 h2
+     have he := h e
+-    simp only [Model.run, Experiments.model] at ih ⊢
++    simp only [Experiments.model]
+     cases h1 : S o e <;> cases h2 : S o' e <;> simp only [h1, h2, Option.map_none, Option.map_some, reduceCtorEq,
+       Option.some.injEq] at he
+-    · simp [ih]
++    · exact ⟨rfl, f, rfl, rfl⟩
+     · have := congrFun he f
+-      simp only [← this, Option.map_some, Option.elim_some, Prod.map_fst, Prod.map_snd, id, ih]
++      exact ⟨by simp [← this], _, rfl, by simp [← this]; rfl⟩) ⟨f, rfl, rfl⟩).1
+ 
+ theorem Experiments.not_adaptive_organization (S : Experiments P E Y) {Γ : Set P.Case} {o o' : P.O} (ho : o ≠ o')
+     (φ : P.Cfg o → P.Cfg o') (h : ∀ e, (S o e).map (fun g f => (g f).map id φ) = (S o' e).map fun g f => g (φ f))

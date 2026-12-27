@@ -53,8 +53,7 @@ def identity(deployed):
     if main:
         head, at = main.split()
         out["developing"] = {"main": head, "committed_at": at, "of": "the server's copy, fetched at each refresh and deploy"}
-    if next_ := prospective():
-        out["prospective"] = next_
+    out["prospective"] = prospective() or {"absent": NOT_COMPARED}
     try:
         rows = software(deployed) if deployed and mirror("cat-file", "-t", deployed) == "commit" else {}
     except Exception as e:  # noqa: BLE001  the rest of the answer stands
@@ -62,6 +61,9 @@ def identity(deployed):
     for key, (row, paths) in rows.items():
         out.setdefault("software", {})[key] = {**row, "main_is_ahead_by": behind(deployed, "refs/heads/main", *paths)}
     return out
+
+
+NOT_COMPARED = "the served edition was not compared with the adopted release, so the mathematics in development has no number"
 
 
 def prospective():
@@ -86,7 +88,7 @@ def changes(area="all", offset=0, limit=50):
     that it adds, by name with its digests. `area`: a development, or part of one."""
     head, (f, why) = prospective(), F.load()
     if not head or f is None:
-        return {"absent": why or "the served edition was not compared with the adopted release", "changes": []}
+        return {"absent": why or NOT_COMPARED, "changes": []}
     added = [r for n, r in sorted(f.rows.items()) if r["tier"] != "foundation"]
     place = lambda r: r["file"].split("/")[1:-1] or [r["file"].split("/")[-1].removesuffix(".lean")]  # noqa: E731
     want = [] if area == "all" else area.strip("/").replace(".", "/").split("/")

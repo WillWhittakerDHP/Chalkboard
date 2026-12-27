@@ -319,12 +319,16 @@ def text(doc):
     return "\n".join(L)
 
 
-def edition_held(repo):
-    """The adopted release's NATIVE/EDITION.json, when that release is an edition that holds the corpus (releases.py)."""
+def edition_held(repo, read=()):
+    """The adopted release's NATIVE/EDITION.json, when that release is an edition that holds the corpus (releases.py); None when
+    it holds none. The server's refresh exports the corpus without the archives: there `read`, the modules of the adopted build
+    as it was compiled, tell whether it holds the corpus, and nothing tells of which commit."""
     v = json.loads((pathlib.Path(repo) / "VERSIONS.json").read_text(encoding="utf-8"))
     found = v.get("foundations", {}).get(v["cascade"]["releases"][v["cascade"]["active_release"]].get("source"), {})
     if not found.get("archive"):
         return None
+    if not (pathlib.Path(repo) / found["archive"]).is_file():
+        return {"corpus": {"commit": None}} if any(m.split(".")[0] == "CascadeMemory" for m in read) else None
     with zipfile.ZipFile(pathlib.Path(repo) / found["archive"]) as z:
         return json.loads(z.read("NATIVE/EDITION.json")) if "NATIVE/EDITION.json" in z.namelist() else None
 
@@ -333,15 +337,15 @@ def published(dump, out, revision, previous=None, edition=None):
     """`reading.json.gz` (what is compared of this revision), `since.json` (against the reading served before it, `previous`) and `edition.json` (against the last adopted
     edition: the adopted release beneath the corpus, or, where that release holds the corpus, the reading `edition` of the
     revision it was made from; without that reading there is no such comparison, and no number)."""
-    held = edition_held(HERE.parents[1])
-    if bool(edition) and not held:
-        raise SystemExit("--edition: the adopted release holds no corpus, so it is read beneath this one")
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     release = release_of((HERE.parents[1] / "VERSIONS.json").read_text(encoding="utf-8"))
     who = {"revision": revision, "release": release}
     C.pack(dump, out / "reading.json.gz", who)
     now = C.load_facts(out / "reading.json.gz")
+    held = edition_held(HERE.parents[1], now.adopted)
+    if bool(edition) and not held:
+        raise SystemExit("--edition: the adopted release holds no corpus, so it is read beneath this one")
     past = historical_module()
     said = {}
     if previous and (pathlib.Path(previous) / "reading.json.gz").is_file():
@@ -357,7 +361,7 @@ def published(dump, out, revision, previous=None, edition=None):
             if base.identity.get("revision") != held["corpus"]["commit"]:
                 raise SystemExit(f"--edition: a reading of {base.identity.get('revision')}, and the adopted edition was made from {held['corpus']['commit']}")
         else:
-            print(f"edition: not compared: {release} holds the corpus of {held['corpus']['commit']}, and its reading was not given (--edition)")
+            print(f"edition: not compared: {release} holds the corpus of {held['corpus']['commit'] or 'a commit its archive names, which is not here'}, and its reading was not given (--edition)")
     elif now.adopted:
         base = C.Facts([dict(d) for d in now.decls if d["module"] in now.adopted],
                        None if now.externals is None else list(now.externals.values()),

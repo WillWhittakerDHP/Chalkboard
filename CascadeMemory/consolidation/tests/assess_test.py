@@ -21,15 +21,15 @@ from compare_test import NAT, base_rows, facts, rename, row  # noqa: E402
 ADOPTED = "Adopted"
 
 
-def dump(rows, d):
+def dump(rows, d, adopted=(ADOPTED,)):
     """A dump directory holding these rows, one unit to a module."""
     units = {}
     mods = sorted({r["module"] for r in rows})
     for m in mods:
         (d / f"{m}.jsonl").write_text("".join(json.dumps(dict(r, doc="text", hyps=[])) + "\n" for r in rows if r["module"] == m))
-        units[f"{'foundation' if m == ADOPTED else 'research'}:{m}"] = {
-            "state": "ok", "dump": f"{m}.jsonl", "module": m, "file": f"{m}.lean", "tier": "foundation" if m == ADOPTED else "research", "key": m,
-            "imports": [f"{'foundation' if x == ADOPTED else 'research'}:{x}" for x in mods if x != m]}
+        units[f"{'foundation' if m in adopted else 'research'}:{m}"] = {
+            "state": "ok", "dump": f"{m}.jsonl", "module": m, "file": f"{m}.lean", "tier": "foundation" if m in adopted else "research", "key": m,
+            "imports": [f"{'foundation' if x in adopted else 'research'}:{x}" for x in mods if x != m]}
     (d / "externals.jsonl").write_text("".join(json.dumps(r) + "\n" for r in NAT))
     (d / "INDEX.json").write_text(json.dumps({"schema": "S", "tool": "t", "units": units}))
     return d
@@ -265,6 +265,11 @@ class Assess(unittest.TestCase):
                 release(None)
                 with self.assertRaises(SystemExit):
                     number("none", "B", "b", edition=t / "first/reading.json.gz")
+                (repo / "A.zip").unlink()                                              # the server's refresh has no archive
+                self.assertEqual(number("exported", "A", "a")["version"], first["version"])
+                (t / "c").mkdir()
+                dump(copy.deepcopy([dict(r, module="CascadeMemory.X") if r["name"] == ROWS[0]["name"] else r for r in ground + ROWS]), t / "c", (ADOPTED, "CascadeMemory.X"))
+                self.assertIsNone(number("exported2", "B", "c"))                       # that build holds the corpus: no number
 
     def test_a_packed_file_is_the_dump(self):
         with tempfile.TemporaryDirectory() as t:

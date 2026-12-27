@@ -137,8 +137,9 @@ class Edition(unittest.TestCase):
             how()
             p = packaged(self.repo, out)
             back(); git("checkout", "-q", ".")
-            if p.returncode == 0:                      # refusing to write it is as good
-                self.assertFalse(self.verdict(out)["holds"])
+            if p.returncode == 0:                      # refusing to write it is as good, and so is leaving the tree's own out of it
+                clean = (out / "NATIVE_MANIFEST.sha256").read_bytes() == (self.out / "NATIVE_MANIFEST.sha256").read_bytes()
+                self.assertEqual(self.verdict(out)["holds"], clean)
             shutil.rmtree(out, ignore_errors=True)
 
     def test_what_cannot_be_looked_up_is_not_a_pass(self):

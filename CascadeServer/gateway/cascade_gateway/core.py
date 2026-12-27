@@ -9,7 +9,7 @@ gateway execute it.
 from __future__ import annotations
 
 import asyncio, contextvars, datetime, errno, fcntl, hashlib, hmac, json, os, re, secrets, shutil, socket, stat, subprocess, tempfile, threading, time, uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -1554,6 +1554,35 @@ def _slots():
 ADMISSION = Admission(_slots())
 
 
+JOB_OUTPUT = 48 << 20                       # bytes of each stream of a job that are held; the gateway has 2 GiB for everything
+
+
+class Flood(Exception):
+    pass
+
+
+async def _streams(proc, stdin):
+    """What a job prints, both streams, with its input sent; `Flood` as soon as one is more than JOB_OUTPUT."""
+    async def read(stream):
+        got = bytearray()
+        while part := await stream.read(1 << 16):
+            got += part
+            if len(got) > JOB_OUTPUT:
+                raise Flood
+        return bytes(got)
+
+    async def send():
+        if stdin is not None:
+            with suppress(BrokenPipeError, ConnectionResetError):
+                proc.stdin.write(stdin.encode())
+                await proc.stdin.drain()
+            proc.stdin.close()
+    async with asyncio.TaskGroup() as g:
+        out, err, _ = g.create_task(read(proc.stdout)), g.create_task(read(proc.stderr)), g.create_task(send())
+    await proc.wait()
+    return out.result(), err.result()
+
+
 async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 3600, ticket: Ticket | None = None,
                   readings=()):
     """Run one sandboxed job once admitted (ADMISSION). `timeout` bounds the run, not the wait in the queue; a caller
@@ -1572,9 +1601,14 @@ async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 
                                                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         JOBS[job] = proc
         try:
-            out, err = await asyncio.wait_for(proc.communicate(stdin.encode() if stdin is not None else None), timeout)
-        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
-            stopped = "timeout" if isinstance(e, asyncio.TimeoutError) else "cancelled"
+            try:
+                out, err = await asyncio.wait_for(_streams(proc, stdin), timeout)
+            except ExceptionGroup as g:
+                if g.subgroup(Flood):
+                    raise Flood from None
+                raise
+        except (asyncio.TimeoutError, asyncio.CancelledError, Flood) as e:
+            stopped = "timeout" if isinstance(e, asyncio.TimeoutError) else "output" if isinstance(e, Flood) else "cancelled"
             _job_log({"job": job, "ws": ws, "profile": profile, "exit": None, "outcome": stopped,
                       "secs": round(time.time() - t0, 2), "queue_secs": waited, "class": t.klass,
                       "connection": t.connection, **_caller(t)}, args)
@@ -1582,6 +1616,9 @@ async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 
             if stopped == "timeout":
                 raise GatewayError(f"job {job} ({profile}) was stopped at its {timeout:g} s limit; nothing is concluded "
                                    "from it")
+            if stopped == "output":
+                raise GatewayError(f"job {job} ({profile}) was stopped: it printed more than {JOB_OUTPUT >> 20} MiB. Nothing is concluded "
+                                   "from it; have it write to a file and print the end")
             raise GatewayError(f"job {job} ({profile}) was cancelled before it finished")
         finally:
             JOBS.pop(job, None)

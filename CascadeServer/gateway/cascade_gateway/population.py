@@ -30,6 +30,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -39,9 +40,11 @@ from .sweep import own
 SCHEMA = "CASCADE-POPULATION-1"
 NAMES = ("current", "adopted")
 NAMED = re.compile(r"workspace:[A-Za-z0-9._-]{1,120}|revision:[0-9a-f]{7,40}")
-KEPT = 4                                           # populations held in memory at once
+HELD = 130 << 20                                   # bytes of structure files whose populations are held at once: ten times as much
+                                                   # in memory, so one whole population, with small ones beside it (the gateway has 2 GiB)
 LEFT_OUT_SHOWN = 12
 _CACHE: dict = {}
+_READING = threading.Lock()
 
 
 def default_dir(edition: Path | None) -> Path:
@@ -123,8 +126,12 @@ class Population:
 
 def load(path: Path):
     """(Population | None, why). Cached on POPULATION.json's identity; the structure file is checked against its
-    recorded digest before use."""
-    path = Path(path)
+    recorded digest before use. One reader at a time: after a refresh every call wants the new one."""
+    with _READING:
+        return _load(Path(path))
+
+
+def _load(path: Path):
     try:
         st = (path / "POPULATION.json").stat()
     except OSError:
@@ -137,7 +144,12 @@ def load(path: Path):
         meta = json.loads((path / "POPULATION.json").read_text(encoding="utf-8"))
         if meta.get("schema") != SCHEMA:
             return None, f"the population at {path} has schema {meta.get('schema')!r}, not {SCHEMA}"
-        raw = (path / meta["structure"]["file"]).read_bytes()
+        source = path / meta["structure"]["file"]
+        size = source.stat().st_size
+        _CACHE.pop(str(path), None)
+        while _CACHE and size + sum(x[2] for x in _CACHE.values()) > HELD:       # room before reading: each refresh is another path
+            _CACHE.pop(next(iter(_CACHE)))
+        raw = source.read_bytes()
     except (OSError, ValueError, KeyError) as e:
         return None, f"the population at {path} cannot be read: {e}"
     if hashlib.sha256(raw).hexdigest() != meta["structure"].get("sha256"):
@@ -157,10 +169,7 @@ def load(path: Path):
         r["population"] = True
         recs.append(((corpus, r["name"]), r["stree"], r))
     pop = Population(path, meta, recs, others)
-    _CACHE.pop(str(path), None)
-    while len(_CACHE) >= KEPT:
-        _CACHE.pop(next(iter(_CACHE)))
-    _CACHE[str(path)] = (key, pop)
+    _CACHE[str(path)] = (key, pop, size)
     return pop, None
 
 

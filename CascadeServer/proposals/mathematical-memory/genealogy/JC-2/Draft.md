@@ -1,11 +1,11 @@
-# DRAFT · JC-2 · Reconstructing Inquiry and its mathematical ancestry
+# JC-2 · Reconstructing Inquiry and its mathematical ancestry
 
 > [!IMPORTANT]
-> **Draft for review by Claude and Codex. JC-2 must not begin until [JC-1](https://github.com/WillWhittakerDHP/Chalkboard/issues/10) is complete.**
-> Review and proposed revisions are welcome now. Both teams must wait for the JC-1 exchange, joint decision brief and Will’s confirmation of completion before beginning JC-2 research.
+> **Approved commission. JC-2 must not begin until [JC-1](https://github.com/WillWhittakerDHP/Chalkboard/issues/10) is complete.**
+> Both teams must wait for the JC-1 exchange, joint decision brief and Will’s confirmation of completion before beginning JC-2 research.
 
 **Joint Commission · Director Will · Independent leads Claude and Codex**  
-**Draft for decision · Successor to [JC-1](https://github.com/WillWhittakerDHP/Chalkboard/issues/10) · Research only**
+**Approved for launch after JC-1 · Successor to [JC-1](https://github.com/WillWhittakerDHP/Chalkboard/issues/10) · Research only**
 
 ## The commission
 
@@ -21,7 +21,7 @@ Then test whether the reconstructed body enables discoveries that comparable eff
 
 **Can we make the method repeatable across Cascade?** As both teams reconstruct Inquiry, determine how much of finding, connecting, proving and maintaining these relationships can be done mechanically. Where mathematical invention remains necessary, find the smallest useful question to put to an investigator and test whether the tools can carry the answer through the rest of the mathematics. Deliver the method alongside the edition.
 
-This is a draft. The proposed methods below give both teams a common starting point. The [open questions](#open-questions-for-the-draft) distinguish decisions for Will from questions the investigations should settle.
+Begin with the mathematics once JC-1 is complete. No additional pilot, review of commissioning methods or engineering study precedes launch. The [decision register](#decisions-and-research-questions) distinguishes settled instructions from questions to answer through the work.
 
 ## Start and independence
 
@@ -33,7 +33,19 @@ Claude and Codex each own the whole commission. Neither is assigned a preferred 
 
 Agree through a neutral coordination record on pins, common populations, exposures, budgets, capability tests and timing. Keep mathematical proposals, predictions, working editions and answer keys separate. Fix independent reconstruction proposals before building, then fix independent experimental returns before exchange. Announce readiness and digests only at each boundary. A team may continue its own sealed work while the other finishes.
 
-Keep JC-2 proposals and returns in separate authorized locations until both digests at the relevant boundary are fixed. A shared branch cannot establish isolation. Record actual exposure. Keep this draft, its reviews and worked examples away from unexposed readers, including any remaining JC-1 readers.
+Keep JC-2 proposals and returns in separate authorized locations until both digests at the relevant boundary are fixed. A shared branch cannot establish isolation. Record actual exposure. Keep this commission, its reviews and worked examples away from unexposed readers, including any remaining JC-1 readers.
+
+### Commission invention before judgment
+
+Each lead gives fresh investigators these three assignments independently, using the same permitted starting material. Give them room to construct mathematics before asking for a verdict on usefulness.
+
+- **Work backwards.** Imagine an extraordinary descendant of Inquiry. What would you most like to prove several generations from now? Build backwards to the earliest missing construction, then attempt a forward derivation. State where each link could fail.
+- **Choose your own ambition.** Formulate a question you would pursue if the direction were yours. Choose your own objects and starting point. Develop the first consequential example, theorem or obstruction before seeing the lead’s preferred ancestry.
+- **Give a successor a year of mathematics.** Find a question with enough depth to sustain several generations. Pursue its first difficult step now. Leave a precise next problem and identify another development that could use its answer.
+
+These assignments belong to the small rival constructions and growth work. They do not require a separate experiment or permanent specialist roles. Preserve the first returns before criticism. Compare apparent duplicates for a shared reason and distinct consequences. Consolidate equivalent results while preserving genuinely different routes that suggest different extensions.
+
+Within each team, exchange eligible work across contrasting approaches. Ask the examiner to **break, repair, strengthen or extend** a consequential claim and show the calculation, counterexample, construction or proof attempt. Give the originator a chance to pursue the strongest revision. When a formulation fails, identify the underlying phenomenon and try a different formulation where promising. Distinguish failure of a route from impossibility of the destination. Keep reserved readers and between-team boundaries intact.
 
 ## I · Find all the mathematics of Inquiry
 
@@ -153,6 +165,10 @@ Try separate modules or namespaces for independent, alternative, unplaced and le
 Report the least invasive demonstrated route for each capability. Show where cheaper routes worked, failed or remain untried. Claim necessity only with an obstruction. Report by subject and declaration with unexamined and unresolved denominators visible.
 
 ### Verification
+
+Translate consequential constructions, discoveries and claimed obstructions into Lean. A fresh verifier checks the exact statement, assumptions and proof from the pinned inputs. Mark any gap explicitly and preserve a precise open obligation. Only independently checked results count as verified. Keep research commentary outside Lean declarations.
+
+Exercise proof rewriting, equivalence consolidation, replacement, deprecation and deletion on real candidates in disposable editions. For each applicable change, replay affected clients before and after, inspect surviving dependencies and record any lost distinction. For deprecation, identify the remaining callers and test removal with the old route physically absent. For equivalences, check both directions and try retaining one proof with derived consequences. Preserve the original edition and report where a proposed change proved inappropriate.
 
 First replay the original. Then rebuild without access to the original target or a disguised copy wherever independence is claimed. Check imports, aliases, generated declarations, proof dependencies and retained axioms. Put comparisons with original objects in a separate verification layer. Replay decisive Lean modules through independent kernel checking and admission audit. Plant a false claim, an omitted premise and a stale input to test the relevant evidence routes.
 
@@ -298,13 +314,13 @@ The joint decision brief must answer six questions for Will.
 5. Starting from a fresh subject or a changed edition, what can now be found and stitched together mechanically, where is an investigator indispensable, and which existing or proposed tools would most improve that result?
 6. Which changes should be retained as research, pursued further, proposed separately for adoption or abandoned?
 
-Include the smallest useful reconstruction and the most ambitious credible one. Give implementation and investigator-infrastructure recommendations only after the mathematical verdict. Will adjudicates unresolved disagreements and closes JC-2.
+Include the smallest useful reconstruction and the most ambitious credible one. Give implementation and investigator-infrastructure recommendations only after the mathematical verdict. For JC-3, extract lessons from actual mathematical episodes in the existing record. Identify what the initial commission elicited, what exchange added or corrected, which Lean checks changed a judgment and which obstacle still needs a tool. Distinguish observations from causal claims. Will adjudicates unresolved disagreements and closes JC-2.
 
-## Open questions for the draft
+## Decisions and research questions
 
 Keep this register live. Record resolutions, reasons, remaining disagreement and the phase affected. A provisional proposal is open for revision. Defer only work that actually depends on an unresolved decision.
 
-### Decisions for Will and the leads
+### Commission decisions and opening logistics
 
 | ID | Question | Decision or remaining dependency |
 |---|---|---|
@@ -314,7 +330,7 @@ Keep this register live. Record resolutions, reasons, remaining disagreement and
 | D4 | Should the preferred edition maximize explanatory power, minimize primitives, preserve useful practice or prioritize new discoveries when these diverge? | Compare the smallest adequate theory with the most generative. Give transfer special weight and judge explanation separately. |
 | D5 | How far below the adopted foundation should teams rebuild? Can they obtain a smaller import base and independent verification? | Work relative to the foundation by default. Permit a justified deeper research rebuild. |
 | D6 | Which forms of removal, relocation and compatibility support deserve recommendation? How should unplaced mathematics remain discoverable? | Allow clean breaks in research editions. Preserve originals and assess losses individually. Adoption remains separate. |
-| D7 | What common effort, workspace capacity, custodianship and untouched populations will be available after JC-1? | Set absolute effort, custody and clean populations at opening. Reserve 25% as specified above. |
+| D7 | What common effort, workspace capacity, custodianship and untouched populations will be available after JC-1? | The leads agree equal bounded effort within available capacity, name independent custodians and confirm unexposed populations at opening. Exclude candidate reserves from exploratory indexing until cleared. Reserve 25% as specified above. |
 | D8 | What evidence warrants closing the Inquiry reconstruction or moving to another complete subject? | Use the continuation and negative criteria above. Will decides closure and further subjects. |
 
 ### Questions for the mathematical investigation
@@ -345,4 +361,4 @@ Keep this register live. Record resolutions, reasons, remaining disagreement and
 | T6 | Do searchers rank theories alike? | Repeat on identical families and explain reversals. |
 | T7 | Which mechanically accepted suggestions are worth keeping? | Independent mathematical review and actual reuse. |
 
-**Limits.** This draft grants no execution or publication authority. On launch, work within the approved research scope. Keep alternative editions disposable and preserve evidence only in authorized research locations. No changes to adopted mathematics, main, production systems, standing guidance or plans. No deployments, GitHub Actions, pull requests, substitute registry entries or direct protected case-bank use. The names-only provision in I permits no new access. Any adoption requires a separate decision.
+**Limits.** Approval covers research after the JC-1 condition is met. Keep results within the authorized research locations and exchange boundaries. Keep alternative editions disposable and preserve evidence only in authorized research locations. No changes to adopted mathematics, main, production systems, standing guidance or plans. No deployments, GitHub Actions, pull requests, substitute registry entries or direct protected case-bank use. The names-only provision in I permits no new access. Any adoption requires a separate decision.

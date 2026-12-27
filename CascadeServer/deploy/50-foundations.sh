@@ -12,11 +12,13 @@ git -C "$REPO_DIR" archive HEAD VERSIONS.json scripts sources CascadeServer/depl
 git -C "$REPO_DIR" rev-parse HEAD > "$snap/COMMIT"; chown -R cascade-lean: "$snap"
 CAPPED=(systemd-run --scope --quiet --collect -p MemoryMax=28G -p MemorySwapMax=2G -p OOMPolicy=continue -p CPUWeight=50)
 for n in $names; do
-  # a build that failed is made again once its registered adaptation is another
+  # a build that failed is made again once its registered adaptation is another, and any build once it leaves out other libraries
   if [ -L "$store/$n" ] && python3 -I - "$REPO_DIR/VERSIONS.json" "$n" "$store/$n/identity.json" <<'PY'
 import json, sys
 want, have = json.load(open(sys.argv[1]))["cascade"]["builds"][sys.argv[2]], json.load(open(sys.argv[3]))
-sys.exit(not (have.get("status") == "incompatible" and have.get("spec", {}).get("adaptation") != want["adaptation"]))
+spec = have.get("spec", {})
+sys.exit(not (have.get("status") == "incompatible" and spec.get("adaptation") != want["adaptation"]
+              or spec.get("leave_out", []) != want.get("leave_out", [])))
 PY
   then rm "$store/$n"; fi
   if [ -L "$store/$n" ] && [ -z "${CASCADE_FORCE:-}" ]; then log "$n present: $(readlink "$store/$n")"; continue; fi
@@ -30,8 +32,9 @@ PY
   case $rc in 0) log "$n verified";; 2) log "$n published as INCOMPATIBLE (see identity.json)";;
     *) tail -qn 25 "$store"/.stage-"$n"-*/build.log 2>/dev/null | cut -c1-400 || true; die "$n build failed ($rc)";; esac
 done
-# A job reads its build's Lean source (the build's own project) with the manifest that lists it: the manifest is laid
-# down beside every build a workspace can be pinned to, from the archive the build names.
+# A job reads its build's Lean source (the build's own project) with the manifest that lists it: the manifest, and each file
+# of the project that the build adapted, as the release has it, are laid down beside every build a workspace can be pinned to,
+# from the archive the build names.
 python3 -I "$DEPLOY_DIR/source_manifests.py" "$REPO_DIR" "$store" || die "a build has no source manifest"
 # E2: every verified build carries Lake's standard check in identity.json. A build made before that gets it once,
 # on a scratch overlay of its project (the store is never written except this one field). Recorded, never blocking.

@@ -554,6 +554,9 @@ def lean_env(expect_build=None, candidate=FROM_ENV):
     lean_bin = shutil.which("lean")
     if not lean_bin or not lib.is_dir():
         raise SystemExit("Lean or the compiled foundation is missing from the selected environment")
+    if (lib / OUTSIDE).is_dir():
+        raise SystemExit(f"the foundation in {project} holds a compiled {OUTSIDE} of its own, which would stand beside this one and "
+                         f"be read as adopted; use a build that leaves it out (`leave_out` in VERSIONS.json), or a copy without {lib / OUTSIDE}")
     env = dict(os.environ)
     env.pop("LEAN_PATH", None)
     env["PATH"] = os.path.dirname(lean_bin) + os.pathsep + env.get("PATH", "")

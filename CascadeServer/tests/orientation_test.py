@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -371,5 +372,11 @@ async def main():
 
 
 asyncio.run(main())
+says = []
+for held in ({}, {"corpus_commit": "c" * 40}):
+    with patch.object(C, "versions", lambda: {"cascade": {"active_release": "1", "releases": {"1": {"source": "E"}}}, "foundations": {"E": held}}):
+        says += [OR._since(t) for t in ("foundation", "research")]
+ok(says == ["in the adopted release 1", "added since the adopted release 1", "in the adopted release 1", "developing; the adopted release 1 holds the corpus of " + "c" * 40],
+   "nothing is called new since a release that holds a corpus", says)
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(bool(failed))

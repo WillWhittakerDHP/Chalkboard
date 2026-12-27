@@ -100,6 +100,8 @@ class ResearchCheck(unittest.TestCase):
             if Path(argv[-1]).name == "_ResearchAdmissionAudit.lean":
                 return self.audit_result()
             calls.append(Path(argv[-1]).read_text())
+            first = Path(kw["env"]["LEAN_PATH"].split(os.pathsep)[0])          # a release's corpus is behind it, whatever is imported
+            self.assertTrue((first / "CascadeMemory").is_dir() and first in Path(argv[-1]).parents)
             return SimpleNamespace(returncode=0, stdout="", stderr="")
         available = {self.root + "Helper.lean", self.root + "Main.lean"}
         with patch.object(r, "run", side_effect=compiler):

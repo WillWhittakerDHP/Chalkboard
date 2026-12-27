@@ -1,4 +1,5 @@
-"""Lay NATIVE_MANIFEST.sha256 beside every registered build in the store, out of the source archive the build names.
+"""Lay NATIVE_MANIFEST.sha256 beside every registered build in the store, out of the source archive the build names, and in
+shipped/ the files of its project that the build adapted, as the archive has them.
 
   source_manifests.py REPO STORE
 The archive and the manifest are checked against the digests in the build's identity.json.  A manifest already there
@@ -11,6 +12,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+PINS = ("lakefile.toml", "lake-manifest.json", "lean-toolchain")           # all that foundation_build.py adapts
+
 
 def lay(repo, build):
     source = json.loads((build / "identity.json").read_text())["source"]
@@ -19,8 +22,13 @@ def lay(repo, build):
         raise SystemExit(f"{archive}: not the archive {build.name} was built from")
     with zipfile.ZipFile(archive) as z:
         manifest = z.read("NATIVE_MANIFEST.sha256")
+        pins = {n: z.read(f"NATIVE/LEAN/{n}") for n in PINS if f"NATIVE/LEAN/{n}" in z.namelist()}
     if hashlib.sha256(manifest).hexdigest() != source["native_manifest_sha256"]:
         raise SystemExit(f"{archive}: not the manifest {build.name} names")
+    for name, data in pins.items():
+        if (build / "project" / name).read_bytes() != data:
+            (build / "shipped").mkdir(exist_ok=True)
+            (build / "shipped" / name).write_bytes(data)
     part = build / ".NATIVE_MANIFEST.part"
     part.write_bytes(manifest)
     part.chmod(0o444)

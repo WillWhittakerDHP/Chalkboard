@@ -56,4 +56,48 @@ for k, v in (("allowNonModules", False), ("name", True), ("x = 1\ny", True), ("o
         fb.with_setting(lf, k, v); check(False, f"refused: {k!r} = {v!r}")
     except SystemExit:
         check(True, f"refused: {k!r} = {v!r}")
+whole = '''name = "x"
+defaultTargets = ["A", "exe", "B", "C"]
+
+# The first.
+[[lean_lib]]
+name = "A"
+globs = ["A.+"]
+
+# The second, and
+# the third that reads it.
+[[lean_lib]]
+name = "B"
+roots = [
+  "B.One",
+]
+
+[[lean_lib]]
+name = "C"
+
+# An executable.
+[[lean_exe]]
+name = "exe"
+root = "Main"
+'''
+lf.write_text(whole); fb.without_libraries(lf, ["B", "C"])
+check(lf.read_text() == '''name = "x"
+defaultTargets = ["A", "exe"]
+
+# The first.
+[[lean_lib]]
+name = "A"
+globs = ["A.+"]
+
+# An executable.
+[[lean_exe]]
+name = "exe"
+root = "Main"
+''', "libraries that a build leaves out go with their targets and comments, and nothing else does", lf.read_text())
+for names, text in ((["D"], whole), (["exe"], whole), (["B", "B"], whole), (["B"], whole.replace('name = "B"\nroots', 'srcDir = "s"\nname = "B"\nroots'))):
+    lf.write_text(text)
+    try:
+        fb.without_libraries(lf, names); check(False, f"refused: {names}")
+    except SystemExit:
+        check(lf.read_text() == text, f"refused: {names}, and the lakefile stands")
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)

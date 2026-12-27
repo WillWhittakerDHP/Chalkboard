@@ -62,7 +62,8 @@ with tempfile.TemporaryDirectory() as tmp:
     check(books(tree) == ["planted.zip: NATIVE/BOOK/BookI.md"], "and one that did would be found", books(tree))
     (tree / "planted.zip").unlink()
 
-    # The store as the deploy leaves it: the build's project is the archive's Lean, the manifest is laid beside it.
+    # The store as the deploy leaves it: the build's project is the archive's Lean with an adapted lakefile; the manifest and
+    # the lakefile as the release has it are laid beside it.
     versions = json.loads((REPO / "VERSIONS.json").read_text())
     release = versions["cascade"]["releases"][versions["cascade"]["active_release"]]
     source = versions["foundations"][release["source"]]
@@ -71,6 +72,8 @@ with tempfile.TemporaryDirectory() as tmp:
         z.extractall(tmp / "x", [n for n in z.namelist() if n.startswith("NATIVE/LEAN/")])
     (store / build).mkdir(parents=True)
     (tmp / "x/NATIVE/LEAN").rename(store / build / "project")
+    lakefile = store / build / "project/lakefile.toml"
+    lakefile.write_text(lakefile.read_text() + "# adapted\n")
     (store / build / "identity.json").write_text(json.dumps({"source": {k: source[k] for k in (
         "archive", "archive_sha256", "native_manifest_sha256")}}))
     lay = [sys.executable, "-I", str(REPO / "CascadeServer/deploy/source_manifests.py"), str(REPO), str(store)]
@@ -97,6 +100,9 @@ with tempfile.TemporaryDirectory() as tmp:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(outside, dst) if Path(outside).is_dir() else shutil.copyfile(outside, dst)
     check(not books(job), "a job's source holds no book", books(job)[:5])
+    shipped = (job / "NATIVE/LEAN/lakefile.toml").read_text()
+    check([p.name for p in (store / build / "shipped").iterdir()] == ["lakefile.toml"] and shipped + "# adapted\n" == lakefile.read_text(),
+          "what the build adapted is there as the release has it, and only that is laid down twice")
 
     def lab(*a, prefix=()):
         e = {"PATH": os.environ["PATH"], "HOME": str(tmp / "home"), "CASCADE_BUILD_ID": build,

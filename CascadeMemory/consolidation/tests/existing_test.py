@@ -8,6 +8,7 @@ the real dump tool, builds an index from it with one unit left out, and asks abo
 the tools run (a Lab workspace's `python_script`) and is skipped elsewhere.
 """
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -145,6 +146,10 @@ class PartsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(archive) as z:
             for name in ("lean-toolchain", "lake-manifest.json", "lakefile.toml"):
                 (pathlib.Path(tmp) / name).write_bytes(z.read(f"NATIVE/LEAN/{name}"))
+            if out := cascade["builds"][release["ordinary_build"]].get("leave_out"):
+                spec = importlib.util.spec_from_file_location("foundation_build", tree.REPO / "CascadeServer/deploy/foundation_build.py")
+                spec.loader.exec_module(built := importlib.util.module_from_spec(spec))
+                built.without_libraries(pathlib.Path(tmp) / "lakefile.toml", out)
             made = json.loads((tree.INDEX / "META.json").read_text())["source"]["foundation"]
 
             def bad(build_id):

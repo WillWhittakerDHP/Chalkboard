@@ -22,6 +22,10 @@ still on `from`]}; it selects nothing and is deleted when `open` is empty. `depl
 connection that deploys while the move is open; `commission` is the one engineering commission (CE-nn) its
 sweep writes go under.
 
+A foundation that holds the research corpus says at which commit: `corpus_commit`. The corpus goes on developing in this
+repository under the same module root, and Lean takes a root from the first place that has it, so the ordinary build of such a
+release leaves its copy out: `leave_out` of a build names the libraries of the release that it is made without.
+
 Importable: active_release(), release(v), build(name), ordinary_build(v), check(), source_pin(source_id),
 transition(), doc_pointers(), sync_docs().
 """
@@ -97,6 +101,7 @@ def ordinary_build(version=None, v=None):
     return build(name, v)
 
 
+CORPUS = "CascadeMemory"                                   # the module root and library of the research corpus
 RELEASE_STATUSES = {
     "candidate": "registered for building and evidence; never used for ordinary work",
     "prerelease": "a published candidate (e.g. 1.0.1-rc.2); never used for ordinary work",
@@ -170,6 +175,12 @@ def check(v=None):
     for name, b in c.get("builds", {}).items():
         if b.get("status") not in BUILD_STATUSES:
             bad.append(f"build {name}: unknown status {b.get('status')} (one of {', '.join(BUILD_STATUSES)})")
+        out = b.get("leave_out", [])
+        if not isinstance(out, list) or not all(isinstance(x, str) and x for x in out):
+            bad.append(f"build {name}: leave_out is a list of library names")
+    for fid, f in v.get("foundations", {}).items():
+        if "corpus_commit" in f and not re.fullmatch(r"[0-9a-f]{40}", str(f["corpus_commit"])):
+            bad.append(f"foundation {fid}: corpus_commit is the full commit whose corpus it holds")
     for tc, pin in v.get("toolchains", {}).items():
         missing = [k for k in TOOLCHAIN_PIN if not pin.get(k)]
         if missing:
@@ -202,7 +213,10 @@ def check(v=None):
                 bad.append(f"build {name} names unregistered toolchain {b.get('toolchain')}")
         if rel.get("status") in ("adopted", "superseded") or ver == c.get("active_release"):
             try:
-                ordinary_build(ver, v)
+                b = ordinary_build(ver, v)
+                if v["foundations"][rel["source"]].get("corpus_commit") and CORPUS not in b.get("leave_out", []):
+                    bad.append(f"release {ver} holds the corpus, so its ordinary build {b['name']} must leave out {CORPUS} "
+                               "(leave_out): beside the developing corpus it would be a second copy of one module root")
             except VersionError as e:
                 bad.append(str(e))
         elif rel.get("ordinary_build"):

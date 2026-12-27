@@ -369,8 +369,11 @@ def bwrap_argv(ws, ident, merged, cwd, corpus=()):
          "--bind", str(base / "repo"), "/lab/foundation/W",   # research files inside the Lake root (Beam, lake)
          "--bind", str(base / "home"), "/home/lab",
          "--bind", str(base / "tmp"), "/tmp",
-         # the build's Lean source and the manifest that lists it, read-only: what CascadeLab verifies and indexes
+         # the build's Lean source, as the release has it, and the manifest that lists it, read-only: what CascadeLab
+         # verifies and indexes
          "--ro-bind", str(FOUNDATIONS / ident["build_id"] / "project"), "/lab/source/NATIVE/LEAN",
+         *[x for f in sorted((FOUNDATIONS / ident["build_id"] / "shipped").glob("*"))
+           for x in ("--ro-bind", str(f), f"/lab/source/NATIVE/LEAN/{f.name}")],
          "--ro-bind", str(FOUNDATIONS / ident["build_id"] / "NATIVE_MANIFEST.sha256"), "/lab/source/NATIVE_MANIFEST.sha256",
          "--ro-bind", str(SANDBOX_CODE), "/opt/sandbox"]
     if directory.is_dir():

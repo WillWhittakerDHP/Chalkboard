@@ -8,8 +8,10 @@ negation answers yes there.  The standard question of a formula presupposes that
 referent (`fsem_std_presup`).  Inapplicable is then a possible answer exactly when some named description lacks a
 referent in some admissible interpretation (`possibleAns_std_inapplicable_iff`).
 
-The descriptions named are the literal ones, in the formula and in the bodies of the laws it applies.  A quantifier also
-ranges over descriptions that it does not name; `std` does not presuppose that those denote.
+The descriptions named are the literal ones, in the formula and in the bodies of the laws it applies.  Without
+quantifiers and laws they are the descriptions `men` lists (`named_eq_men`); `men` lists none under a quantifier
+(`named_ne_men_of_allQ`).  A quantifier also ranges over descriptions that it does not name; `std` does not presuppose
+that those denote.
 -/
 
 set_option autoImplicit false
@@ -47,6 +49,10 @@ decreasing_by
 theorem named_eq_men (L : List Law) (φ : Fml) (h : qf φ = true) : named L φ = men φ := by
   have lit : ∀ t, tmLit t = true → tmNamed t = [tmDesc t] := by rintro (_ | _) h <;> simp_all [tmLit, tmNamed, tmDesc]
   induction φ <;> simp_all [qf, named, men]
+
+theorem named_ne_men_of_allQ (L : List Law) (d : ℕ) :
+    named L (.allQ (.denotes (.d d)) .tt) = [d] ∧ men (.allQ (.denotes (.d d)) .tt) = [] := by
+  simp [named, men, tmNamed]
 
 /-- The question whether `φ`, presupposing that every description named in `φ` denotes. -/
 def std (L : List Law) (φ : Fml) : Question :=

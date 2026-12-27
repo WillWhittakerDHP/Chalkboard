@@ -12,7 +12,7 @@ when no two subnodes of an unpartitioned node below the root have values with th
 (`Regular.exists_value`, `Regular.exists_config`), and if every value has only one configuration the criterion holds
 (`Regular.separated_of_unique`).  Acyclic hierarchies without sharing and with one subnode per orthogonal component are
 `Faithful` (`faithful_of_unshared`).  A presentation can be `Faithful` without being `Regular`
-(`faithful_not_regular`).
+(`faithful_not_regular`), and then the criterion can fail (`faithful_not_separated`).
 -/
 
 set_option autoImplicit false
@@ -492,6 +492,16 @@ theorem faithful_not_regular :
     exact ⟨_, ⟨(hS _).2 rfl, hm⟩, fun T h => (hS T).1 h.1⟩
   · exact absurd (R.immediate 0 1 (by decide +kernel) 2 (by decide +kernel) (.single (by
       show (2 : Fin 3) ∈ H.sub 1; decide +kernel))) (by decide)
+
+theorem faithful_not_separated :
+    let H := FinHigraph.mk' 3 [[1, 2], [2]] [] []
+    Faithful H 0 ∧ ¬ Separated H 0 := by
+  intro H
+  have at2 : ∀ y : Fin 3, y ≠ 0 → OrdMeans H (fun x => [x]) y (.atom 2) := fun y hy => by
+    rw [← mem_ordMeaning H _ (by decide +kernel)]
+    revert y; decide +kernel
+  exact ⟨faithful_not_regular.1, fun h => h 0 .refl (by decide +kernel) 1 (by decide +kernel) 2 (by decide +kernel)
+    (by decide) _ _ (at2 1 (by decide)) (at2 2 (by decide)) rfl⟩
 
 /-! ## Limits
 

@@ -62,19 +62,19 @@ theorem reopened_set_iff {C W : Set P} {x : A} :
 
 namespace Examples.SameFamily
 
-/-- In `prem₁` the premises `0` and `1` both exclude situation `2`; in `prem₂` premise `0` does and premise `1` excludes
-nothing. -/
-def prem₁ : Fin 2 → Fin 3 → Prop := fun _ m => m ≠ 2
+/-- In `Alternatives.prem` the premises `0` and `1` both exclude situation `2`; in `prem₂` premise `0` does and premise
+`1` excludes nothing. -/
 def prem₂ : Fin 2 → Fin 3 → Prop := fun p m => p = 0 → m ≠ 2
 
-theorem same_family : fam Set.univ prem₁ Set.univ = fam Set.univ prem₂ Set.univ := by
+theorem same_family : fam Set.univ Alternatives.prem Set.univ = fam Set.univ prem₂ Set.univ := by
   ext m
   constructor
   · exact fun h => ⟨trivial, fun p _ _ => h.2 p trivial⟩
   · exact fun h => ⟨trivial, fun _ _ => h.2 0 trivial rfl⟩
 
 theorem withdrawal_differs :
-    (2 : Fin 3) ∉ fam Set.univ prem₁ (Set.univ \ {0}) ∧ (2 : Fin 3) ∈ fam Set.univ prem₂ (Set.univ \ {0}) := by
+    (2 : Fin 3) ∉ fam Set.univ Alternatives.prem (Set.univ \ {0}) ∧
+      (2 : Fin 3) ∈ fam Set.univ prem₂ (Set.univ \ {0}) := by
   constructor
   · intro h
     exact h.2 1 ⟨trivial, by decide⟩ rfl

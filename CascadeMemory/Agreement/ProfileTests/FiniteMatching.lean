@@ -92,14 +92,12 @@ def RealizesPairs (R : A → B → Prop) (L : Type) : Prop :=
     (∀ l b b', right l b → right l b' → b = b') ∧
     ∀ a b, R a b ↔ ∃ l, left l a ∧ right l b
 
-abbrev Pairs (R : A → B → Prop) := { p : A × B // R p.1 p.2 }
-
 theorem realizesPairs_iff (R : A → B → Prop) :
-    RealizesPairs R L ↔ Nonempty (Pairs R ↪ L) := by
+    RealizesPairs R L ↔ Nonempty ({p : A × B // R p.1 p.2} ↪ L) := by
   classical
   constructor
   · rintro ⟨left, right, hl, hr, ht⟩
-    have pick (p : Pairs R) : ∃ l, left l p.val.1 ∧ right l p.val.2 :=
+    have pick (p : {p : A × B // R p.1 p.2}) : ∃ l, left l p.val.1 ∧ right l p.val.2 :=
       (ht _ _).1 p.property
     refine ⟨⟨fun p => (pick p).choose, ?_⟩⟩
     intro p q h
@@ -109,8 +107,8 @@ theorem realizesPairs_iff (R : A → B → Prop) :
     rw [eq] at hp
     exact Subtype.ext (Prod.ext (hl _ _ _ hp.1 hq.1) (hr _ _ _ hp.2 hq.2))
   · rintro ⟨e⟩
-    let left (l : L) (a : A) := ∃ p : Pairs R, e p = l ∧ p.val.1 = a
-    let right (l : L) (b : B) := ∃ p : Pairs R, e p = l ∧ p.val.2 = b
+    let left (l : L) (a : A) := ∃ p : {p : A × B // R p.1 p.2}, e p = l ∧ p.val.1 = a
+    let right (l : L) (b : B) := ∃ p : {p : A × B // R p.1 p.2}, e p = l ∧ p.val.2 = b
     refine ⟨left, right, ?_, ?_, ?_⟩
     · rintro l a a' ⟨p, ep, rfl⟩ ⟨q, eq, rfl⟩
       rw [e.injective (ep.trans eq.symm)]
@@ -119,7 +117,7 @@ theorem realizesPairs_iff (R : A → B → Prop) :
     · intro a b
       constructor
       · intro hab
-        let p : Pairs R := ⟨(a,b), hab⟩
+        let p : {p : A × B // R p.1 p.2} := ⟨(a,b), hab⟩
         exact ⟨e p, ⟨p, rfl, rfl⟩, ⟨p, rfl, rfl⟩⟩
       · rintro ⟨l, ⟨p, ep, ha⟩, ⟨q, eq, hb⟩⟩
         have same := e.injective (ep.trans eq.symm)
@@ -130,7 +128,7 @@ theorem realizesPairs_iff (R : A → B → Prop) :
 theorem allPairs_iff (m n k : Nat) :
     RealizesPairs (fun (_ : Fin m) (_ : Fin n) => True) (Fin k) ↔ m * n ≤ k := by
   rw [realizesPairs_iff, Function.Embedding.nonempty_iff_card_le]
-  let e : Pairs (fun (_ : Fin m) (_ : Fin n) => True) ≃ Fin m × Fin n :=
+  let e : {_p : Fin m × Fin n // True} ≃ Fin m × Fin n :=
     ⟨Subtype.val, fun p => ⟨p, trivial⟩, fun _ => rfl, fun _ => rfl⟩
   rw [Fintype.card_congr e]
   simp

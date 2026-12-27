@@ -19,12 +19,10 @@ open Cascade.Answer Form.Splits.LocalHull
 /-! ## The parity triple -/
 
 namespace Parity
+open Form.Glue.Windows.JoinDependency.Examples.NoRunningIntersection (U)
 
 /-- Triples of bits with an even number of `true`. -/
 def Γ : Set (Fin 3 → Bool) := {x | (x 0 ^^ x 1 ^^ x 2) = false}
-
-/-- The windows that leave out one coordinate. -/
-def pairs (k : Fin 3) : Set (Fin 3) := {i | i ≠ k}
 
 /-- `(0, 0, 1)`. -/
 def t : Fin 3 → Bool := fun i => i == 2
@@ -33,7 +31,7 @@ theorem t_not_mem : t ∉ Γ := by
   show ¬ ((t 0 ^^ t 1 ^^ t 2) = false)
   decide
 
-theorem hull_pairs_univ : H pairs Γ = Set.univ := by
+theorem hull_pairs_univ : H U Γ = Set.univ := by
   ext x
   simp only [Set.mem_univ, iff_true]
   intro k

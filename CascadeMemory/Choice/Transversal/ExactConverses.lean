@@ -51,19 +51,7 @@ theorem sufficient_empty_iff {I : Issue X} (t : ι → X → O) {Γ : Set X} (hI
 
 end Empty
 
-/-! ## 1. The pair criterion -/
-
-section Pair
-
-variable {X : Type}
-
-/-- The choice `J` separates every pair of `Γ` that does not resolve `I`. -/
-def PairCriterion {ι O : Type} (I : Issue X) (t : ι → X → O) (J : Set ι) (Γ : Set X) : Prop :=
-  ∀ x ∈ Γ, ∀ y ∈ Γ, ({x, y} : Set X) ∉ I → ∃ i ∈ J, t i x ≠ t i y
-
-end Pair
-
-/-! ## 2. The k-witness form -/
+/-! ## The k-witness form -/
 
 section KWitness
 
@@ -127,7 +115,7 @@ theorem kCriterion_needs_empty_mem (k : ℕ) (t : ι → X → O) (J : Set ι) :
 
 end KWitness
 
-/-! ## 3. Disturbing joint observations -/
+/-! ## Disturbing joint observations -/
 
 section Disturbing
 
@@ -218,7 +206,7 @@ theorem tEx_meetAt_of_ssubset {J : Set Bool} (hJ : J ⊂ {false, true}) : MeetAt
 
 end Example
 
-/-! ## 4. Comparison menus as an instance -/
+/-! ## Comparison menus as an instance -/
 
 namespace ComparisonMenus
 

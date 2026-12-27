@@ -340,6 +340,11 @@ def Idg (m a : Fin 3) : Prop := m = a
 
 instance : DecidableRel Idg := fun m a => by unfold Idg; infer_instance
 
+/-- A two-situation relation: `R 0 = {0,1}`, `R 1 = {0,2}`. -/
+def Rftt (m : Fin 2) (a : Fin 3) : Prop := a = 0 ∨ a.val = m.val + 1
+
+instance : DecidableRel Rftt := fun m a => by unfold Rftt; infer_instance
+
 end Witness
 
 /-! ## The finite subsets of `ℕ` -/

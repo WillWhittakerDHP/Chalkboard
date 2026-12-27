@@ -304,14 +304,11 @@ theorem UpGrows.mem_of_not_acq {R : M → A → Prop} {Γ Γ' : Set M} (hb : UpG
   by_contra hΓ
   exact ha ⟨hΓ, hb.mem⟩
 
-/-- A two-situation relation: `R 0 = {0,1}`, `R 1 = {0,2}`. -/
-def Rftt (m : Fin 2) (a : Fin 3) : Prop := a = 0 ∨ a.val = m.val + 1
 /-- `R 0 = {0,1}`, `R 1 = {0,1,2}`. -/
 def Rftf (m : Fin 2) (a : Fin 3) : Prop := a.val ≤ m.val + 1
 /-- Every situation accepts the one response. -/
 def Rtriv (_ : Fin 2) (_ : Fin 1) : Prop := True
 
-instance : DecidableRel Rftt := fun m a => by unfold Rftt; infer_instance
 instance : DecidableRel Rftf := fun m a => by unfold Rftf; infer_instance
 instance : DecidableRel Rtriv := fun m a => by unfold Rtriv; infer_instance
 

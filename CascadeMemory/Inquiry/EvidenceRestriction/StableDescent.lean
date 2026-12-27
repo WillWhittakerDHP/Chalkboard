@@ -28,8 +28,10 @@ Main results:
   (`Bridge.eqvGen_link_iff_comp`), and retaining components is the zigzag condition `Assembly.Surgery.Zigzag.Zigzag`
   (`Bridge.zigzag_iff_retainsComp`).
 
-Compatibility `Pres1 R I J`, that is `∀ x y, R x y → I x = J y`, is used only where a component must lie in one
-interface fiber (`fiberFerrers_iff_retains_and_compFerrers` and its corollaries).
+Compatibility `Pres1 R I J`, that is `∀ x y, R x y → I x = J y`, is used where a component must lie in one interface
+fiber (`fiberFerrers_iff_retains_and_compFerrers` and its corollaries), and for the answer field.  Without it no two of
+`FieldStable`, `VerdictStable` and `Absorbing` are equivalent (`incompatible_interface_separates`,
+`absorbing_not_verdictStable`).
 -/
 
 namespace Cascade.Inquiry.EvidenceRestriction.StableDescent
@@ -360,6 +362,21 @@ theorem verdictStable_iff {R : X → Y → Prop} {I : X → V} {J : Y → V}
 theorem fieldStable_iff_verdictStable {R : X → Y → Prop} {I : X → V} {J : Y → V}
     (hc : Pres1 R I J) (q : X → B) : FieldStable R I J q ↔ VerdictStable R I J q := by
   rw [fieldStable_iff hc, verdictStable_iff hc]
+
+theorem incompatible_interface_separates :
+    let R : Unit → Unit → Prop := fun _ _ => True
+    Absorbing R (fun _ => false) id ∧ VerdictStable R (fun _ => false) (fun _ => true) id ∧
+      ¬ FieldStable R (fun _ => false) (fun _ => true) id := by
+  refine ⟨fun _ _ _ _ _ _ _ _ => trivial, fun _ _ _ _ _ _ _ _ _ _ => rfl, fun h => ?_⟩
+  have h := h Set.univ Set.univ () ⟨(), trivial, trivial, trivial⟩
+  obtain ⟨_, _, _, h, _⟩ := h.subset ⟨(), ⟨trivial, trivial, trivial⟩, rfl⟩
+  exact Bool.noConfusion h
+
+theorem absorbing_not_verdictStable :
+    Absorbing (fun x y : Bool => x = y) id id ∧ ¬ VerdictStable (fun x y : Bool => x = y) id not id := by
+  refine ⟨fun _ _ _ _ _ _ h hq => absurd h hq, fun h => ?_⟩
+  exact Bool.noConfusion (h Set.univ Set.univ true true ⟨rfl, trivial, trivial⟩ (fun _ h => h.1) false false
+    ⟨rfl, trivial, trivial⟩ rfl)
 
 theorem absorbing_iff_equal_readings (R : X → Y → Prop) (I : X → V) (q : X → B) :
     Absorbing R I q ↔

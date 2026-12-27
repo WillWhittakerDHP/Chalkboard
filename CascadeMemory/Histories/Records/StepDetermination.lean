@@ -189,22 +189,21 @@ end StepExact
 but `D'` is not a function of `D`: the type `∅` of `false` is hidden below the type of `true`. -/
 namespace Examples.TypeIndexedRefutation
 
-def w : Bool → Unit := fun _ => ()
-def σ : Bool → Bool → Prop := fun z z' => z' = z
+open RichnessNeeded (σ)
 
 theorem mem_type (h : Bool) : ({true} : Set Bool) ∈ typeOf Ψ h ↔ h = «true» :=
   ⟨fun hm => hm.2, fun hh => ⟨Set.mem_singleton _, by rw [hh]; exact Set.mem_singleton _⟩⟩
 
 theorem typeT_not_enough :
     (∃ T : Set (Set Bool) → Unit → Bool → Prop, ∀ h y',
-        (∃ z', σ (id h) z' ∧ id z' = y') ↔ T (typeOf Ψ h) (w (id h)) y') ∧
-      ¬ StepDet Set.univ id σ id w Ψ := by
+        (∃ z', σ (id h) z' ∧ id z' = y') ↔ T (typeOf Ψ h) (v (id h)) y') ∧
+      ¬ StepDet Set.univ id σ id v Ψ := by
   constructor
   · refine ⟨fun t _ y' => (y' = true ↔ ({true} : Set Bool) ∈ t), fun h y' => ?_⟩
     simp only [mem_type, σ, id, exists_eq_left]
     cases h <;> cases y' <;> simp
   · intro hdet
-    have hM := (stepDet_finite_iff_monotone id σ id w Ψ).1 (hdet.mono (Set.subset_univ _))
+    have hM := (stepDet_finite_iff_monotone id σ id v Ψ).1 (hdet.mono (Set.subset_univ _))
     have hsub : typeOf Ψ false ⊆ typeOf Ψ «true» := by
       rintro ψ ⟨hψ, hf⟩
       have : ψ = {true} := hψ

@@ -8,7 +8,8 @@ A preset course is a word of commands fixed in advance.  Flat obstructions each 
 preset course are avoided together by one course on any menu wide for the family (`common_course`).  When all records
 of the obstruction show the same readings before the last one, plans achieve no more than preset courses
 (`avoids_iff_avoidsPreset_of_late`); nor do they if the commands answered after a past depend only on the commands
-before (`AnswersByCommands.avoids_iff_avoidsPreset`).
+before (`AnswersByCommands.avoids_iff_avoidsPreset`).  In general they achieve more, already in one round
+(`avoids_not_avoidsPreset`).
 
 `passive_courses` takes at each horizon the records `R` that occur and the records `P` to be avoided, `P` being closed
 under cutting short, and a set of courses.  One of three cases holds: every record of `R` on a course is in `P`; some
@@ -156,6 +157,14 @@ theorem AnswersByCommands.avoids_iff_avoidsPreset (hne : S.Nonempty) {P : Hist Y
     rintro ⟨k, v, y⟩ hy e
     obtain rfl : v = u := by simpa using congrFun e (Fin.last n)
     exact hu k y (funext fun j => by simpa using congrFun e j.castSucc) hy
+
+theorem avoids_not_avoidsPreset :
+    let P : Hist ℝ 1 → Prop := fun r : ℝ × ℝ × ℝ => r.2.1 = r.1
+    Avoids Set.univ P ∧ ¬ AvoidsPreset Set.univ P := by
+  refine ⟨⟨((), fun y : ℝ => ⟨y + 1, trivial⟩), ?_⟩, fun ⟨w, _, hw⟩ => ?_⟩
+  · rintro ⟨y, u, z⟩ ⟨-, hu⟩ (h : u = y)
+    exact add_ne_left.2 one_ne_zero (hu.symm.trans h)
+  · exact hw (w 0, w 0, 0) rfl (funext fun k => by rw [Fin.fin_one_eq_zero k]; exact commands_last (n := 0) (w 0) _ _)
 
 /-- By horizon `n` the course `w` is assured to separate: no record in `P` has its commands. -/
 def SeparatedAt (P : ∀ n, Hist Y n → Prop) (w : ℕ → ℝ) (n : ℕ) : Prop :=

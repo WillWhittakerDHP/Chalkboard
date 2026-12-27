@@ -1,5 +1,6 @@
 import Cascade.Assembly
 import Form.Joint
+import Form.TypedChecks
 
 /-!
 # When a report on one description leaves the others alone
@@ -237,11 +238,10 @@ theorem verdict_unchanged (h : Separates J D) {r : JReport} {q : JQ}
   unfold jVerdict
   congr 2 <;> exact decide_eq_decide.2 (key _)
 
-/-! Description `0` is reported to have attribute `0`; does description `1` have it? -/
+/-! Two pieces, `1` and `2`.  Description `0` is reported to have attribute `0`; does description `1` have it? -/
 namespace Examples
 
-/-- Two pieces, `1` and `2`. -/
-def P : Pres := ⟨[1, 2], [], [], [], [], [], [], []⟩
+open _root_.Form.TypedChecks (P)
 
 def base (p : Policy) : JInput where
   pres := P

@@ -1,5 +1,6 @@
 import Form.JointBridge
 import Form.LeafClaimJoint
+import Form.TypedChecks
 
 /-!
 # Constraints that remove the extreme completions
@@ -16,11 +17,10 @@ set_option autoImplicit false
 namespace Cascade.Form.Joint.ConstrainedExtremes
 
 open _root_.Form _root_.Form.Joint _root_.Form.LeafClaim _root_.Form.LeafClaim.JLeafClaim
+open _root_.Form.TypedChecks (P)
 
-/-- Two referents, with every connection possible and none known. -/
-def P : Pres := ⟨[1, 2], [], [], [], [], [], [], []⟩
-
-/-- Description `0` is referent `1`, description `1` is referent `2`; the constraints are `cs`. -/
+/-- Description `0` is referent `1`, description `1` is referent `2`, with every connection possible and none known;
+the constraints are `cs`. -/
 def J (cs : List JF) : JInput := { ofPres P [1, 2] with constraints := cs }
 
 /-- Some leaf of the first referent connects to some leaf of the second. -/

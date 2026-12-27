@@ -6,8 +6,8 @@ import CascadeMemory.Dynamics.FutureEquivalence.Counterexamples
 
 * `Examples.BranchingLaw`: two presents with equal traces (`condTrace_eq`), so that they permit and force the same
   words, while no simulation relates the first to the second (`no_plain_sim`).  Both force the passage (`forces_both`),
-  and only the first does when blocked courses count (`forcesMax_separates`).  So `ForcesMax` is not determined by the
-  traces.
+  and only the first does when blocked courses count (`forcesMax_separates`, `forces_not_forcesMax`).  So `ForcesMax` is
+  not determined by the traces.
 * `Examples.Shortcut`: under a total deterministic law two presents permit the same nonempty set of passages, yet the
   traces of one are not included in those of the other and `FutC` fails.
 * `NoSimulation.plain_sim`: a simulation inside inclusion of permitted words relates two presents that no simulation
@@ -98,6 +98,9 @@ theorem forces_both : Forces S C 0 [0, 1, 3] ∧ Forces S C 1 [0, 1, 3] := by
   have h : Forces S C 0 [0, 1, 3] := forcesMax_separates.1.forces (z := 6)
     (.cons (y := 4) (by decide) (.cons (y := 5) (by decide) (.cons (by decide) (.nil _))))
   exact ⟨h, by rw [forces_iff, ← condTrace_eq, ← forces_iff]; exact h⟩
+
+theorem forces_not_forcesMax : Forces S C 1 [0, 1, 3] ∧ ¬ ForcesMax S C 1 [0, 1, 3] :=
+  ⟨forces_both.2, forcesMax_separates.2⟩
 
 end Examples.BranchingLaw
 

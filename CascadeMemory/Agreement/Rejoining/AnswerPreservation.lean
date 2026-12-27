@@ -1,5 +1,6 @@
 import Mathlib
 import CascadeMemory.Agreement.Rejoining.Reconstruction
+import CascadeMemory.Form.Splits.Hull.LocalHull
 
 /-!
 # Which answers survive reconstruction from local descriptions
@@ -114,10 +115,9 @@ end Cascade.Agreement.Rejoining.Examples.Rectangle
 
 namespace Cascade.Agreement.Rejoining.Examples.Diagonal
 open Cascade.Agreement.Rejoining.Reconstruction (E R le_R_E)
+open Cascade.Form.Splits.LocalHull.Examples.OverlappingWindows (Cfg D)
 variable {X ι Ω : Type} {L : ι → Type}
 variable {Q : Type} {Ans : Q → Type}
-
-abbrev Cfg := Fin 3 → Bool
 
 /-- Windows `{0,1}` and `{1,2}`, read as pairs. -/
 def r : Bool → Cfg → Bool × Bool
@@ -127,11 +127,9 @@ def r : Bool → Cfg → Bool × Bool
 /-- The question "is `x₀ = x₂`?". -/
 def v : Cfg → Bool := fun x => decide (x 0 = x 2)
 
-def A : Set Cfg := {x | x 0 = x 2}
-
-theorem answer_lost : ¬ v '' R Set.univ r (E (L := fun _ => Bool × Bool) r A) ⊆ v '' A := by
+theorem answer_lost : ¬ v '' R Set.univ r (E (L := fun _ => Bool × Bool) r D) ⊆ v '' D := by
   intro h
-  have hx : (![true, false, false] : Cfg) ∈ R Set.univ r (E (L := fun _ => Bool × Bool) r A) := by
+  have hx : (![true, false, false] : Cfg) ∈ R Set.univ r (E (L := fun _ => Bool × Bool) r D) := by
     refine ⟨trivial, fun i => ?_⟩
     cases i
     · exact ⟨![true, false, true], rfl, rfl⟩
@@ -142,7 +140,7 @@ theorem answer_lost : ¬ v '' R Set.univ r (E (L := fun _ => Bool × Bool) r A) 
 
 theorem not_locallySettled : ¬ AnswerPreservation.LocallySettled (L := fun _ => Bool × Bool) Set.univ r v := by
   intro h
-  exact answer_lost ((AnswerPreservation.preserves_all_iff (L := fun _ => Bool × Bool) Set.univ r v).2 h A
+  exact answer_lost ((AnswerPreservation.preserves_all_iff (L := fun _ => Bool × Bool) Set.univ r v).2 h D
     (Set.subset_univ _))
 
 end Cascade.Agreement.Rejoining.Examples.Diagonal

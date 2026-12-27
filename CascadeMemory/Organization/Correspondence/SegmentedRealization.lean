@@ -7,7 +7,7 @@ import CascadeMemory.Organization.Correspondence.WalkRealization
 A list of labels is `Excursion.WalkLifting.Segmented` when one walk of bearers can be cut into nonempty segments that
 lie under the listed labels in order, and `RealizedWords.Realized` when segments of one bearer suffice.  A realized
 list is segmented (`segmented_of_realized`), and nothing else is when no step joins two bearers of one label
-(`segmented_iff_realized`); `Excursion.WalkLifting.one_place_not_enough` has a list that is only segmented.
+(`segmented_iff_realized`).  Otherwise a list can be only segmented (`segmented_not_realized`).
 
 If any two bearers of a label are joined by steps among its bearers, and each label has a bearer, every walk of
 transported steps is segmented (`segmented_of_joined`).  Steps in one of the two directions between any two bearers of
@@ -34,6 +34,15 @@ theorem segmented_iff_realized (h : ∀ g a b, I a g → I b g → ¬ R a b) {gs
   obtain rfl | ⟨_, hz, -⟩ := hw.cases_head
   · exact r
   · exact (h _ _ _ hz.1 hz.2.1 hz.2.2).elim
+
+theorem segmented_not_realized :
+    let r : Fin 4 → Fin 3 := ![0, 1, 1, 2]
+    let R : Fin 4 → Fin 4 → Prop := fun a b => b.val = a.val + 1
+    Segmented (fun a y => r a = y) R [0, 1, 2] ∧ ¬ Realized (fun a y => r a = y) R [0, 1, 2] := by
+  intro r R
+  refine ⟨one_place_not_enough.1, fun ⟨_, .cons ha (.cons hb (.cons hc .nil)), h⟩ => ?_⟩
+  simp only [List.isChain_cons_cons] at h
+  exact one_place_not_enough.2 ⟨_, _, _, ha, hb, hc, h.1, h.2.1⟩
 
 theorem segmented_of_joined (hI : ∀ g, ∃ x, I x g)
     (h : ∀ g x y, I x g → I y g → ReflTransGen (Within {a | I a g} R) x y) {gs : List G}

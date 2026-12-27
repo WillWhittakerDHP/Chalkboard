@@ -2184,7 +2184,8 @@ def run_recover(requests, imports, env=None, lean="lean", workdir=None, timeout=
         path = pathlib.Path(tmp) / "Recover_batch.lean"
         path.write_text(text, encoding="utf-8")
         try:
-            p = subprocess.run([lean, "--json", str(path)], env=env, capture_output=True, text=True, timeout=timeout)
+            # the kernel in the foreground: `lean` checks declarations in the background, and an addDecl that will fail returns
+            p = subprocess.run([lean, "--json", "-DElab.async=false", str(path)], env=env, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return {"execution": {"status": "timeout", "reason": f"Lean did not finish in {timeout}s"}}
         except OSError as exc:

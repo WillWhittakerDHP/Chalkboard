@@ -928,6 +928,18 @@ class RecoveryLeanTest(unittest.TestCase):
         self.assertEqual(cls(res, "O.inst"), "M2")
         print(f"\n[recovery] accepted 5 in {time.time() - t0:.1f}s", file=sys.stderr)
 
+    def test_the_kernel_answers_before_the_probe_goes_on(self):
+        """Nonsense planted in a batch's place: `addDecl` must throw where it is called, not report it afterwards."""
+        source = ("import Lean\nopen Lean Meta Elab Command\nelab \"#plant\" : command => liftTermElabM do\n"
+                  "  let r ← try addDecl (.thmDecl { name := `Bad.x, levelParams := [], type := mkConst ``False, value := mkConst ``True.intro }); pure true\n"
+                  "    catch _ => pure false\n  logInfo m!\"CASCADE-RECOVER \\{\\\"accepted\\\": {r}}\"\n#plant\n")
+        keep, C.recover_source = C.recover_source, lambda requests, imports: (source, [(7, 7)])
+        try:
+            got = C.run_recover([None], (), env=self.env)
+        finally:
+            C.recover_source = keep
+        self.assertEqual(got["outcomes"], [{"errors": [], "printed": {"accepted": False}}])
+
     def test_reject_iff_of_unrelated_proved_propositions(self):
         out = self.run_requests([
             {"kind": "definition", "old": {"name": "O.Q", "source": ": Prop := 2 + 2 = 4"}, "new": "N.Q",

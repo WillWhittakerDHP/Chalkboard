@@ -114,6 +114,19 @@ class Views(unittest.TestCase):
         self.assertEqual(of({"file": "Cascade:NATIVE/LEAN/Pan.lean", "line": 2, "end": 3}), "two\nthree")
         self.assertIsNone(of({"file": "Cascade:NATIVE/LEAN/Gone.lean", "line": 2, "end": 3}))
 
+    def test_groups_nest_and_the_largest_are_placed(self):
+        placed, G.PLACED = G.PLACED, 1
+        self.addCleanup(setattr, G, "PLACED", placed)
+        f = self.made()["groups.json"]["groupings"]
+        by = {x["id"]: x for x in f}
+        for x in f:
+            self.assertEqual([g["size"] for g in x["groups"]], sorted((x["of"].count(k) for k in range(len(x["groups"]))), reverse=True))
+            self.assertEqual(["x" in g for g in x["groups"]], [k == 0 for k in range(len(x["groups"]))])
+            inner = by.get(x.get("finer"))
+            if inner:
+                self.assertEqual(len(set(zip(inner["of"], x["of"]))), len(inner["groups"]))
+        self.assertEqual({x["basis"] for x in f}, {"module names", "references"})
+
     def test_a_masked_view_holds_only_its_readers_table(self):
         keep = [n for n, *_ in POP if n not in ("Cascade.Stove.secret", "Cascade.Stove.asked")]
         table = {"note": "This is a selection.", "shown": {"layers": ["statement", "body"]}, "declarations": [

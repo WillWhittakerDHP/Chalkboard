@@ -45,7 +45,7 @@ KINDS = ("theorem", "definition", "abbrev", "instance", "structure", "inductive"
 STANDINGS = ("adopted", "developing", "wanted")
 BITS = {"statement": 1, "definition": 2, "proof": 4, "generated_statement": 8, "generated_definition": 16, "generated_proof": 32}
 LINK = ["from", "to", "statement", "definition", "proof", "generated_only"]
-PLACED = 160                    # a grouping of more groups than this gets no places
+PLACED = 160                    # the groups of a grouping that get a place, largest first
 KEPT = ("sig", "value", "parts", "doc", "established", "axioms", "sorry", "roles", "assumes", "rests_on_open", "specializes",
         "witness_for", "form", "denies", "private", "size", "line", "end")
 
@@ -190,13 +190,14 @@ def grouping(ident, title, basis, how, keys, edges, label=str, finer=None):
     of = [at[k] for k in keys]
     between = links(edges, of)
     groups = [{"label": label(k), "size": size[k]} for k in order]
-    if len(order) <= PLACED:
-        pull = {a: {} for a in range(len(order))}
-        for a, b, *c in between:
+    top = min(PLACED, len(order))
+    pull = {a: {} for a in range(top)}
+    for a, b, *c in between:
+        if a < top and b < top:
             pull[a][b] = sum(c)
-        pos, rad = views.places({i: size[k] for k, i in at.items()}, pull)
-        for i, g in enumerate(groups):
-            g.update(x=round(pos[i][0], 1), y=round(pos[i][1], 1), r=round(rad[i], 1))
+    pos, rad = views.places({i: groups[i]["size"] for i in range(top)}, pull)
+    for i in range(top):
+        groups[i].update(x=round(pos[i][0], 1), y=round(pos[i][1], 1), r=round(rad[i], 1))
     inside = [0] * len(order)
     for i, j, _ in edges:
         inside[of[i]] += of[i] == of[j]

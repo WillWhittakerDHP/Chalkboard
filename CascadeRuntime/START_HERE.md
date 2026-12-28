@@ -1,4 +1,4 @@
-# CascadeRuntime 1.1.5 — start here
+# CascadeRuntime 1.1.6 — start here
 
 Exact execution resources for a **Cascade foundation**: Lean, Mathlib
 and every pinned dependency at the versions its lock names, their compiled caches, and the foundation's own compiled build.
@@ -58,7 +58,8 @@ glibc ≥ 2.17.
 
 Each file is ≤ 398 MB (380 MiB): under the documented claude.ai chat upload limit (500 MB per file, 20 files per chat) and the desktop bridge's 400 MB staging limit per file.
 `--minimal` uses `closure` instead of `mathlib-cache` (smaller, faster; Mathlib modules outside N's
-closure then fail to import until you run `provision` again without `--minimal`).
+closure then fail to import until you run `provision` again without `--minimal`). The closure doesn't cover a research corpus that
+the foundation holds, which imports all of Mathlib: `--minimal` builds the other targets.
 
 ## What a successful run means
 

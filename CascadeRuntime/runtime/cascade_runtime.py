@@ -26,6 +26,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -36,7 +37,7 @@ import urllib.request
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
-KIT_VERSION = "1.1.5"
+KIT_VERSION = "1.1.6"
 LOCK = None            # set by select_lock() before any command runs
 LOCK_INFO = {}
 RT_ID = f"CascadeRuntime-{KIT_VERSION}"
@@ -632,8 +633,20 @@ def restore_n_cache(args, proj, lean):
     return rep
 
 
-def lake_build(proj, lean, timeout=7200):
-    r = run(["lake", "build"], cwd=proj, env=lean_env(lean), timeout=timeout)
+CORPUS = ("CascadeMemory", "CorpusAudit")            # libraries of a foundation that also holds the research corpus: they import
+                                                     # all of Mathlib, and the closure is of the others (ROOT_GROUPS)
+
+
+def minimal_targets(proj):
+    """What the minimal profile can build, named only where that is not the whole project: its default targets without the corpus."""
+    m = re.search(r'(?m)^defaultTargets = \[(.*)\]$', (Path(proj) / "lakefile.toml").read_text())
+    every = re.findall(r'"([^"]+)"', m[1]) if m else []
+    kept = [t for t in every if t not in CORPUS]
+    return [] if kept == every else kept
+
+
+def lake_build(proj, lean, minimal=False, timeout=7200):
+    r = run(["lake", "build", *(minimal_targets(proj) if minimal else [])], cwd=proj, env=lean_env(lean), timeout=timeout)
     lines = (r["stdout"] + r["stderr"]).splitlines()
     built = sum(1 for x in lines if "] Built " in x)
     replayed = sum(1 for x in lines if "] Replayed " in x)
@@ -711,7 +724,7 @@ def cmd_provision(args):
             rep["steps"]["n_cache"] = {"action": "fresh: N build removed; full recompilation (kernel re-checks N)"}
         else:
             rep["steps"]["n_cache"] = restore_n_cache(args, proj, lean)
-        b = lake_build(proj, lean)
+        b = lake_build(proj, lean, args.minimal and not profile_satisfies(proj, False))
         rep["steps"]["lake_build"] = b
         restored = "restored" in str(rep["steps"]["n_cache"].get("action", "")) or "kept" in str(rep["steps"]["n_cache"].get("action", ""))
         rep["verification_kind"] = ("fresh: N compiled and kernel-checked in this run (Mathlib and dependencies from cache)"
@@ -748,7 +761,8 @@ def cmd_verify(args):
         cur = json.loads(stamp.read_text()).get("key") if stamp.exists() else None
         rep["n_cache_stamp_ok"] = cur == ncache_key(found)[0]
         rep["ok"] &= rep["n_cache_stamp_ok"]
-        r = run(["lake", "build", "--no-build"], cwd=proj, env=lean_env(found), timeout=3600)
+        only = minimal_targets(proj) if (read_profile(proj) or {}).get("profile") == "minimal" else []
+        r = run(["lake", "build", "--no-build", *only], cwd=proj, env=lean_env(found), timeout=3600)
         rep["lake_no_build"] = {"exit": r["exit"], "secs": r["secs"], "tail": (r["stdout"] + r["stderr"])[-400:]}
         rep["ok"] &= r["exit"] == 0
         if args.export_check:

@@ -45,6 +45,8 @@ For depth on any of these, read the relevant section of `GUIDANCE/PHASE_B.md` in
 
 ## Your specialists
 
+For optional consultation, see the [Conference Room](../../../GUIDANCE/README.md#conference-room).
+
 Specialists are subagents. Dispatch one with the Agent tool, naming it as the subagent type. A lead that is itself a subagent may not have that tool, so check for it before issuing participant IDs, and if it is missing tell whoever started you. Each runs in its own context, uses the research server, and answers you in its final message ([what makes a good answer](../../specialists/README.md#the-answer)). If an answer is lost with a connection, ask for it again. Their reading, dead ends and intermediate Lean never reach you. That is the point: delegate work that would flood your context and can be checked or compressed. Keep the judgment that *is* the work: the shape of the theory, what connects, and what it claims. Asking a specialist never obliges it to produce an artifact.
 
 | Specialist | Dispatch it to | Give it |
@@ -111,4 +113,4 @@ Developed results, settled rivals, limits and witnesses go into the corpus at th
 
 ## Ending a run
 
-Publish the revision with `workspace_publish`. Explain what became clear to Will, even if nothing changed in the corpus. Name any relevant revision and the existing or changed declarations or outside results that support the answer.
+Follow [publication and completion](../../../GUIDANCE/README.md#landing-a-revision). Publish the revision with `workspace_publish`. Explain what became clear to Will, even if nothing changed in the corpus. Name any relevant revision and the existing or changed declarations or outside results that support the answer.

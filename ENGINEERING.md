@@ -1,8 +1,10 @@
 # Engineering
 
-For work on Cascade infrastructure, tools and releases. Research starts at [CLAUDE.md](CLAUDE.md).
+For engineering in Chalkboard. Research starts at [README.md](README.md).
 
 ## 1. Session start
+
+For a new CE follow [commissioning engineering](GUIDANCE/CHATGPT.md#commissioning-engineering) before reading the brief. For optional consultation, joint investigations or a second client use the [Conference Room](GUIDANCE/README.md#conference-room).
 
 1. Read the brief in `commission_status`. The state of unfinished work is in the systems that own it (§8). For plan work, read your commission's section of the [plan](CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md). `scripts/eng-state.sh` shows the registry, gateway, operations and open work in one pass (`--commission CE-nn` finds a predecessor's workspaces). Never infer absence from an inaccessible service.
 2. After a repository replacement, use a fresh clone and a fresh server workspace from the new main. Preserve unpublished material separately. Never push, merge or synchronize an old checkout into the replacement. Check only what your task depends on, when it depends on it: the exact checkout and remote commit before you build on it, a workspace's branch and build before you edit in it (`workspace_status`), the client's tool list (`lab_status(my_tools=[...])`) when a tool seems missing or behaves unexpectedly, and running operations before you deploy. A check that passed stays good until something it depends on changes.
@@ -80,8 +82,8 @@ The lead chooses the approach, scale, models and reasoning effort. No worker quo
 ## 4. Access
 
 - **Normal route:** the Chalkboard connector (`https://api.cascadelab.dev/mcp`) for research tools, and the **Chalkboard Ops** connector (`https://api.cascadelab.dev/ops/mcp`) for server operations. Deploys go through `ops_deploy`, never SSH. Claude puts the label a connector has in its settings before each tool (`mcp__Cascade_Lab__…`, `mcp__Cascade_Ops__…`), and `.mcp.json` and the specialists' tool lists name those labels: change a label and those files together.
-- **What you may do on the server is granted to your connection, permission by permission.** `ops_access()` shows what yours holds and until when. When a call is refused, `ops_access_request(capabilities, resources, hours, reason)` returns a link; give it to the Owner once, say what waits on it, and carry on with the rest. He signs in with GitHub on his phone and decides, and the refused call then works as it is, with no reconnection. Ask for what the task needs and no longer than it needs it. No tool or token grants a permission; [OPERATIONS.md](CascadeServer/OPERATIONS.md#permissions-for-operations) describes them. The deploy guard (one deploy or e2e at a time; no service restart while research jobs run, `when_idle` to wait) protects running research.
-- **No Chalkboard Ops tools in your session?** It's switched off for that chat, or the session started before it was added. Ask the Owner to switch it on, then start a new session. Research sessions keep it off. If only a tool is missing, `ops_capabilities(my_tools=[…])` names it and says how to refresh your client's list.
+- **What you may do on the server is granted to your connection, permission by permission.** `ops_capabilities().access` shows what yours holds and until when. When a call is refused, `ops_access_request(capabilities, resources, hours, reason)` returns a link; give it to the Owner once, say what waits on it, and carry on with the rest. He signs in with GitHub on his phone and decides, and the refused call then works as it is, with no reconnection. Ask for what the task needs and no longer than it needs it. No tool or token grants a permission; [OPERATIONS.md](CascadeServer/OPERATIONS.md#permissions-for-operations) describes them. The deploy guard (one deploy or e2e at a time; no service restart while research jobs run, `when_idle` to wait) protects running research.
+- **No Chalkboard Ops tools in your session?** It's switched off for that chat, or the session started before it was added. Ask the Owner to switch it on, then start a new session. Research keeps it off by default and follows the [revision guide](GUIDANCE/README.md#landing-a-revision). If only a tool is missing, `ops_capabilities(my_tools=[…])` names it and says how to refresh your client's list.
 - **Other routes,** for command-line sessions or break-glass only: `cascade-admin token create NAME ops` makes a static token with read, check and deploy (keep it out of the transcript, and revoke it with `cascade-admin token revoke ID` when done), and `cascade-admin connect-code --ops` approves a connection when the Owner cannot sign in with GitHub. `scripts/eng-state.sh` reads such a token from `$CASCADE_LAB_TOKEN`, the file named by `$CASCADE_LAB_TOKEN_FILE`, or a file with "token" in its name in `~/cascade-eng/`; without one it reports what it can and tells you to use `lab_status` and `ops_status` over MCP.
 - **Trap:** claude.ai holds one connection per connector per account, shared by every chat. Reconnecting makes a new connection, with the permissions chosen while approving it. To refresh a stale tool list, use **Refresh tools list** in the connector's menu and start a new session; don't reconnect.
 - **SSH from the Owner's Mac** (`ssh cascade-lab`, as `cascadeadmin`) is break-glass only ([what stays with it](CascadeServer/OPERATIONS.md#operations-through-the-gateway)).
@@ -132,7 +134,7 @@ The server makes one commit of everything between `main` and your commit, runs t
 - **Main is elsewhere, or another landing runs.** The refusal names the commit to look at: `main` as it is, or as it will be when the other has landed. Look at what changed beside your change, then call again with the same source and that commit. The server merges, so rebuild the branch only for a conflict. Made for the commit that will be, your call waits its turn and starts by itself. If the other fails, yours is refused unchecked.
 - **A failed landing** called again repeats only the checks that have not passed on that commit and that `main`.
 - [`ci/checks.json`](ci/checks.json) lists which paths call for which check, and [`landing.json`](CascadeServer/config/landing.json) holds the steps of each. A path the table does not know calls for every check. A check runs without the files that `without` says it does not depend on. The deployed copy decides, together with those of `main` and of the change: a new check runs from the first landing after its deploy.
-- A change beyond the mathematics, guidance and lessons needs `land:server`. `ops_access` shows what your connection holds, and `ops_access_request` gives the link that asks for more.
+- Check the deployed `ordinary` paths in the landing configuration. Even documentation outside them (including this file and agent instructions) needs `land:server`. Check grants with `ops_capabilities().access`. Without the grant, use `check_only` and leave the verified branch and full SHA on the engineering issue.
 - When an app or its instructions tell you to open a pull request, use `ops_land`.
 
 ## 7. Known traps
@@ -170,13 +172,13 @@ What enters these two files leaves them the same way. A line earns its place by 
 
 ## 9. Starting a session (for the Owner to paste)
 
-For a registered CE commission use the [commission launch template](GUIDANCE/CHATGPT.md#commissioning-engineering). It carries the standing authority to land and deploy. Keep task-specific instructions in the registered brief.
+For a registered CE commission use the [commission launch template](GUIDANCE/CHATGPT.md#commissioning-engineering). Include deployment only when authorized. Keep task-specific instructions in the registered brief.
 
-For unregistered engineering use the following prompt.
+For unregistered engineering within an approved task use the following prompt.
 
 ```
-You're doing engineering on Cascade's infrastructure this session.
+You're doing engineering in Chalkboard.
 Read ENGINEERING.md in Chalkboard and follow §1.
-You may land verified changes on main with ops_land once their checks pass, and deploy them through Chalkboard Ops, under ENGINEERING.md §5.
+You may consult investigators and dispatch fresh specialists where supported, verify and land scoped changes with ops_land and finish ordinary administration. No deployment.
 Task: <task>.
 ```

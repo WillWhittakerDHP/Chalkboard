@@ -1,5 +1,7 @@
 # Phase B — Batching: development, reconciliation and composition
 
+For a second opinion on rival formulations, you can use the [Conference Room](README.md#conference-room).
+
 [Repository front door](../README.md) · [Phase A](PHASE_A.md) · [Explaining results](README.md#explaining-results)
 
 Phase B develops discoveries into coherent mathematical theory in the corpus: a library whose results rest on one another. It reconciles formulations, establishes relationships, finds stronger foundations and reuses constructions and proofs, so that someone who was not present during discovery can use what results. Composition can reveal missing mathematics, reopen a rival or change where a result naturally belongs. No predetermined exposition is its objective, and no exposition, decision or preference has authority over the mathematics: what the corpus holds is material to examine, keep, improve or relinquish on its warrant.

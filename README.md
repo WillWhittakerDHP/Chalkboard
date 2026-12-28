@@ -2,6 +2,8 @@
 
 Chalkboard is a working home for Cascade's mathematics: exploration, the maintained Lean corpus and the tools. It makes it easier to find what is established, try ideas, develop Lean mathematics, learn from mistakes and understand what the work reveals.
 
+For a new study or engineering task, see [launch prompts](GUIDANCE/CHATGPT.md#launch-prompts) and [repositories and connections](GUIDANCE/ENVIRONMENT.md#where-to-start). Engineering starts at [ENGINEERING.md](ENGINEERING.md).
+
 Start with the commission you were given and the advice for its phase. Follow the resources that help with that question. The guides are there for reference throughout the work.
 
 Read the brief with `commission_status`. See the mathematics with `landscape`, `development` and `search_theorems`. If the commission already has workspaces, `workspace_list(commission=…)` finds them: resume them before creating another. New research workspaces start from `main`. Lean, Mathlib and the adopted build are ready on the research server.
@@ -17,6 +19,8 @@ Read the brief with `commission_status`. See the mathematics with `landscape`, `
 | The maintained mathematics: corpus and foundation, searched together, and the views generated from them | `landscape`, `development`, `search_theorems` and `trace_dependencies` on the [research server](CascadeServer/README.md) · [the corpus](CascadeMemory/README.md) · [where the work lives](GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives) |
 | Adopted releases and their exact source identities | [Sources and evidence](GUIDANCE/SOURCE_AND_EVIDENCE.md) · [VERSIONS.json](VERSIONS.json) |
 | The Laboratory: research instruments and what they can do | [CascadeLab](CascadeLab/START_HERE.md) · [capability directory](CascadeLab/CAPABILITIES.md) |
+| The Library for sources, editions and citations | `library_guide`, `library_search` on Chalkboard |
+| The Conference Room for optional second opinions, independent challenges and joint work | [Ask another investigator](GUIDANCE/README.md#conference-room) |
 | A ready place to work: workspaces, Lean, Beam, the Laboratory and case draws over MCP | [Research server](CascadeServer/README.md) |
 | Adopted mathematics, releases and computational builds | [Cascade](https://github.com/WillWhittakerDHP/Cascade) · [environment guide](GUIDANCE/ENVIRONMENT.md) |
 | Session readiness, Lean, Mathlib, setup and verification | [Environment guide](GUIDANCE/ENVIRONMENT.md) · [CascadeRuntime](CascadeRuntime/START_HERE.md) |

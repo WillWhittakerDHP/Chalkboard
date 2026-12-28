@@ -4,6 +4,20 @@
 
 CascadeLab supplies research instruments; CascadeRuntime supplies pinned Lean, Mathlib and compiled resources. Their versions and source selections are recorded in [VERSIONS.json](../VERSIONS.json).
 
+## Where to start
+
+Open **WillWhittakerDHP/Chalkboard** alone at verified `main` for a new study or engineering task. For ongoing work resume its exact revision. [Launch prompts](CHATGPT.md#launch-prompts) cover both clients.
+
+| Work | Where it goes | Access needed |
+| --- | --- | --- |
+| Research | Use a server workspace from Chalkboard, normally on its own `lab/*` branch. [Publish and integrate](README.md#landing-a-revision) separately. | Chalkboard for registry, workspace and checks. Keep Ops off by default. |
+| Engineering | Use an ordinary Git branch from current Chalkboard `main`. Verify the remote SHA. Use a research workspace only for mathematical computation. | GitHub for branch and issue work, Chalkboard for registration, Chalkboard Ops for the opening CE drill and authorized landing. |
+| Release | Work from Chalkboard using the [migration runbook](../.claude/specialists/MIGRATION_RUNBOOK.md). Release workspaces publish candidates and ports to WillWhittakerDHP/Cascade. | Separate release authority and permission. Only Will adopts. No ordinary landing changes the adopted release by itself. |
+
+**Recognize the connections by tools.** Chalkboard (`/mcp`, sometimes Cascade or `Cascade_Lab`) offers `commission_status`, `lab_status`, the Laboratory (`lab`) and Library (`library_guide`). The [Conference Room](README.md#conference-room) uses existing channels. Chalkboard Ops (`/ops/mcp`, also Cascade Ops or `Cascade_Ops`) handles operations. Keep configured labels intact. In `ops_land`, `repository="cascade"` means **Chalkboard**.
+
+When tools seem missing, compare the client's names with `lab_status(my_tools=…)` or `ops_capabilities(my_tools=…)` on the relevant connection. Refresh stale lists before reconnecting. Read grants and expiry from `ops_capabilities().access` with read access. No separate `ops_access` call is needed for that. A listed tool can still be denied. Only the account holder can enable a missing connection or approve wider access.
+
 ## Ordinary research: the research server
 
 Ordinary work runs on the persistent [research server](../CascadeServer/README.md). There, Lean, the full Mathlib library, the compiled adopted release, Lean Beam, CascadeLab and the case bank are already in place. Open a workspace and work over MCP or the `cascade-lab` client. The client can orchestrate Git and edit software. Mathematical work, including engineering on the corpus, uses a persistent server workspace.

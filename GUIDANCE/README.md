@@ -10,6 +10,31 @@ Before running an instrument, ask which decision its answer would change, which 
 
 The [repository front door](../README.md) routes to the sources and tools. The [ChatGPT companion](CHATGPT.md) describes discussion and commissioning. Technical instructions live in the [environment guide](ENVIRONMENT.md), [source reference](SOURCE_AND_EVIDENCE.md) and [protected-bank guide](../ledger/README.md).
 
+## Conference Room
+
+Ask another investigator when their answer could change what you do. If one calculation settles it, do that. Solo work needs no consultation, issue or record. The room is a way of working within the current commission using available colleagues and tools. There is no room to join or inbox to install.
+
+**Ask once, in ordinary language.** Give the smallest question, exact statement or source and revision, decision it affects, what you have shared or withheld, and when the answer stops being useful. For example,
+
+> At [revision], can [claim] fail without [hypothesis]? This decides whether to keep it. I have a candidate and am withholding the construction. Please work from the statement alone. By [UTC], give a checked witness or the limits of the search.
+
+**Choose who sees what.**
+
+- Ask an active investigator about work already in hand. For a second opinion on a proof, show the disputed step and ask which premise it consumes. Someone who saw the proof can challenge it but has seen the approach.
+- For a bounded skill, [dispatch a specialist](../.claude/specialists/README.md#dispatching). A Librarian can locate a hypothesis by edition and page. Give a Critic the claim without the defense. The lead issues each new worker a participant ID with `participant_issue` (role, purpose, commission and issuer `lead`), passes both IDs for server calls and respects role limits. Reuse an existing assignment where appropriate. [Direct specialist contact](../.claude/specialists/COLLABORATION.md#direct-contact) stays within its named roles and session.
+- For an unprimed attempt, use a fresh context without inherited discussion. Check actual exposure including launch, memory, files and generated leads. Use `independent=true` to suppress opening leads when required. Give only the question, common inputs and constraints. Keep workspaces separate and unread by peers until all required answers are fixed. Compare only then. If someone saw a hint, say so and treat the answer as informed. If a reader is missing, the comparison is incomplete. A digest can fix an answer when required but proves neither independence nor correctness.
+- For joint work, agree on the base, disjoint edits, acceptance test and one integrator. Share only agreed material. For engineering, use separate branches for parallel edits. For mathematics, coordinate writes to the revision. Shared work counts as shared.
+
+**Across Codex and Claude.** Choose another client for a different perspective. It need not be fresh. Invite a confirmed, willing peer through an authorized live channel. Give the commission, role, participant ID and question. Confirm the recipient and expiry, since a shared account or participant label cannot identify a listening session. Either side may decline. Neither a message nor a role grants access, dispatch or publication rights.
+
+For joint engineering use the existing engineering issue if useful. Address the session, identify the request and parent, and give a UTC cutoff. Agree on the next read, check for an existing reply before retrying and answer a duplicate once. For research use permitted live exchanges. Respect issue and session read restrictions. Where the brief expressly provides a coordination channel and both clients permit it, keep entries to routing, commitments if requested, verdicts and evidence locators. Never route around a refusal.
+
+An absent peer can pick up a pending request only where that channel permits it. A comment cannot be relied on to launch or wake anyone. Continue independent work. If a reply matters, arrange a bounded recheck before yielding where supported. Otherwise use an eligible alternative or report the gap. Never substitute another reader silently. At expiry or stop, end the exchange and clear temporary watches and reminders.
+
+**Answer briefly.** Give the verdict, scope, decisive witness or failing step, exact reference (revision and declaration, check or source page), prior exposure and what remains unchecked. “Open because …” is enough. A bounded search establishes only its coverage. The lead checks the evidence. If answers differ, align definitions and premises, run the smallest separating test on the same build and report any surviving disagreement. Agreement alone settles nothing.
+
+**Keep protected work separate.** No consultation during a first-reading lock. Keep blind work, sealed claims, bank draws, holdouts, reader packets, held texts, private data and credentials out. Follow the designated evidence, jury and review procedures. Consultation never qualifies as independent review or resets exposure. If isolation cannot be assured, leave that step undone. Preserve only current mathematics and admissible evidence in their proper homes. Never archive conversations, mine previous investigations or pass earlier thinking to a successor.
+
 ## Conclusions and resolution
 
 What settles a question depends on what kind of question it is. Let the objects, claims and evidence say what has been established. No classification step is asked of anyone.
@@ -74,7 +99,9 @@ A mathematical contribution reaches the corpus through a revision of the affecte
 
 ### Landing a revision
 
-There are no pull requests. When the revision is settled and `migrate(action="assess")` shows nothing broken, publish the workspace to its `lab/…` branch and call `ops_land` on the Chalkboard Ops connector with `repository="cascade"`, the published commit, the `main` it is based on and a message. The server turns the revision into one commit on `main` and checks it. `main` moves only when the checks pass. The call returns at once and `ops_status` follows it: a revision of Lean can take up to an hour. It is the lead's to do, without asking Will to approve or merge anything. A failed check names what broke: repair it in the workspace, publish and call it again. Without the connector or its permission to land, give the published branch and full commit in your answer and open an `engineering` issue that names them.
+There are no pull requests. When the revision is settled and `migrate(action="assess")` shows nothing broken, publish the workspace to its `lab/…` branch and verify the full published SHA. When authorized and already equipped to land, call `ops_land` on the Chalkboard Ops connector with `repository="cascade"`, the published commit, the `main` it is based on and a message. The server turns the revision into one commit on `main` and checks it. `main` moves only when the checks pass. The call returns at once and `ops_status` follows it: a revision of Lean can take up to an hour. It is the lead's to do, without asking Will to approve or merge anything. A failed check names what broke: repair it in the workspace, publish and call it again. For publication-only work stop at the branch. If authorized integration lacks Ops or its grant, leave the branch, full source and base SHAs and checks for an authorized engineer in one `engineering` issue (reuse one if available, subject to client restrictions). If blocked, return those coordinates and the missing action explicitly. Keep research reasoning out. Never enable broad Ops access just to finish research.
+
+Before stopping, verify the actual result on Chalkboard `main` separately from publication. Finish workers and checks first. Preserve unfinished edits on the commission branch before the workspace can be reused. The lead calls `commission_stop` once at ordinary completion unless already stopped. Follow the phase stop rule immediately on compaction.
 
 "Not yet recordable" is a complete and successful result. A docstring glosses a world-facing primitive's reference, a modelling convention or misleading terminology, and only where needed. A theorem or lemma takes none: its statement says what it says, and the corpus check refuses one. What a reader needs besides goes in the module header. A proof comment that helps someone follow a difficult proof is ordinary Lean craft.
 

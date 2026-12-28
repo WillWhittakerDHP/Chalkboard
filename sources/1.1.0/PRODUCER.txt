@@ -1,0 +1,4 @@
+Cascade 1.1.0 native source archive. Adopted: VERSIONS.json says so.
+source: WillWhittakerDHP/Cascade candidate/1.1.0 at 50a25ed742207900dfb637dabe337acf1cd6b378; made by scripts/releases.py candidate at Chalkboard 64d17b214b7fbd84860f85fa9b141cfdd4c75f4c
+contents: NATIVE/<every file listed in NATIVE_MANIFEST.sha256> (2798) and NATIVE_MANIFEST.sha256 (sha256 dadbaa63114605ac9dce0c0cbf61d311d8edb23a726778c55f5ef635f1d1643b), nothing else
+form: zip, deflate level 9, entries in sorted path order, timestamps 2026-12-28 00:00, mode 0644

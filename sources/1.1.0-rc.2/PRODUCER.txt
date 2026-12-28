@@ -1,4 +1,0 @@
-Cascade 1.1.0-rc.2 native source archive. A candidate, adopted by nobody.
-source: WillWhittakerDHP/Cascade candidate/1.1.0-rc.2 at a8c98c0450836ac47e526aa289faa62e643ed2d8; made by scripts/releases.py candidate at Chalkboard 10189c8a6664877f51f3170aa1979a218ac989bb
-contents: NATIVE/<every file listed in NATIVE_MANIFEST.sha256> (2798) and NATIVE_MANIFEST.sha256 (sha256 ea62edadd24e473979fc20b084ce804b9dd3d4739566338aa7166916bc42f6fe), nothing else
-form: zip, deflate level 9, entries in sorted path order, timestamps 2026-12-26 00:00, mode 0644

@@ -1,7 +1,7 @@
 {
  "runtime": "CascadeRuntime",
  "runtime_version": "1.1.0",
- "note": "1.1.0-rc.2 staged source profile of a candidate, adopted by nobody; artifact digests are pinned when the bundle is built.",
+ "note": "1.1.0 staged source profile ; artifact digests are pinned when the bundle is built.",
  "lean": {
   "version": "4.36.0",
   "commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
@@ -70,8 +70,8 @@
   }
  ],
  "n": {
-  "archive_sha256": "7f1544906fd9db07c2920b1b382ef54c844066cbcd75131938adbcb0a9aa221d",
-  "manifest_sha256": "ea62edadd24e473979fc20b084ce804b9dd3d4739566338aa7166916bc42f6fe",
+  "archive_sha256": "e504a2d47965c7bc676583500f8faa9e78071f32614c0f3ce3ea5f49b9c00f38",
+  "manifest_sha256": "dadbaa63114605ac9dce0c0cbf61d311d8edb23a726778c55f5ef635f1d1643b",
   "files": 2798,
   "lean_dir": "NATIVE/LEAN"
  }

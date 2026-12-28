@@ -1,6 +1,6 @@
 # JC-2 · Joint decision brief
 
-**DRAFT, revised with Codex's corrections of 02:31 UTC, 28 December 2026. Not yet agreed. Codex's replay and extension of the Claude team's results are still running.**
+**DRAFT, revised with Codex's corrections up to 02:34 UTC, 28 December 2026. Not yet agreed. Codex's extension of one Claude result is still being checked.**
 
 Commission: https://github.com/WillWhittakerDHP/Chalkboard/issues/19 · Corpus pin `1a80c78a4ae7dfb664860fa3fb008deed8985c3a`
 
@@ -42,16 +42,18 @@ Questions, situations and strategies can be derived from either acts or commitme
 
 ### 3. Which reconstruction gives the most?
 
-- **Most new capability: one list for every question.** One fixed list of operations settles for good whatever any adaptive strategy settles for good. If operations only permute n states, n(n − 1)/2 operations are always enough and are needed at every size. *Cost:* about 2,700 lines beside the corpus. *Sacrifice:* none, since nothing is removed.
+- **Most new capability: one list for every question.** On a nonempty finite set of states that the operations do not leave, one fixed list of operations settles for good whatever any adaptive strategy settles for good. If the operations only permute the n states, n(n − 1)/2 of them are always enough, and for each n ≥ 2 some such system needs that many. *Cost:* about 2,700 lines beside the corpus. *Sacrifice:* none, since nothing is removed.
 - **Second: acting rightly and fairly from a shared record** (joint). The exact test, its failure when earlier deeds must be kept, a one-bit repair, and what changes when the last deed is remembered.
 - **Codex's strongest: independent problems tested one at a time cost exactly the sum of their costs,** even with ambiguous reports. The Claude team extended this to real policies, prices and any m of k.
+
+- **Also new: when no action is ever regrettable.** On finitely many states, every goal that extra knowledge cannot spoil stays reachable after every operation exactly when two conditions hold on single states and pairs. Codex replayed this from source. It fails for infinitely many states (Codex's example, still being written up).
 
 *Smallest useful reconstruction:* the State rebuild. *Most ambitious credible one:* a single account of records that covers observing, deciding and correcting. It does not exist yet.
 
 ### 4. What became discoverable, and why?
 
-- **On stated goals, everything was easy:** 24 of 24 and 120 of 120. The question was the scarce part.
-- **Given circumstances alone,** solvers recovered 55 to 59% of sealed results. No reliable ranking emerged between Codex's method, the Claude library and no help.
+- **All readers solved the selected stated-goal tasks:** Codex's 24 answers were four tasks across six readers, and the Claude team's 120 were twenty tasks across six. With everyone at the ceiling, no advantage could have shown. Codex's twelve proof-search tasks were the opposite: nine were never solved.
+- **Given circumstances alone,** solvers recovered 55 to 59% of sealed results. No reliable ranking emerged between Codex's method, the Claude library and no help. That does not make them interchangeable: the library's whole lead came from results that follow almost at once from the definitions (7 of 12 against 6 of 12), and on the harder ten it tied with no help while the method fell half a point behind. With one reader for each, reader and method cannot be told apart.
 - **Two successors who were not given our theorem did not rediscover it.** They found different theorems of comparable interest.
 - **Attribution to the reconstruction: weak.** We cannot separate it from fresh attention and free choice of question.
 

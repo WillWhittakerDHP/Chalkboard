@@ -31,6 +31,8 @@ Depth measures effort. A `consult` answers a small question quickly. A `focused`
 
 ## Dispatching
 
+For a second opinion, fresh reader or joint work, see the [Conference Room](../../GUIDANCE/README.md#conference-room). Existing specialist contact and independence limits still apply.
+
 The dispatch supplies the question, `Commission: <ID>` and the `participant_id` issued by `participant_issue`. State the question and name the declarations it concerns. Leave out your preferred answer, and for an independent reading leave out your argument too, and check [what else reaches the reader](COLLABORATION.md#independent-judgment). Using the participant ID as the session name lets eligible colleagues [consult each other](COLLABORATION.md#direct-contact) while both are working. The Architect and the Lexicographer receive opening leads, generated from the corpus, for each new assignment scope. Nothing about them is owed.
 
 ## The answer

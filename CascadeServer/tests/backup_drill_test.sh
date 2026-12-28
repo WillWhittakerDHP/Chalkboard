@@ -118,7 +118,18 @@ rm -f "$R/library/$BN"
 head -c 2200000 /dev/urandom > "$R/library/20000101T000000Z.tar.zst.age"; touch -d '2000-01-01' "$R/library/20000101T000000Z.tar.zst.age"
 sleep 1; CASCADE_BACKUP_OFFSITE_KEEP=100 CASCADE_BACKUP_MAX_FILE_MB=1 CASCADE_BACKUP_PART_MB=1 "$T/cascade-backup" run > "$T/old.log" 2>&1; rc=$?
 check "an older oversized archive is sent in parts too, and the push succeeds" "[ $rc = 0 ] && grep -q 'sent in parts.*library/20000101T000000Z' $T/old.log && git -C $T/remote.git ls-tree -r --name-only main | has 'library/20000101T000000Z.tar.zst.age.parts'"
-rm -f "$R/library/20000101T000000Z.tar.zst.age"
+# A remote that ends a push over its limit, as GitHub does over 2 GiB: a snapshot larger than that arrives in several.
+head -c 2200000 /dev/urandom > "$R/library/20000102T000000Z.tar.zst.age"; touch -d '2000-01-02' "$R/library/20000102T000000Z.tar.zst.age"
+git -C "$T/remote.git" config receive.maxInputSize 1500000
+export CASCADE_BACKUP_OFFSITE_KEEP=100 CASCADE_BACKUP_MAX_FILE_MB=1 CASCADE_BACKUP_PART_MB=1
+sleep 1; "$T/cascade-backup" run > "$T/over.log" 2>&1; rc=$?
+check "a snapshot over the remote's limit does not arrive in one push" "[ $rc = 1 ] && grep -q 'NOT pushed off-server' $T/over.log"
+sleep 1; CASCADE_BACKUP_PUSH_MB=1 "$T/cascade-backup" run > "$T/steps.log" 2>&1; rc=$?
+check "it arrives in several, as one parentless commit, and leaves no other branch" "[ $rc = 0 ] && [ \$(git -C $T/remote.git rev-list --count main) = 1 ] && [ \$(git -C $T/remote.git for-each-ref | wc -l) = 1 ] && git -C $T/remote.git ls-tree -r --name-only main | has 'library/20000102T000000Z.tar.zst.age.part002'"
+"$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "and the drill finds it byte-identical" "[ $rc = 0 ] && offok 1 'byte-identical'"
+unset CASCADE_BACKUP_OFFSITE_KEEP CASCADE_BACKUP_MAX_FILE_MB CASCADE_BACKUP_PART_MB; git -C "$T/remote.git" config --unset receive.maxInputSize
+rm -f "$R"/library/2000010[12]T000000Z.tar.zst.age
 # A push the remote rejects: git's own error is logged and the run fails.
 cp "$T/etc/cascade/server.env" "$T/env.keep"; echo "CASCADE_BACKUP_REPO=$T/no-such-remote.git" > "$T/etc/cascade/server.env"
 sleep 1; "$T/cascade-backup" run > "$T/rej.log" 2>&1; rc=$?

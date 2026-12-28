@@ -5,3 +5,5 @@
 - `AllLengths.lean` imports `Withdrawals`.
 
 Known antecedents found by the attacker: `coarsest_iff` has the form and proof of the corpus's `SufficientPartitions.exists_coarsest_iff_sSup`, and `single_valued` is the fair version of `isCoarsestSufficient_ker`. `blame_instance` holds for any question with one right answer that moves with the symmetries.
+
+- `Remembered.lean` (Mathlib only): Codex's criterion for a coarsest linked record, and its failure when the last deed is remembered apart from the record.

@@ -4,6 +4,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import refresh as R  # noqa: E402
@@ -77,6 +78,38 @@ class Provenance(unittest.TestCase):
             self.assertEqual(R.named("comparison", "r", two), said[1])
         self.assertEqual(R.named("index", "r", "x"), {"revision": "r"})
         self.assertEqual(R.named("facts", "r", "x"), {})
+
+    def test_the_adopted_corpus_is_read_once_and_may_fail(self):
+        with tempfile.TemporaryDirectory() as d:
+            d, ran, broken = pathlib.Path(d), [], []
+            (d / "build").mkdir()
+
+            def run(tool, *args, **kw):
+                ran.append(args[0])
+                if args[0] in broken:
+                    raise R.Failed("no memory")
+                if args[0] == "read":
+                    pathlib.Path(args[args.index("--out") + 1]).write_bytes(args[args.index("--revision") + 1].encode())
+                else:
+                    T.write_json(d / "build/BUILD.json", {})
+
+            def build(held, adopted=d, on="b", out=d / "out"):
+                ran.clear()
+                with mock.patch.object(R.assess, "edition_held", lambda repo: held):
+                    R.build(out, "r", foundation_build=on, adopted=adopted, stop_after="tree", log=said.append)
+                return list(ran)
+            said = []
+            with mock.patch.multiple(R, DATA=d, run=run, whole=lambda root=None: None), mock.patch.object(T, "OUT", d / "build"):
+                self.assertEqual(build("A"), ["read", "build"])                      # before this revision, which the build is left at
+                self.assertEqual(build("A"), ["build"])
+                self.assertEqual(build("A", on="c"), ["read", "build"])
+                self.assertEqual(build("B", on="c"), ["read", "build"])
+                with mock.patch.object(R, "made_by", lambda stage: {"code": "another reader"}):
+                    self.assertEqual(build("B", on="c"), ["read", "build"])
+                self.assertEqual(build("B", adopted=None), ["build"])
+                broken.append("read")
+                self.assertEqual(build("C"), ["read", "build"])
+                self.assertIn("adopted: failed, and the edition is made without it", said)
 
     def test_every_recorded_input_exists(self):
         for stage, (code, config, reads) in R.STAGES.items():

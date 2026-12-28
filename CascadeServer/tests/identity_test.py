@@ -46,11 +46,15 @@ t = ID.changes(limit=2)
 ok(t["added"]["written"] == 4 and t["areas"] == {"Form": 3, "Language": 1} and [q["name"] for q in t["changes"]] == ["B.t0", "B.t1"] and t["next_offset"] == 2, "its table lists every declaration somebody added, a page at a time", t)
 ok(t["changed_in_the_adopted_release"][0]["names"] == ["A.x"] and "A.x" not in json.dumps(t["changes"]) and t["changes"][0]["closure"] == "cB.t0", "what changed in the adopted release stands first, and each row has its digests", t)
 t = ID.changes("Form.Glue", offset=2); ok(t["added"]["here"] == 3 and [q["name"] for q in t["changes"]] == ["B.t2"] and "next_offset" not in t, "one part of it", t)
+doc = json.loads((ed / "comparison/edition.json").read_text()); (ed / "comparison/edition.json").write_text(json.dumps({**doc, "added": ["B.t1"]}))
+t = ID.changes(); ok([q["name"] for q in t["changes"]] == ["B.t1"] and t["areas"] == {"Form": 1}, "where the adopted release holds a corpus, only what came after it is added", t)
 g = ID.ED.stamp()["generator"]; ID.ED.served = lambda: (ed, {"revision": b, "stages": {"views": {"code": {"views.py": "2"}, "config": {}}}})
 ok(len(g) == 16 and ID.ED.stamp()["generator"] != g, "a view says which generator made it, and another generator says so", g)
 ID.ED.served, ID.F.load = real
 said = {**said, "unresolved": 1, "version": {"status": "lower_bound", "level": "minor", "no_number_because": ["1 declarations are unresolved"]}}
 p = ID.prospective(); ok("number" not in p and p["at_least"] == f"{x}.{int(y) + 1}.0" and p["label"] == f"{REL}+dev.{b[:12]}" and p["no_number_because"], "while something is unresolved there is a lower bound and no number", p)
+said = {**said, "unresolved": 0, "version": {"status": "unchanged", "level": "none", "because": [], "no_number_because": ["as adopted"]}}
+p = ID.prospective(); ok("number" not in p and (p["at_least"], p["label"]) == (REL, f"{REL}+dev.{b[:12]}"), "while nothing has changed no later number is given", p)
 said = {**said, "edition": "0.0.9"}; ok(ID.prospective() is None, "a comparison with an earlier release gives the new one no number", ID.prospective())
 said = None; p = ID.identity(a)["prospective"]; ok(p == {"absent": ID.NOT_COMPARED}, "an edition that was not compared says so", p)
 c = commit("notes.txt", "n"); git(C.MIRROR, "fetch", "-q"); s = ID.identity(b)["software"]["s"]

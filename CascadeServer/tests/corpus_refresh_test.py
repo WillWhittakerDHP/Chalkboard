@@ -38,7 +38,7 @@ def commit(files, msg="x"):
 
 REFRESH = '''import argparse, json, os, pathlib, sys
 ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--out"); ap.add_argument("--source-revision")
-ap.add_argument("--foundation-build"); ap.add_argument("-j"); ap.add_argument("--previous"); a = ap.parse_args()
+ap.add_argument("--foundation-build"); ap.add_argument("-j"); ap.add_argument("--previous"); ap.add_argument("--adopted"); a = ap.parse_args()
 src = pathlib.Path(__file__).resolve().parents[2]
 text = (src / "CascadeMemory/A.lean").read_text()
 print("tree: running", flush=True)
@@ -47,6 +47,7 @@ assert "build-pinned" in os.environ["HOME"] or state["state"] == "running" and s
 out = pathlib.Path(a.out); (out / "population").mkdir(parents=True); (out / "index").mkdir()
 (out / "population/partial").write_text(text)
 (out / "comparison").mkdir()
+if a.adopted: (out / "adopted").write_text((pathlib.Path(a.adopted) / "CascadeMemory/A.lean").read_text())
 (out / "comparison/reading.json.gz").write_text(a.source_revision + " after " + (open(a.previous + "/reading.json.gz").read()[:40] if a.previous else "nothing"))
 (out / "reader").mkdir(); (out / "reader/TOOL").write_text("tool-1\\n")
 (out / "tool/tool-1").mkdir(parents=True); (out / "tool/tool-1/dump").write_text("x")
@@ -63,11 +64,15 @@ a = ap.parse_args(); out = pathlib.Path(a.out); out.mkdir()
 json.dump({"source_revision": a.source_revision, "foundation_build": a.foundation_build}, open(out / "index.json", "w"))
 (out / "CascadeLoogle.loogle-index").write_text("x")
 '''
+def registry(active, held=None):
+    return json.dumps({"cascade": {"active_release": active, "releases": {active: {"source": "s"}}}, "foundations": {"s": {"corpus_commit": held} if held else {}}})
+
+
 TOOLS = "CascadeMemory/consolidation/"
 UP.mkdir(parents=True)
 subprocess.run(["git", "init", "-q", "-b", "main", str(UP)], check=True, env=ENV)
 first = commit({"CascadeMemory/A.lean": "theorem a : True := trivial\n", TOOLS + "refresh.py": REFRESH,
-                TOOLS + "loogle_corpus.py": LOOGLE, "VERSIONS.json": "{}", "docs.md": "x",
+                TOOLS + "loogle_corpus.py": LOOGLE, "VERSIONS.json": registry("1.0.1"), "docs.md": "x",
                 "CascadeLab/cascadelab/directory/DeclTrace.body.lean": "-- trace"})
 (ROOT / "shared/mirror").mkdir(parents=True)
 subprocess.run(["git", "clone", "-q", "--mirror", str(UP), str(ROOT / "shared/mirror/repo.git")], check=True, env=ENV)
@@ -177,6 +182,17 @@ commit({TOOLS + "population.py": "# again"}); run(); commit({TOOLS + "population
 ED.PIN.set(trial)
 check(ED.stamp(BID)["current"], "later production editions do not prune it", ED.stamp(BID))
 ED.PIN.set(None)
+
+# a release that holds the corpus of a commit: the sources of that commit go to the build that compares with it
+given = lambda: (f.read_text() if (f := CORPUS / "current/adopted").is_file() else None)  # noqa: E731
+check(given() is None, "a release without a corpus is given none")
+commit({"VERSIONS.json": registry("1.1.0", first), TOOLS + "population.py": "# 1"}); code, out = run()
+check(code == 0 and ED.stamp(BID)["current"] and given() is None, "nor is one whose build is not deployed yet", out)
+commit({"VERSIONS.json": registry("1.0.1", first), TOOLS + "population.py": "# 2"}); code, out = run()
+check(code == 0 and given() == "theorem a : True := trivial\n" and not (ROOT / "shared/loogle/corpus/build/adopted").exists(), "the adopted corpus is given as it was, and its export removed", (out, given()))
+commit({"VERSIONS.json": registry("1.0.1", "0" * 40), TOOLS + "population.py": "# 3"}); code, out = run()
+check(code == 0 and ED.stamp(BID)["current"] and given() is None and "gets no number" in out, "a commit the server lacks costs the number, not the edition", out)
+commit({"VERSIONS.json": registry("1.0.1")})
 
 run(); key, was = ED.key(), ED.served()[1]["revision"]
 root = git("commit-tree", "HEAD^{tree}", "-m", "the same files, in a history of their own"); git("reset", "-q", "--hard", root); code, out = run()

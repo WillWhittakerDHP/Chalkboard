@@ -18,6 +18,9 @@ DIR then holds one subdirectory per artifact and EDITION.json, which is written 
     reader/      this code and the key of the compiled reader (`tool/`): what a Lean check uses to look up what it accepted, and
                  what brings a workspace up to this corpus (sync.py)
 
+Where the adopted release holds the corpus of a commit, that commit's sources (`--adopted`) are read first, by the same
+code on the same build, for `comparison/` to give the mathematics in development a number over it.
+
 EDITION.json names the source revision and foundation build, and for each stage the digests of the code and settings
 that made it, the digest of what it read, its time and whether an earlier result was reused.  Nothing in DIR is an
 edition until EDITION.json is there, so a run that stops leaves nothing a server could serve by mistake.
@@ -37,6 +40,7 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import assess  # noqa: E402
 import tree  # noqa: E402
 
 SCHEMA = "CASCADE-CORPUS-EDITION-1"
@@ -49,6 +53,7 @@ LISTS = ("settings.json", "negative_controls.json")
 
 # stage -> (the code that makes it, the settings and committed records it reads, the stages it reads)
 STAGES = {
+    "adopted": (["compare.py", "families.py", "finder.py", "Dump.lean", "tree.py"], ["settings.json"], []),
     "tree": (["tree.py"], ["settings.json"], []),
     "dump": (["finder.py", "Dump.lean", "tree.py"], ["settings.json"], ["tree"]),
     "families": (["families.py", "equivalences.py", "finder.py"], ["settings.json"], ["dump"]),
@@ -64,7 +69,7 @@ STAGES = {
     "reasoning": (["reasoning.py", "Reasoning.lean", "finder.py", "population.py", "tree.py"], ["settings.json"], ["tree"]),
     "comparison": (["assess.py", "compare.py", "resolver.py", "families.py"], ["integrity.json", "settings.json"], ["dump"]),
 }
-SPARED = ("reasoning", "graph")       # an edition is made without one of these if it fails, and says so
+SPARED = ("adopted", "reasoning", "graph")       # an edition is made without one of these if it fails, and says so
 
 
 def path_of(name):
@@ -132,10 +137,10 @@ def output_digest(stage, paths):
     return tree.digest_obj([[p.name, sha(p)] for p in paths])
 
 
-def not_the_sources(status):
+def not_the_sources(status, root=tree.ROOT):
     """Files whose failure says nothing about the Lean in them: the foundation or Mathlib they import is not there,
     or the compiler was stopped (time, memory). An edition made from such a build would quietly be missing them."""
-    _, external, _ = tree.graph()
+    _, external, _ = tree.graph(root)
     absent = re.compile(r"of module (\S+) does not exist|unknown module prefix '([^']+)'")
     bad = {}
     for rel, row in status.items():
@@ -151,6 +156,14 @@ def not_the_sources(status):
     return bad
 
 
+def whole(root=tree.ROOT):
+    """Stop unless the tree under `root` was compiled as far as its own text allows."""
+    bad = not_the_sources(tree.read_json(tree.OUT / "STATUS.json"), root)
+    if bad:
+        raise Failed(f"{len(bad)} files could not be compiled for a reason outside their sources: "
+                     + "; ".join(f"{r}: {w}" for r, w in sorted(bad.items())[:5]))
+
+
 def copy_tools(to):
     to.mkdir(parents=True)
     for p in HERE.iterdir():
@@ -158,9 +171,11 @@ def copy_tools(to):
             shutil.copyfile(p, to / p.name)
 
 
-def named(stage, revision, previous=None, edition=None, foundation_build=None):
+def named(stage, revision, previous=None, edition=None, foundation_build=None, held=None):
     """What a stage is told beside its inputs.  The index and the population name the revision they were made at, so a new
     revision writes them again; a comparison is with these readings, over this release, and with no others."""
+    if stage == "adopted":
+        return {"revision": held, "build": foundation_build}
     if stage not in ("index", "population", "comparison"):
         return {}
     return {"revision": revision, **({"previous": digest_path(pathlib.Path(previous) / "reading.json.gz") if previous else None,
@@ -169,7 +184,7 @@ def named(stage, revision, previous=None, edition=None, foundation_build=None):
 
 
 def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a, flush=True), stop_after=None,
-          previous=None, edition=None):
+          previous=None, adopted=None):
     out = pathlib.Path(out).resolve()
     if (out / "EDITION.json").exists():
         raise SystemExit(f"{out} already holds an edition; build into a new directory")
@@ -185,13 +200,20 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     resolver = DATA / "resolver" / "resolver.json"
     leads = DATA / "leads" / "leads.json"
     comparison = DATA / "comparison"
+    reading, edition = DATA / "adopted" / "reading.json.gz", None
+    held = assess.edition_held(REPO) if adopted else None
     reasoning = [DATA / "reasoning" / "out" / n for n in ("leads.json", "more.json", "uses.json")]
     results = {"tree": [tree.OUT / "BUILD.json"], "dump": [DATA / "dump" / "INDEX.json"],
                "families": [DATA / "families" / "families.json"],
                "index": [index_tmp],
                "population": [pop_dir / "structure.jsonl", pop_dir / "POPULATION.json"],
                "facts": [facts_dir / n for n in FACTS], "resolver": [resolver], "views": [views_dir], "graph": [graph_dir], "leads": [leads],
-               "reasoning": reasoning, "comparison": [comparison]}
+               "reasoning": reasoning, "comparison": [comparison], "adopted": [reading]}
+
+    def read_adopted():
+        reading.parent.mkdir(exist_ok=True)
+        run("assess.py", "read", "--root", adopted, "--revision", held, "--out", reading, "-j", jobs, log=log)
+        whole(pathlib.Path(adopted).resolve() / tree.SETTINGS["tree_root"])
 
     def build_index():
         shutil.rmtree(index_tmp, ignore_errors=True)
@@ -221,14 +243,16 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
             "graph": build_graph,
             "leads": lambda: run("leads.py", "build", "--index", index_tmp, "--facts", facts_dir, "--out", leads, log=log),
             "reasoning": lambda: run("reasoning.py", "build", log=log),
-            "comparison": compare}
+            "comparison": compare, "adopted": read_adopted}
     stages, outputs = {}, {}
     began = time.time()
     for stage, (_, _, reads) in STAGES.items():
+        if stage == "adopted" and not held:
+            continue
         t0 = time.time()
         by = made_by(stage)
         inputs = {r: outputs[r] for r in reads}
-        want = tree.digest_obj([by, inputs, named(stage, revision, previous, edition, foundation_build)])
+        want = tree.digest_obj([by, inputs, named(stage, revision, previous, edition, foundation_build, held)])
         old = memo.get(stage) or {}
         reuse = (stage not in ("tree", "dump")              # these two decide file by file what to redo
                  and old.get("want") == want and all(p.exists() for p in results[stage])
@@ -245,10 +269,9 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
                 log(f"{stage}: failed, and the edition is made without it")
                 continue
         if stage == "tree":
-            bad = not_the_sources(tree.read_json(tree.OUT / "STATUS.json"))
-            if bad:
-                raise Failed(f"{len(bad)} files could not be compiled for a reason outside their sources; no edition "
-                             "is made: " + "; ".join(f"{r}: {w}" for r, w in sorted(bad.items())[:5]))
+            whole()
+        if stage == "adopted":
+            edition = reading
         outputs[stage] = output_digest(stage, results[stage])
         memo[stage] = {"want": want, "output": outputs[stage]}
         tree.write_json(memo_path, memo)
@@ -316,7 +339,7 @@ def main(argv=None):
     b.add_argument("--out", required=True)
     b.add_argument("--source-revision", required=True, help="the full commit the sources are at")
     b.add_argument("--previous", help="the comparison/ of the edition served now, to compare this one with")
-    b.add_argument("--edition", help="the reading.json.gz of the last adopted edition, where that edition holds the corpus")
+    b.add_argument("--adopted", help="the sources at the commit whose corpus the adopted release holds, where it holds one")
     b.add_argument("--foundation-build", help="the server's name of the foundation build")
     b.add_argument("-j", type=int, default=3)
     b.add_argument("--stop-after", choices=list(STAGES), help="stop after this stage, writing no edition")
@@ -327,7 +350,7 @@ def main(argv=None):
         return 0
     if not re.fullmatch(r"[0-9a-f]{40}", a.source_revision):
         raise SystemExit("--source-revision takes a full 40-character commit")
-    build(a.out, a.source_revision, a.j, a.foundation_build, stop_after=a.stop_after, previous=a.previous, edition=a.edition)
+    build(a.out, a.source_revision, a.j, a.foundation_build, stop_after=a.stop_after, previous=a.previous, adopted=a.adopted)
     return 0
 
 

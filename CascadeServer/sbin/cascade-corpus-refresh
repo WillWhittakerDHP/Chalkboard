@@ -271,9 +271,9 @@ def serve_loogle(key):
         prune(LCORPUS, "corpus--*", {key, before})
 
 
-def export(rev, work):
+def export(rev, work, name="src"):
     """The corpus and its tools at `rev`, from the mirror, as the tree the builds read."""
-    src = work / "src"
+    src = work / name
     shutil.rmtree(src, ignore_errors=True)
     src.mkdir(parents=True)
     a = subprocess.Popen(["git", "-C", str(MIRROR), "archive", rev, "CascadeMemory", "VERSIONS.json", TRACE],
@@ -283,6 +283,19 @@ def export(rev, work):
         raise RuntimeError(f"git archive {rev[:12]} failed")
     own(src)
     return src
+
+
+def export_adopted(rev, build, work):
+    """The sources at the commit whose corpus the adopted release holds, which the edition of `rev` is compared with. None where
+    it holds none, while `build` is of another release than the registry at `rev` adopts, or where the mirror cannot give them."""
+    try:
+        v = json.loads(git("show", f"{rev}:VERSIONS.json"))
+        active = v["cascade"]["active_release"]
+        held = v["foundations"][v["cascade"]["releases"][active]["source"]].get("corpus_commit")
+        return export(held, work, "adopted") if held and build.split("+")[0] == active else None
+    except (RuntimeError, ValueError, KeyError, subprocess.CalledProcessError) as e:
+        log("WARNING the adopted edition's corpus cannot be read, so this one gets no number:", getattr(e, "stderr", None) or e)
+        return None
 
 
 def refresh(force=False):
@@ -355,6 +368,7 @@ def refresh(force=False):
         shutil.copytree(CORPUS / "current/comparison", previous)
     else:
         previous = None
+    adopted = None if have_edition else export_adopted(rev, build, work)
     own(work)
     jobs = min(cfg["jobs_max"], max(1, (os.cpu_count() or 4) // 4))
     tools = work / "src/CascadeMemory/consolidation"
@@ -383,7 +397,8 @@ def refresh(force=False):
         if not have_edition:
             err = attempt("edition", [tools / "refresh.py", "build", "--out", out, "--source-revision", rev,
                                       "--foundation-build", build, "-j", jobs,
-                                      *(["--previous", previous] if previous else [])], lambda: (out / "EDITION.json").is_file())
+                                      *(["--previous", previous] if previous else []),
+                                      *(["--adopted", adopted] if adopted else [])], lambda: (out / "EDITION.json").is_file())
             if err:
                 errors["edition"] = err
             else:
@@ -410,7 +425,7 @@ def refresh(force=False):
         end("failed", error=f"interrupted: {type(e).__name__}: {e}"[:600], failed_at=0)     # tried again next time
         raise
     finally:
-        for d in (out, lout, work / "src", work / "previous"):
+        for d in (out, lout, work / "src", work / "previous", work / "adopted"):
             shutil.rmtree(d, ignore_errors=True)
     if errors:
         return end("failed", failed=sorted(errors), error="\n".join(errors.values())[:3000], failed_at=time.time())

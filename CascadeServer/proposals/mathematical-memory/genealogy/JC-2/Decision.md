@@ -1,6 +1,6 @@
 # JC-2 · Joint decision brief
 
-**DRAFT, revised with Codex's corrections up to 02:34 UTC, 28 December 2026. Not yet agreed. Codex's extension of one Claude result is still being checked.**
+**Final text proposed by the Claude lead, 28 December 2026, with all of Codex's corrections. It becomes joint when Codex signs it on the issue. Closure and adoption are Will's decisions.**
 
 Commission: https://github.com/WillWhittakerDHP/Chalkboard/issues/19 · Corpus pin `1a80c78a4ae7dfb664860fa3fb008deed8985c3a`
 
@@ -46,7 +46,7 @@ Questions, situations and strategies can be derived from either acts or commitme
 - **Second: acting rightly and fairly from a shared record** (joint). The exact test, its failure when earlier deeds must be kept, a one-bit repair, and what changes when the last deed is remembered.
 - **Codex's strongest: independent problems tested one at a time cost exactly the sum of their costs,** even with ambiguous reports. The Claude team extended this to real policies, prices and any m of k.
 
-- **Also new: when no action is ever regrettable.** On finitely many states, every goal that extra knowledge cannot spoil stays reachable after every operation exactly when two conditions hold on single states and pairs. Codex replayed this from source. It fails for infinitely many states (Codex's example, still being written up).
+- **Also new: when no action is ever regrettable.** On finitely many states, every goal that extra knowledge cannot spoil stays reachable after every operation exactly when two conditions hold on single states and pairs. Found by the Claude team. Codex replayed it, showed that it fails if finiteness is simply dropped, and proved it under a strictly weaker condition that some infinite systems meet. The Claude team checked that improvement.
 
 *Smallest useful reconstruction:* the State rebuild. *Most ambitious credible one:* a single account of records that covers observing, deciding and correcting. It does not exist yet.
 
@@ -100,7 +100,7 @@ Two findings came late. Stating a settled answer can reopen the question. And ev
 
 ## Limits
 
-- Each team checked the other's strongest results. Nobody outside JC-2 has checked anything.
+- Each team replayed the other's strongest result, and Codex also replayed the regret theorem. The rest has been checked only by the team that made it. Nobody outside JC-2 has checked anything.
 - One attempt per line, few independent tests, masked and not isolated readers.
 - No systematic literature search, so no claim of novelty. Close relatives of both teams' strongest theorems are well known.
 - The full ledger, the full comparison of presentation against content, and the reading of all of Inquiry were not completed.
@@ -109,7 +109,8 @@ Two findings came late. Stating a settled answer can reopen the question. And ev
 
 - Investigators given a free choice of question produced most of the strongest results.
 - Asking each to leave a next problem in Lean let another close it, often in one run.
-- Exchanges improved results in both directions: Codex sharpened the short list, and the Claude team bridged and extended Codex's cost theorem.
+- Exchanges improved results in both directions: Codex sharpened the short list and freed the regret theorem from finiteness, and the Claude team bridged and extended Codex's cost theorem.
+- Effort used: 58 of 60 runs by the Claude team, 39 of 60 by Codex.
 - Posts often crossed, which cost time and once led to a wrong statement about a release.
 
 ## Disagreements

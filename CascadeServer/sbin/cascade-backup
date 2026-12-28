@@ -11,7 +11,8 @@
 #                            of each kind, with the ledger head in plain text (HEAD.txt) as the external checkpoint,
 #                            are force-pushed as ONE fresh commit to the private backup repository
 #                            ($CASCADE_BACKUP_REPO). The off-server copy is a current snapshot, not a history: every
-#                            push is the same bounded size, and GitHub's 100 MB file and 2 GiB push limits hold.
+#                            one holds as many archives, in files under GitHub's limit of 100 MB, and one over
+#                            CASCADE_BACKUP_PUSH_MB (1000) arrives in several pushes, each under its limit of 2 GiB.
 #                            A failed push prints git's error and makes the run exit non-zero.
 #   cascade-backup verify    decrypt the latest bank archive into a scratch directory, validate the snapshot against
 #                            the recorded head and restore it into a throwaway working directory (no service touched)
@@ -36,6 +37,7 @@ set -euo pipefail
 BANK=/srv/cascade-bank; ROOT=/srv/cascade; KEEP=${CASCADE_BACKUP_KEEP:-14}; OKEEP=${CASCADE_BACKUP_OFFSITE_KEEP:-4}
 MAXMB=${CASCADE_BACKUP_MAX_FILE_MB:-95}            # GitHub refuses files over 100 MB
 PARTMB=${CASCADE_BACKUP_PART_MB:-90}                # parts an archive over that size leaves in
+PUSHMB=${CASCADE_BACKUP_PUSH_MB:-1000}              # what one push may bring: GitHub ends one over 2 GiB
 REPO_DIR=/var/lib/cascade-backup/repo; OFF_DIR=/var/lib/cascade-backup/offsite; RCPT=/etc/cascade/backup-recipients; ID=/etc/cascade/secrets/backup-age-key
 AGE=/usr/local/bin/age; [ -x $AGE ] || AGE=age
 IDS=(-i "$ID"); [ -f "$ID-classic" ] && IDS+=(-i "$ID-classic")
@@ -81,6 +83,26 @@ keeps_kinds() {  # the snapshot replaces the remote's whole: refuse one without 
   [ -z "$gone" ] || { log "NOT pushed off-server: the snapshot there holds kinds this host has no archive of:$gone. Restore them first (RECOVERY.md), or name the ones to give up in CASCADE_BACKUP_DROP_KINDS"; return 1; }
 }
 
+ahead() {  # ahead COMMIT: a snapshot over $PUSHMB MB, a push at a time, to a branch that holds it until main does
+  # Git leaves out of a push what the parent of a commit already brought there, so the parts are one line of commits; and the
+  # last joins COMMIT, which has no parent, to that line, so that main then needs nothing more.
+  local i s sum=0 last="" meta path mode sha; i=$(mktemp -u)
+  part() {
+    last=$(git -C "$OFF_DIR" -c user.name=cascade-backup -c user.email=cascade-backup@localhost commit-tree \
+      "$(GIT_INDEX_FILE=$i git -C "$OFF_DIR" write-tree)" ${last:+-p "$last"} "$@" -m "part of a snapshot on its way") \
+      && git -C "$OFF_DIR" push -q --force origin "$last:refs/heads/incoming"
+  }
+  while IFS=$'\t' read -r meta path; do
+    s=$(stat -c %s "$OFF_DIR/$path")
+    if [ $sum -gt 0 ] && [ $((sum + s)) -gt $((PUSHMB * 1024 * 1024)) ]; then part || { rm -f "$i"; return 1; }; sum=0; fi
+    read -r mode sha _ <<< "$meta"
+    GIT_INDEX_FILE=$i git -C "$OFF_DIR" update-index --add --cacheinfo "$mode,$sha,$path" || { rm -f "$i"; return 1; }
+    sum=$((sum + s))
+  done < <(git -C "$OFF_DIR" ls-files -s)
+  [ -z "$last" ] || { part && part -p "$1"; } || { rm -f "$i"; return 1; }
+  rm -f "$i"
+}
+
 offsite() {  # one fresh commit holding the newest $OKEEP archives of each kind + HEAD.txt, force-pushed
   [ -n "${CASCADE_BACKUP_REPO:-}" ] || return 0
   local k f n split="" lock
@@ -109,7 +131,10 @@ offsite() {  # one fresh commit holding the newest $OKEEP archives of each kind 
   c=$(git -C "$OFF_DIR" -c user.name="cascade-backup@$(hostname)" -c user.email=cascade-backup@localhost \
       commit-tree "$tree" -m "backup snapshot $(date -u +%FT%TZ): newest $OKEEP per kind")
   git -C "$OFF_DIR" update-ref refs/heads/main "$c"; git -C "$OFF_DIR" symbolic-ref HEAD refs/heads/main
-  local err; if err=$(git -C "$OFF_DIR" push -q --force origin main 2>&1); then
+  local err; if err=$({ ahead "$c" && git -C "$OFF_DIR" push -q --force origin main; } 2>&1); then
+    if git -C "$OFF_DIR" ls-remote --exit-code origin refs/heads/incoming >/dev/null 2>&1; then
+      git -C "$OFF_DIR" push -q origin :refs/heads/incoming || log "the branch incoming stays in the backup repository"
+    fi
     log "pushed off-server: $(git -C "$OFF_DIR" rev-parse --short HEAD), $(du -sh --exclude=.git "$OFF_DIR" | cut -f1)"
     git -C "$OFF_DIR" reflog expire --expire=now --all; git -C "$OFF_DIR" gc -q --prune=now
   else

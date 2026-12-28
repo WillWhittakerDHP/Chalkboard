@@ -7,6 +7,7 @@ import runpy
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 worker = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'sbin/cascade-scheduler'))
 deploy = worker['deploy']
@@ -25,7 +26,7 @@ class Scheduler(unittest.TestCase):
         home = base/'office'
         (home/'release').mkdir(parents=True)
         self.home = home
-        env.update(HOME=home, DELIVERY=base, REMOTE=self.repo.as_uri(), LOCK=base/'lock')
+        env.update(HOME=home, DELIVERY=base, REMOTE=self.repo.as_uri(), LOCK=base/'lock', OFFICE_LOCK=base/'install.lock')
         for name in ('key','known_hosts'):
             (base/name).touch()
         self.git('init','-q','-b','main')
@@ -58,9 +59,62 @@ printf '{{"revision":"%s"}}' "$3" > "{home}/release/release.json"
         self.git('-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','-qm','fixture')
         return self.git('rev-parse','HEAD')
 
+    def test_feedback(self):
+        read = worker['feedback']
+        a, b = '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001'
+        def row(id, text):
+            return json.dumps(dict(id=id, comment=text, created_at='2026-01-01T00:00:00+00:00',
+                                   status='new', reporter_email='not for the connector')).encode() + b'\n'
+        with patch.object(subprocess, 'run') as psql:
+            psql.return_value = subprocess.CompletedProcess([], 0, b'')
+            self.assertEqual(read('5'), dict(ok=True, comments=[], next_cursor=None))
+            argv, opts = psql.call_args.args[0], psql.call_args.kwargs
+            self.assertEqual(argv[:10], ['/usr/lib/postgresql/16/bin/psql', '-XqAtw', '-h', '/run/dhp-office-db',
+                                          '-p', '5434', '-U', 'dhp-office', '-d', 'dhp_office'])
+            self.assertEqual(opts['user'], 'dhp-office')
+            self.assertIn('default_transaction_read_only=on', opts['env']['PGOPTIONS'])
+            self.assertIn(b'BEGIN READ ONLY;', opts['input'])
+            self.assertIn(b'FROM ONLY public.beta_feedback', opts['input'])
+            self.assertNotIn(b'reporter', opts['input'])
+            self.assertEqual(opts['stderr'], subprocess.DEVNULL)
+            psql.return_value.stdout = row(a, 'a' * 4097) + row(b, 'earlier')
+            page = read('1')
+            self.assertEqual(page['next_cursor'], a + ':4096')
+            self.assertEqual(page['comments'][0]['comment'], 'a' * 4096)
+            self.assertTrue(page['comments'][0]['continued'])
+            self.assertNotIn('reporter_email', page['comments'][0])
+            psql.return_value.stdout = row(a, 'rest\nπ') + row(b, 'earlier')
+            page = read('1', page['next_cursor'])
+            self.assertEqual(page['next_cursor'], b)
+            self.assertEqual(page['comments'][0]['offset'], 4096)
+            self.assertEqual(page['comments'][0]['comment'], 'rest\nπ')
+            self.assertEqual(psql.call_args.kwargs['input'], opts['input'])
+            self.assertIn('first=' + a, psql.call_args.args[0])
+            self.assertIn('skip=4096', psql.call_args.args[0])
+            psql.return_value.stdout = row(b, 'earlier')
+            with self.assertRaisesRegex(ValueError, 'expired'):
+                read('1', a)
+            psql.return_value.returncode = 1
+            with self.assertRaisesRegex(ValueError, '^Office feedback unavailable$'):
+                read('1')
+
+    def test_feedback_refused_before_connection(self):
+        read = worker['feedback']
+        with patch.object(subprocess, 'run') as psql:
+            for args in [('0',), ('11',), ('1;',), ('3', '--version'), ('2', '0' * 36), ('1', "'; SELECT 1")]:
+                with self.assertRaises(ValueError):
+                    read(*args)
+            with env['OFFICE_LOCK'].open('a') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                with self.assertRaisesRegex(ValueError, 'in progress'):
+                    read('1')
+            (self.home/'upgrade-pending').touch()
+            with self.assertRaisesRegex(ValueError, 'pending'):
+                read('1')
+            psql.assert_not_called()
+
     def test_private_projection(self):
         import zlib
-        from unittest.mock import patch
 
         snapshot = bytearray(260563)
         def block(start, rows):

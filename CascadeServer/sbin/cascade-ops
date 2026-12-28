@@ -1,13 +1,14 @@
 #!/usr/bin/python3 -I
 """cascade-ops — server operations for the gateway's `ops` tools (item 0a: no Mac in the loop).
 
-Installed root-owned at /usr/local/sbin/cascade-ops; cascade-gw may run it through sudo. It adds no power that
-cascade-admin and apply.sh don't already have, and it narrows them: every argument is validated here, Cascade deploys go
+Installed root-owned at /usr/local/sbin/cascade-ops; cascade-gw may run it through sudo. The dispatcher and its
+fixed workers validate every argument. Cascade deploys go
 only through apply.sh with its own rules (merged commits only, one deployer, never dropping the live commit, every
 attempt logged), and there is no way to pass --unmerged, or --rollback with a commit of the caller's choosing: `recover` goes
 back to the last release that passed its checks, or the one before a failed deploy, and nowhere else.
 
   cascade-ops scheduler-status            inspect the installed Office revision and delivery prerequisites
+  cascade-ops scheduler-feedback N [CURSOR]  read staff comments directly, outside operation records and logs
   cascade-ops scheduler-deploy BY SHA     upgrade only to the tip of the Scheduler's main through the pinned installer
   cascade-ops recover BY cascade|scheduler [COMMIT [--when-idle]]
                                            without COMMIT: the last release that passed its checks, and whether and how
@@ -915,6 +916,11 @@ def main(a):
     c, rest = a[0], a[1:]
     if c == "scheduler-status" and not rest:
         os.execv(SCHEDULER, [SCHEDULER, "status"])
+    if c == "scheduler-feedback" and len(rest) in (1, 2):
+        # The worker validates both values before touching the Office socket.
+        if TEST:
+            die("Office feedback is unavailable in the synthetic laboratory")
+        os.execv(SCHEDULER, [SCHEDULER, "feedback", *rest])
     if c == "scheduler-deploy" and len(rest) == 2: return scheduler_deploy(*rest)
     if c == "health" and not rest: return health()
     if c == "deploy-log" and len(rest) <= 1: return deploy_log(*rest)

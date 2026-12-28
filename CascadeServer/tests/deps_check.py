@@ -13,7 +13,7 @@ usage (stdin is a REST reply, {"ok":…, "result":…}):
   deps_check.py pair FIXTURE INDEX.json PROBE.json                → exit 0 when the served index (answered_from
                                                                     "index") and the probe give the same answer
 
-The fixtures are declarations of Cascade 1.0.0 and 1.0.1. When a release renames them, update FIXTURES (the release
+The fixtures are declarations of Cascade 1.0.1 and 1.1.0. When a release renames them, update FIXTURES (the release
 runbook says so). The cross-check compares the gateway probe with CascadeLab's DeclTrace, which are independent
 implementations; a disagreement fails e2e. Both are restricted to Cascade's own declarations. DeclTrace does not
 expand matchers (`T.match_n`), so a gateway reference reached only through a matcher, and the matcher names

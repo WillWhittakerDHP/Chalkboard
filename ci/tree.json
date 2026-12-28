@@ -45,7 +45,8 @@
   "Lessons/home.html",
   "GUIDANCE/reachable.json",
   "ci/README.md",
-  "sources/1.0.1/Cascade_1.0.1_NATIVE_2026-12-04.zip", "sources/1.0.1/PRODUCER.txt", "sources/1.0.1/SHA256SUMS"
+  "sources/1.0.1/Cascade_1.0.1_NATIVE_2026-12-04.zip", "sources/1.0.1/PRODUCER.txt", "sources/1.0.1/SHA256SUMS",
+  "sources/1.1.0/Cascade_1.1.0_NATIVE.zip", "sources/1.1.0/PRODUCER.txt", "sources/1.1.0/SHA256SUMS"
  ],
  "entries": [
   {"path": ".", "class": "engineering", "readers": [], "holds": "the entry documents, the versions register, the connector and git settings"},
@@ -59,7 +60,8 @@
   {"path": "ci/", "class": "engineering", "readers": ["CascadeMemory/consolidation/integrity.py"], "holds": "the commission labels and this register", "files_only": true},
   {"path": "scripts/", "class": "engineering", "readers": ["CascadeServer/config/landing.json"], "holds": "provisioning, version and release tools, checks"},
   {"path": "scripts/tests/", "class": "engineering", "readers": ["CascadeServer/config/landing.json"], "holds": "their tests"},
-  {"path": "sources/1.0.1/", "class": "engineering", "readers": ["VERSIONS.json"], "holds": "the adopted release, as bytes with its digests"},
+  {"path": "sources/1.1.0/", "class": "engineering", "readers": ["VERSIONS.json"], "holds": "the adopted release, as bytes with its digests"},
+  {"path": "sources/1.0.1/", "class": "engineering", "readers": ["VERSIONS.json"], "holds": "the release before it, while something still runs on it"},
   {"path": "CascadeRuntime/", "class": "engineering", "readers": ["scripts/foundation.py"], "holds": "the runtime that rebuilds a foundation", "files_only": true},
   {"path": "CascadeRuntime/LICENSES/", "class": "engineering", "readers": ["CascadeRuntime/START_HERE.md"], "holds": "licences of what the runtime carries"},
   {"path": "CascadeRuntime/bin/", "class": "engineering", "readers": ["CascadeRuntime/START_HERE.md"], "holds": "its command"},

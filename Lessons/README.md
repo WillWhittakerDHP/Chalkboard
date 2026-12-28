@@ -2,8 +2,8 @@
 
 Teaching pages for Cascade, served openly at `https://cascadelab.dev`: anyone can read the lessons, `/slides/`, `/books/`, the Atlas, the map of the current corpus, at `/atlas/lean/`, and the Explorer, which reads one subject of it at a time, at `/atlas/explorer/`, with no invitation (Owner, 9 Dec 2026). A lesson is a teaching page, not a research record.
 
-The directory at `/` (`Lessons/home.html`) links to Chalkboard and the Scheduler. It names the adopted version of Cascade, from `VERSIONS.json` when the site is built, and the one in development, which `/_lesson/versions` gives. The interactive slide deck opens at `/slides/`. Root URLs with a station fragment still open that station.
-The `/books/` page says “Coming soon.” Its source is `Lessons/books.html`, and the directory does not link to it.
+The directory at `/` (`Lessons/home.html`) links to Chalkboard and the Scheduler. It names the adopted version of Cascade, from `VERSIONS.json` when the site is built, and the one in development, which `/_lesson/versions` gives.
+No lesson is served now: `/slides/` and `/books/` say “Coming soon.” (`Lessons/soon.html`). The directory links to `/slides/`, not to `/books/`. A lesson whose `path` is one of them takes its place.
 
 ## Readers
 
@@ -27,15 +27,15 @@ Lessons/
   build.py                  builds every lesson into one static directory
   check.py, check/          the checked build (below)
   enter.html                takes an invitation from /enter#TOKEN (older links)
-  books-i-ii/               "Cascade Books I and II: an interactive lesson", served at /
-    lesson.json             title, what it teaches (foundation), and the files below in load order
-    shell.html              the page frame
-    engine/                 machinery: styles, the reasoning core, the UI, reader feedback and the widgets
-    content/                stations and questions (slides_*.js); the cases it teaches with (cases.json: each
-                            original and its sha256)
+  soon.html                 the page at /slides/ and /books/ while no lesson is served there
+  <id>/                     a lesson
+    lesson.json             title, path, what it teaches (foundation), and the files below in load order
+    shell.html              the page frame, with {{STYLES}}, {{VERSION}} and {{SCRIPTS}}
+    engine/                 machinery: styles, the UI, reader feedback and the widgets
+    content/                stations and questions; the cases it teaches with (cases.json: each original and its sha256)
 ```
 
-A revision of the teaching changes `content/` and leaves `engine/` alone. The stations are still JavaScript (`S({...})` calls with HTML in template strings), not a pure data format. They are kept separate from the engine, which is what a revision needs.
+A revision of the teaching changes `content/` and leaves `engine/` alone.
 
 ## Build
 
@@ -43,7 +43,7 @@ A revision of the teaching changes `content/` and leaves `engine/` alone. The st
 python3 Lessons/build.py --out /tmp/site
 ```
 
-The split was checked when it was made: reassembled without a stamp, it reproduced the claude.ai artifact byte for byte (sha256 `fa4e6a1f…`, at `a9e1d97`). Since then the engine has the reader feedback (`engine/feedback.js`), which replaces the artifact's own notes panel. The page shows what it teaches, the lesson version and the build commit in its header ("teaches Version N · lesson f5ef64e · build abc1234"). The same values are in `<meta>` tags and `/version.json`.
+A lesson's page shows what it teaches, the lesson version and the build commit ("teaches Version N · lesson f5ef64e · build abc1234"). The same values are in `<meta>` tags and `/version.json`.
 
 ## The checked build
 
@@ -51,7 +51,7 @@ The split was checked when it was made: reassembled without a stamp, it reproduc
 
 1. **Declarations.** Every Lean name the lesson cites (`Cascade.…`) must be in the active release's declaration directory, which is the server's index for the ordinary build.
 2. **Sections.** Every § reference must name a section of the active release's books: kickers, "Where in the book" lists and inline mentions alike. A bare § in prose belongs to the book its act covers, unless a book is named just before it. A cited title fails if it named the section, a subsection or a run-in head in the version the lesson teaches and no longer does. Words that never named a heading ("last bullet") are a note.
-3. **The run.** Under Node and jsdom, every station opens and every option, toggle, checkbox and select in it runs (937 interactions today) without a script error.
+3. **The run.** Under Node and jsdom, every station opens and every option, toggle, checkbox and select in it runs without a script error.
 
 ```sh
 cd Lessons/check && npm ci --ignore-scripts && cd ../..
@@ -62,7 +62,7 @@ python3 Lessons/check/test_check.py                     # shows each kind of fai
 
 On the server, deploy step `67-lessons` runs the full check, declarations included, as an unprivileged user before a build goes live. If it fails, the site is left as it was. Before a change lands, the check `lessons` runs it without declarations on every change to `Lessons/`. Style is not checked.
 
-Not checked: whether each model's answers still match the mathematics. The lesson's own Node tests for that were not recovered.
+Not checked: whether what a lesson teaches, and each model's answers, match the mathematics.
 
 ## Deploy
 
@@ -77,7 +77,3 @@ cd /opt/cascade/src && sudo git fetch -q origin main && sudo CascadeServer/deplo
 ## Revising a lesson
 
 [`cascade-teacher`](../.claude/agents/cascade-teacher.md) revises a lesson when the Owner runs it: after a version adoption, or on request. It reads the adopted mathematics, the lesson and the readers' feedback for the lesson's current version. It revises only stations the version made wrong, stations readers marked *Lost me*, and gaps the version opened. It pushes a branch and shows each revised station whole (`node Lessons/check/render.js SITE/index.html STATION…`), with what changed and which feedback it answers. Landing it is the Owner's decision.
-
-## Retired
-
-The earlier Book I-only lesson (claude.ai artifact, 29 November) is not hosted. Books I–II covers it.

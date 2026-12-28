@@ -1,0 +1,808 @@
+{
+ "families": {
+  "D-00437334d15a9969": {
+   "as_it_is": "a5913516b52dbefa",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-027c25e31b09e18e": {
+   "as_it_is": "685d6ae981fd2314",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-04a9c67b00cb2d1b": {
+   "as_it_is": "fb7c8fdc280ef0d7",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-057331d20774da35": {
+   "as_it_is": "5d432bef67d103da",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-06dce451c076c393": {
+   "as_it_is": "9afd264128b0db05",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-078c111ccae0227a": {
+   "as_it_is": "76768b47fbb3f938",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-098b5ff356773069": {
+   "as_it_is": "d07fd24e6d30fe20",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-0ba7a48579764486": {
+   "as_it_is": "f12a52e44d0bbb97",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-1254a3bcc1b46fb3": {
+   "as_it_is": "d65c08c29427d00f",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-1703a7208a2c3093": {
+   "as_it_is": "69f0aa6885ae18f3",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-1cd283f63fba1bae": {
+   "as_it_is": "52811035f82bdf77",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-21059c4f43582fe1": {
+   "as_it_is": "86d3ba11eebc2f8b",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-27d78c438ab4beef": {
+   "as_it_is": "c7f0310ad5c2abc9",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-29b09dafb5ff819b": {
+   "as_it_is": "ab517cceadc8de2c",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-2d4ce10d060a28e0": {
+   "as_it_is": "4580accc2993514a",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-2e4f34ce3a30b859": {
+   "as_it_is": "d0c896f3d667a7f1",
+   "because": "exception",
+   "standing": "kept"
+  },
+  "D-30f2e1e230ebcbf5": {
+   "as_it_is": "f1d409b9d2cdc3a5",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-334c8cfdb01272e7": {
+   "as_it_is": "3fa5d2b4bd189c66",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-3a400e48a3e879b5": {
+   "as_it_is": "6eaf3e84220ce9c2",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-3b34fd5f84e279dc": {
+   "as_it_is": "949778996e0fdd89",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-4027e7e222506f72": {
+   "as_it_is": "a2a83c66fab34649",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-42e6b25a51597f3f": {
+   "as_it_is": "0a7f14970ab40524",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-43b4858fa4fbd578": {
+   "as_it_is": "541f46c50379b002",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-44468a046ee9795b": {
+   "as_it_is": "ff94d7ba3b44243e",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-44b4e69e288260b2": {
+   "as_it_is": "abee1b9a74db467b",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-4a12cde414c92997": {
+   "as_it_is": "bca9944de3d29916",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-4c4f20ce82683a2e": {
+   "as_it_is": "e9811234c9b1220d",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-51a4928db6bde990": {
+   "as_it_is": "10a52bd38067f110",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-54b32671dfa17a9b": {
+   "as_it_is": "3ee74e266df1946b",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-54f674c15c8463f0": {
+   "as_it_is": "e0043bf828c2c85f",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-5806183e92f688be": {
+   "as_it_is": "1dc892ae24416535",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-59bfc70118a6d8a2": {
+   "as_it_is": "34655e01a513b9df",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-59c0af70f1d6ba20": {
+   "as_it_is": "4e530e26d77fdf05",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-5bc2d51243efca44": {
+   "as_it_is": "aef04638738010eb",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-5fad134347fb6a08": {
+   "as_it_is": "6da7848262d37490",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-646390b584f5cb34": {
+   "as_it_is": "56744909f81d4a40",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-6eae1197c1b6d59c": {
+   "as_it_is": "64cb091131e4c763",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-70cec1c01d5c7467": {
+   "as_it_is": "8dc06de91f432873",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-740f350a9e5c61b8": {
+   "as_it_is": "ac771fdf601d6fdf",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-7597d55a149c7d37": {
+   "as_it_is": "85d21a575da5d8b8",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-775d823943db0725": {
+   "as_it_is": "9321894261249b89",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-7b8ad4a5b35a8dd5": {
+   "as_it_is": "ae545f66b79296f0",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-7b957dabec69b474": {
+   "as_it_is": "c3a54db8903cf2e4",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-7bbf6e6a1336ed0a": {
+   "as_it_is": "00773ad634bee941",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-829fb1c89a9f8a1c": {
+   "as_it_is": "3b59400bd56376e9",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-86ecf81e18e19546": {
+   "as_it_is": "5b4b8d38d718c860",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-8962e34a8bed4dfb": {
+   "as_it_is": "4105826934e7d17b",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-89a47a10d921191e": {
+   "as_it_is": "323c0f816b5d93ac",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-8ca5cdddf73de11d": {
+   "as_it_is": "4ccbe3c11182755a",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-917f99814031863a": {
+   "as_it_is": "d06d0a390e6bc127",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-9308b0578dd2f195": {
+   "as_it_is": "1e56e076e73b27e5",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-930d802d8afe1f60": {
+   "as_it_is": "29c245fb02446935",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-9352b215f9fb4ecd": {
+   "as_it_is": "f9219c47d3e6aac0",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-965e6e6cd1366220": {
+   "as_it_is": "2d7bc0c732f13481",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-9c3551accf727354": {
+   "as_it_is": "74b48ed7090a6a36",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-a08b7f9edd791717": {
+   "as_it_is": "55cdf057e46c6faf",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-a0e25bba203b2f40": {
+   "as_it_is": "404599b803ed5551",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-a1d6c7f80c5a98e0": {
+   "as_it_is": "b0c0be4a309d35ee",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-a20b7bca865a5b0e": {
+   "as_it_is": "5cc62f0eddb4e851",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-ac99d4363f63280f": {
+   "as_it_is": "a25ad83ff7f40560",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-b1a6aa76a9eaeeed": {
+   "as_it_is": "f0b68221e00f0db8",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-b21853ac30ef5272": {
+   "as_it_is": "97845608779f2897",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-ba0453c7ee4293b3": {
+   "as_it_is": "f302ff9665e51f7a",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-ba2d4363a10092bc": {
+   "as_it_is": "cb88a6310b382574",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-c1c96c23c0a17e47": {
+   "as_it_is": "9563ee88122c5fa6",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-c29c9645e2d3e07e": {
+   "as_it_is": "038fe0caeeb325c2",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-c2e41e17a4fc7b72": {
+   "as_it_is": "874d5d744d593a0b",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-c4c8b52c1c35b36f": {
+   "as_it_is": "30f8944ef292e62a",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-cc7b01f508831a78": {
+   "as_it_is": "cc1140ef65ae858a",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-ce9d4d9fa9f4e7f2": {
+   "as_it_is": "ecae88e0756cd96c",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-ceaadfd125d3bdcf": {
+   "as_it_is": "40ade15844f9f2b2",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-d30ce918cab411d1": {
+   "as_it_is": "f56d473d709427c7",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-d381009587256812": {
+   "as_it_is": "4d31b3ac930ae670",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-d5a988c50d63c733": {
+   "as_it_is": "167c90d45cb1bfde",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-d84911f35b2ecb5f": {
+   "as_it_is": "f17e7f6804d399f8",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-d877a6dc46d4dd8a": {
+   "as_it_is": "cbed38d091178500",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-d88a3a7b456c39f4": {
+   "as_it_is": "5363dc73a4b267e1",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-dae190866b94e2ff": {
+   "as_it_is": "b59a80e2725c5861",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-dec3bd8f7da610e8": {
+   "as_it_is": "43aabd45994f017c",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-e44478bdb489c1e6": {
+   "as_it_is": "bebb97b53718f844",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-e49fd25457ffbdc4": {
+   "as_it_is": "ddebe35125a3fe07",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-e60792e3b59bbb42": {
+   "as_it_is": "445bbd427cd2ac36",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-e796768e91d6a445": {
+   "as_it_is": "e69e15d03383b31a",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-e9a87935597bc19e": {
+   "as_it_is": "bd78f0b3ab3c2acf",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-ecdca63f7ae071ec": {
+   "as_it_is": "9eaa365a156597a8",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-f55c17cd1c80a6f1": {
+   "as_it_is": "b96c83cb76b1635b",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-f6c7b955e361a0da": {
+   "as_it_is": "71447d9ba1aae7f7",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-fb7e278dc1275ed6": {
+   "as_it_is": "b30be4579fef3fc0",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-fd746a0071c55999": {
+   "as_it_is": "14d6883e299f23e8",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "D-fe157af2a64f6bd7": {
+   "as_it_is": "2702db54c4549adf",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-021f805225de6b8f": {
+   "as_it_is": "83cbef49730a8e1b",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Assembly.LocalAmalgamation.diag_const_local_not_amalg",
+   "witness_is": "1fc0bfe0ca9d15c4"
+  },
+  "E-04a6f98f9490c7bf": {
+   "as_it_is": "f755aa1c71b3f418",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Inquiry.Horizons.LabelHistories.same_horizons",
+   "witness_is": "6f5cc93559d36fd2"
+  },
+  "E-07f234b8a2880695": {
+   "as_it_is": "a20ebc6aabe56731",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Inquiry.DisturbingTests.DestructiveSettling.lateSettle_zero_not_fixSettle",
+   "witness_is": "100169c6b254e0e1"
+  },
+  "E-0f1b81b8e224f4ac": {
+   "as_it_is": "ff99a027c391f966",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Dynamics.Courses.Examples.BranchingLaw.forces_not_forcesMax",
+   "witness_is": "1725641781c2d8a1"
+  },
+  "E-241474ccb5b8d200": {
+   "as_it_is": "7c94761000384bc7",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.ChoiceSystem.Simulation.Examples.DescendingChains.V_ne_L",
+   "witness_is": "1290d3d911b90baf"
+  },
+  "E-29336e9d6027643e": {
+   "as_it_is": "27172d6debc5f5d5",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Answer.Presupposition.named_ne_men_of_allQ",
+   "witness_is": "acab2f5c8c81da3d"
+  },
+  "E-29ccddf8d09c8252": {
+   "as_it_is": "369ba8f94ad98ef2",
+   "because": "alternative",
+   "standing": "kept"
+  },
+  "E-36b43aa5ebcec2cb": {
+   "as_it_is": "e74b57c2e1f30a9f",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-52c2fd12079948e8": {
+   "as_it_is": "c6848a6bb33688e8",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Inquiry.DisturbingTests.AdaptivePlans.Reset.absorbs_not_fixed",
+   "witness_is": "e11182f685608e10"
+  },
+  "E-530c53fcc64898ba": {
+   "as_it_is": "5a4652c652e39f0e",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-53a0a03027d06511": {
+   "as_it_is": "cab98b654d843322",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Form.Glue.Windows.JointConstraints.jd_not_localConj",
+   "witness_is": "7ec3ff3e2b647a50"
+  },
+  "E-6208c8bec5f0d489": {
+   "as_it_is": "cb76c82fb4f5f45a",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Organization.CellScope.Listing.Counterexamples.coupled",
+   "witness_is": "dfdad9ea2eaa04fb"
+  },
+  "E-6a9d2c401ad6ea3d": {
+   "as_it_is": "4c5f8a474313ac1f",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Dynamics.Courses.BlockLaws.Examples.Copies.coherent_not_frozen",
+   "witness_is": "74f585fbc6ee26cc"
+  },
+  "E-716ca047891274b1": {
+   "as_it_is": "c57d3418cbdba632",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Organization.Correspondence.WalkRealization.segmented_not_realized",
+   "witness_is": "9261593ba63b511c"
+  },
+  "E-73a1f30892e8d4af": {
+   "as_it_is": "9b493ad3f5bf47b4",
+   "because": "alternative",
+   "standing": "kept"
+  },
+  "E-7b21ec1e4d32e30d": {
+   "as_it_is": "f864d9f8ecbb0ffc",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Inquiry.EvidenceRestriction.StableDescent.incompatible_interface_separates",
+   "witness_is": "351dbe3cc5ecba10"
+  },
+  "E-7bd25181103ee457": {
+   "as_it_is": "ac228b33d0a7ff70",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-7dfc7cf1ddc6be72": {
+   "as_it_is": "2e254ddd98d62930",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Inquiry.Revision.Justification.standing_sole",
+   "witness_is": "34f1699a914e2673"
+  },
+  "E-7e25b91b5494c883": {
+   "as_it_is": "16132d3503085e0f",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Support.Relevance.Examples.CorrelatedFamily.separation",
+   "witness_is": "52faf325bb35c779"
+  },
+  "E-82d774bc9ae5a3e6": {
+   "as_it_is": "9a7dc876765e844a",
+   "because": "alternative",
+   "standing": "kept"
+  },
+  "E-83a265e59c66c07d": {
+   "as_it_is": "c9f30639f29e40a8",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-8aee83ebf2cc21dd": {
+   "as_it_is": "0bd1173226514b3d",
+   "because": "alternative",
+   "standing": "kept"
+  },
+  "E-8c62d9c445ff8d6d": {
+   "as_it_is": "446f0e2762d7939e",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-942c42ac5f3c0546": {
+   "as_it_is": "9fade5e2a9dec98e",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Histories.JointReturns.Examples.ReturnGrades.ex2_certainState_not_identified",
+   "witness_is": "07c505b3104207ca"
+  },
+  "E-98cbe73844df9801": {
+   "as_it_is": "aaf6b9e127349cc5",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Dynamics.FutureEquivalence.Counterexamples.Kappa.kernel_not_le_futEq",
+   "witness_is": "79f69247d7f8133b"
+  },
+  "E-9d4538f859ad9087": {
+   "as_it_is": "d685d7139552c92f",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Correspondence.Harel.LegalConfigurations.faithful_not_separated",
+   "witness_is": "2e0135e8a109e2c0"
+  },
+  "E-a86eafbff6a860f3": {
+   "as_it_is": "b92525c096fe3314",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Assembly.Compatibility.KeyedImages.Examples.Parity.mixes_not_mixingClosed",
+   "witness_is": "4bdc275cf69f5fa4"
+  },
+  "E-a94568f48ea75777": {
+   "as_it_is": "8c395286e08adfcc",
+   "because": "alternative",
+   "standing": "kept"
+  },
+  "E-aa10a70050a3ac8e": {
+   "as_it_is": "52b844c73d98cdbd",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Support.Additivity.triple_faultAdditive_not_present",
+   "witness_is": "8b833b49d0388c1d"
+  },
+  "E-ac5e3a178f2a2fbc": {
+   "as_it_is": "8a21481598376e06",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Choice.Transversal.pair_separation_not_sufficient",
+   "witness_is": "508206e999074836"
+  },
+  "E-ad0ed83a3700a920": {
+   "as_it_is": "2b6d47980660e49d",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Inquiry.EvidenceRestriction.StableDescent.incompatible_interface_separates",
+   "witness_is": "351dbe3cc5ecba10"
+  },
+  "E-b29230ddd1155971": {
+   "as_it_is": "079bc29dcd097f42",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-b4fea8abf1308862": {
+   "as_it_is": "b879ea0e35134637",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Observation.Recovery.Observers.observer_error",
+   "witness_is": "2dfb80a66f58d718"
+  },
+  "E-b61dfe5ef556bfe1": {
+   "as_it_is": "1d5a2e16fc527ecf",
+   "because": "alternative",
+   "standing": "kept"
+  },
+  "E-b958d2f5c41dce79": {
+   "as_it_is": "ac7c33dc3965eb74",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.PartialClassification.Marginals.exists_graftClosed_not_mixClosed",
+   "witness_is": "3f5eea10bca8653e"
+  },
+  "E-b95e4188d21fba5f": {
+   "as_it_is": "f34c3f48d3851589",
+   "because": "alternative",
+   "standing": "kept"
+  },
+  "E-c47b76abe83b0f3e": {
+   "as_it_is": "d3d643644274a42c",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Contact.Tilings.Density.int_covers_not_meets",
+   "witness_is": "72d747505d3ac99a"
+  },
+  "E-c6de28eb2e1adce8": {
+   "as_it_is": "4fbd9eb751756380",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-c71c8472eb0397e0": {
+   "as_it_is": "8ac1b71aa7ee622f",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-c824aabf6238fc62": {
+   "as_it_is": "fca1d6194dcdbc80",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-ca08150c261060f2": {
+   "as_it_is": "5701f5903ca787f2",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Choice.Transversal.ExactConverses.kCriterion_needs_empty_mem",
+   "witness_is": "99d5b56ebf14e2f7"
+  },
+  "E-ce17a17792bb229f": {
+   "as_it_is": "888eb2ec3aab0b56",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Reference.Placement.law_test_changes",
+   "witness_is": "231736a081104214"
+  },
+  "E-d78719fa44836e11": {
+   "as_it_is": "856dd27ba2820fad",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.RankedRuns.PenalizedField.fieldAll_eq_field_iff",
+   "witness_is": "f60e3c94fc894d50"
+  },
+  "E-d838eb646f7377a6": {
+   "as_it_is": "d106fee19308c526",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Contact.Tilings.Density.int_meets_nonadjacent",
+   "witness_is": "d326212f5f745784"
+  },
+  "E-d8b9eefff28e7742": {
+   "as_it_is": "6e40cf5c099c0439",
+   "because": "exception",
+   "standing": "kept"
+  },
+  "E-d8c760921f8dbb14": {
+   "as_it_is": "fa0dcbfd56613469",
+   "because": "alternative",
+   "standing": "kept"
+  },
+  "E-e2a217c4a2d6b911": {
+   "as_it_is": "7cadeff287b41abc",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-e775ea57f00c8027": {
+   "as_it_is": "75a4acab10bf8318",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Dynamics.Bisimulation.Examples.Counter.omegaApprox_ne_csr",
+   "witness_is": "6e0b55d0ace64eda"
+  },
+  "E-e87a0a75595e0ca5": {
+   "as_it_is": "8eaf75d443e4f071",
+   "because": "independent",
+   "standing": "kept"
+  },
+  "E-ec0a8fc7917c62cd": {
+   "as_it_is": "e4837b4b36a40efa",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Inquiry.Schema.NarrowingOutcomes.some_not_every",
+   "witness_is": "06af83361a3be0b1"
+  },
+  "E-ec11d657f423478c": {
+   "as_it_is": "7a6c04571d3977c1",
+   "because": "alternative",
+   "standing": "kept"
+  },
+  "E-f0f9324385896bb9": {
+   "as_it_is": "e8656bb8aa4e3adc",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Dynamics.Bisimulation.countdown_no_round_enough",
+   "witness_is": "60a1561719457784"
+  },
+  "E-f17fb56d217d2d93": {
+   "as_it_is": "7f8a07047186c273",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Inquiry.EvidenceRestriction.StableDescent.absorbing_not_verdictStable",
+   "witness_is": "59534655a3e489ac"
+  },
+  "E-fac3bd8beba98a62": {
+   "as_it_is": "2ca55b38428df2bd",
+   "because": "alternative",
+   "standing": "kept"
+  },
+  "E-fb5c53ba95448fdf": {
+   "as_it_is": "e95c739dce3cb2a6",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Form.Glue.Windows.JoinDependency.Examples.NoRunningIntersection.full_jd_not_glue",
+   "witness_is": "5daaf96f5a2c814f"
+  },
+  "E-fd6c90766059614a": {
+   "as_it_is": "0c52d19868ce93f8",
+   "because": "distinct",
+   "standing": "kept",
+   "witness": "Cascade.Inquiry.CommonExperiment.Affine.avoids_not_avoidsPreset",
+   "witness_is": "d6221698f7bb3611"
+  },
+  "S-786c25cc131485f6": {
+   "as_it_is": "fff47f248535e186",
+   "because": "exception",
+   "standing": "kept"
+  }
+ },
+ "schema": "CASCADE-CONSOLIDATION-REVIEW-1"
+}

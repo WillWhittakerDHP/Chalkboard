@@ -4,16 +4,16 @@ Authority: the selected Cascade foundation's Lean definitions (exact source, see
 authoritative for meaning.  Lab instruments call that native source, or challenge it with independently
 organized bounded methods; they never redefine its semantics. See START_HERE.md and PROCEDURE.md.
 """
-VERSION = "1.26.0"
-LAB_ID = "CascadeLab-1.26.0"
+VERSION = "1.26.1"
+LAB_ID = "CascadeLab-1.26.1"
 
 # The active release's source, for a STANDALONE Lab (no repository VERSIONS.json beside it). Inside the repository the
 # foundation comes from VERSIONS.json through foundation.py, and the tests hold these to it.
-FOUNDATION_ID = "1.0.1"
-FOUNDATION_ARCHIVE = "sources/1.0.1/Cascade_1.0.1_NATIVE_2026-12-04.zip"
-FOUNDATION_ARCHIVE_SHA256 = "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2"
-FOUNDATION_MANIFEST_SHA256 = "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6"
-FOUNDATION_NATIVE_FILES = 379
+FOUNDATION_ID = "1.1.0"
+FOUNDATION_ARCHIVE = "sources/1.1.0/Cascade_1.1.0_NATIVE.zip"
+FOUNDATION_ARCHIVE_SHA256 = "e504a2d47965c7bc676583500f8faa9e78071f32614c0f3ce3ea5f49b9c00f38"
+FOUNDATION_MANIFEST_SHA256 = "dadbaa63114605ac9dce0c0cbf61d311d8edb23a726778c55f5ef635f1d1643b"
+FOUNDATION_NATIVE_FILES = 2798
 # The Lean a standalone Lab expects. In the repository and on the server the expected Lean follows the
 # foundation in use (env.expected_lean(): the server build's registered toolchain, else the foundation's runtime lock).
 LEAN_VERSION = "4.36.0"

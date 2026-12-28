@@ -3,7 +3,7 @@
 
     python3 Lessons/build.py --out DIR [--commit SHA]
 
-The public directory at / links to the lesson built from Lessons/books-i-ii/ at /slides/.
+The public directory at / links to /slides/. That page and /books/ say "Coming soon." until a lesson is served there.
 The /enter page accepts invitation tokens for named feedback. Each lesson version is a digest
 of its source files, so answers stay comparable across deploys that leave the lesson unchanged.
 
@@ -39,11 +39,10 @@ def digest(lesson_dir, lesson):
 
 def stamp(page, lesson, commit, version):
     t = lesson["teaches"]
-    label = f"Books I–II · teaches {t['label']} · lesson {version[:7]}" + (f" · build {commit[:7]}" if commit else "")
-    old = "<small>Books I–II · Version N</small>"
-    if old not in page:
-        die("version label not found in the shell")
-    page = page.replace(old, f"<small>{html.escape(label)}</small>", 1)
+    label = f"teaches {t['label']} · lesson {version[:7]}" + (f" · build {commit[:7]}" if commit else "")
+    if "{{VERSION}}" not in page:
+        die("the shell has no {{VERSION}}")
+    page = page.replace("{{VERSION}}", html.escape(label), 1)
     meta = (f'<meta name="lesson-id" content="{html.escape(lesson["id"])}">'
             f'<meta name="lesson-version" content="{html.escape(version)}">'
             f'<meta name="cascade-teaches" content="{html.escape(t["foundation"])}">'
@@ -92,9 +91,11 @@ def main():
                       "sha256": hashlib.sha256(page.encode("utf-8")).hexdigest()})
     adopted = json.loads((REPO / "VERSIONS.json").read_text(encoding="utf-8"))["cascade"]["active_release"]
     (a.out / "index.html").write_text((HERE / "home.html").read_text(encoding="utf-8").replace("{{ADOPTED}}", adopted, 1), encoding="utf-8")
-    books = a.out / "books"
-    books.mkdir(exist_ok=True)
-    (books / "index.html").write_bytes((HERE / "books.html").read_bytes())
+    for name in ("Slides", "Books"):
+        page = a.out / name.lower() / "index.html"
+        if f"/{name.lower()}/" not in {b["path"] for b in built}:
+            page.parent.mkdir(exist_ok=True)
+            page.write_text((HERE / "soon.html").read_text(encoding="utf-8").replace("{{NAME}}", name), encoding="utf-8")
     (a.out / "enter.html").write_text((HERE / "enter.html").read_text(encoding="utf-8"), encoding="utf-8")
     (a.out / "version.json").write_text(json.dumps({"build": commit, "lessons": built}, indent=1) + "\n")
     for b in built:

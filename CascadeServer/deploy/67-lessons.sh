@@ -35,8 +35,8 @@ for u in cascade-bank cascade-lean cascade-library; do
 done
 # The gateway picks up the new group, module and CASCADE_LESSONS_HOSTNAME only on restart.
 gateway_jobs_note
-systemctl restart cascade-gateway; sleep 2
-curl -fsS http://127.0.0.1:8471/healthz >/dev/null || die "gateway not healthy after restart (journalctl -u cascade-gateway)"
+systemctl restart cascade-gateway
+curl -fsS --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8471/healthz >/dev/null || die "gateway not healthy after restart (journalctl -u cascade-gateway)"
 
 log "checker (Node + jsdom, pinned by Lessons/check/package-lock.json)"
 command -v node >/dev/null && command -v npm >/dev/null || \

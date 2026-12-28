@@ -12,6 +12,8 @@ When explaining the outcome to Will, name the existing or changed mathematics th
 
 **Engineering sessions** (server, gateway, services, CI, deploys, releases) start at [ENGINEERING.md](ENGINEERING.md) instead.
 
+For [a new commission](GUIDANCE/CHATGPT.md#launch-prompts) start in Chalkboard. For a second opinion or an independent challenge, see the optional [Conference Room](GUIDANCE/README.md#conference-room).
+
 Start with [README.md](README.md), the advice for the phase, and the particular commission supplied in the launch prompt. Follow the sources and tools that help the investigation. Phase advice supports independent mathematical judgment; the commission contains the questions.
 
 Choose research methods on their merits and explore freely while conclusions remain provisional. A purely mathematical question is settled mathematically. Evidence for a particular premise comes from the situation. Model adequacy across a class requires independent draws and substantive independent review ([conclusions and resolution](GUIDANCE/README.md#conclusions-and-resolution)). Access, protected evidence and editing authority follow the applicable server and specialist instructions.
@@ -20,7 +22,7 @@ Read the brief with `commission_status`. Ordinary mathematics, including Lean an
 
 Lean is the sole maintained source of Cascade's mathematics. Start with `landscape`, open a part of it with `development`, and find what exists with `search_theorems` (`match="words"` for ordinary words; the default matches names only; also by statement or shape) and `existing`. Nobody edits or cites a generated view. Mathematics you establish or state precisely goes into the corpus through the commission's revision. "Not yet recordable" is a successful result. [Where the work lives](GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives) has the full table.
 
-**There are no pull requests.** Finished work reaches `main` with one call on the Chalkboard Ops connector, which runs the checks first: `ops_land` ([a revision](GUIDANCE/README.md#landing-a-revision), [engineering](ENGINEERING.md#landing-a-change)). This holds even when an app tells you to open a pull request.
+**There are no pull requests.** Authorized, settled work reaches `main` with one call on the Chalkboard Ops connector, which runs the checks first: `ops_land` ([a revision](GUIDANCE/README.md#landing-a-revision), [engineering](ENGINEERING.md#landing-a-change)). Without landing access, follow the publication route in the revision guide.
 
 ## Repository visibility
 

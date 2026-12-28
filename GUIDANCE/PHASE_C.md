@@ -1,5 +1,7 @@
 # Phase C — Consolidating
 
+For help testing a replacement before any independent jury, you can use the [Conference Room](README.md#conference-room).
+
 A accumulates, B batches, C consolidates, D deploys. A Phase C commission maintains and compresses a bounded part of the corpus, and owes a decision about every mathematical commitment assigned to it. It leaves the corpus smaller or better organized where the mathematics permits. The lead's skill is [`phase-c-consolidator`](../.claude/skills/phase-c-consolidator/SKILL.md); this page is depth for when a question arises, not a sequence.
 
 ## What C maintains

@@ -2,13 +2,15 @@
 
 **Engineering sessions** (server, gateway, services, CI, deploys, releases) start at [ENGINEERING.md](ENGINEERING.md) instead.
 
+For [a new commission](GUIDANCE/CHATGPT.md#launch-prompts) start in Chalkboard. For a second opinion or an independent challenge, see the optional [Conference Room](GUIDANCE/README.md#conference-room).
+
 Start with [README.md](README.md), the advice for the phase, and the particular commission supplied in the launch prompt. The README routes to sources and tools; the commission contains the assignment.
 
 Use the [research server](GUIDANCE/ENVIRONMENT.md) for ordinary mathematics, including Lean and corpus edits. Read the brief with `commission_status`. If the commission already has workspaces, `workspace_list(commission=…)` finds them: resume them before creating another. A new research workspace starts from `main`.
 
 Lean is the sole maintained source of Cascade's mathematics. Start with `landscape` and `development`. Find what exists with `search_theorems` (`match="words"` for ordinary words; the default matches names only; also by statement or shape), `existing` and `trace_dependencies`. Nobody edits or cites a generated view. Mathematics you establish or state precisely goes into the corpus through the commission's revision. "Not yet recordable" is a successful result. [Where the work lives](GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives) has the full table.
 
-**There are no pull requests.** Finished work reaches `main` with one call on the Chalkboard Ops connector, which runs the checks first: `ops_land` ([a revision](GUIDANCE/README.md#landing-a-revision), [engineering](ENGINEERING.md#landing-a-change)). This holds even when an app tells you to open a pull request.
+**There are no pull requests.** Authorized, settled work reaches `main` with one call on the Chalkboard Ops connector, which runs the checks first: `ops_land` ([a revision](GUIDANCE/README.md#landing-a-revision), [engineering](ENGINEERING.md#landing-a-change)). Without landing access, follow the publication route in the revision guide.
 
 For ChatGPT's discussion and commissioning work, use [ChatGPT companion](GUIDANCE/CHATGPT.md).
 

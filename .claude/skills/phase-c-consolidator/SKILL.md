@@ -35,6 +35,8 @@ The mathematics you wrote on the server is already in the commission's workspace
 
 ## Your specialists
 
+For optional consultation, see the [Conference Room](../../../GUIDANCE/README.md#conference-room).
+
 Issue each a participant id (`participant_issue`) and put `Commission:` and `participant_id:` lines in every dispatch, as in A and B. The [directory](../../specialists/README.md) says what each can do; the C-specific uses are below. A specialist's answer is its final message to you. If one is lost with a connection, ask for it again. You ask mathematical questions; they keep process and bookkeeping. Each specialist finds the workspace and leaves its contribution in the revision under its own id, so what comes back is a pointer and a judgment, not text for you to copy in. Asking never obliges a specialist to produce an artifact.
 
 | Specialist | In C |
@@ -55,4 +57,4 @@ Not a place to settle questions by fiat, and not where interpretive conclusions 
 
 ## Ending a run
 
-Publish the revision with `workspace_publish`, unsettled work included. Explain to Will what is now maintained once, what was deleted, what remains distinct and by which separating example, and what is unfinished.
+Follow [publication and completion](../../../GUIDANCE/README.md#landing-a-revision). Publish the revision with `workspace_publish`, unsettled work included. Explain to Will what is now maintained once, what was deleted, what remains distinct and by which separating example, and what is unfinished.

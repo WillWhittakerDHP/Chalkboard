@@ -172,7 +172,7 @@ The publications Cascade reads: a record of each, and for some the text. `librar
 
 ## Limits
 
-- **Active release:** <!-- pointer:active_release -->1.0.1<!-- /pointer -->, ordinary build `<!-- pointer:ordinary_build -->1.0.1+lean4.36.0<!-- /pointer -->`.
+- **Active release:** <!-- pointer:active_release -->1.1.0<!-- /pointer -->, ordinary build `<!-- pointer:ordinary_build -->1.1.0+lean4.36.0<!-- /pointer -->`.
 - **Beam and research-local imports:** Beam's Lake root is the foundation project, so a research file whose imports are other research files may not elaborate in Beam. `lean_check` handles those. Files importing only released modules, Mathlib or `W/…` paths work in Beam.
 - **Declaration directory:** the server index covers each verified build: Cascade and all of Mathlib, by name, module and kind. Check `lab_status.structural_index` for actual coverage and failures.
 - **Admission audit cost:** the audit scans every constant in the environment, so modules importing all of Mathlib spend most of a check there (~3 min).

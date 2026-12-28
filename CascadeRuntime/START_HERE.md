@@ -1,4 +1,4 @@
-# CascadeRuntime 1.1.5 — start here
+# CascadeRuntime 1.1.6 — start here
 
 Exact execution resources for a **Cascade foundation**: Lean, Mathlib
 and every pinned dependency at the versions its lock names, their compiled caches, and the foundation's own compiled build.
@@ -7,7 +7,7 @@ Separately versioned. **Not mathematics and not a dependency of the canonical bo
 ## Which foundation: the runtime lock
 
 A lock binds one exact native source (archive, manifest, file count), the toolchain and package pins, and the
-digests of the artifacts made from that source. Locks: `locks/1.0.1.json` (Cascade 1.0.1 on Lean 4.36.0 `611c117b`, Mathlib `fc4f59e5`; bundle release `cascade-1.0.1-foundation-1`, built by `scripts/publish-foundation.py`), the one of each registered foundation (`VERSIONS.json` lists them), and `RUNTIME_LOCK.json`, the active release's lock again, for a kit with no repository beside it. Selection, in order: `--lock PATH` · `$CASCADE_RUNTIME_LOCK` · inside the repository the foundation
+digests of the artifacts made from that source. Locks: `locks/1.1.0.json` (Cascade 1.1.0 on Lean 4.36.0 `611c117b`, Mathlib `fc4f59e5`; bundle release `cascade-1.1.0-foundation-1`, built by `scripts/publish-foundation.py`), the one of each registered foundation (`VERSIONS.json` lists them), and `RUNTIME_LOCK.json`, the active release's lock again, for a kit with no repository beside it. Selection, in order: `--lock PATH` · `$CASCADE_RUNTIME_LOCK` · inside the repository the foundation
 chosen by `--foundation ID` / `$CASCADE_FOUNDATION` / the source of `VERSIONS.json` `cascade.active_release`, whose lock digest is checked against
 `VERSIONS.json` · standalone, `RUNTIME_LOCK.json`. Every report carries the lock in use (`"lock": {...}`). In the
 repository the home defaults to `$CASCADE_HOME/runtime-home`, as `scripts/env.sh` sets it.
@@ -58,7 +58,8 @@ glibc ≥ 2.17.
 
 Each file is ≤ 398 MB (380 MiB): under the documented claude.ai chat upload limit (500 MB per file, 20 files per chat) and the desktop bridge's 400 MB staging limit per file.
 `--minimal` uses `closure` instead of `mathlib-cache` (smaller, faster; Mathlib modules outside N's
-closure then fail to import until you run `provision` again without `--minimal`).
+closure then fail to import until you run `provision` again without `--minimal`). The closure doesn't cover a research corpus that
+the foundation holds, which imports all of Mathlib: `--minimal` builds the other targets.
 
 ## What a successful run means
 

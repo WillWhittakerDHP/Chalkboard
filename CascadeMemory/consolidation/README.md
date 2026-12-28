@@ -375,7 +375,8 @@ It refuses a change when:
 - a cited declaration goes, or is restated, while another with the same content stood beside it. The citation would pass to that other, so no commit message allows this: remove the uncited one instead;
 - the comparison of the change itself is unresolved;
 - it changes adopted mathematics outside a candidate (M2 or M3), until the edition arrangements are activated;
-- it brings in an axiom the corpus doesn't accept.
+- it brings in an axiom the corpus doesn't accept;
+- it moves the adopted release without the Owner's ruling, quoted in the registry (`adoption` of the release) and in the message of the change, or together with a change of the mathematics.
 
 Everything else is shown: other changes in meaning, uncited removals, attributes, computability, reused names. Every theorem that leaves is named, however many there are. One whose statement another theorem keeps with a proof of its own is among them: its proof goes. Renames, moves and merges are found by comparing the two revisions. What that cannot tell, a commit message of the change says, on lines of their own: `Removed: NAME` for a cited declaration that is meant to go, and `Moved: OLD=NEW` where more than one declaration could be the one OLD became.
 

@@ -7,7 +7,8 @@
     releases.py table [--repo DIR]                   every release: software from Git, mathematics from VERSIONS.json
     releases.py manifest [--leave-out MODULE ...]    the modules an edition of today's mathematics would hold, and
                                                      whether they are closed under import (no Lean; nothing is adopted)
-    releases.py candidate X.Y.Z-rc.N DIR             the sources of such an edition in DIR, the same bytes for the same commit
+    releases.py candidate X.Y.Z[-rc.N] DIR           the sources of such an edition in DIR, the same bytes for the same commit;
+                                                     without -rc.N, of the edition itself
 
 A component is an entry of `software` in VERSIONS.json (or, with --repo, of release.json there):
 
@@ -328,8 +329,8 @@ def edition(version, out, repo):
     """The sources of a candidate edition, laid down in `out`: the adopted release as its archive holds it, the corpus of this
     commit beside it under its own module root, an audit of both together, and NATIVE/EDITION.json, which pins what they are
     made and checked with. The same commit gives the same bytes. It names a number and adopts nothing."""
-    if not re.fullmatch(r"\d+\.\d+\.\d+-rc\.\d+", version):
-        raise Problem("a candidate's version is X.Y.Z-rc.N")
+    if not re.fullmatch(r"\d+\.\d+\.\d+(-rc\.\d+)?", version):
+        raise Problem("an edition's version is X.Y.Z, and a candidate's X.Y.Z-rc.N")
     out = Path(out).resolve()
     if out.exists() and any(p.name != ".git" for p in out.iterdir()):
         raise Problem(f"{out} is not empty")
@@ -371,7 +372,7 @@ def edition(version, out, repo):
     digest = lambda paths: hashlib.sha256("\n".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(repo).as_posix()}"  # noqa: E731
                                                     for p in sorted(paths)).encode()).hexdigest()
     engine = repo / "CascadeMemory/consolidation"
-    doc = {"schema": "CASCADE-EDITION-1", "version": version, "standing": "candidate: adopted by nobody", "over": base,
+    doc = {"schema": "CASCADE-EDITION-1", "version": version, "standing": "candidate: adopted by nobody" if "-rc." in version else "edition: adopted when VERSIONS.json of the environment repository says so", "over": base,
            "adopted": {"commit": f["source_commit"], "archive_sha256": f["archive_sha256"], "native_manifest_sha256": f["native_manifest_sha256"],
                        "modules": made["modules"]["adopted"]},
            "corpus": {"repository": "WillWhittakerDHP/Chalkboard", "commit": made["revision"], "root": "CascadeMemory",

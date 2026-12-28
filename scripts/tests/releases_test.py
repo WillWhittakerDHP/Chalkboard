@@ -95,7 +95,10 @@ class Manifest(unittest.TestCase):
             with self.assertRaises(R.Problem):
                 R.candidate("9.9.9-rc.1", one)
             with self.assertRaises(R.Problem):
-                R.candidate("9.9.9", Path(t) / "three")
+                R.candidate("9.9", Path(t) / "three")
+            final = R.candidate("9.9.9", Path(t) / "final")                      # the edition itself: a candidate but for what it is called
+            differ = {n for n in files if (Path(t) / "final" / n).read_bytes() != files[n]}
+            self.assertEqual((differ, final["standing"][:8]), ({"NATIVE/EDITION.json", "NATIVE_MANIFEST.sha256"}, "edition:"))
             self.assertFalse([n for n in files if "PlantedByATest" in n])
             other = Path(t) / "repo"
             subprocess.run(["git", "clone", "-q", "--shared", str(R.REPO), str(other)], check=True)

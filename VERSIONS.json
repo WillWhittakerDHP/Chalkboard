@@ -4,7 +4,7 @@
  "foundations": {
   "1.0.1": {
    "label": "Cascade 1.0.1 on Lean 4.36.0 / Mathlib v4.36.0",
-   "standing": "adopted 4 Dec 2026 (active release 1.0.1); Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\"",
+   "standing": "adopted 4 Dec 2026 (superseded by 1.1.0); Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\"",
    "receipt": "release cascade-1.0.1-foundation-1, FOUNDATION_RECEIPT.json",
    "source_repository": "WillWhittakerDHP/Cascade",
    "source_commit": "ee8084d114685a9001ce173db187620093d20034",
@@ -26,6 +26,32 @@
      "sha256": "5ce7c1845c4ec7c8bb5ea1820fb99a401b79a1b9e36efbcc350ae3c4beabe39d"
     }
    }
+  },
+  "1.1.0": {
+   "label": "Cascade 1.1.0 on Lean 4.36.0 / Mathlib v4.36.0, with the research corpus",
+   "standing": "adopted 28 Dec 2026 (active release 1.1.0); Owner, 28 December 2026, in the session of commission CE-578: \"Adopt 1.1.0\"",
+   "receipt": "release cascade-1.1.0-foundation-1, FOUNDATION_RECEIPT.json",
+   "source_repository": "WillWhittakerDHP/Cascade",
+   "source_commit": "50a25ed742207900dfb637dabe337acf1cd6b378",
+   "corpus_commit": "64d17b214b7fbd84860f85fa9b141cfdd4c75f4c",
+   "archive": "sources/1.1.0/Cascade_1.1.0_NATIVE.zip",
+   "archive_sha256": "e504a2d47965c7bc676583500f8faa9e78071f32614c0f3ce3ea5f49b9c00f38",
+   "native_manifest_sha256": "dadbaa63114605ac9dce0c0cbf61d311d8edb23a726778c55f5ef635f1d1643b",
+   "native_files": 2798,
+   "runtime": {
+    "lock": "CascadeRuntime/locks/1.1.0.json",
+    "lock_sha256": "bfc2edfe8978eb13aa791a43de388b34e75701f2778b92a03cd915a2cc7e0125",
+    "build_key": "249afc8912d73a2305c6d9a845a495859e2f585922906fa0ab3254fc5d871e4e",
+    "release": {
+     "repository": "WillWhittakerDHP/Chalkboard",
+     "tag": "cascade-1.1.0-foundation-1"
+    },
+    "bundle_json_sha256": "0764ea197358a829ac134284cc1c3cd31c6725d00d5d0bb899649558c5b69575",
+    "generation_receipt": {
+     "asset": "FOUNDATION_RECEIPT.json",
+     "sha256": "f6c7a9c8ede787c6d35cf1630e569841d60d9d227b49998cdb46e4914b93b4fa"
+    }
+   }
   }
  },
  "software": {
@@ -38,7 +64,7 @@
  },
  "lab": {
   "path": "CascadeLab",
-  "version": "1.26.0",
+  "version": "1.26.1",
   "status": "adopted",
   "manifest": "CascadeLab/MANIFEST.sha256",
   "withheld_inputs": [
@@ -70,10 +96,10 @@
  },
  "cascade": {
   "note": "Cascade's mathematical versions and their computational builds. `active_release` is the ONE authoritative pointer for ordinary work (server, workspaces, research checks); within it, the release's `ordinary_build` names the build in use (both are the Owner's to change); resolve them with scripts/cascade_versions.py. A release's mathematics never changes; a build is one toolchain/Mathlib environment for a release. Workspaces stay pinned to the build they were created with. Each release's `source` is registered under `foundations`.",
-  "active_release": "1.0.1",
+  "active_release": "1.1.0",
   "releases": {
    "1.0.1": {
-    "status": "adopted",
+    "status": "superseded",
     "source": "1.0.1",
     "repository": "WillWhittakerDHP/Cascade",
     "tag": "v1.0.1",
@@ -83,7 +109,20 @@
     ],
     "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution",
     "ordinary_build": "1.0.1+lean4.36.0",
-    "adoption": "Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\""
+    "adoption": "Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\"",
+    "superseded_by": "1.1.0"
+   },
+   "1.1.0": {
+    "status": "adopted",
+    "source": "1.1.0",
+    "repository": "WillWhittakerDHP/Cascade",
+    "tag": "v1.1.0",
+    "builds": [
+     "1.1.0+lean4.36.0"
+    ],
+    "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution",
+    "ordinary_build": "1.1.0+lean4.36.0",
+    "adoption": "Owner, 28 December 2026, in the session of commission CE-578: \"Adopt 1.1.0\""
    }
   },
   "builds": {
@@ -107,7 +146,35 @@
     },
     "status": "incompatible",
     "evidence": "trial of 27 Dec 2026 (CE-41, issue #3): the released sources do not compile. Five modules need proof repairs, eight lines in all (Prep.CatalogueRevision, Combined.Semantics, Ops.Certified, Combined.Provenance, Combined.OrgCheck: List.filterMap_congr and List.find?_congr take another hypothesis, and rewriting with foldlC leaves its bindings). With them, in a probe workspace, everything builds and the audit passes; 12183 written declarations keep kind, statement, attributes and computability, the 30 tests, clients and controls print the same, and 1755 declarations newly rest on Classical.choice"
+   },
+   "1.1.0+lean4.36.0": {
+    "release": "1.1.0",
+    "toolchain": "lean4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "mathlib_tag": "v4.36.0",
+    "adaptation": "the release's own pins; the libraries of leave_out are taken out of the project's lakefile, no .lean file changed",
+    "leave_out": [
+     "CascadeMemory",
+     "CorpusAudit"
+    ],
+    "status": "verified",
+    "evidence": "release job cascade-1.1.0-foundation-1: the whole release compiled fresh, lake check and runtime smoke as FOUNDATION_RECEIPT.json records them"
    }
+  },
+  "transition": {
+   "from": "1.0.1",
+   "to": "1.1.0",
+   "opened": "2026-12-28",
+   "deployer": "Claude, the session of commission CE-578",
+   "commission": "CE-578",
+   "open": [
+    "the corpus: read again on 1.1.0+lean4.36.0 and compared with its reading on 1.0.1+lean4.36.0",
+    "research workspaces pinned to 1.0.1+lean4.36.0",
+    "the generated views and the release's documentation",
+    "the Laboratory: its contract snapshot and review, and the test fixtures that name 1.0.1",
+    "CascadeMemory/consolidation/foundation-plan.json, which is a plan over 1.0.1",
+    "the lesson books-i-ii, which teaches 1.0.1"
+   ]
   }
  },
  "toolchains": {

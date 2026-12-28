@@ -1,7 +1,7 @@
 {
  "runtime": "CascadeRuntime",
  "runtime_version": "1.1.0",
- "note": "1.1.0 staged source profile; artifact digests are pinned when the bundle is built.",
+ "note": "1.1.0 source profile (Lean 4.36.0, Mathlib fc4f59e5); artifact bytes built from the exact source by scripts/publish-foundation.py in release cascade-1.1.0-foundation-1.",
  "lean": {
   "version": "4.36.0",
   "commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
@@ -11,7 +11,8 @@
   "official_file": "lean-4.36.0-linux.tar.zst",
   "official_url": "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst",
   "official_sha256": "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb",
-  "sha256_provenance": "VERSIONS.json toolchains.lean4.36.0.release_tarball_sha256 (recorded for the server's step 40; matched independently by the 4.36 port thread, 4 Dec 2026); the generator refuses any other bytes"
+  "sha256_provenance": "VERSIONS.json toolchains.lean4.36.0.release_tarball_sha256 (recorded for the server's step 40; matched independently by the 4.36 port thread, 4 Dec 2026); the generator refuses any other bytes",
+  "official_bytes": 607649028
  },
  "platform": {
   "os": "linux",
@@ -20,7 +21,8 @@
   "observed_host_glibc": "2.39"
  },
  "mathlib": {
-  "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "cache_files": 9117
  },
  "packages": [
   {
@@ -74,5 +76,53 @@
   "manifest_sha256": "dadbaa63114605ac9dce0c0cbf61d311d8edb23a726778c55f5ef635f1d1643b",
   "files": 2798,
   "lean_dir": "NATIVE/LEAN"
+ },
+ "artifacts": {
+  "deps-src": {
+   "file": "deps-src.tar.gz",
+   "sha256": "c6a76091cd48da1a50cc4a634318fafe0693483bf386fc4df1e1f4f3d4cb32a0",
+   "bytes": 79684393,
+   "origin": {
+    "repository": "WillWhittakerDHP/Chalkboard",
+    "tag": "cascade-1.1.0-foundation-1"
+   }
+  },
+  "mathlib-cache": {
+   "file": "mathlib-cache.tar",
+   "sha256": "9de132fdcb3f032cc093b22e64abbc4b63b29bfffcf39b2a9f0affa858877762",
+   "bytes": 477347840,
+   "origin": {
+    "repository": "WillWhittakerDHP/Chalkboard",
+    "tag": "cascade-1.1.0-foundation-1"
+   }
+  },
+  "deps-native": {
+   "file": "deps-native.tar.gz",
+   "sha256": "90d2504a1e1cd4ca34028cc2d81d86cc79e63694cdd4a7c12b970f9d17920ba6",
+   "bytes": 22104320,
+   "origin": {
+    "repository": "WillWhittakerDHP/Chalkboard",
+    "tag": "cascade-1.1.0-foundation-1"
+   }
+  },
+  "closure": {
+   "file": "closure.tar.gz",
+   "sha256": "e8269eb32f3447187c8e35facbf6b3618140f464632ddf8ec708d76ca5db3bc2",
+   "bytes": 274230771,
+   "origin": {
+    "repository": "WillWhittakerDHP/Chalkboard",
+    "tag": "cascade-1.1.0-foundation-1"
+   }
+  },
+  "n-build": {
+   "file": "n-build-249afc8912d73a23.tar.gz",
+   "sha256": "f3e4b960322cef1e2b240099495710b56e9be5dc0a25314f5e3cdded949c51bf",
+   "bytes": 852754420,
+   "key": "249afc8912d73a2305c6d9a845a495859e2f585922906fa0ab3254fc5d871e4e",
+   "origin": {
+    "repository": "WillWhittakerDHP/Chalkboard",
+    "tag": "cascade-1.1.0-foundation-1"
+   }
+  }
  }
 }

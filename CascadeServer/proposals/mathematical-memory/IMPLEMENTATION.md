@@ -193,7 +193,7 @@ How the corpus tools work is in the [consolidation README](../../../CascadeMemor
 | The comparison engine, its classes and recovery witnesses | [`compare.py`](../../../CascadeMemory/consolidation/README.md#the-comparison-engine) |
 | Certified rename and relocation, and the consolidation routine | [`relocate.py`](../../../CascadeMemory/consolidation/README.md#rename-and-relocation-relocatepy-migratepy-renamemove), [`consolidate.py`](../../../CascadeMemory/consolidation/README.md#the-consolidation-routine) |
 | The integration check on every change into `main`, with the transition gate | [`assess.py`](../../../CascadeMemory/consolidation/README.md#before-a-change-joins-main-assesspy) |
-| The foundation's planned final organization, as a mapping σ checked against 1.0.1 without editing it | `CascadeMemory/consolidation/foundation-plan.json` |
+| The foundation's planned final organization, as a mapping σ checked against 1.1.0 without editing it | `CascadeMemory/consolidation/foundation-plan.json` |
 | The served edition, its comparison with the last adopted one, residual questions and synchronization | [OPERATIONS.md](../../OPERATIONS.md) |
 
 **Structural checks against historical thinking.** They run in server checks, hold no historical material and ask nothing of Will. Apply them to future work as well.

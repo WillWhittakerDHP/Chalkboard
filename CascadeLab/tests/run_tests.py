@@ -1902,12 +1902,12 @@ class RelationalFuzz(unittest.TestCase):
                 self.assertEqual([b["seed"] for b in out["bad"]], [seed])
 
 
-BOUND_101 = (INAPPLICABLE + "1.0.1-bound fixture (names 1.0.1's declarations); applies only with Cascade 1.0.1 selected")
+BOUND_110 = (INAPPLICABLE + "1.1.0-bound fixture (names 1.1.0's declarations); applies only with Cascade 1.1.0 selected")
 
 
 class DirPositionDuplicates(unittest.TestCase):
     """dir position (B2) and dir duplicates (B3), CascadeLab 1.10.0: the logic without Lean on made-up indexes; full
-    answers and adverse controls on Cascade 1.0.1 with Lean."""
+    answers and adverse controls on Cascade 1.1.0 with Lean."""
     FIXD = ROOT / "tests" / "fixtures" / "dir_b2_b3"
 
     class _Ix:
@@ -1984,11 +1984,11 @@ class DirPositionDuplicates(unittest.TestCase):
         self.assertNotIn("identical proofs", md)
 
     @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
-    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
-    def test_position_full_answers_on_1_0_1(self):
+    @unittest.skipUnless(FID == "1.1.0", BOUND_110)
+    def test_position_full_answers_on_1_1_0(self):
         from cascadelab.directory import position as pos, query as q
         ixs = q.open_indexes(None, False)
-        for c in json.loads((self.FIXD / "position_1.0.1.expected.json").read_text())["cases"]:
+        for c in json.loads((self.FIXD / "position_1.1.0.expected.json").read_text())["cases"]:
             with self.subTest(target=c["target"], from_=c["from"]):
                 r = pos.position(c["target"], c["from"], ixs, c["at"])
                 if "expect" in c:
@@ -1998,10 +1998,10 @@ class DirPositionDuplicates(unittest.TestCase):
                     self.assertEqual(r["status"], c["expect_status"])
 
     @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
-    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
-    def test_duplicates_full_answer_on_named_pairs_1_0_1(self):
+    @unittest.skipUnless(FID == "1.1.0", BOUND_110)
+    def test_duplicates_full_answer_on_named_pairs_1_1_0(self):
         from cascadelab.directory import duplicates as dup, query as q
-        exp = json.loads((self.FIXD / "duplicates_named_1.0.1.expected.json").read_text())
+        exp = json.loads((self.FIXD / "duplicates_named_1.1.0.expected.json").read_text())
         r = dup.report(q.open_indexes(None, False), [(p["a"], p["b"]) for p in exp["pairs"]], exp["renames"],
                        named_only=True)
         got = [{k: p[k] for k in ("a", "b", "mode", "verdict", "same_proof") if k in p} for p in r["named_pairs"]]
@@ -2015,8 +2015,8 @@ class DirPositionDuplicates(unittest.TestCase):
         self.assertEqual(r["tier3_heuristic"], [])                     # the named renaming made nothing equal
 
     @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
-    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
-    def test_duplicates_named_renaming_is_tier_3_on_1_0_1(self):
+    @unittest.skipUnless(FID == "1.1.0", BOUND_110)
+    def test_duplicates_named_renaming_is_tier_3_on_1_1_0(self):
         """Tier 3's positive path: the law-supply lemma of the atom-supplier semantics and its Inquiry counterpart
         are the same statement once InputA, its candOf and addCandidate are named as Input's."""
         from cascadelab.directory import duplicates as dup, query as q
@@ -2046,11 +2046,11 @@ class DirPositionDuplicates(unittest.TestCase):
 
 class DeclTraceCoverage(unittest.TestCase):
     """CascadeLab 1.12.0: DeclTrace records private declarations and looks through matchers. Full
-    answers on Cascade 1.0.1."""
+    answers on Cascade 1.1.0."""
 
     @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
-    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
-    def test_private_declarations_and_matchers_on_1_0_1(self):
+    @unittest.skipUnless(FID == "1.1.0", BOUND_110)
+    def test_private_declarations_and_matchers_on_1_1_0(self):
         from cascadelab.directory import query as q
         ixs = q.open_indexes(None, False)
         priv = "_private.Cascade.FinHigraph.0.Cascade.FinHigraph.foldr_max_witness"
@@ -2072,8 +2072,8 @@ class DeclTraceCoverage(unittest.TestCase):
 
 class DirCompare(unittest.TestCase):
     """dir compare (B4, Mode A), CascadeLab 1.11.0: the file split and report shape without Lean; full answers, the
-    adverse independence control and a missing original on Cascade 1.0.1 with Lean, in one Lean run."""
-    FIXC = ROOT / "tests" / "fixtures" / "dir_compare" / "candidates_1.0.1.expected.json"
+    adverse independence control and a missing original on Cascade 1.1.0 with Lean, in one Lean run."""
+    FIXC = ROOT / "tests" / "fixtures" / "dir_compare" / "candidates_1.1.0.expected.json"
 
     def test_split_and_markdown_without_lean(self):
         from cascadelab.directory import compare as cmp
@@ -2085,8 +2085,8 @@ class DirCompare(unittest.TestCase):
         self.assertTrue(cmp.LIB_ROOTS and "Audit" in cmp.LIB_ROOTS)
 
     @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
-    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
-    def test_full_answers_and_adverse_control_on_1_0_1(self):
+    @unittest.skipUnless(FID == "1.1.0", BOUND_110)
+    def test_full_answers_and_adverse_control_on_1_1_0(self):
         from cascadelab.directory import compare as cmp, query as q
         exp = json.loads(self.FIXC.read_text())
         jobs = [(c["original"], c["candidate"], c["equiv"]) for c in exp["cases"]]
@@ -2985,8 +2985,7 @@ class NChecksRelease(unittest.TestCase):
 
 
 class NChecksLists(unittest.TestCase):
-    """1.7.3: nchecks takes its tests and controls from the foundation's README (1.0.1's README names a
-    test and six controls that N's does not)."""
+    """1.7.3: nchecks takes its tests and controls from the foundation's README."""
     README = ("lake env lean tests/A.lean        # a\nlake env lean tests/B.lean\n"
               "for c in X Y \\\n         Z; do\n  ! lake env lean controls/$c.lean   # must fail\ndone\n")
 
@@ -3008,7 +3007,7 @@ class NChecksLists(unittest.TestCase):
             t, c = nchecks.readme_checks(Path(td))                           # the selected foundation's own README
             self.assertIn("tests/CaseBank.lean", t)
             self.assertIn("ConflictingIdentifier", c)
-            if FID == "1.0.1":
+            if FID == "1.1.0":
                 self.assertIn("tests/CtorIdxGenuine.lean", t)
                 self.assertEqual(len([x for x in c if x.startswith("CtorIdx")]), 6)
             self.assertTrue((Path(td) / "NATIVE" / "LEAN").is_symlink())
@@ -3033,7 +3032,7 @@ class ContractReview(unittest.TestCase):
     def snaps(self):
         from cascadelab import contracts as K
         from cascadelab.registry import CAPABILITIES
-        fid = "1.0.1"
+        fid = "1.1.0"
         names = sorted({d for c in CAPABILITIES for d in c["cites"]["declarations"]})
         decls = {n: {"typeHash": f"h-{n}", "module": n.rsplit(".", 1)[0], "type_refs": [], "value_refs": []} for n in names}
         decls["Cascade.Helper.deep"] = {"typeHash": "h-deep", "module": "Cascade.Helper", "type_refs": [], "value_refs": []}
@@ -3140,7 +3139,7 @@ class Receipts(unittest.TestCase):
         self.assertEqual(R.combine(["pass", "fail", "skip"]), "fail")
         self.assertEqual(R.combine(["skip"]), "skip")
 
-    def receipt(self, d, build, outcome, inst="oracle", digest=None, foundation_id="1.0.1", t="2026-12-05T10:00:00Z",
+    def receipt(self, d, build, outcome, inst="oracle", digest=None, foundation_id="1.1.0", t="2026-12-05T10:00:00Z",
                 tests=None):
         from cascadelab import receipts as R
         from cascadelab.registry import CAPABILITIES

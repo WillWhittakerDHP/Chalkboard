@@ -263,6 +263,17 @@ class Assess(unittest.TestCase):
                 self.assertEqual(number("own", "A", "a", build="1+lean4.36.0-0")["version"], first["version"])
                 self.assertIsNone(number("early", "A", "a", build="0+lean4.36.0-0"))   # the registry is ahead of the build
 
+    def test_the_adopted_release_moves_only_by_the_owners_ruling_and_alone(self):
+        row = {"adoption": 'Owner, 1 May 2030, in a session: "Adopt 1.2.0, please"'}
+        may = lambda r=row, name="1.2.0", said="Adopt it\n\nOwner: \"Adopt 1.2.0,\nplease\"", touched=("VERSIONS.json",): A.adoption(r, name, said, list(touched))  # noqa: E731
+        self.assertIsNone(may())
+        for bad in ({}, {"adoption": "Owner agreed"}, {"adoption": 'Lead, 1 May 2030: "Adopt 1.2.0, please"'}):
+            self.assertIn("the Owner's", may(bad))
+        for other in ("1.2", "1.2.0-rc.1", "2.0", "11.2.0"):
+            self.assertIn("name " + other, may(name=other))
+        self.assertIn("does not quote", may(said="Adopt 1.2.0"))
+        self.assertIn("land that first", may(touched=("CascadeMemory/A.lean", "VERSIONS.json")))
+
     def test_a_packed_file_is_the_dump(self):
         with tempfile.TemporaryDirectory() as t:
             d = pathlib.Path(t)

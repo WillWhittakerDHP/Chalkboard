@@ -411,9 +411,12 @@ def pair(base, data, url, out, repo, jobs=None):
     git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
     base = git("rev-parse", "--verify", base + "^{commit}")
     was, now = release_of(git("show", base + ":VERSIONS.json")), release_of((repo / "VERSIONS.json").read_text(encoding="utf-8"))
+    messages = git("log", "--format=%B", f"{base}..HEAD")
     if was != now:
-        why = f"the adopted release changes ({was} → {now}); its comparison is the candidate's own (candidate.py), and adoption is the Owner's"
-        return {"schema": SCHEMA, "verdict": "could not run", "refused": [{"why": why}], "questions": []}, {}
+        why = adoption(json.loads((repo / "VERSIONS.json").read_text(encoding="utf-8"))["cascade"]["releases"].get(now, {}), now, messages, plan(base, repo))
+        if why:
+            return {"schema": SCHEMA, "verdict": "could not run", "refused": [{"why": f"the adopted release changes ({was} → {now}), and {why}"}], "questions": []}, {}
+        print(f"adoption: {was} → {now}, by the ruling the registry quotes; both sides are read beneath the one build here", flush=True)
     a, b = out / f"base-{base[:12]}.json.gz", out / "head.json.gz"
     tree = out / "base-tree"
     if not tree.is_dir():
@@ -426,7 +429,7 @@ def pair(base, data, url, out, repo, jobs=None):
         read_revision(repo, data, b, HERE, jobs)
     finally:
         git("worktree", "remove", "--force", str(tree))
-    return judge(a, b, said(git("log", "--format=%B", f"{base}..HEAD")), lambda n, c: cited_by(n, c, repo, url), historical=historical_module())
+    return judge(a, b, said(messages), lambda n, c: cited_by(n, c, repo, url), historical=historical_module())
 
 
 def plan(base, repo):
@@ -439,6 +442,20 @@ def plan(base, repo):
                                                               tools + "foundation-plan.json", tools + "negative_controls.json",
                                                               "ci/commission-labels.json")
             or n.startswith("CascadeMemory/") and n.endswith(".lean") and not n.startswith(tools)]
+
+
+def adoption(release, name, messages, touched):
+    """Why this change may not move the adopted release; None when it may. Adoption is the Owner's: the registry and the message
+    both quote the ruling, which names the release, and nothing the comparison reads changes with it. That the Owner said it,
+    no program can tell."""
+    ruling = re.fullmatch(r'Owner, [^"]+: "([^"]+)"', release.get("adoption", ""))
+    flat = lambda s: " ".join(s.split())  # noqa: E731
+    if not ruling or not re.search(rf"(?<![\w.]){re.escape(name)}(?!\w|\.\w)", ruling[1]):
+        return f"adoption is the Owner's: its `adoption` in VERSIONS.json is to read Owner, WHEN AND WHERE: \"THE RULING\", and the ruling to name {name}"
+    if flat(ruling[1]) not in flat(messages):
+        return "the message of the change does not quote the Owner's ruling"
+    if touched != ["VERSIONS.json"]:
+        return f"the mathematics or its settings change with it ({', '.join(n for n in touched if n != 'VERSIONS.json')[:300]}): land that first"
 
 
 def release_of(text_):

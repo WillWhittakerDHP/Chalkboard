@@ -1,0 +1,4 @@
+# Exchange III transfer on our reserve, fixed before dispatch
+Four reserved families (two regeneration targets, two outside clients). A custodian writes, for each, the circumstances only: objects and definitions in plain words, no theorem, no question, no hint of what is true. Three fresh solvers get the same four sheets: M (Codex's method text), P (nothing extra), T (our growth library). Each returns its best theorems per family. A grader who does not know the arms scores, from the custodian's key: share of the hidden headline results recovered or surpassed (0, 1/2, 1 each), and worth of anything else. The lead sees no family names until all returns are fixed.
+Predictions: mean share recovered 0.45 (P), 0.5 (M), 0.45 (T). No arm ahead by 0.15 or more on three of four families: 0.8. At least one arm proves something in a family stronger than the hidden headline: 0.5.
+One solver per arm, so differences of this size show nothing by themselves.

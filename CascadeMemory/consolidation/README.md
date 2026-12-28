@@ -560,6 +560,8 @@ hours, because a job has 6 GB; an intervention builds only what it touches.
 
 **What an intervention shows.** `broken` says that this proof needed what was changed. Only a refutation of the statement without it, or a
 proof that every route needs it, says more. `kept` with `given` rests on statements the copy assumes.
+It changes research declarations only. It refuses one of the adopted release, which every workspace shares compiled: change what uses
+it, or build a candidate foundation ([building against a candidate foundation](#building-against-a-candidate-foundation)).
 
 **How far a room isolates.** `check` covers the content of the reader's part. It cannot cover what else the reader can reach: with a
 connector, a clone or this workspace, that is the whole corpus. Give an independent reader the packed file in a client that has none

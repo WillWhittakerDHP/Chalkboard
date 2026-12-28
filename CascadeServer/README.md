@@ -91,7 +91,7 @@ The ordinary session:
 
 A match is something to read, never evidence that two statements are equivalent or related. An empty result covers only what the index holds.
 
-**`compare_unfolded(a, b, depth=2)`** asks whether two declarations agree once Cascade's own definitions are unfolded, for up to `depth` rounds (0–4). It gives both statements before and after, `same_structure_unfolded`, `same_shape_unfolded` and `definitionally_equal` (null when undecided within the budget). Repeat the call while `state` is `running`. Only `definitionally_equal: true`, confirmed with `lean_check`, licenses using one for the other.
+**`compare_unfolded(a, b, depth=2)`** asks whether two declarations agree once Cascade's own definitions are unfolded, for up to `depth` rounds (0–4). It gives both statements before and after, `same_structure_unfolded`, `same_shape_unfolded` and `definitionally_equal` (null when undecided within the budget). Repeat the call while `state` is `running`. By default it reads the adopted build alone, so "is not a declaration of" that build can name a research declaration that exists: compare it in a workspace with `lean_check`, by stating one and proving it with the other. Only `definitionally_equal: true`, confirmed with `lean_check`, licenses using one for the other.
 
 **Mathlib.** `find_related_mathlib_results(query=…)` looks up Mathlib declarations by name fragment; `pattern=…` is a [Loogle](https://github.com/nomeata/loogle) pattern (`(?a + ?b = ?b + ?a)`, `Real.sqrt, Real.pi`, `|- _ < _ → _`) matched against Mathlib's statements. A missing index returns `unavailable` with the reason. A hit is a lead, and no hit is not evidence of absence.
 

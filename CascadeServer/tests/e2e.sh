@@ -61,7 +61,8 @@ auth)
   c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$(hf r "$R")" -H 'Content-Type: application/json' -X POST $U/api/v1/bank_status -d '{}'); [ "$c" = 403 ]; ok $? "research-only token → bank 403 ($c)"
   tid=$(cascade-admin token list | awk '/e2e-research-only/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null
   c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$HD/r" -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "revoked token → 401 ($c)"
-  c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$TH" -H 'Content-Type: application/json' -X POST $U/api/v1/ops_health -d '{}'); [ "$c" = 403 ]; ok $? "research,bank token → ops 403 ($c)" ;;
+  c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$TH" -H 'Content-Type: application/json' -X POST $U/api/v1/ops_health -d '{}'); [ "$c" = 403 ]; ok $? "research,bank token → ops 403 ($c)"
+  c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$TH" -H 'Content-Type: application/json' -X POST $U/api/v1/ops_scheduler_feedback -d '{}'); [ "$c" = 403 ]; ok $? "research token → no Scheduler comments ($c)" ;;
 commission)
   M=$(cascade-admin token create e2e-commission memory | grep '^cgw_')
   MH=$(hf m "$M"); m() { curl -sS -m 300 -H @"$MH" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }

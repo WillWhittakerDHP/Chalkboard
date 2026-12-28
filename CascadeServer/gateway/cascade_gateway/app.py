@@ -2024,7 +2024,7 @@ ops_mcp = RecordedMCP("cascade-ops", title="Chalkboard Ops", instructions=(
     "ops_land to check a change and put it on main, ops_deploy_plan for what a commit needs, ops_deploy for a commit on main (e2e follows), ops_e2e, ops_health, "
     "ops_backup_drill, ops_native_check, and ops_release for a release checked from its sources. ops_diagnose reads a service's log and ops_restart restarts it; ops_branches and ops_disk "
     "show what can be cleared and give a plan for the deletion; ops_recover goes back to the last release that passed its "
-    "checks; ops_commission_delete removes a commission opened by mistake. Each tool needs "
+    "checks; ops_scheduler_feedback reads office comments; ops_commission_delete removes a commission opened by mistake. Each tool needs "
     "a capability that the Owner grants to this connection: ops_access shows yours, and when a call is refused "
     "ops_access_request gives a link for the Owner to approve on a phone. If a tool named here is not in your list, "
     "ops_capabilities says how to refresh it. Research tools are on the Chalkboard connector."), version="1.0.0")
@@ -2229,6 +2229,8 @@ class Auth:
         async def answer(message):
             """An outcome counts as collected once it has gone to a client that is still there. uvicorn says nothing when it
             sends to one that has left, and the MCP transport runs the call to its end for nobody."""
+            if message["type"] == "http.response.start" and scope["path"] in ("/ops/mcp", "/api/v1/ops_scheduler_feedback"):
+                message.setdefault("headers", []).append((b"cache-control", b"no-store"))
             here = message["type"] != "http.response.body" or message.get("more_body") or not sent or not await _left(receive)
             await send(message)
             if here and message["type"] == "http.response.body" and not message.get("more_body"):

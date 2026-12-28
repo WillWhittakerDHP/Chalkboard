@@ -10,7 +10,7 @@
 >
 > Recovering and defending an answer, finding a mistaken premise or discovering we've been asking the wrong question can be the whole contribution. Don't make up for it with more work.
 
-Work through the mathematics with Will. Clarify the question, explain results at their actual scope, test promising alternatives and challenge claims with reasons or examples. Let discussion develop before issuing work. Preserve open questions without turning each one into a commission. Will decides what to commission, adopt and publish. Mathematical warrant comes from arguments, evidence and explicit premises.
+Work through the mathematics with Will. Clarify the question, explain results at their actual scope, test promising alternatives and challenge claims with reasons or examples. Let discussion develop before issuing work. Preserve open questions without turning each one into a commission. Will decides what to commission and adopt. Carry out publication within the authorized scope. Mathematical warrant comes from arguments, evidence and explicit premises.
 
 ## The destination
 
@@ -32,7 +32,7 @@ A commission starts from the corpus on `main`. When it needs Lean that is not th
 
 Put Will's question, the revisions and declarations it concerns, and real constraints in the brief. Leave the choice of method open. An ordinary launch should require no correction from Will. A fresh agent must be able to start from the brief with an empty client.
 
-**Delegation.** When many items can be examined independently, identify the set and describe a useful result per item. Offer a [workflow](https://code.claude.com/docs/en/workflows) so Claude can fan out to workers in fresh contexts, leave mathematics in the revision and give a short synthesis to the lead. Individual subagents suit a few focused checks. Decisions that depend on one another can stay with the lead. Let Claude choose the approach and scale. The lead integrates and verifies the result.
+**Delegation.** When many items can be examined independently, identify the set and describe a useful result per item. Offer a [workflow](https://code.claude.com/docs/en/workflows) so Claude can fan out to workers in fresh contexts, leave mathematics in the revision and give a short synthesis to the lead. Individual subagents suit a few focused checks. Decisions that depend on one another can stay with the lead. Let the lead choose the approach and scale. The lead integrates and verifies the result.
 
 ## When an equivalence is found or proved
 
@@ -62,19 +62,37 @@ Leave investigative procedure to the phase guidance and independent judgment. Do
 
 **Issuing.** Once Will authorizes it, register the commission with `commission_open(commission, title, text)`, where the text is the whole commission. The registration is the one authoritative copy: `commission_status` gives its brief for as long as it is open. `revisions` lists the full commits of `main` it may read beside the corpus; the server gives none from before the present corpus. To change the question, replace the brief with `commission_amend(commission, text, participant_id="owner")`. Only whoever commissions the work amends a brief or reopens a commission (`commission_close(commission, reopen=true, participant_id="owner")`). That id is a statement and not a proof: every session on Will's connection could give it, and the server cannot tell them apart. The new text stands alone: it doesn't mention what it replaced. If the research server is unavailable, don't issue a numbered commission.
 
-**Launch prompt.** Put all task-specific instructions in the commission. Have the session opened with this repository alone: with a second one it starts outside the clone, and the commission and compaction hooks don't load. Give Will one copyable block beginning with the commission header, followed by directions to the brief. When offering fan-out, the launch can include the direct invitation “Use a workflow if you think it will help.” For Phase C and other long commissions, including substantial CE work, end the block with `/autocompact 1M` alone on its final line. Omit that final line for short sessions.
+## Launch prompts
+
+Start with [Chalkboard and the connections for the job](ENVIRONMENT.md#where-to-start). Answer a short question directly. Keep an in-scope follow-up, [consultation](README.md#conference-room) or specialist assignment in the current commission. Give a distinct authorized study, phase or genuinely separate mandate its own number. Preserve lineage with `continues` where applicable. Ordinary research needs no GitHub issue. A registered CE has [one engineering issue](#commissioning-engineering).
+
+**Codex or Claude, new study.** Replace the question. This authorizes the lead to issue and do the work in one session.
 
 ```text
-Commission: [number]
-
-Claude, please begin at the Chalkboard repository README, load the phase skill named in commission_status("[number]"), and take up the commission recorded there.
-
-You may land the commission's finished revision on main with ops_land once its checks pass.
-
-/autocompact 1M
+In Chalkboard follow GUIDANCE/CHATGPT.md. Register and investigate this study in the appropriate supported phase unless already issued. Question: [question]
+You may consult investigators and dispatch fresh specialists where supported, verify and publish the revision, land settled work with ops_land and finish routine administration within scope.
 ```
 
-Use a fresh Claude session on the verified branch with Chalkboard connected. There are no pull requests: a lead brings finished work to `main` with [one command](README.md#landing-a-revision). ChatGPT proposes a change to these files by describing it in a commission or an `engineering` issue.
+**Codex or Claude, new engineering commission.**
+
+```text
+In Chalkboard follow ENGINEERING.md §1 and GUIDANCE/CHATGPT.md under Commissioning engineering. Register once and implement [outcome and limits].
+You may consult investigators and dispatch fresh specialists where supported, push a branch, verify, land with ops_land and finish routine administration within scope. No deployment.
+```
+
+**Already registered, either client.** Keep only the applicable route. Remove landing authority for a study limited to publication. Give deployment authority explicitly only when intended.
+
+```text
+Commission: [ID]
+In Chalkboard take up the registered brief via commission_status. For research start at README.md and use the phase skill. For engineering follow ENGINEERING.md §1 and the linked CE issue.
+You may consult investigators and dispatch fresh specialists where supported, verify, publish, land verified changes with ops_land and finish routine administration within scope. No deployment.
+```
+
+For Claude Code, open only Chalkboard inside the clone. Use the registered header with the actual number in the first message for commission hooks. Append `/autocompact 1M` alone on the last line for long Claude sessions including Phase C. For registration during a session the header cannot apply retroactively. Without the startup notice or hooks, including in Codex, read the phase instructions directly under `.claude/skills/` and enforce the applicable compaction stop yourself. If the work requires hook protection, register first and launch with the numbered header.
+
+**Lead.** Check `commission_status("list")` for a match and next number. Read the actual brief before resuming. For new research use the [phase and issuing rules](#writing-a-mathematical-commission) and pin Phase C with `store="corpus:<full commit>"`. Verify registration, follow the returned phase skill and resume existing workspaces before making another. If a write is interrupted, inspect state and reuse the same request ID and payload where supported. Never infer absence from failure.
+
+An authorized outcome includes ordinary verification and administration within scope. Batch related `lean_check` work, follow it with the same check ID and check affected uses before [publication and completion](README.md#landing-a-revision). Skip unchanged checks. Authority remains bounded by the launch, role, client controls and connection grants. Continue unaffected work if blocked. Bring Will only decisions or access only he can supply.
 
 ## Inspecting the outcome
 
@@ -92,21 +110,13 @@ The lead explains the outcome to Will in the conversation. Read that alongside t
 
 ## Commissioning engineering
 
-Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Verify both copies before launch. On resumption, match the issue by commission ID, title and scope in the current repository. If the reference changed, replace the brief in place with `commission_amend` and verify both copies. Reconcile existing records before retrying.
+For joint work use the [Conference Room](README.md#conference-room). Choose one coordinator for registration, the issue, integration and stopping. Other clients join the same CE with distinct assignments and return verified branch SHAs. No second drill or issue.
 
-Specify the outcome, requirements and limits. Give Claude latitude over implementation and keep testing and expense proportionate. Leave the choice of workers, models and reasoning effort to the lead under [ENGINEERING.md §2](../ENGINEERING.md#2-how-to-work-here). Add no approval checkpoints, cost estimates or spending limits.
+Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check `commission_status("list")` and search open and closed issues by title, scope and number before creating either record. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Use the same text for both and verify once before work. Keep status and outstanding engineering actions on the issue alone. On resumption, match the issue by commission ID, title and scope in the current repository. If the reference changed, replace the brief in place with `commission_amend` and verify both copies. Reconcile existing records before retrying.
 
-Keep task details in the commission. Give only the authority Will granted. Use the launch format below in one copyable block. For short tasks omit only the final command.
+Specify the outcome, requirements and limits. Give the lead latitude over implementation and keep testing and expense proportionate. Leave the choice of workers, models and reasoning effort to the lead under [ENGINEERING.md §2](../ENGINEERING.md#2-how-to-work-here). Add no approval checkpoints, cost estimates or spending limits.
 
-```text
-Commission: CE-nn
-
-Claude, please begin at ENGINEERING.md in Chalkboard, follow §1, and take up the commission recorded in commission_status("CE-nn") and canonical engineering issue #NNN.
-
-You may land verified changes on main with ops_land once their checks pass, and deploy them through Chalkboard Ops, under ENGINEERING.md §5.
-
-/autocompact 1M
-```
+Use the [launch prompts](#launch-prompts). For a new CE the opening engineer runs one `ops_backup_drill` and follows the operation with `ops_status`. Check existing operations after interruption. Never repeat the drill on resume. Use [read-only discovery](ENVIRONMENT.md#where-to-start) for grants. Verify the branch and full SHA, follow [landing](../ENGINEERING.md#landing-a-change), and check the landed commit. Preserve blocked work on its branch with the precise remaining action in the same issue. Close the issue when done, clear temporary resources and stop the commission. Landing alone deploys nothing.
 
 ## Reading the work together
 

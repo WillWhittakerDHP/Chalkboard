@@ -9,6 +9,7 @@ leaves the machine. cascade-ops runs in its test mode, which records an operatio
 import asyncio, base64, hashlib, html, json, os, re, subprocess, sys, tempfile, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
 GW = str(REPO / "CascadeServer/gateway")
@@ -277,8 +278,44 @@ check(st == 403 and "deploy:scheduler" in r["error"] and "ops_access_request(cap
 with TestClient(A.app, base_url=O.ISSUER) as gw:
     def mcp(token, name, path="/ops/mcp", **args):
         r = gw.post(path, json={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}},
-                    headers={"Accept": "application/json, text/event-stream", "Authorization": "Bearer " + token, "MCP-Protocol-Version": "2025-06-18"}).json()
+                    headers={"Accept": "application/json, text/event-stream", "Authorization": "Bearer " + token, "MCP-Protocol-Version": "2025-06-18"})
+        if name == "ops_scheduler_feedback":
+            check("no-store" in r.headers.get("cache-control", ""), "feedback is not cached on MCP")
+        r = r.json()
         return r.get("result") or r
+    feedback = "ops_scheduler_feedback"
+    check(A.ops_mcp._tool_manager.get_tool(feedback).annotations.read_only_hint and A.OPS.NEEDS[feedback] == "feedback",
+          "feedback is a read-only tool with its own permission")
+    with patch.object(A.OPS, "_ops") as worker:
+        check(rest(admin_secret, feedback)[0] == 403 and rest(tok, feedback)[0] == 403
+              and "feedback:scheduler" in str(mcp(tok["access_token"], feedback)) and not worker.called,
+              "neither general read nor Scheduler deployment calls the feedback worker")
+    # A separate connection, with only the permission the Owner approved.
+    ask_feedback = rest(static_secret, "ops_access_request", capabilities=["feedback"], resources=["scheduler"],
+                        reason="to read the office comments")[1]["result"]
+    consent = fields(own.get(ask_feedback["link"]).text, ask_feedback["request"])
+    check(ask_feedback["asks_for"] == ["feedback:scheduler"] and consent["p:feedback:scheduler"] == "always"
+          and own.post("/ops/access", data={**consent, "do": "approve"}).status_code == 200,
+          "one approval for this connection, no staff session")
+    marker = "synthetic-office-text-942"
+    fake = 'import sys,json; assert sys.argv[1:] == ["scheduler-feedback","1"]; print(json.dumps(dict(ok=True,comments=[dict(comment="' + marker + '")],next_cursor=None)))'
+    with patch.object(A.OPS, "OPS_CMD", [sys.executable, "-I", "-c", fake]):
+        response = gw.post("/api/v1/" + feedback, json={"limit": 1}, headers={"Authorization": "Bearer " + static_secret})
+        check(response.status_code == 200 and marker in response.text and "no-store" in response.headers["cache-control"]
+              and marker in str(mcp(static_secret, feedback, limit=1)) and rest(tok, feedback)[0] == 403,
+              "the same grant reads over REST and MCP and does not apply to other connections")
+    with patch.object(A.OPS, "_ops") as worker:
+        for bad in (dict(limit=True), dict(limit=0), dict(limit=11), dict(limit="1"), dict(cursor="--help"),
+                    dict(cursor=""), dict(cursor=["hidden"]), dict(query="SELECT 1")):
+            check(rest(static_secret, feedback, **bad)[0] == 400 and mcp(static_secret, feedback, **bad).get("isError")
+                  and not worker.called, "bad paging arguments cannot reach the reader", bad)
+    for broken in (f'print("{marker}")', f'import json; print(json.dumps(dict(ok=False,error="{marker}")))', fake + '; sys.exit(1)'):
+        with patch.object(A.OPS, "OPS_CMD", [sys.executable, "-I", "-c", broken]):
+            status, reply = rest(static_secret, feedback, limit=1)
+            check(status != 200 and marker not in str(reply), "broken feedback output stays private")
+    check(all(marker not in path.read_text() for path in Path(T).rglob("*.jsonl")), "comment text never enters usage or access logs")
+    rest(static_secret, "ops_access", give_up=["feedback:scheduler"])
+    check(rest(static_secret, feedback)[0] == 403, "revocation stops the next read")
     r = mcp(tok["access_token"], "ops_scheduler_deploy", commit="a" * 40)
     check(r.get("isError") and "deploy:scheduler" in str(r), "over MCP too, with the reason in the answer", r)
     r = mcp(tok["access_token"], "ops_status")

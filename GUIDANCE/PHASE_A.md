@@ -1,5 +1,7 @@
 # Phase A — Accumulation: exploration and mathematical understanding
 
+For a fresh attempt at a counterexample, you can use the [Conference Room](README.md#conference-room).
+
 [Repository front door](../README.md) · [Phase B](PHASE_B.md) · [Explaining results](README.md#explaining-results)
 
 Phase A is a sustained, expansive pursuit of mathematical understanding. The commission supplies a starting question; its motivation, the relationships uncovered and the difficulties encountered give the inquiry its developing shape. Investigate competing interpretations, explore independent case-bank draws, learn relevant theories, build connected Lean mathematics, and follow discoveries into revisions or extensions of Cascade. These notes offer ways to do that work; their order is not a research sequence.

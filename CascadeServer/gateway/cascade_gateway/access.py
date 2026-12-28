@@ -33,6 +33,7 @@ from . import core as C, usage as U
 REPOS = ("cascade", "scheduler")
 CAPABILITIES = {   # name: (what the Owner is told it allows, the resources it is granted on)
     "read": ("see status, health, logs and inventories", ()),
+    "feedback": ("read staff feedback comments, IDs, creation times and status", ("scheduler",)),
     "check": ("run checks, end-to-end tests, native checks and backup drills", ()),
     "land": ("put a verified commit on main", (*REPOS, "server")),
     "deploy": ("deploy a commit that is on main", REPOS),

@@ -386,7 +386,7 @@ Everything else is shown: other changes in meaning, uncited removals, attributes
 
 The server answers one thing for this check, without a token: `POST /status/cited {"names": […], "closures": […]}` returns every citation of one of those names or closure digests, as `{"name", "closure"}`, and nothing about which record makes it.
 
-`assess.py published` makes the comparisons an edition carries: against the edition before it (`--previous`), and of the whole corpus against the adopted release. A release that holds the corpus itself is compared as it was: `--edition` takes the `reading.json.gz` of the revision that release was made from, any other reading is refused, and without one there is no comparison with it and no number. There is none either while the build that was read is of another release than the registry names. An edition without this comparison says so in `lab_status`.
+`assess.py published` makes the comparisons an edition carries: against the edition before it (`--previous`), and of the whole corpus against the adopted release. A release that holds the corpus itself is compared as it was: `--edition` takes the `reading.json.gz` of the revision that release was made from, any other reading is refused, and without one there is no comparison with it and no number. There is none either while the build that was read is of another release than the registry names. Nor is there one where the reading was made by another dump tool or on another build. `refresh.py build --adopted DIR` makes the reading from that revision's sources, with the tools of the present one. An edition without this comparison says so in `lab_status`.
 
 ### Bringing a workspace up to date (`sync.py`)
 
@@ -448,6 +448,7 @@ tree build and one dump, in this order.
 
 | Stage | Tool | In DIR |
 |---|---|---|
+| adopted, where the adopted release holds a corpus | `assess.py read` of that corpus's sources (`--adopted`) | |
 | tree, dump | `tree.py build`, `finder.py dump` | |
 | families | `finder.py families` | |
 | index | `index.py build` and `check` | `index/` |

@@ -1,7 +1,7 @@
 {
  "runtime": "CascadeRuntime",
  "runtime_version": "1.1.0",
- "note": "1.1.0 staged source profile ; artifact digests are pinned when the bundle is built.",
+ "note": "1.1.0 staged source profile; artifact digests are pinned when the bundle is built.",
  "lean": {
   "version": "4.36.0",
   "commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",

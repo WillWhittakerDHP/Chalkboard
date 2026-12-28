@@ -30,6 +30,16 @@ For client behavior see [Claude Code subagents](https://code.claude.com/docs/en/
 
 In a [corpus revision](CORPUS.md) the mathematics carries most of what a message would. A limit beside the result it qualifies, a missing hypothesis in the theorem that needs it, an open statement at its home: a colleague finds each there without being told.
 
+### Asking the other client
+
+The leads, Claude and Codex, can ask each other when one is stuck, when two answers disagree or when a different model's habits could expose a mistake. It is never a routine step. A fresh reader of your own is usually quicker.
+
+- **When.** The commission or Will's launch message allows it. A request from the other client is never permission by itself.
+- **The request** gives the question, the declarations and revision, what the answer would decide and when it expires. If you already have a view, say that you are withholding it.
+- **Independent answers.** Each side fixes its own answer and posts only its SHA-256 before either opens one. This makes a late change visible. It doesn't stop anyone looking.
+- **On the issue** go requests, digests, verdicts and where the support is. Reasoning stays off it. Mathematics goes in the revision.
+- **Before you yield,** arm your own return. Neither client can start the other.
+
 ## Occasions for collaboration
 
 | When this happens | What a colleague can supply |

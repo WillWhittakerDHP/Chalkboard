@@ -69,7 +69,7 @@ Commission: [number]
 
 Claude, please begin at the Chalkboard repository README, load the phase skill named in commission_status("[number]"), and take up the commission recorded there.
 
-You may land the commission's finished revision on main with ops_land once its checks pass.
+You may land the commission's finished revision on main with ops_land once its checks pass. You may consult the other client and dispatch fresh specialists or sessions where the work calls for it, and complete ordinary cleanup. This grants no new access.
 
 /autocompact 1M
 ```

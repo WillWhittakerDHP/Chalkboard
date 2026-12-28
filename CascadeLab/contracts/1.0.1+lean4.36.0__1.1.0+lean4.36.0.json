@@ -1,0 +1,139 @@
+{
+ "schema": "CASCADELAB-CONTRACT-REVIEW-1",
+ "lab": "CascadeLab-1.26.2",
+ "old": "1.0.1+lean4.36.0",
+ "new": "1.1.0+lean4.36.0",
+ "old_foundation": "1.0.1",
+ "new_foundation": "1.1.0",
+ "created_at": "2026-12-28T21:11:32Z",
+ "rule": "a flag is cleared only by a recorded judgment (meaning-unchanged or contract-updated); a passing self-test never clears it",
+ "instruments": {
+  "ask": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 4827,
+   "advisory_cone_modules_changed": []
+  },
+  "oracle": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 119,
+   "advisory_cone_modules_changed": []
+  },
+  "book1-diff": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 4774,
+   "advisory_cone_modules_changed": []
+  },
+  "gen": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 25,
+   "advisory_cone_modules_changed": []
+  },
+  "book1-fuzz": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 30,
+   "advisory_cone_modules_changed": []
+  },
+  "legacy-convert": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 25,
+   "advisory_cone_modules_changed": []
+  },
+  "relational": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 4807,
+   "advisory_cone_modules_changed": []
+  },
+  "relational-fuzz": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 4766,
+   "advisory_cone_modules_changed": []
+  },
+  "relational-enum": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 62,
+   "advisory_cone_modules_changed": []
+  },
+  "observability": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 0,
+   "advisory_cone_modules_changed": []
+  },
+  "nchecks": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 0,
+   "advisory_cone_modules_changed": []
+  },
+  "dir": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 0,
+   "advisory_cone_modules_changed": []
+  },
+  "dir-position": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 0,
+   "advisory_cone_modules_changed": []
+  },
+  "dir-compare": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 4739,
+   "advisory_cone_modules_changed": []
+  }
+ },
+ "clearances": {}
+}

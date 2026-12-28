@@ -562,7 +562,7 @@ def cmd_organization(a, ix):
                                            "schema": plan.get("schema"), "foundation": plan.get("foundation")},
             "reading": "final names: the corpus's are its own (module root CascadeMemory -> Cascade); the "
                        "foundation's are planned by foundation-plan.json and not yet enacted (a plan, checked "
-                       "against 1.0.1 by relocate.py plan-check, that changes nothing in the foundation)"}
+                       "against 1.1.0 by relocate.py plan-check, that changes nothing in the foundation)"}
     PRIV = PRIVATE
     if a.name:
         want = a.name

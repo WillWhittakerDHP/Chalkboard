@@ -80,7 +80,7 @@ def expected_lean():
         fnd = foundation.resolver()
         v = fnd.load(foundation.repo()) if fnd else None
         if v and server_build():
-            bid = os.environ["CASCADE_BUILD_ID"]           # e.g. 1.0.1+lean4.36.0-9c03b669… (registered name + server hash)
+            bid = os.environ["CASCADE_BUILD_ID"]           # e.g. 1.1.0+lean4.36.0-9c03b669… (registered name + server hash)
             b = v["cascade"]["builds"][bid if bid in v["cascade"]["builds"] else bid.rsplit("-", 1)[0]]
             t = v["toolchains"][b["toolchain"]]
             exp = {"version": t["elan"].split(":v", 1)[1], "commit": t["lean_commit"], "mathlib": b["mathlib_rev"],

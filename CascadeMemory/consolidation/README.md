@@ -56,7 +56,7 @@ Reading an answer:
 - `organization` shows the prospective organization of all of Cascade with planned final names. The
   corpus's names are its own: declarations are already under `Cascade.` and modules take `Cascade` for their
   temporary root `CascadeMemory`. The foundation's are *planned*: [foundation-plan.json](foundation-plan.json) is a
-  σ plan over adopted 1.0.1, checked by `relocate.py plan-check` without editing the foundation, and applied here
+  σ plan over adopted 1.1.0, checked by `relocate.py plan-check` without editing the foundation, and applied here
   through the same expansion. Each answer says which names are planned and which are current.
 - `after_a_change`, in a `file` answer and in a `name` answer whose family is not consolidated, is the call to make
   once the mathematics has changed: `consolidate.py plan <file>`, read-only,

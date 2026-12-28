@@ -64,7 +64,7 @@
  },
  "lab": {
   "path": "CascadeLab",
-  "version": "1.26.1",
+  "version": "1.26.2",
   "status": "adopted",
   "manifest": "CascadeLab/MANIFEST.sha256",
   "withheld_inputs": [
@@ -170,10 +170,7 @@
    "open": [
     "the corpus: read again on 1.1.0+lean4.36.0 and compared with its reading on 1.0.1+lean4.36.0",
     "research workspaces pinned to 1.0.1+lean4.36.0",
-    "the generated views and the release's documentation",
-    "the Laboratory: its contract snapshot and review, and the test fixtures that name 1.0.1",
-    "CascadeMemory/consolidation/foundation-plan.json, which is a plan over 1.0.1",
-    "the lesson books-i-ii, which teaches 1.0.1"
+    "the generated views and the release's documentation"
    ]
   }
  },

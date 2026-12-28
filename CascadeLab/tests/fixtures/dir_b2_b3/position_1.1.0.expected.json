@@ -1,12 +1,12 @@
 {
- "_about": "dir position on Cascade 1.0.1 (decision sheet B2). Full answers: every field but `note`. The first case is Run C's law-supply question; the second is the adverse control (a cycle, rule R6); the third and fourth are declaration-level facts.",
+ "_about": "dir position on Cascade 1.1.0 (decision sheet B2). Full answers: every field but `note`. The first case is Run C's law-supply question; the second is the adverse control (a cycle, rule R6); the third and fourth are declaration-level facts.",
  "cases": [
   {
    "target": "Organization.Atoms.admissible_iff",
    "from": "Inquiry.Revision",
    "at": null,
    "expect": {
-    "assembly": "1.0.1",
+    "assembly": "1.1.0",
     "target_module": "Organization.Atoms",
     "target_layer": "theory",
     "from_layer": "technical",
@@ -34,7 +34,7 @@
    "from": "Cascade.Standin.Presence",
    "at": null,
    "expect": {
-    "assembly": "1.0.1",
+    "assembly": "1.1.0",
     "target_module": "Cascade.Standin.Candidates",
     "target_layer": "technical",
     "from_layer": "technical",

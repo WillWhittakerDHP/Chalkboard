@@ -1,11 +1,11 @@
 {
  "schema": "CASCADE-FOUNDATION-PLAN-1",
- "about": "The adopted foundation's prospective organization (DESIGN \u00a714, transition to one source tree): every mathematical top-level area of Cascade 1.0.1 moves under `Cascade`, so `Form.X` becomes `Cascade.Form.X` and module `Form/X` becomes `Cascade/Form/X`; `Cascade.*` is unchanged. Engineering components (Audit, Main, Docs, BookI/BookII entry points, scripts, tests, controls, clients, bench) are not mathematics and are not planned. A plan, checked against 1.0.1 without editing it (relocate.py plan-check); it grants no authority and changes nothing in the foundation. Integrity's final-name check reads it.",
+ "about": "The adopted foundation's prospective organization (DESIGN \u00a714, transition to one source tree): every mathematical top-level area of the foundation of Cascade 1.1.0 moves under `Cascade`, so `Form.X` becomes `Cascade.Form.X` and module `Form/X` becomes `Cascade/Form/X`; `Cascade.*` is unchanged. Engineering components (Audit, Main, Docs, BookI/BookII entry points, scripts, tests, controls, clients, bench) are not mathematics and are not planned, and the corpus that 1.1.0 holds beside the foundation has its final declaration names already. A plan, checked against 1.1.0 without editing it (relocate.py plan-check); it grants no authority and changes nothing in the foundation. Integrity's final-name check reads it.",
  "foundation": {
-  "release": "1.0.1",
+  "release": "1.1.0",
   "repository": "WillWhittakerDHP/Cascade",
-  "commit": "ee8084d114685a9001ce173db187620093d20034",
-  "build": "1.0.1+lean4.36.0"
+  "commit": "50a25ed742207900dfb637dabe337acf1cd6b378",
+  "build": "1.1.0+lean4.36.0"
  },
  "mapping": {
   "namespaces": {

@@ -21,5 +21,5 @@
  "bad": [],
  "planted": null,
  "status": "agree",
- "_provenance": "N run on the research server, build 1.0.1+lean4.36.0-1657eb89fad5eb75, workspace eng-216-fuzz at f052482, 2026-12-06; the full answer minus run_dir. Seeds 0-1999 on the same build: 799 agree (375 listed, 290 extremal, 134 enumerated), 1201 invalid on ill-typed, 0 bad."
+ "_provenance": "N run on a local build of 1.1.0+lean4.36.0, 2026-12-28; the fields the comparison is about, without the run's own `n`, `warrant` and `environment`. Seeds 0-1999 on the same build: 799 agree (375 listed, 290 extremal, 134 enumerated), 1201 invalid on ill-typed, 0 bad."
 }

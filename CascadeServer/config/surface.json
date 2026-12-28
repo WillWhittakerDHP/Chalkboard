@@ -88,6 +88,7 @@
   "ops_release": {"reads": "a release of Cascade, or the foundation a commit brings", "writes": "an operation record, its log and result, and with publish a release on GitHub", "free_text": false, "read_back": "ops_status, and the repository's releases", "parameters": ["commit", "of", "what"]},
   "ops_restart": {"reads": "what is running", "writes": "an operation record and its log", "free_text": false, "read_back": "ops_status", "parameters": ["unit"]},
   "ops_scheduler_deploy": {"reads": "the server and the Scheduler repository", "writes": "the installed Scheduler release, an operation record and its log", "free_text": false, "read_back": "ops_scheduler_status, ops_status", "parameters": ["commit"]},
+  "ops_scheduler_feedback": {"reads": "Scheduler staff feedback comments, IDs, creation times and status with the separate feedback:scheduler grant", "writes": "nothing", "free_text": false, "read_back": "nobody", "parameters": ["cursor", "limit"]},
   "ops_scheduler_status": {"reads": "the installed Scheduler release and what an upgrade needs", "writes": "nothing", "free_text": false, "read_back": "nobody", "parameters": []},
   "ops_setup": {"reads": "the server's GitHub App", "writes": "a one-time link, for 30 minutes", "free_text": false, "read_back": "nobody", "parameters": []},
   "ops_status": {"reads": "the server's state and logs", "writes": "nothing", "free_text": false, "read_back": "nobody", "parameters": ["op"]},

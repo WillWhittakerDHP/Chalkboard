@@ -1,0 +1,215 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "CascadeMemory/Organization/Redescription/JointRefutationLimit.lean",
+ "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-28T19:36:21Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "CascadeMemory/Inquiry/Wanted.lean",
+   "module": "CascadeMemory.Inquiry.Wanted",
+   "sha256": "efb06fa03a7b0a6b9a29a7de044a8cc3bab5944a5a58ab611de97fd17d5e1fc1",
+   "axioms": [
+    "propext"
+   ],
+   "declarations": 16,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 8.4
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Form/LeafClaim/SmallCompletions.lean",
+   "module": "CascadeMemory.Form.LeafClaim.SmallCompletions",
+   "sha256": "b05e795fe837f7a97c2621bc19c43b219dcb112fdcb77fd8a6bfd723f18ad9f1",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 105,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.3
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Form/Pres/BoundedProfiles.lean",
+   "module": "CascadeMemory.Form.Pres.BoundedProfiles",
+   "sha256": "8dcbfa4b03887d309cde7219e14cd3129857f6ee631d400bacb602c616010e3d",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 20,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.5
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Organization/Redescription/JointRefutation.lean",
+   "module": "CascadeMemory.Organization.Redescription.JointRefutation",
+   "sha256": "6e904d69d0edc7355e86af6953c60deba3a8967b7df041c44131941472987610",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 8,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 9.6
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Abstraction/Bridges/UnmediatedSteps.lean",
+   "module": "CascadeMemory.Abstraction.Bridges.UnmediatedSteps",
+   "sha256": "8633a0655c9eaab1ba31424bb091db5f583deffb7b6827756b2f214f280e79e8",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 53,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 9.6
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Form/Pres/DistanceProfile.lean",
+   "module": "CascadeMemory.Form.Pres.DistanceProfile",
+   "sha256": "cf5b2a385445beb3af1230dde76f72e1fc8b1c7e992a4b24a0f911b861e63f29",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 14,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 9.6
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Form/Pres/HolderLeaves.lean",
+   "module": "CascadeMemory.Form.Pres.HolderLeaves",
+   "sha256": "73b708caf06c59bfd154a6a1343be8ea23a6bab5acadcc1aec4aab534a8bba2a",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 13,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 9.9
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Form/LeafClaim/PortionFormulas.lean",
+   "module": "CascadeMemory.Form.LeafClaim.PortionFormulas",
+   "sha256": "e89ec4274714fa2a0088119b44dec8435b84d4931785c55d1e18da5b8ab6c0da",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 481,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 9.7
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Organization/Redescription/PortionCovers.lean",
+   "module": "CascadeMemory.Organization.Redescription.PortionCovers",
+   "sha256": "a72208d8336d4e7a9f6d139b6056fd8e672fdcf2d029371449cf709765d52019",
+   "axioms": [
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 21,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.2
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Organization/Redescription/MultiSection.lean",
+   "module": "CascadeMemory.Organization.Redescription.MultiSection",
+   "sha256": "899adbdeab6f99c8a0e7d7a43a600e9fa00c7856d679b7deb9aa3566a8dfffe9",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 72,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 9.8
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Organization/Redescription/JointLimits.lean",
+   "module": "CascadeMemory.Organization.Redescription.JointLimits",
+   "sha256": "bc10b1c92efdbd865bd57aa69f6f7d59a38c7bc5936d788122f111cbd19fca7b",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 30,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.9
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Organization/Redescription/JointRefutationLimit.lean",
+   "module": "JointRefutationLimit",
+   "sha256": "69758d8dd13150f015cf266f4a2742be182a36dc0b55355b2f584cce2a4ac156",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 2,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 11.1
+    }
+   }
+  }
+ ]
+}

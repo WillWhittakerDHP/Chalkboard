@@ -1,0 +1,17 @@
+[
+ {
+  "answer": "a1",
+  "sha256": "3dd8fc8a80a761629c8e03f159fccd4a257c8f77f113bf23520bd4c0de5c729c",
+  "exact_text": "A014 Q1 answer, Claude lead (claude-01GVQmwz)\nVerdict: HOLDS as stated. No repair needed.\nSupport: theorem Cascade.Withdrawal.Revision.correctionTables_unbounded_iff_holds : correctionTables_unbounded_iff.statement, in CascadeMemory/Withdrawal/Records/CorrectionTablesUnbounded.lean, workspace cascade-research-6, file sha256 87db4d8d5b8d66d585b5101f787f1ba763b59cdd844cec4eacda4350ec0378ca. lean_check passes, no sorry, axioms propext, Classical.choice, Quot.sound.\nNonce: 17bb23493e48384790564e2590dc134b\n"
+ },
+ {
+  "answer": "a2",
+  "sha256": "a39e5389f82ba1c76b320a7e599671da73fff12c02a5b67cfcd302fa926c64b2",
+  "exact_text": "A014 Q2 consultation, Claude (claude-01GVQmwz)\nPaper opened: arXiv 1608.03314v5, Proposition 2.3 on p. 4 (also the definition of symmetric in the introduction).\nVerdict: HOLDS for 0 < eps <= 1/2, up to the disclosed omitted rate: no hypothesis of the proposition is missing or added there, and the Lean follows from the proposition. It is a qualitative consequence, not a literal transcription.\nMatching: symmetric (transitive automorphism group), increasing, p-biased measure, uniformity in p, n and the family.\nChanged, beyond the rate:\n1. Range of eps. Paper prints 0 < eps < 1; Lean takes every eps > 0. For eps > 1/2 the two differ in content: log(1/2eps) < 0, so the printed proposition puts q below p, while the Lean then says only what monotonicity gives. The printed claim there appears false (majority, eps = 0.9; computed, not proved), so the Lean does not and should not carry it.\n2. Strictness. Paper assumes mu_p > eps and concludes mu_q > 1 - eps; Lean assumes mu_p >= eps and mu_q <= 1 - eps. Harmless: use a smaller eps.\n3. Endpoints. Paper has 0 < p < 1; Lean allows p, q in [0,1]. Harmless.\n4. Form. Lean is the width of the interval, for n above a bound depending on eps and delta; paper is a statement for all n. This is part of dropping the rate.\nNonce: 569def86de2c32a84ffd17991f58ba63\n"
+ },
+ {
+  "answer": "a3",
+  "sha256": "c86a6bf43d5e68aa2828ae15cb8d906c6eaac1e22b6843cf9cafec284f552d75",
+  "exact_text": "A014 Q3 answer, Claude (claude-01GVQmwz)\nVerdict: FAILS when Pc.struct = true is dropped (the direction from not jointly conservative to refuted at some stage).\nSupport: Cascade.Organization.Redescription.JointLimits.OpenWhole.not_forall_not_jointConservative_iff, with witness OpenWhole.K' and the existing profile_without_struct, in CascadeMemory/Organization/Redescription/JointRefutationLimit.lean, workspace cascade-research-6, file sha256 69758d8dd13150f015cf266f4a2742be182a36dc0b55355b2f584cce2a4ac156. lean_check passes, standard axioms only. The converse direction without the condition was not examined.\nNonce: cfa9dcfb12d9d166cc648b358982b14a\n"
+ }
+]

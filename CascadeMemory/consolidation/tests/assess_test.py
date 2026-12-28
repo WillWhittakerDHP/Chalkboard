@@ -257,6 +257,15 @@ class Assess(unittest.TestCase):
                 second = number("second", "B", "b", edition=t / "first/reading.json.gz")
                 self.assertEqual(second["inputs"]["a"]["facts_digest"], first["inputs"]["b"]["facts_digest"])
                 self.assertEqual((second["inputs"]["a"]["revision"], second["classes"]["M3"] > 0, second["version"]["level"]), ("A", True, "major"))
+                self.assertEqual((second["added"], "added" in first), ([], False))
+                self.assertEqual(number("same", "C", "a", edition=t / "first/reading.json.gz")["version"]["level"], "none")
+                back = number("back", "A", "a", edition=t / "second/reading.json.gz") if release("B") is None else None
+                self.assertEqual(back["added"], [ROWS[-1]["name"]])                    # what came after the corpus the release holds, by name
+                index = json.loads((t / "b/INDEX.json").read_text())
+                for other in ("tool", "foundation"):                                   # another reader, another build: no number, and no failure
+                    (t / "b/INDEX.json").write_text(json.dumps({**index, other: "other"}))
+                    release("A")
+                    self.assertIsNone(number(other, "B", "b", edition=t / "first/reading.json.gz"))
                 release(None)
                 with self.assertRaises(SystemExit):
                     number("none", "B", "b", edition=t / "first/reading.json.gz")

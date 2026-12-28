@@ -85,18 +85,20 @@ def prospective():
 
 def changes(area="all", offset=0, limit=50):
     """The prospective edition's table against the adopted release: what was changed there, then every declaration somebody wrote
-    that it adds, by name with its digests. `area`: a development, or part of one."""
+    that it adds, by name with its digests: the whole corpus, or what came after the corpus that release holds.
+    `area`: a development, or part of one."""
     head, (f, why) = prospective(), F.load()
     if not head or f is None:
         return {"absent": why or NOT_COMPARED, "changes": []}
-    added = [r for n, r in sorted(f.rows.items()) if r["tier"] != "foundation"]
+    d, _ = ED.served()
+    against = (ED._read(d / "comparison/edition.json") if d else None) or {}
+    new = set(against["added"]) if "added" in against else None
+    added = [r for n, r in sorted(f.rows.items()) if (r["tier"] != "foundation" if new is None else n in new)]
     place = lambda r: r["file"].split("/")[1:-1] or [r["file"].split("/")[-1].removesuffix(".lean")]  # noqa: E731
     want = [] if area == "all" else area.strip("/").replace(".", "/").split("/")
     rows = [r for r in added if place(r)[:len(want)] == want]
     offset, limit = max(0, int(offset)), max(1, min(int(limit), 200))
-    d, _ = ED.served()
-    shown = (ED._read(d / "comparison/edition.json") or {}).get("shown") or [] if d else []
-    return {"prospective": head, "changed_in_the_adopted_release": shown, "area": area,
+    return {"prospective": head, "changed_in_the_adopted_release": against.get("shown") or [], "area": area,
             "added": {"written": len(added), "here": len(rows), "kinds": dict(collections.Counter(r["kind"] for r in rows).most_common()),
                       "note": "`additions` of the comparison also counts what Lean generates for these"},
             **({"areas": dict(sorted(collections.Counter(place(r)[0] for r in added).items()))} if area == "all" else {}),

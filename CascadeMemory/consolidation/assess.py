@@ -7,6 +7,8 @@
     assess.py published --dump DIR --out DIR --revision COMMIT [--previous DIR] [--edition READING] [--foundation-build ID]
                     what the server's refresh publishes with each corpus edition: this reading, the comparison with
                     the reading before it, and the comparison with the last adopted edition
+    assess.py read --root DIR --revision COMMIT --out READING [-j N]
+                    build and read the tree under DIR, which is COMMIT's, with the reader here: a READING for --edition
     assess.py plan --base COMMIT
                     whether the change could alter any mathematics: `needs=true|false`, without Lean
 
@@ -330,7 +332,8 @@ def published(dump, out, revision, previous=None, edition=None, build=None):
     """`reading.json.gz` (what is compared of this revision), `since.json` (against the reading served before it, `previous`) and `edition.json` (against the last adopted
     edition: the adopted release beneath the corpus, or, where that release holds the corpus, the reading `edition` of the
     revision it was made from; without that reading there is no such comparison, and no number; nor while `build`, the foundation build that was read, is
-    one of another release than the registry's, as between the landing of an adoption and its deploy)."""
+    one of another release than the registry's, as between the landing of an adoption and its deploy; nor where `edition` was read by another dump tool or
+    on another build than this revision). Against a release that holds the corpus, `edition.json` names what was `added`."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     release = release_of((HERE.parents[1] / "VERSIONS.json").read_text(encoding="utf-8"))
@@ -354,6 +357,10 @@ def published(dump, out, revision, previous=None, edition=None, build=None):
             base = C.load_facts(edition)
             if base.identity.get("revision") != held:
                 raise SystemExit(f"--edition: a reading of {base.identity.get('revision')}, and the adopted edition was made from {held}")
+            other = [k for k in ("schema", "tool", "lean", "foundation") if base.identity.get(k) != now.identity.get(k)]
+            if other:
+                base = None
+                print(f"edition: not compared: the reading of {held} has another {', '.join(other)} than this revision's")
         else:
             print(f"edition: not compared: {release} holds the corpus of {held}, and its reading was not given (--edition)")
     elif build and build.split("+")[0] != release:
@@ -365,7 +372,13 @@ def published(dump, out, revision, previous=None, edition=None, build=None):
                        imports={m: x for m, x in now.imports.items() if m in now.adopted}, slimmed=True)
         base.adopted = set(now.adopted)
     if base:
-        said["edition"] = judge(base, now, historical=past)[0]
+        said["edition"], res = judge(base, now, historical=past, config={"name_cap": len(now.decls)} if held else None)
+        if held and "finding" in res:
+            written = {d["name"] for d in now.decls if d["own"] == "authored"}
+            said["edition"]["added"] = sorted(written & set(res["finding"]["additions"]["names"]))
+            if base.facts_digest == now.facts_digest and not said["edition"]["version"]["because"]:
+                said["edition"]["version"] = {"status": "unchanged", "level": "none", "because": [],
+                                              "no_number_because": ["the mathematics is as the adopted edition holds it"]}
         said["edition"]["edition"] = release
         said["edition"]["reads"] = (f"The adopted edition is read as it was at {held}, its corpus included." if held else
                                     "The adopted release is read as the corpus stands on it. Until the unifying edition "
@@ -387,8 +400,8 @@ def historical_module():
 
 # ---------------------------------------------------------------- both revisions, read here
 
-def read_revision(root, data, out, tools, jobs=None):
-    """Build and read the tree under `root` with the tools in `tools`, and pack what is compared."""
+def read_revision(root, data, out, tools, jobs=None, identity=None):
+    """Build and read the tree under `root` with the tools in `tools`, and pack what is compared, under `identity`."""
     env = {**os.environ, "CASCADE_CONSOLIDATION_DATA": str(data)}
     here = pathlib.Path(root) / "CascadeMemory/consolidation"
     if here.resolve() != pathlib.Path(tools).resolve():
@@ -403,7 +416,7 @@ def read_revision(root, data, out, tools, jobs=None):
         print(f"  {args[0]} {args[1]}: exit {p.returncode}, {time.time() - t0:.0f}s", flush=True)
         if p.returncode not in codes:
             raise SystemExit(f"{args[0]} failed in {root}:\n" + p.stdout[-3000:])
-    C.pack(pathlib.Path(data) / "dump", out)
+    C.pack(pathlib.Path(data) / "dump", out, identity)
 
 
 def pair(base, data, url, out, repo, jobs=None):
@@ -488,11 +501,19 @@ def main(argv=None):
     q.add_argument("--previous")
     q.add_argument("--edition")
     q.add_argument("--foundation-build")
+    q = sub.add_parser("read")
+    for name in ("--root", "--revision", "--out"):
+        q.add_argument(name, required=True)
+    q.add_argument("-j", type=int)
     q = sub.add_parser("plan")
     q.add_argument("--base", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "published":
         published(a.dump, a.out, a.revision, a.previous, a.edition, a.foundation_build)
+        return 0
+    if a.cmd == "read":
+        import tree
+        read_revision(a.root, tree.DATA, a.out, HERE, a.j, {"revision": a.revision})
         return 0
     if a.cmd == "plan":
         import tree

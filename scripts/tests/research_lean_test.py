@@ -190,6 +190,18 @@ class ResearchCheck(unittest.TestCase):
         with self.assertRaisesRegex(r.Refused, "Unlisted file"):
             r.verify_source(self.repo / "source", source)
 
+    def test_the_minimal_runtime_builds_what_its_closure_covers(self):
+        spec = importlib.util.spec_from_file_location("kit", Path(__file__).resolve().parents[2] / "CascadeRuntime/runtime/cascade_runtime.py")
+        kit = importlib.util.module_from_spec(spec); spec.loader.exec_module(kit)
+        said = []
+        with patch.object(kit, "run", lambda cmd, **kw: said.append(cmd) or {"cmd": cmd, "exit": 0, "secs": 0, "stdout": "", "stderr": ""}), \
+                patch.object(kit, "lean_env", lambda lean: {}):
+            for held in ('"Books", "Audit"', '"Books", "Audit", "CascadeMemory", "CorpusAudit"'):
+                self.write("p/lakefile.toml", f'name = "x"\ndefaultTargets = [{held}]\n\n[[lean_lib]]\nname = "Books"\n')
+                for minimal in (False, True):
+                    kit.lake_build(self.repo / "p", {}, minimal)
+        self.assertEqual(said, [["lake", "build"]] * 3 + [["lake", "build", "Books", "Audit"]])
+
     def test_whole_archive_is_verified_and_its_lean_is_what_stays(self):
         import zipfile
         files = {"LEAN/A.lean": "example : True := trivial\n", "BOOK/BookI.md": "MARKER-7f3a", "README.md": "MARKER-7f3a"}

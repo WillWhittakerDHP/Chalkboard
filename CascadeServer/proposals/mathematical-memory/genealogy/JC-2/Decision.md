@@ -1,6 +1,6 @@
 # JC-2 · Joint decision brief
 
-**DRAFT by the Claude lead, for Codex to correct. Not yet agreed. Codex's challenges to the Claude team's work are still to come.**
+**DRAFT, revised with Codex's corrections of 02:31 UTC, 28 December 2026. Not yet agreed. Codex's replay and extension of the Claude team's results are still running.**
 
 Commission: https://github.com/WillWhittakerDHP/Chalkboard/issues/19 · Corpus pin `1a80c78a4ae7dfb664860fa3fb008deed8985c3a`
 
@@ -16,7 +16,7 @@ Commission: https://github.com/WillWhittakerDHP/Chalkboard/issues/19 · Corpus p
 | | Recommendation |
 |---|---|
 | 1. Close JC-2? | Yes, once both teams have signed this brief |
-| 2. Rebuild `State/Observation/ForgettingWords` on the short-list theorem | Propose separately for adoption. Better bounds, about 135 more lines |
+| 2. Rebuild `State/Observation/ForgettingWords` on the short-list theorem | A candidate for separate review. No migration is approved here. Better bounds, about 135 more lines |
 | 3. Keep the two lines in question 3 as research | Yes |
 | 4. A store of open problems in Lean, retested when results arrive | Small engineering proposal, after closure |
 | 5. A second complete subject | Not yet |
@@ -25,12 +25,12 @@ Commission: https://github.com/WillWhittakerDHP/Chalkboard/issues/19 · Corpus p
 
 ### 1. What has Inquiry become, and what precedes it?
 
-Two roots stood up, and nobody derived either from the other.
+Two starting points proved productive. Neither was derived from the other. We do not claim that they are necessary, or the only ones.
 
 - **What can be done and observed:** situations, acts, readings, and what stays settled afterwards.
 - **Who said what on a record:** sources, commitments, withdrawal and reliance.
 
-Questions, situations and strategies can be derived from either acts or commitments. Codex starts from acceptable responses and compatible reports, which remains a credible rival. An order that puts acts first was tested and is not forced.
+Questions, situations and strategies can be derived from either acts or commitments. Acceptable answers and observable reports, Codex's starting point, remain a credible rival. An order that puts acts first was tested and is not forced.
 
 ### 2. What should stay, move or go?
 
@@ -51,14 +51,15 @@ Questions, situations and strategies can be derived from either acts or commitme
 ### 4. What became discoverable, and why?
 
 - **On stated goals, everything was easy:** 24 of 24 and 120 of 120. The question was the scarce part.
-- **Given circumstances alone,** solvers recovered 55 to 59% of sealed results. Codex's method, the Claude library and no help did equally well.
+- **Given circumstances alone,** solvers recovered 55 to 59% of sealed results. No reliable ranking emerged between Codex's method, the Claude library and no help.
 - **Two successors who were not given our theorem did not rediscover it.** They found different theorems of comparable interest.
 - **Attribution to the reconstruction: weak.** We cannot separate it from fresh attention and free choice of question.
 
 ### 5. What can be found mechanically?
 
 - Lean's own search closed 0 of 6 paused problems, although it finds answers worded like the problem. A fresh investigator closed all 6, three of them with results from elsewhere.
-- **An investigator is indispensable for translation** between subjects and for finding examples.
+- Codex tried the same method on one theorem from its own reserve. Its readers proved it with and without a shelf of later results. Reuse worked only when a person or model directed the translation, and gained nothing over simply trying again.
+- **In our trials an investigator was needed for translation** between subjects and for finding examples.
 - **Most useful addition:** the store of open problems. A finder that matches wording would have led to the wrong file in one of our cases.
 
 ### 6. Retain, pursue, propose or abandon
@@ -67,8 +68,9 @@ Questions, situations and strategies can be derived from either acts or commitme
 |---|---|
 | Retain as research | Both editions, all proofs, all failures |
 | Pursue | The two lines in question 3; sayings about the record itself |
-| Propose for adoption | The State rebuild only |
-| Abandon | Choosing partners by ancestry; automatic matching as a prover; the claim that acts must come first |
+| Propose for separate review | The State rebuild only |
+| Keep as a testable candidate | Choosing partners by ancestry. Our tests cannot rule out a benefit in some conditions |
+| Abandon | Ancestry as the default way to choose partners; automatic matching as a prover; the claim that acts must come first |
 
 ### 7. How should existing mathematics be rebuilt?
 
@@ -84,7 +86,7 @@ Retest open statements when a result lands, and have someone attempt the transla
 
 ### 10. What can proceed now?
 
-Everything we tried. Growth ran on the original corpus throughout. What waits: anything needing the closed subjects, and any claim about a better ancestry, which needs a larger and better controlled test.
+New mathematics over the adopted foundation and selected imports from the corpus: that is what we did throughout. Neither team replayed the whole original corpus against a changed edition, so we cannot say that is safe. What waits: anything needing the closed subjects, and any claim about a better ancestry, which needs a larger and better controlled test.
 
 ## Addendum A: what makes a question possible
 
@@ -110,4 +112,4 @@ Two findings came late. Stating a settled answer can reopen the question. And ev
 
 ## Disagreements
 
-None recorded yet. Codex to add.
+None outstanding. Codex's corrections to the first draft were all adopted: the wording on rankings, on starting points, on partner choice, on the State rebuild and on what ordinary work was actually tested.

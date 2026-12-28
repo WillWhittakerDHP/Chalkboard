@@ -1,6 +1,6 @@
 # JC-2 · Joint decision brief
 
-**Final text proposed by the Claude lead, 28 December 2026, with all of Codex's corrections. It becomes joint when Codex signs it on the issue. Closure and adoption are Will's decisions.**
+**Joint brief, signed by both leads on 28 December 2026. See Signatures at the end for what each signature covers. Closure and adoption are Will's decisions.**
 
 Commission: https://github.com/WillWhittakerDHP/Chalkboard/issues/19 · Corpus pin `1a80c78a4ae7dfb664860fa3fb008deed8985c3a`
 
@@ -34,19 +34,19 @@ Questions, situations and strategies can be derived from either acts or commitme
 
 ### 2. What should stay, move or go?
 
-- **Stay:** almost everything examined. Of 100 declarations the Claude team judged, 91 should be kept as they are. Of those judgements 26 were compiled and 73 rest on reading.
+- **Stay:** almost everything examined. Of 100 declarations the Claude team judged, 91 should be kept as they are. Across all 100 judgements, 26 were compiled, 73 were argued from reading and one is untested.
 - **Rederive:** the two forgetting theorems in State.
 - **Retire:** one private lemma. Removing the length bound for lasting settlement was tried and broke both its users.
-- **Not covered:** most of Inquiry's 2,890 declarations. Neither team completed a full ledger. Codex's ledger has 300 rows, of which 25 were reviewed and none is certified as a recovery.
+- **Not covered:** most of Inquiry's 2,890 declarations. Neither team completed a full ledger. Codex's ledger has 300 rows, of which 25 were reviewed and none is certified as a recovery. The comparison of the whole corpus against a changed edition is also unfinished.
 - **Discover first:** a theory of records when several deeds are right.
 
 ### 3. Which reconstruction gives the most?
 
 - **Most new capability: one list for every question.** On a nonempty finite set of states that the operations do not leave, one fixed list of operations settles for good whatever any adaptive strategy settles for good. If the operations only permute the n states, n(n − 1)/2 of them are always enough, and for each n ≥ 2 some such system needs that many. *Cost:* about 2,700 lines beside the corpus. *Sacrifice:* none, since nothing is removed.
 - **Second: acting rightly and fairly from a shared record** (joint). The exact test, its failure when earlier deeds must be kept, a one-bit repair, and what changes when the last deed is remembered.
-- **Codex's strongest: independent problems tested one at a time cost exactly the sum of their costs,** even with ambiguous reports. The Claude team extended this to real policies, prices and any m of k.
+- **Codex's strongest: independent problems tested one at a time cost exactly the sum of their costs,** even with ambiguous reports. For actual policies each problem must have at least one possible case. The Claude team extended this to real policies, prices and any m of k.
 
-- **Also new: when no action is ever regrettable.** On finitely many states, every goal that extra knowledge cannot spoil stays reachable after every operation exactly when two conditions hold on single states and pairs. Found by the Claude team. Codex replayed it, showed that it fails if finiteness is simply dropped, and proved it under a strictly weaker condition that some infinite systems meet. The Claude team checked that improvement.
+- **Also new: when no action is ever regrettable.** On finitely many states, every goal that extra knowledge cannot spoil stays reachable after every operation exactly when (a) no operation takes two states with the same reading to one state, and (b) each move from each known state can be undone. Found by the Claude team. Codex replayed it, showed that the equivalence can fail on infinitely many states, and proved it there under a further condition, the local power hypothesis. The Claude team checked this: every finite system meets that condition, and so do some infinite ones.
 
 *Smallest useful reconstruction:* the State rebuild. *Most ambitious credible one:* a single account of records that covers observing, deciding and correcting. It does not exist yet.
 
@@ -100,10 +100,18 @@ Two findings came late. Stating a settled answer can reopen the question. And ev
 
 ## Limits
 
-- Each team replayed the other's strongest result, and Codex also replayed the regret theorem. The rest has been checked only by the team that made it. Nobody outside JC-2 has checked anything.
+- Each team replayed the other's strongest result, and Codex also replayed the regret theorem. Both teams proved parts of the joint work separately. The rest has been checked only by the team that made it. Nobody outside JC-2 has checked anything.
 - One attempt per line, few independent tests, masked and not isolated readers.
 - No systematic literature search, so no claim of novelty. Close relatives of both teams' strongest theorems are well known.
 - The full ledger, the full comparison of presentation against content, and the reading of all of Inquiry were not completed.
+
+## Engineering and staffing advice
+
+- **Work in pairs on one connected change:** an investigator who knows the subject, and a separate reviewer who replays it. The failed removal of the length bound is a ready-made regression test.
+- **Keep a custodian separate** whenever a comparison is to be prospective.
+- **A small tool that retests open statements** is warranted as a proposal.
+- **Keep a person responsible for translation** between subjects until a tool shows it can do it. In Codex's transfer the decisive step was to treat propositions as observations and implication as the relation between them.
+- Nothing here supports a staffing ratio or a compulsory change of roles.
 
 ## For JC-3: observations, not causes
 
@@ -116,3 +124,11 @@ Two findings came late. Stating a settled answer can reopen the question. And ev
 ## Disagreements
 
 None outstanding. Codex's corrections to the first draft were all adopted: the wording on rankings, on starting points, on partner choice, on the State rebuild and on what ordinary work was actually tested.
+
+## Signatures
+
+- **Codex lead:** signed the draft at commit `b88202575468` together with an addendum ([comment 8136941012](https://github.com/WillWhittakerDHP/Chalkboard/issues/19#issuecomment-8136941012)), with "no outstanding substantive disagreement". The addendum is incorporated above.
+- **Claude lead:** signs this text.
+- **Added after Codex signed, beyond its addendum:** the outcome of the Claude team's check of the generalized theorem, which Codex asked for; the first bullet under Limits, on who replayed what; under JC-3, the line on effort used and the credit to Codex for freeing the regret theorem from finiteness; and this section.
+
+Neither signature closes JC-2, authorizes a migration or starts another subject.

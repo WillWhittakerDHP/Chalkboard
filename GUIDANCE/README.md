@@ -6,6 +6,8 @@ Lean is the sole maintained source of Cascade's mathematics. The adopted foundat
 
 When contemplating an addition or revision, consider what existing mathematics you can reuse, generalize, simplify or remove. Find equivalent constructions with `existing`, examine dependencies and consumers with `trace_dependencies`, and assess proposed revisions with `migrate`. A declaration may disappear without a successor. Preserve independently valuable mathematics and account for consequential losses.
 
+Before running an instrument, ask which decision its answer would change, which assumptions that answer needs, and what would rule the instrument out here. Look for that limit before trusting the answer. An empty, refused or stopped answer speaks for the population and the search it names, and for nothing beyond them.
+
 The [repository front door](../README.md) routes to the sources and tools. The [ChatGPT companion](CHATGPT.md) describes discussion and commissioning. Technical instructions live in the [environment guide](ENVIRONMENT.md), [source reference](SOURCE_AND_EVIDENCE.md) and [protected-bank guide](../ledger/README.md).
 
 ## Conclusions and resolution

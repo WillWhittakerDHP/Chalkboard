@@ -8,3 +8,4 @@ Known antecedents found by the attacker: `coarsest_iff` has the form and proof o
 
 - `Remembered.lean` (Mathlib only): Codex's criterion for a coarsest linked record, and its failure when the last deed is remembered apart from the record.
 - `FourStates.lean` imports `Remembered`: Codex's four-state example with the record alone, and with the last deed remembered.
+- `Transitive.lean` imports `Remembered`: Codex's criterion for a coarsest record with one right deed at each state and the last deed remembered.

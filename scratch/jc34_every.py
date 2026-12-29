@@ -19,19 +19,41 @@ RUNS = [("single-use", []), ("alike", []), ("alike", ["--layers", "statement"]),
         ("together", ["--at-least", "2", "--layers", "statement"]), ("address", ["--depth", "1", "--show", "4"]), ("address", ["--depth", "2", "--show", "4"])]
 
 
+def differ(a, b, show):
+    """What two editions' lists do not share, family by family: the rows a change made and the rows it removed."""
+    for one in sorted((OUT / a).glob("*.jsonl")):
+        other = OUT / b / one.name
+        if not other.is_file():
+            continue
+        x, y = set(one.read_text().splitlines()), set(other.read_text().splitlines())
+        print(json.dumps({"list": one.stem, a: len(x), b: len(y), "only_in_" + a: len(x - y), "only_in_" + b: len(y - x)}))
+        for tag, rows in (("-", sorted(x - y)), ("+", sorted(y - x))):
+            for line in rows[:show]:
+                print("   ", tag, line[:330])
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "diff":
+        return differ(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 6)
     home = D.EDITION.resolve()
     doc = json.loads((home / "EDITION.json").read_text())
     said = ((doc.get("stages") or {}).get("graph") or {}).get("output")
     print(json.dumps({"edition": home.name, "revision": doc.get("revision"), "record_names_graph": said,
                       "graph_here": refresh.output_digest("graph", [home / "graph"])}))
+    flat = sorted(OUT.glob("*.jsonl"))                    # the first run, on revision e90e19c5, wrote here
+    if flat:
+        (OUT / "e90e19c5f").mkdir(exist_ok=True)
+        for f in flat:
+            f.rename(OUT / "e90e19c5f" / f.name)
+    out = OUT / str(doc.get("revision"))[:9]
+    print(json.dumps({"lists_in": out.name, "kept": sorted(x.name for x in OUT.iterdir() if x.is_dir())}))
     show = int(sys.argv[1]) if len(sys.argv) > 1 else 3
     only = sys.argv[2] if len(sys.argv) > 2 else ""
     for family, extra in RUNS:
         if only and family != only:
             continue
         tag = "-".join([family, *[x.strip("-").replace(",", "+") for x in extra]])
-        path = OUT / f"{tag}.jsonl"
+        path = out / f"{tag}.jsonl"
         t, buf = time.time(), io.StringIO()
         try:
             with contextlib.redirect_stdout(buf):

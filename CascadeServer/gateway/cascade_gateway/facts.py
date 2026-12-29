@@ -4,6 +4,11 @@ One row per declaration somebody wrote, in the adopted foundation, the research 
 it is, its digests, what it names, what it is established by, its roles, and the open statements (`Cascade.Wanted`)
 it assumes or rests on.  This module reads them and nothing else: a view, a review or the sweep that needs a fact asks
 here, so there is one extraction and one answer.  None is served until a corpus edition is.
+
+Who refers to whom is read from the graph the same edition publishes (`graph/`, CascadeMemory/consolidation/graph.py):
+every compiled reference of the dump, by layer, with those made only inside the parts Lean generated for a declaration.
+A row's own `refs` are a summary of that (what its meaning names, and what else its proof does) and leave some out;
+they answer only for an edition that publishes no graph, and the answer then says that it is not complete.
 """
 from __future__ import annotations
 
@@ -16,27 +21,72 @@ from pathlib import Path
 from . import core as C, edition as ED
 
 SCHEMA = "CASCADE-FACTS-1"
+LAYERS = {"statement": 1, "definition": 2, "proof": 4}      # graph.py's bits; each shifted by GENERATED: only in generated parts
+GENERATED = 3
+BITS = {**LAYERS, **{f"generated_{k}": b << GENERATED for k, b in LAYERS.items()}}
+SUMMARY = ("it is read from each declaration's written references, which leave out a use made only inside the parts Lean "
+           "generated for a declaration and a proof's use of what the statement also names, and which give a definition's "
+           "body as `statement`")
 _CACHE: dict = {}
 _READING = threading.Lock()                  # one reader of an edition not read yet; the others wait for what it reads
 
 
 class Facts:
-    def __init__(self, path: Path, meta: dict, rows: dict, wanted: dict, headers: dict | None = None):
+    def __init__(self, path: Path, meta: dict, rows: dict, wanted: dict, headers: dict | None = None, references=None):
         self.path, self.meta, self.rows, self.wanted = path, meta, rows, wanted
         self.headers = headers or {}                # file -> its opening comment; none in an edition made before them
+        self.references, self.no_references = references if isinstance(references, dict) else None, references or \
+            "this edition publishes no graph of references"
 
     def get(self, name):
         return self.rows.get(name)
 
     @cached_property
-    def users(self):
-        """name -> {"statement": [...], "proof": [...]}: the written declarations that name it, and where."""
+    def _users(self):
+        """What each name is referred to by: [{user's index: bits}] by index for a graph, else {name: {user: bits}}."""
+        g = self.references
+        if g:
+            into = [{} for _ in g["names"]]
+            for i, es in enumerate(g["uses"]):
+                for j, b in es.items():
+                    into[j][i] = b
+            return into
         out: dict = {}
-        for n, r in self.rows.items():
-            for side, names in r["refs"].items():
-                for x in names:
-                    out.setdefault(x, {"statement": [], "proof": []})[side].append(n)
+        for n in self.rows:
+            for x, bits in self._written(n).items():
+                out.setdefault(x, {})[n] = bits
         return out
+
+    def _written(self, name):
+        """{name: bits} from a row's own references: its meaning as `statement`, what else its proof names as `proof`."""
+        refs, out = (self.rows.get(name) or {}).get("refs") or {}, {}
+        for side in ("statement", "proof"):
+            for x in refs.get(side, ()):
+                out[x] = out.get(x, 0) | LAYERS[side]
+        return out
+
+    def near(self, name, direction):
+        """{name: bits} one reference away: what `name` refers to ("uses") or what refers to it ("used_by")."""
+        g = self.references
+        if g:
+            i = g["at"].get(name)
+            es = {} if i is None else (self._users if direction == "used_by" else g["uses"])[i]
+            return {g["names"][j]: b for j, b in es.items()}
+        return (self._users.get(name) or {}) if direction == "used_by" else self._written(name)
+
+    def users(self, name):
+        """{"statement", "proof", "generated"}: the written declarations whose meaning (statement, definition) names it,
+        those whose proof alone does, and those where only a part Lean generated for them does."""
+        out = {"statement": [], "proof": [], "generated": []}
+        for n, b in sorted(self.near(name, "used_by").items()):
+            out["statement" if b & 3 else "proof" if b & 4 else "generated"].append(n)
+        return out
+
+    @property
+    def complete(self):
+        """(whether an answer about who refers to whom misses nothing in this edition, why not)."""
+        g = self.references
+        return (g["complete"], g["why"]) if g else (False, [f"{self.no_references}: {SUMMARY}"])
 
     @cached_property
     def closures(self):
@@ -47,25 +97,24 @@ class Facts:
         return out
 
     def trace(self, name, direction, transitive=False):
-        """What a written declaration names, or what names it, in the foundation and the corpus together, nearest first."""
-        def near(n):
-            if direction == "used_by":
-                u = self.users.get(n) or {"statement": (), "proof": ()}
-            else:
-                u = (self.rows.get(n) or {}).get("refs") or {"statement": (), "proof": ()}
-            return {x: [s for s in ("statement", "proof") if x in u[s]] for s in ("statement", "proof") for x in u[s]}
+        """What a written declaration refers to, or what refers to it, in the foundation and the corpus together, nearest
+        first.  `in`: the layers of the reference; `through_generated_parts`: those of them made only inside parts Lean
+        generated for the declaration that refers."""
         seen, level, far = {name}, [name], 0
         out = []
         while level and (transitive or not far):
             far, after = far + 1, []
             for n in level:
-                for x, places in sorted(near(n).items()):
+                for x, b in sorted(self.near(n, direction).items()):
                     if x in seen:
                         continue
                     seen.add(x)
                     after.append(x)
                     r = self.rows.get(x) or {}
-                    out.append({"name": x, "in": places, **{k: r[k] for k in ("kind", "module", "tier") if r.get(k)},
+                    only = [k for k, v in LAYERS.items() if b & v << GENERATED]
+                    out.append({"name": x, "in": [k for k, v in LAYERS.items() if b & (v | v << GENERATED)],
+                                **({"through_generated_parts": only} if only else {}),
+                                **{k: r[k] for k in ("kind", "module", "tier") if r.get(k)},
                                 **({"distance": far, "through": n} if transitive else {})})
             level = after
         return out
@@ -132,11 +181,45 @@ def _read(d):
         wanted, headers = json.loads(raw["wanted.json"]), json.loads(raw.get("headers.json", "{}"))
     except (OSError, ValueError, KeyError) as e:
         return None, f"the edition's facts cannot be read: {e}"
-    f = Facts(d, meta, rows, wanted, headers)
+    f = Facts(d, meta, rows, wanted, headers, _references(d.parent, strings))
     while len(_CACHE) > 1:                      # the served edition, and a pinned revision's while a trial reads it
         _CACHE.pop(next(iter(_CACHE)))
     _CACHE[str(d)] = f
     return f, None
+
+
+def _references(home, strings):
+    """The graph of references the edition at `home` publishes, each file the one the edition wrote; or why there is none."""
+    there = home / "graph"
+    try:
+        listed = json.loads((there / "files.json").read_bytes())["files"]
+    except (OSError, ValueError, KeyError):
+        why = (((ED._read(home / "EDITION.json") or {}).get("stages") or {}).get("graph") or {}).get("failed")
+        return "this edition publishes no graph of references" + (f" (making it failed: {str(why)[-200:]})" if why else "")
+    try:
+        raw = {n: (there / n).read_bytes() for n in ("manifest.json", "names.json", "uses.json")}
+        bad = [n for n, b in raw.items() if hashlib.sha256(b).hexdigest() != (listed.get(n) or [0, None])[1]]
+        if bad:
+            return f"graph/{bad[0]} is not the file this edition wrote"
+        man, named, used = (json.loads(raw[n]) for n in ("manifest.json", "names.json", "uses.json"))
+        if not man["view"] == named["view"] == used["view"] or man["bits"] != BITS or len(named["names"]) != len(used["uses"]):
+            return "this edition's graph of references is not one graph in the layers read here"
+        names = [strings.setdefault(n, n) for n in named["names"]]
+        uses = []
+        for es in used["uses"]:
+            j, row = 0, {}
+            for step, b in zip(es[::2], es[1::2]):
+                j += step
+                row[j] = b
+            uses.append(row)
+        if any(j >= len(names) for row in uses for j in row):
+            return "this edition's graph of references names a declaration it does not list"
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return f"this edition's graph of references cannot be read ({e})"
+    whole = bool(man.get("complete")) and bool((man.get("layers") or {}).get("exact"))
+    why = list(man.get("why_incomplete") or ()) or ([] if whole else ["the edition's graph does not say that it is complete and exact"])
+    return {"names": names, "at": {n: i for i, n in enumerate(names)}, "uses": uses, "complete": whole, "why": why,
+            "view": man["view"], "outside": named.get("outside")}
 
 
 def served():

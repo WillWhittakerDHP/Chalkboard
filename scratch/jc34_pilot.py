@@ -2,8 +2,8 @@
   cases SEED N           -> the N theorems and the words to search for each (nothing else is printed)
   build SEED N CONV      -> writes the packets to .work/pilot/SEED/ and the key to .work/pilot/key-SEED.json (neither is published); prints codes,
                             sizes and the key's sha256.  CONV: JSON {theorem: [names in the order an ordinary search gave them]}
-Each reading is three files CODE-1.md (the theorem and what it refers to; first judgment), CODE-2.md (the further declarations of its
-arm; final answer) and CODE-3.md (five more of the same source, served only on request). Statements are shown to 600 characters.
+Each reading is one file CODE.json of three parts: 1 (the theorem and what it refers to; first judgment), 2 (the further declarations of
+its arm; final answer) and 3 (five more of the same source, served only on request). Statements are shown to 600 characters.
 Cases: research theorems, proved, 4-40 source lines, at least 2 statement references, resting on at least 8 declarations,
 outside every top directory in which the room has named a declaration or a file (scratch/jc34_pilot_seen.json), one a directory.
 aberrant: what the theorem rests on beyond its statement's support and its direct references, least shared first with the
@@ -181,11 +181,10 @@ def main():
             two = ("## Further declarations from the same library (statements only)\n\nFor each it is noted whether the theorem rests on it, directly or "
                    "through other declarations.\n\n" + "\n".join(item_text(k + 1, it) for k, it in enumerate(items))) if items else \
                   "## Further declarations\n\nNo further declarations are shown in this reading.\n"
-            (out_dir / f"{code}-1.md").write_text(head + TASK1, encoding="utf-8")
-            (out_dir / f"{code}-2.md").write_text(two + TASK2, encoding="utf-8")
-            (out_dir / f"{code}-3.md").write_text(("## Five more declarations\n\n" + "\n".join(item_text(len(items) + k + 1, it) for k, it in enumerate(nxt))
-                                                   if nxt else "There are no further declarations to show.\n")
-                                                  + "\nAdd a section `AFTER THE REQUEST` to your answer with the same seven headings, changed or unchanged.\n", encoding="utf-8")
+            three = (("## Five more declarations\n\n" + "\n".join(item_text(len(items) + k + 1, it) for k, it in enumerate(nxt))
+                      if nxt else "There are no further declarations to show.\n")
+                     + "\nAdd a section `AFTER THE REQUEST` to your answer with the same seven headings, changed or unchanged.\n")
+            (out_dir / f"{code}.json").write_text(json.dumps({"1": head + TASK1, "2": two + TASK2, "3": three}, ensure_ascii=False), encoding="utf-8")
             key["readings"][code] = {"theorem": c["home"]["name"], "arm": arm,
                                      "items": [{"n": k + 1, "name": it["name"], "source": tag(it), "kind": it["kind"], "characters": size(it), "cut": it["cut"]} for k, it in enumerate(items)],
                                      "more": [{"n": len(items) + k + 1, "name": it["name"], "source": tag(it), "kind": it["kind"], "characters": size(it)} for k, it in enumerate(nxt)],

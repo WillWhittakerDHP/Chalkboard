@@ -146,7 +146,8 @@ def read_dump(dump):
     and is made nowhere else: a generated part's references are its owner's, in whichever unit Lean realized the part."""
     import families
     import incidence
-    inc = incidence.Incidence(of=incidence.records(dump))
+    dump = pathlib.Path(dump)
+    inc = incidence.Incidence(of=incidence.records(dump, dump.parent / "incidence" / "kept"))       # where the refresh keeps it: only new units are read
     tops, out, outside, unowned = incidence.project(inc)
     an = families.Analysis(dump)
     pop = an.pop

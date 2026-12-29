@@ -168,14 +168,17 @@ def records(dump, kept=None):
             return seen[name]
         docs[u] = unit_record(u, units[u], rows.pop(u), resolve)
         raw[u] = packed(docs[u])
-    if kept:
-        kept.mkdir(parents=True, exist_ok=True)
-        for u in todo:
-            (kept / f"{keys[u]}.json").write_bytes(raw[u])
-        wanted = set(keys.values())
-        for p in kept.glob("*.json"):               # one generation is kept: what this dump does not call for goes
-            if p.stem not in wanted:
-                p.unlink()
+    try:
+        if kept:
+            kept.mkdir(parents=True, exist_ok=True)
+            for u in todo:
+                (kept / f"{keys[u]}.json").write_bytes(raw[u])
+            wanted = set(keys.values())
+            for p in kept.glob("*.json"):           # one generation is kept: what this dump does not call for goes
+                if p.stem not in wanted:
+                    p.unlink()
+    except OSError:
+        pass                                        # a place that cannot be written: the units are read again next time
     counts = collections.Counter()
     for u in ids:
         d = docs[u]

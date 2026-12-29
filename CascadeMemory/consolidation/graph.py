@@ -43,7 +43,7 @@ import tree  # noqa: E402
 import views  # noqa: E402
 
 SCHEMA = "CASCADE-GRAPH-1"
-TOOLS = ("graph.py", "dependencies.py", "families.py", "finder.py", "tree.py", "views.py")
+TOOLS = ("graph.py", "dependencies.py", "incidence.py", "families.py", "finder.py", "tree.py", "views.py")
 KINDS = ("theorem", "definition", "abbrev", "instance", "structure", "inductive", "opaque", "axiom", "wanted")
 STANDINGS = ("adopted", "developing", "wanted")
 BITS = {"statement": 1, "definition": 2, "proof": 4, "generated_statement": 8, "generated_definition": 16, "generated_proof": 32}

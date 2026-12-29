@@ -65,7 +65,7 @@ STAGES = {
     "facts": (["facts.py", "Status.lean", "families.py", "population.py", "/" + TRACE], list(LISTS), ["dump"]),
     "resolver": (["resolver.py"], [], ["facts"]),
     "views": (["views.py"], ["views.json"], ["facts"]),
-    "graph": (["graph.py", "dependencies.py", "families.py", "finder.py", "tree.py", "views.py"], ["settings.json"], ["dump", "facts"]),
+    "graph": (["graph.py", "dependencies.py", "incidence.py", "families.py", "finder.py", "tree.py", "views.py"], ["settings.json"], ["dump", "facts"]),
     "leads": (["leads.py", "integrity.py", "/CascadeServer/research/commission_labels.py"],
               ["integrity.json", "/ci/commission-labels.json"], ["dump", "index", "facts"]),
     "reasoning": (["reasoning.py", "Reasoning.lean", "finder.py", "population.py", "tree.py"], ["settings.json"], ["tree"]),

@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace Cascade.Agreement.Rejoining.CutFamilies
 
-open Cascade.Assembly Cascade.Assembly.Reconstruction
+open Cascade.Assembly Reconstruction.Fibre
 
 variable {X Y K Ω : Type} (ι : X → K) (κ : Y → K)
 

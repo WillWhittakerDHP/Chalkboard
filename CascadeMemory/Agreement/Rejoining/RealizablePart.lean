@@ -44,7 +44,7 @@ theorem exists_enlargement_iff (e : ∀ i, Set (L i)) (T : Set X) :
 
 end Cascade.Agreement.Rejoining.Reconstruction
 
-namespace Cascade.Assembly.Reconstruction
+namespace Cascade.Agreement.Rejoining.Reconstruction.Fibre
 open Agreement.Rejoining.Reconstruction (E R)
 
 variable {X Y I : Type}
@@ -53,7 +53,7 @@ theorem E_R_sides_eq_iff (ι : X → I) (κ : Y → I) (Γ₁ : Set X) (Γ₂ : 
     E proj (R (carrier ι κ) proj (sides Γ₁ Γ₂)) = sides Γ₁ Γ₂ ↔
       (∀ x ∈ Γ₁, ∃ y ∈ Γ₂, ι x = κ y) ∧ ∀ y ∈ Γ₂, ∃ x ∈ Γ₁, ι x = κ y := by
   rw [R_sides, E_eq_sides_iff]
-  simp only [Set.ext_iff, join, Set.mem_image, Prod.exists, Set.mem_ofPred_eq]
+  simp only [Set.ext_iff, Assembly.join, Set.mem_image, Prod.exists, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨h₁, h₂⟩
     refine ⟨fun x hx => ?_, fun y hy => ?_⟩
@@ -81,7 +81,7 @@ theorem R_E_agree_disagree :
   · exact ⟨(a, !a), by cases a <;> simp [Agreement.Separating.anti], rfl⟩
   · exact ⟨(!b, b), by cases b <;> simp [Agreement.Separating.anti], rfl⟩
 
-end Cascade.Assembly.Reconstruction
+end Cascade.Agreement.Rejoining.Reconstruction.Fibre
 
 namespace Cascade.Agreement.Rejoining.MarginalHull
 

@@ -285,6 +285,15 @@ class Landing(World):
         self.hooks["PATCH", "main"] = lost
         self.assertEqual(self.land(c, main)["state"], "landed")
 
+    def test_an_answer_behind_the_move_it_follows(self):
+        """GitHub takes the move, and its next answer still names the main before it.  The repository says where main is."""
+        c, main = self.change()
+        def moved(h):
+            self.hooks["GET", "main"] = lambda h: (200, {"ref": "refs/heads/main", "object": {"sha": main}})
+        self.hooks["PATCH", "main"] = moved
+        r = self.land(c, main)
+        self.assertEqual((r["state"], self.at("main")), ("landed", r["landed"])); self.assertNotEqual(r["landed"], main)
+
     def test_github_falling_silent_after_the_move(self):
         c, main = self.change()
         def silent(h):

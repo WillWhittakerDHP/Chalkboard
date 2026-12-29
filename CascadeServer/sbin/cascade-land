@@ -172,9 +172,9 @@ class Remote:
                 if now == base:
                     raise Stop(f"main was not moved: {e}")
             now = self.now(commit)
-            if now != commit:
-                self.fetch(repo)
-                if now is None or not is_ancestor(repo, commit, now):
+            if now != commit:                        # an answer can be a moment behind the move it follows: the repository says
+                now = self.fetch(repo)
+                if not is_ancestor(repo, commit, now):
                     raise Stop(f"main is at {now} after the move, not {commit}")
         finally:
             with contextlib.suppress(hub.Refused):

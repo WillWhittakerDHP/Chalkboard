@@ -16,6 +16,7 @@ import contextvars
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 from . import core as C
@@ -31,7 +32,9 @@ def home() -> Path:
 
 
 def _read(path):
-    """A JSON object, parsed once per file identity; None when absent or unreadable."""
+    """A JSON object, parsed once per file identity; None when absent or unreadable. A file changed in the last two
+    seconds is parsed and not kept: written again in place at the same size within one tick of the clock, it would
+    have the identity of what it replaced, and the earlier text would be answered for it."""
     try:
         st = path.stat()
     except OSError:
@@ -44,6 +47,8 @@ def _read(path):
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+    if time.time_ns() - st.st_mtime_ns < 2_000_000_000:
+        return doc
     if len(_CACHE) > 32:
         _CACHE.clear()
     _CACHE[str(path)] = (key, doc)

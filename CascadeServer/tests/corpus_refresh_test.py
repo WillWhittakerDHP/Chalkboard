@@ -215,6 +215,13 @@ code, out = run()
 st = ED.stamp(BID)
 check(code == 0 and st["current"] is False and "could not be fetched" in st["why"], "an unreachable repository: currency is not claimed", st)
 check(ED.key() is not None, "and the edition keeps serving")
+one = T / "one.json"
+one.write_text('{"n": 1}'); was = one.stat(); first = ED._read(one)
+one.write_text('{"n": 2}'); os.utime(one, ns=(was.st_atime_ns, was.st_mtime_ns)); now = one.stat()
+check((now.st_ino, now.st_mtime_ns, now.st_size) == (was.st_ino, was.st_mtime_ns, was.st_size) and first == {"n": 1} and ED._read(one) == {"n": 2},
+      "a file written again in place, the same size in the same tick, is read as it is now", (first, ED._read(one)))
+os.utime(one, ns=(was.st_atime_ns, was.st_mtime_ns - 5_000_000_000)); kept = ED._read(one); one.write_text('{"n": 3}')
+check(kept == {"n": 2} and ED._read(one) == {"n": 3} and ED._read(T / "none.json") is None, "one that has rested is parsed once, and a later change is seen")
 shutil.rmtree(T, ignore_errors=True)
 print(f"\n{P} passed, {F} failed")
 sys.exit(1 if F else 0)

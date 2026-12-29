@@ -1,0 +1,300 @@
+{
+  "candidate": "IV/JointMax.diff",
+  "base": "41c7073c7a37f3b208351d3ac4830436648c2e14",
+  "original": {
+    "CascadeMemory/State/Present/JointReach.lean": "b04b52ea1c65fb3cb7959350a873565d6fbf00031934e1d6afd5ce4575d09a26",
+    "CascadeMemory/State/Present/JointSets.lean": "3290a2797cab89dd5d2d84bdc323684df12411fc8f2690292364b7303229df10"
+  },
+  "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+  "foundation_build": "1.1.0+lean4.36.0-4606f100212386d3",
+  "targets": [
+    "CascadeMemory/State/Present/JointSets.lean"
+  ],
+  "ok": true,
+  "boundary": {
+    "entry_points": {
+      "CascadeMemory/State/Present/JointSets.lean": {
+        "read": {
+          "constants": 8512,
+          "modules": 11201
+        },
+        "uses": {
+          "ok": true,
+          "forbidden": [
+            "Cascade.Organization.Supplier.Modes.inMode_wellFormed",
+            "Cascade.Organization.Supplier.Realization.organizational_atoms",
+            "Cascade.Organization.Supplier.Realization.reaches_mono"
+          ]
+        },
+        "ok": true
+      }
+    },
+    "reads": "`uses` is what statements and proofs rest on, through any number of steps; `imports` is what is imported, used or not. A file refused above was not read."
+  },
+  "modules": [
+    {
+      "path": "CascadeMemory/Inquiry/DisturbingTests/BoundedDisturbance.lean",
+      "sha256": "e35ff5f40476091b6a3e8bb9bba969d21e3f50576f28ea1a869a319eb66310ff",
+      "ok": true,
+      "warnings": 4,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Organization/Supplier/Realization.lean",
+      "sha256": "bfcd842cb6ed92148ce239942503867c97402516c9cbcdf8266ce1c9039a4eaf",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Organization/Supplier/Splicing.lean",
+      "sha256": "80eebdcaf59af14c18fff78a8249be0ab51b6404663d4c9a32aff776c6ec80fb",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Organization/Supplier/Readings.lean",
+      "sha256": "207b7631597d331e433e54a497afb2bc957c7fe2ddecb35d52033a294c83b6ed",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Organization/Supplier/Modes.lean",
+      "sha256": "e268abe649e83de9a08ecc712eaeab92a96328f2c1a589a1ba3c1752009e4d12",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Organization/Supplier/ModesNotFromAtoms.lean",
+      "sha256": "105d64527d4578d7c0eb5efe05b4bcf02399c36cd0562426b89576a601f04004",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Withdrawal/Ledgers/EntryLedgers.lean",
+      "sha256": "0b3a10ddc47ca87b537e3543875a3a3615b67f8c9e058cfba4167a627e656864",
+      "ok": true,
+      "warnings": 1,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Dynamics/Bisimulation/CoarsestStableRefinement.lean",
+      "sha256": "021dcbc2534376eb1a44faf9056418a137331ceab0402f87c385b9ac1835cb37",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Dynamics/Runs/Returns.lean",
+      "sha256": "87711cd3bb43eec2c4cd67248b5b55d4b9150c680aa8bd63da21ce4ae56899b9",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Histories/Time/IntervalLaws.lean",
+      "sha256": "0f758ffcbc24497f84de9e4d7673d37c46ec1e69a242caff9d7f0a1d13aae5c2",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Histories/Time/SegmentedHistories.lean",
+      "sha256": "3d1bf1be93a144c9d12f2eee5044c589fdd26cbfd17ad45a34673acec9dd4a33",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Histories/Time/WindowDurations.lean",
+      "sha256": "57047594ca18eea5bc2b43c0f29e16a24dbac07700c4ea2ea0656f91702bf1e8",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Histories/Time/TimeInConditions.lean",
+      "sha256": "07b4d2cd045fc3bd6147dbd8eea0b00b8bb13afef33e7022f9132b3a719e1af4",
+      "ok": true,
+      "warnings": 2,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Histories/Time/LoggedValues.lean",
+      "sha256": "9ea0b20d64cfbff01c9c8db116d09fcf20d40d59f81212d90cf41cc3599ca327",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Histories/Time/Examples/FurnaceOrders.lean",
+      "sha256": "8cdc6839bc8def1d70469b5a65250564f63fbd86e1fa3f3cd4bfe47cdfad185f",
+      "ok": true,
+      "warnings": 1,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/JointIdentification/Trials/OneVersusTwo.lean",
+      "sha256": "9a748bdbdd4c02725a26bffabf75c6067d39d3edc4f03150866baacd8f7fee42",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/Reference/Kinds/DegreesOfFreedom.lean",
+      "sha256": "4d5397c388430fc7bf230466227eb5eae163a65a531e89aa7c73bb3f848fc661",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/State/Present/FreeBeyondOrganization.lean",
+      "sha256": "243882c6725a9198302163f00dc2fc6f34fd28c43642107976f3b44f40cf4916",
+      "ok": true,
+      "warnings": 4,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/State/Present/Routes.lean",
+      "sha256": "031cff4a2234b026706147e26d3ffe5497b478d8b1378dcfa7c220018bcd012b",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/State/Present/OrganizationModes.lean",
+      "sha256": "412da1818f67d071a9da57036b8fbfdb31407acd9192e47603782f0497758df3",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/State/Present/JointReach.lean",
+      "sha256": "97375be54e2e497c13d5878432f4436bb87294b337cf8c45b18404eceb86c88a",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    },
+    {
+      "path": "CascadeMemory/State/Present/JointSets.lean",
+      "sha256": "8754f7a39274cbff5975cca4c8dd398515a416cc53f56e85f4f7e7d519c00b65",
+      "ok": true,
+      "warnings": 0,
+      "errors": 0,
+      "axioms": [
+        "Quot.sound",
+        "Classical.choice",
+        "propext"
+      ]
+    }
+  ]
+}

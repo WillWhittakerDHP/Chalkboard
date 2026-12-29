@@ -76,6 +76,10 @@ class Policy(unittest.TestCase):
             two = self.ask(td, self.U, ["copy"], ["rival"], digests=dig, copies=True)["entries"][0]
             self.assertEqual((two["verdict"], two["refused_by"][0]["route"][-1]["has_the_content_of"]), ("refused", "rival"))
             self.assertTrue(any("another name" in x for x in self.ask(td, self.U, ["copy"], ["rival"])["not_checked"]))
+            # `rival.*` is rival and all under it, and a copy of anything under a banned namespace is known by its content
+            got = self.ask(td, self.U, ["proved", "copy", "clean"], ["rival.*"], digests=dig, copies=True)["entries"]
+            self.assertEqual([r["verdict"] for r in got], ["refused", "refused", "admitted"])
+            self.assertEqual(self.ask(td, self.U, ["clean"], permit=["basis.*"], outside=["Classical.*"])["entries"][0]["verdict"], "admitted")
             # a name in a quotation is no dependence, and is said
             q = self.ask(td, self.U, ["quoted"], ["rival"])["entries"][0]
             self.assertEqual((q["verdict"], q["names_something_banned_only_as_a_literal"]), ("admitted", ["rival"]))

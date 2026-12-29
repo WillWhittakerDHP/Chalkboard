@@ -36,11 +36,12 @@ POLICY = ('a policy: --ban NAME (one declaration with everything generated for i
 
 
 class Names:
-    """A set of names given as exact names and `Prefix.*`."""
+    """A set of names given as exact names and `Prefix.*`: the declaration `Prefix`, if there is one, and all under it,
+    as `lean_check must_not_use` reads a name."""
 
     def __init__(self, given):
         self.given = list(given)
-        self.exact = {n for n in self.given if not n.endswith(".*")}
+        self.exact = {n[:-2] if n.endswith(".*") else n for n in self.given}
         self.under = tuple(n[:-1] for n in self.given if n.endswith(".*"))
 
     def __contains__(self, name):
@@ -109,9 +110,12 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
         sets = []
         for n in names:
             m = named(n, "ban")
-            same = {x for b in m.exact for x in content.get((digests or {}).get(b), ()) if x not in m}
-            for x in same:
-                alike[x] = next(b for b in m.exact if (digests or {}).get(b) == digests[x])
+            same = set()
+            for b in sorted(b for b in digests or () if b in m):       # every banned declaration whose content is known
+                for x in content[digests[b]]:
+                    if x not in m:
+                        same.add(x)
+                        alike.setdefault(x, b)
             sets.append(Names([*m.given, *(same if copies else ())]))
         members.append(sets)
     allowed, abroad = Names(permit) if permit else None, Names(outside) if outside else None

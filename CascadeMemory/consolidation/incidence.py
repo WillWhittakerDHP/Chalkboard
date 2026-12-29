@@ -143,7 +143,8 @@ def records(dump, kept=None):
     file's bytes}, {unit: its record}, the manifest, the units read anew).  With `kept`, a unit's file is taken from there
     under the unit's key when it is there, and put there when it is not."""
     dump = pathlib.Path(dump)
-    index = tree.read_json(dump / "INDEX.json")
+    said = (dump / "INDEX.json").read_bytes()   # read once: what is parsed is what the manifest names
+    index = json.loads(said)
     units = index.get("units") or {}
     ids = sorted(u for u, r in units.items() if r["state"] == "ok")
     closure = closures(units, ids)
@@ -202,7 +203,7 @@ def records(dump, kept=None):
            "units_left_out": left, "complete": not left,
            "why_incomplete": [f"{len(left)} units were not read, and what their constants name is unknown"] if left else [],
            "foundation": index.get("foundation"), "sources": (index.get("build") or {}).get("sources"),
-           "inputs": {"dump": tree.digest_obj(sorted(keys.items())), "index": tree.file_sha(dump / "INDEX.json")}, "generator": made}
+           "inputs": {"dump": tree.digest_obj(sorted(keys.items())), "index": hashlib.sha256(said).hexdigest()}, "generator": made}
     return ids, raw, docs, man, todo
 
 

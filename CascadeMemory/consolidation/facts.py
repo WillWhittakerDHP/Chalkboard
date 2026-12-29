@@ -145,6 +145,7 @@ def build(out=DEFAULT_OUT, dump=POP.DUMP, env=None, log=print):
     t0 = time.time()
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    of = tree.file_sha(pathlib.Path(dump) / "INDEX.json")      # before the dump is read: FACTS.json names it
     an = families.Analysis(dump)
     pop, D = an.pop, an.pop.decls
     t1 = time.time()
@@ -253,7 +254,7 @@ def build(out=DEFAULT_OUT, dump=POP.DUMP, env=None, log=print):
         for x in [f"kind:{row['kind']}", f"tier:{row['tier']}", *(f"role:{r}" for r in row.get("roles", ()))]:
             count[x] = count.get(x, 0) + 1
     meta = {"schema": SCHEMA, "foundation": pop.index.get("foundation"),
-            "dump": {"index": tree.file_sha(pathlib.Path(dump) / "INDEX.json")},      # which compilation: incidence.py says it too
+            "dump": {"index": of},                       # which compilation: incidence.py's manifest says it too
             "declarations": len(rows), "counts": dict(sorted(count.items())),
             "wanted": {s: sum(1 for w in wanted.values() if w["state"] == s) for s in ("open", "proved", "refuted", "undecided")},
             "glossed_primitives": len(glosses),

@@ -93,6 +93,63 @@ class Policy(unittest.TestCase):
                 got = json.loads(out.getvalue())["entries"][0]
                 self.assertEqual((got["verdict"], got["refused_by"][0]["route"][-1]["constant"]), ("refused", "L" if first == "left" else "K"), first)
 
+    def test_what_was_compared_is_what_is_read_while_names_move(self):
+        """34-V28, 34-V31.  Two places as in V21: E rests on L, a copy of the banned F, in one, and on K, the copy there,
+        in the other; each refuses E.  The name the caller gave leads to the other place once the dump is loaded, once
+        the incidence is, or once the facts handed over were found to be of its compilation.  The answer is the first's."""
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            for key, on in (("left", "L"), ("right", "K")):
+                units = {"research:B": ((), [("F", "definition", [], [], None), ("L", "definition", [], [], None), ("K", "definition", [], [], None),
+                                             ("E", "theorem", [], [on], None), (key, "definition", [], [], None)])}
+                index, rows = small(units)
+                for r in index.values():
+                    r["key"] = key              # as the reader keys a unit by what was compiled: two compilations, two indexes
+                dump = write(td / key / "dump", index, rows)
+                I.build(dump, td / key / "incidence", log=lambda *_: None)
+                module = I.Incidence(td / key / "incidence").docs[0]["module"]
+                (td / key / "facts").mkdir()
+                f = td / key / "facts/facts.jsonl"
+                f.write_text("".join(json.dumps({"name": n, "module": module, "digests": {"closure": "same" if n in ("F", on) else "own-" + n}}) + "\n"
+                                     for n in ("F", "L", "K", "E")))
+                (td / key / "facts/FACTS.json").write_text(json.dumps({"dump": {"index": P.tree.file_sha(dump / "INDEX.json")},
+                                                                         "files": {"facts.jsonl": P.tree.file_sha(f)}}))
+            link = td / "current"
+
+            def run(first, then, at, *args):
+                link.unlink(missing_ok=True)
+                link.symlink_to(td / first)
+                real = getattr(P, at)
+
+                def moving(*a, **k):
+                    got = real(*a, **k)
+                    link.unlink()
+                    link.symlink_to(td / then)
+                    return got
+                setattr(P, at, moving)
+                out = io.StringIO()
+                try:
+                    with contextlib.redirect_stdout(out):
+                        P.main(["E", "--ban", "F", "--copies", *map(str, args)])
+                finally:
+                    setattr(P, at, real)
+                got = json.loads(out.getvalue())["entries"][0]
+                return got["verdict"], got["refused_by"][0]["route"][-1]["constant"]
+            for first, then, copy in (("left", "right", "L"), ("right", "left", "K")):
+                self.assertEqual(run(first, then, "records", "--dump", link / "dump"), ("refused", copy), first)
+                for at in ("Incidence", "contents_of"):
+                    self.assertEqual(run(first, then, at, "--dir", td / first / "incidence", "--facts", link / "facts/facts.jsonl"), ("refused", copy), (first, at))
+                    self.assertEqual(run(first, then, at, "--dir", link / "incidence"), ("refused", copy), (first, at))
+            # facts that had already become the other place's when the call began are another compilation's
+            link.unlink()
+            link.symlink_to(td / "right")
+            with self.assertRaisesRegex(P.Refused, "another compilation"):
+                P.main(["E", "--ban", "F", "--copies", "--dir", str(td / "left/incidence"), "--facts", str(link / "facts/facts.jsonl")])
+            # and a dump is read by itself
+            for extra in (["--file", "X.lean"], ["--dir", str(td / "left/incidence")]):
+                with self.assertRaisesRegex(P.Refused, "by itself"):
+                    P.main(["E", "--ban", "F", "--dump", str(td / "left/dump"), *extra])
+
     def test_contents_are_taken_only_from_the_compilation_the_incidence_is_of(self):
         """34-V21.  L is a copy of the banned F and E rests on it.  Facts say so; whether they are believed depends on
         whether they say which dump they were written from, and on its being the one the incidence was read from."""

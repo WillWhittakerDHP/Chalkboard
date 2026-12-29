@@ -18,6 +18,7 @@ Lab's `lean_check must_not_use` asks Lean itself the single-ban question of a wh
 the two follow the same relation and must agree where both answer."""
 import argparse
 import collections
+import hashlib
 import json
 import pathlib
 import shutil
@@ -294,26 +295,34 @@ def under(directory, build):
     return inc
 
 
-def of_one_compilation(facts, about):
-    """Whether `facts` (a facts.jsonl) is of the compilation an incidence is of, and why not.  FACTS.json beside it says
-    which file it describes and which dump it was written from, and the incidence's manifest names its dump.  True or
-    False when both say; None when one of them does not."""
-    said = facts.parent / "FACTS.json"
-    meta = tree.read_json(said) if said.is_file() else {}
+def contents_of(facts, about):
+    """(the bytes of `facts`, a facts.jsonl; whether they are of the compilation an incidence is of; why not).  FACTS.json
+    beside the file says which bytes it describes and which dump they were written from, and the incidence's manifest
+    names its dump.  The bytes returned are the ones compared, so what is believed is what is read, whatever the path
+    leads to afterwards.  True or False when both say; None when one of them does not."""
+    raw = facts.read_bytes()
+    try:
+        meta = json.loads((facts.parent / "FACTS.json").read_bytes())
+    except (OSError, ValueError):
+        meta = {}
     theirs, ours = (meta.get("dump") or {}).get("index"), (about.get("inputs") or {}).get("index")
     if not theirs:
-        return None, f"nothing beside {facts} says which compilation it was written from (FACTS.json `dump`)"
-    if (meta.get("files") or {}).get(facts.name) != tree.file_sha(facts):
-        return False, f"{facts} is not the file {said} describes"
+        return raw, None, f"nothing beside {facts} says which compilation it was written from (FACTS.json `dump`)"
+    if (meta.get("files") or {}).get(facts.name) != hashlib.sha256(raw).hexdigest():
+        return raw, False, f"{facts} is not the file that the FACTS.json beside it describes"
     if not ours:
-        return None, "the incidence does not say which dump it was read from"
-    return theirs == ours, None if theirs == ours else f"{facts} was written from another compilation than the incidence read here"
+        return raw, None, "the incidence does not say which dump it was read from"
+    return raw, theirs == ours, None if theirs == ours else f"{facts} was written from another compilation than the incidence read here"
 
 
 def cmd_audit(a):
     apart = []
-    if not a.dump:                              # one edition, found once: its incidence, what it says of itself and its
-        a.dir = pathlib.Path(a.dir or EDITION).resolve()     # facts are then read from one place, whatever is served meanwhile
+    if a.dump and (a.dir or a.file):
+        raise Refused("--dump reads a dump of this checkout by itself: --dir names an edition, and --file is read over one")
+    # One place, found once: an edition's incidence, what it says of itself and its facts, or a dump and the facts beside
+    # it, are then read there, whatever the name leads to meanwhile.  What stands there is taken not to change.
+    a.dir = None if a.dump else pathlib.Path(a.dir or EDITION).resolve()
+    a.facts = pathlib.Path(a.facts).resolve() if a.facts else None
     if a.file:
         import tempfile
         import existing
@@ -341,7 +350,7 @@ def cmd_audit(a):
         apart = [f"the {len(order)} files compiled now are read as they stand in this checkout, and their declarations are not compared by "
                  "content here: `existing.py file FILE` says which of them is a copy of what"]
     elif a.dump:
-        d = pathlib.Path(a.dump)
+        d = pathlib.Path(a.dump).resolve()
         inc = Incidence(of=records(d, d.parent / "incidence" / "kept"))
         about, published = inc.about, False     # facts beside a dump are whatever was last built there
         facts = d.parent / "facts" / "facts.jsonl"
@@ -350,29 +359,28 @@ def cmd_audit(a):
         about, published = inc.about, True
         facts = a.dir.parent / "facts" / "facts.jsonl"       # an edition's, beside its incidence
     digests = None
-    if a.facts and not pathlib.Path(a.facts).is_file():
+    if a.facts and not a.facts.is_file():
         raise Refused(f"{a.facts} is not there: --facts names the facts written from the same compilation")
     published = published and not a.facts
-    facts = pathlib.Path(a.facts) if a.facts else facts if facts.is_file() else None
+    facts = a.facts or (facts if facts.is_file() else None)
     if facts is not None:
         # A content says something of a constant only in the compilation it was computed in.  An edition is published
         # whole, so facts found in its directory are its own unless they say otherwise; any other facts have to say.
-        same, why = of_one_compilation(facts, about)
+        raw, same, why = contents_of(facts, about)
         if same is False and published:
             raise Refused(f"the edition's facts and its incidence are of two compilations: {why}")
         if not (same or (published and same is None)):
             apart.append(f"no content was read: {why}")
             if a.copies:
                 raise Refused(f"--copies needs contents from the compilation the incidence is of: {why}")
-            facts = None
-    if facts is not None:
-        seen = collections.defaultdict(set)     # by the unit it stands in: one name can be two constants of two units
-        with facts.open(encoding="utf-8") as fh:
-            for line in fh:
+            raw = None
+        if raw is not None:
+            seen = collections.defaultdict(set)     # by the unit it stands in: one name can be two constants of two units
+            for line in raw.decode("utf-8").splitlines():
                 r = json.loads(line)
                 if (r.get("digests") or {}).get("closure"):
                     seen[r["name"], r.get("module")].add(r["digests"]["closure"])
-        digests = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+            digests = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
     if a.file and digests:
         digests = {k: d for k, d in digests.items() if k[0] not in mine.at}       # the edition's digest of a name is not this checkout's
     if a.copies and not digests:

@@ -31,6 +31,7 @@ import argparse
 import collections
 import hashlib
 import json
+import os
 import pathlib
 import shutil
 import sys
@@ -147,11 +148,10 @@ def records(dump, kept=None):
     kept = pathlib.Path(kept) if kept else None
     raw, docs, todo = {}, {}, []
     for u in ids:
-        p = kept / f"{keys[u]}.json" if kept else None
-        if p and p.is_file():
-            raw[u] = p.read_bytes()
+        try:
+            raw[u] = (kept / f"{keys[u]}.json").read_bytes() if kept else None
             docs[u] = json.loads(raw[u])
-        else:
+        except (OSError, TypeError, ValueError):    # not kept, or not a whole file: the unit is read
             todo.append(u)
     rows = {u: rows_of(dump, units[u]) for u in todo}
     names = {u: docs[u]["names"] if u in docs else [d["name"] for d in rows[u]] for u in ids}
@@ -171,8 +171,10 @@ def records(dump, kept=None):
     try:
         if kept:
             kept.mkdir(parents=True, exist_ok=True)
-            for u in todo:
-                (kept / f"{keys[u]}.json").write_bytes(raw[u])
+            for u in todo:                          # whole or not at all: another reading of this dump may be at work here
+                part = kept / f"{keys[u]}.{os.getpid()}.part"
+                part.write_bytes(raw[u])
+                os.replace(part, kept / f"{keys[u]}.json")
             wanted = set(keys.values())
             for p in kept.glob("*.json"):           # one generation is kept: what this dump does not call for goes
                 if p.stem not in wanted:

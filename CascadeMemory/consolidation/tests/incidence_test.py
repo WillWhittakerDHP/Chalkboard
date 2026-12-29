@@ -9,6 +9,7 @@ import io
 import json
 import pathlib
 import random
+import shutil
 import sys
 import tempfile
 import unittest
@@ -242,6 +243,18 @@ class Incremental(unittest.TestCase):
                 self.assertEqual(tree_of(root / "b"), tree_of(root / "clean"), seed)
                 self.assertNotEqual(tree_of(root / "b"), tree_of(root / "a"))
                 self.assertEqual(len(list((root / "kept").glob("*.json"))), len(index), "one generation is kept")
+                # a kept file that is not whole is not believed: its unit is read, and the reading is the same
+                cut = sorted((root / "kept").glob("*.json"))[0]
+                cut.write_bytes(cut.read_bytes()[:-7])
+                mended = I.build(dump, root / "c", root / "kept", log=lambda *_: None)
+                self.assertEqual((mended["read_anew"], tree_of(root / "c")), (1, tree_of(root / "clean")), seed)
+                self.assertEqual(sorted(x.name for x in (root / "kept").iterdir() if x.suffix != ".json"), [])
+                D.read_dump(dump)                   # dependencies.py keeps the units beside the dump: with them and without, one reading
+                self.assertEqual(len(list((root / "incidence" / "kept").glob("*.json"))), len(index))
+                g = D.read_dump(dump)
+                shutil.rmtree(root / "incidence")
+                h = D.read_dump(dump)
+                self.assertEqual((g.names, g.out, g.rows), (h.names, h.out, h.rows), seed)
 
     def test_a_changed_file_is_refused(self):
         with tempfile.TemporaryDirectory() as td:

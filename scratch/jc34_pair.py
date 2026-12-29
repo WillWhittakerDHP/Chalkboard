@@ -62,6 +62,19 @@ def main():
                 text = next((r[k] for k in ("statement", "type", "signature", "says") if isinstance(r.get(k), str)), "")
                 print(json.dumps({"position": i, "name": x, "states": " ".join(text.split())[:420]}))
         return
+    if probes and probes[0] == "across":                      # rule 2, chosen after rule 1 was read: the same row in different modules
+        k = int(probes[1])
+        mods = lambda ms: {g.rows[m]["module"] for m in ms}
+        tier = lambda ms: sorted({str(g.rows[m]["tier"]) for m in ms})
+        for arm, sets_ in (("old", old), ("corrected", new)):
+            wide = [ms for ms in sets_ if len(mods(ms)) > 1]
+            print(json.dumps({"arm": arm, "in_more_than_one_module": len(wide), "declarations": sum(map(len, wide)),
+                              "by_tiers": dict(collections.Counter("+".join(tier(ms)) for ms in wide)),
+                              "theorems_only": sum(1 for ms in wide if {g.rows[m]["kind"] for m in ms} == {"theorem"})}))
+            for i, ms in enumerate(wide[:k]):
+                print(json.dumps({"arm": arm, "position": i, "size": len(ms), "score": S[ms[0]], "tiers": tier(ms),
+                                  "kinds": sorted({g.rows[m]["kind"] for m in ms}), "modules": sorted(mods(ms))[:3], "members": name(ms)[:4]}))
+        return
     if probes and probes[0] == "open":                        # the first of each arm, as each would show them
         k = int(probes[1])
         show = lambda ms: {"size": len(ms), "score": S[ms[0]], "depth": depth[ms[0]], "kinds": sorted({g.rows[m]["kind"] for m in ms}),

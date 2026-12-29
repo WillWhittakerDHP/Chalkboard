@@ -6,6 +6,7 @@
     dependencies.py [--from WHERE] export --out FILE                 every edge, one JSON line each
     dependencies.py [--from WHERE] path A B [--all-in PREFIX …]      one shortest route, and how many there are
     dependencies.py [--from WHERE] cut A B [--keep PREFIX …]         a smallest set of declarations every route passes
+    dependencies.py [--from WHERE] joint A B [C …]                   what rests on all of them at once, and whether one declaration stands for that
     dependencies.py [--from WHERE] word --labels FILE A B A …        is this sequence of labels realized, and how
     dependencies.py [--from WHERE] returns --labels FILE [--label L …]     first and repeated returns to a label
     dependencies.py [--from WHERE] controls --labels FILE (--word "A B A" | --return L) [--shuffle module|level|declaration]
@@ -519,6 +520,28 @@ def passes_all(adj, start, goal):
     return [i for i in order if a[i] and b[i] and i not in start and i not in goal and a[i] * b[i] == total] if total else []
 
 
+def together(adj, adj_users, factors):
+    """What rests on every one of `factors`: (members, minimal members, each factor with all that rests on it).
+    A factor that rests on the others is a member.  Whatever uses a member is a member, so a member is minimal exactly when
+    nothing it names itself is one; every member is minimal or rests on a minimal one."""
+    rests = {f: set(reach(adj_users, [f])) for f in factors}
+    members = set.intersection(*rests.values())
+    return members, {m for m in members if not any(j in members for j in adj[m])}, rests
+
+
+def around(adj_users, start, without):
+    """What still rests on `start` when `without` may not be passed: the users reached on routes that avoid it."""
+    seen = {start}
+    work = collections.deque([start])
+    while work:
+        i = work.popleft()
+        for j in adj_users[i]:
+            if j not in seen and j != without:
+                seen.add(j)
+                work.append(j)
+    return seen
+
+
 # -- words over labels
 
 def word_route(adj, letters, sets, mode):
@@ -894,6 +917,43 @@ def cmd_cut(g, a):
             "means": "these dependencies pass there. It does not say that the mathematics must"}
 
 
+def cmd_joint(g, a):
+    """Who rests on all of several declarations at once, and whether one declaration stands for that."""
+    if len(set(a.names)) < 2:
+        raise Refused("joint takes two or more different declarations")
+    factors = [g.find(n) for n in dict.fromkeys(a.names)]
+    if len(set(factors)) < 2:
+        raise Refused("joint takes two or more different declarations: these names are one")
+    adj, users = g.view(a.layers, a.direct_only), g.view(a.layers, a.direct_only, reverse=True)
+    members, least, rests = together(adj, users, factors)
+    ok, why = standing(g)
+    res = {"factors": [g.names[f] for f in factors], "complete": ok, "why_not": why, "together": len(members),
+           "alone": {g.names[f]: len(rests[f] - members) for f in factors}}
+    if not members:
+        return {**res, "nothing": "nothing in this population rests on all of them" if ok else "nothing was found, and the reading is not complete"}
+    carried = {m: set(reach(users, [m])) for m in least}          # all of them members
+    order = sorted(least, key=lambda m: (-len(carried[m]), g.names[m]))
+    rows = []
+    for m in order[:a.minimal]:
+        row = {**g.said(m), "carries": len(carried[m]), "is_a_factor": m in factors}
+        past = {}
+        for f in factors:
+            if f != m:
+                past[g.names[f]] = len((around(users, f, m) & carried[m]) - {m})
+        row["of_those_reach_a_factor_without_it"] = past
+        rows.append(row)
+    one = order[0] if len(carried[order[0]]) == len(members) else None
+    res.update(minimal_members=len(least), minimal=rows,
+               one_declaration_with_exactly_these_users=None if one is None else g.names[one],
+               means="`together` is what a rule against using all the factors at once would bar. Barring one declaration bars the same "
+                     "declarations today only where `one_declaration_with_exactly_these_users` names it, and that is an equality of "
+                     "today's users, not a statement about routes: `of_those_reach_a_factor_without_it` counts users of a minimal "
+                     "member that also reach a factor by a route avoiding it, so a new declaration could use the factors together "
+                     "without it. Nothing here says what the mathematics needs",
+               **page([g.said(m) for m in sorted(members, key=lambda m: g.names[m])], a))
+    return res
+
+
 def read_labels(g, a):
     sets, about = labels_of(g, json.loads(pathlib.Path(a.labels).read_text(encoding="utf-8")))
     return sets, about
@@ -1007,6 +1067,7 @@ def cmd_controls(g, a):
 
 
 COMMANDS = {"coverage": cmd_coverage, "uses": cmd_trace, "used-by": cmd_trace, "export": cmd_export, "path": cmd_path, "cut": cmd_cut,
+            "joint": cmd_joint,
             "word": cmd_word, "returns": cmd_returns, "controls": cmd_controls}
 
 
@@ -1037,6 +1098,9 @@ def main(argv=None):
             p.add_argument("a")
             p.add_argument("b")
             p.add_argument("--all-in", nargs="+") if name == "path" else p.add_argument("--keep", nargs="+")
+        if name == "joint":
+            p.add_argument("names", nargs="+")
+            p.add_argument("--minimal", type=int, default=12, help="how many minimal members to describe, those that carry most first")
         if name in ("word", "returns", "controls"):
             p.add_argument("--labels", required=True)
         if name == "word":

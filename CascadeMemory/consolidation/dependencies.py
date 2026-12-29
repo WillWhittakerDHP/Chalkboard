@@ -22,6 +22,10 @@
                                                                      which declarations each ban bars, the classes that answer alike,
                                                                      and which single bans would split one class.  A ban is a name,
                                                                      {"any": […]}, {"all": […]} or {"to": NAME, "routes": K, "first": LAYERS}
+    dependencies.py [--from WHERE] every single-use | alike | together [--at-least N] | address [--depth N]   [--in PREFIX …]
+                                                                     one family of observations over every declaration, or every
+                                                                     pair, of the population: all of them, counted, with what was
+                                                                     left out and why.  --out FILE writes them and gives their digest
     dependencies.py [--from WHERE] word --labels FILE A B A …        is this sequence of labels realized, and how
     dependencies.py [--from WHERE] returns --labels FILE [--label L …]     first and repeated returns to a label
     dependencies.py [--from WHERE] controls --labels FILE (--word "A B A" | --return L) [--shuffle module|level|declaration]
@@ -203,9 +207,23 @@ def from_edition(home):
     man, named, used = (tree.read_json(there / n) for n in ("manifest.json", "names.json", "uses.json"))
     if not man["view"] == named["view"] == used["view"] or man["bits"] != GRAPH_BITS:
         raise Refused(f"{there} is not one graph in the layers read here")
+    gaps = []                                   # what makes an answer from here less than whole, beside units and layers
+    wrote = ((doc.get("stages") or {}).get("graph") or {}).get("output")
+    if wrote is None:
+        gaps.append("the edition's record does not name the graph it wrote: that this graph is this edition's was not checked")
+    else:
+        import refresh
+        if refresh.output_digest("graph", [there]) != wrote:
+            raise Refused(f"{there} is not the graph that {home / 'EDITION.json'} says this edition wrote: its references would be "
+                          "another edition's under this one's name")
+    if man.get("complete") is False:            # what the writer itself found missing
+        gaps += [str(w) for w in man.get("why_incomplete") or ["the graph says it is not complete, and not why"]]
     names = named["names"]
     facts = home / "facts" / "facts.jsonl"
     F, beside = {}, (man.get("inputs") or {}).get("facts.jsonl")
+    if beside is not None and not facts.is_file():
+        raise Refused(f"{facts} is not there, and this graph was written beside it: which module, file and tier a declaration has "
+                      "is not known, and a selection by module would find nothing and call that nothing")
     if facts.is_file() and beside is not None and tree.file_sha(facts) != beside:
         raise Refused(f"{facts} is not the file this graph was written beside: which module, file and tier a declaration has "
                       "would be read from other facts than its references")
@@ -234,12 +252,14 @@ def from_edition(home):
     pop, lay = man.get("population") or {}, man.get("layers") or {}
     cov = doc.get("coverage") or {}
     without = [n for n in names if n not in F]
+    if without and F and not any("have no facts" in w for w in gaps):
+        gaps.append(f"{len(without)} declarations have no facts in this edition: a selection by module does not see them")
     about = {"from": "edition", "revision": doc.get("revision"), "foundation": doc.get("foundation_build"),
              "sources": doc.get("sources"), "built_at": doc.get("built_at"), "outputs": doc.get("outputs"), "view": man["view"],
              "units": (pop.get("units_read") or 0) + len(pop.get("units_left_out") or {}) if "units_read" in pop else cov.get("files"),
              "units_left_out": pop.get("units_left_out") or {u: "not compiled" for u in cov.get("not_compiled") or ()},
              "generated_parts_without_an_owner": pop.get("generated_parts_without_an_owner") or {},
-             "layers": "exact" if lay.get("exact") else "approximate",
+             "layers": "exact" if lay.get("exact") else "approximate", "gaps": gaps,
              "limits": [*(lay.get("limits") or ([] if lay.get("exact") else ["the edition's graph does not say that its layers are exact"])),
                         *([f"{len(without)} declarations have no facts in this edition: their module, file and tier are not known here"] if without and F else []),
                         *(["this graph names no facts: module, file and tier are not known, and --in can select by name only"] if not F else []),
@@ -301,6 +321,7 @@ def standing(g, names=()):
         why.append(f"{len(g.about['units_left_out'])} units were not read, and their references are unknown")
     if g.about["layers"] != "exact":
         why += g.about["limits"][:1]
+    why += g.about.get("gaps") or []
     return not why, why
 
 
@@ -424,7 +445,15 @@ def smallest_cut(adj, start, goal, keep=()):
     if start & goal:
         i = min(start & goal)
         return None, [[i]]
-    n, INF = len(adj), 1 << 30
+    fixed = start | goal | keep
+    within = reach([[j for j in es if j in fixed] if i in fixed else [] for i, es in enumerate(adj)], start)
+    if goal & set(within):                      # a route through nothing that may be removed: no set separates, and it shows it
+        path = [min(goal & set(within), key=lambda i: (within[i][0], i))]
+        while within[path[-1]][1] is not None:
+            path.append(within[path[-1]][1])
+        return None, [path[::-1]]
+    n = len(adj)
+    INF = n + 1                                 # every route now passes a node of capacity 1, so no flow reaches it
     near = reach(adj, start)
     rev = [[] for _ in range(n)]
     for i in near:
@@ -468,8 +497,6 @@ def smallest_cut(adj, start, goal, keep=()):
             path.append(seen[path[-1]])
         path.reverse()
         push = min(cap[a][b] for a, b in zip(path, path[1:]))
-        if push >= INF:
-            return None, [[x // 2 for x in path[1:-1] if x % 2 == 0]]
         for a, b in zip(path, path[1:]):
             cap[a][b] -= push
             cap[b][a] += push
@@ -478,6 +505,8 @@ def smallest_cut(adj, start, goal, keep=()):
             else:
                 flow[(a, b)] += push - flow.pop((b, a), 0)
         total += push
+        if total > n:
+            raise SystemExit("more routes than nodes that may be removed: a defect of this program")
     cut = sorted(i for i in nodes if 2 * i in seen and 2 * i + 1 not in seen)
     routes = []
     for _ in range(total):
@@ -1230,17 +1259,19 @@ def cmd_exchange(g, a):
 def route_counts(adj, v, first=None):
     """How many routes lead from `v` to each thing it rests on: ({node: count}, the nodes whose count is not defined
     because a route to them passes declarations that refer to each other).  With `first`, a route's first step is to one
-    of those, and its later steps are any in `adj`.  Two declarations are one step however many layers join them."""
-    seen = set(reach(adj, [v])) if first is None else {v, *reach(adj, first)}
-    sub = {i: [j for j in adj[i]] for i in seen}
+    of those, and its later steps are any in `adj`: a route that comes back to `v` goes on from it by `adj` like from any
+    other declaration, and `v` then has a count of its own.  Two declarations are one step however many layers join them."""
+    start = v if first is None else -1            # with `first` the routes begin at a place of their own, which nothing returns to
+    seen = set(reach(adj, [v])) if first is None else set(reach(adj, first))
+    sub = {i: adj[i] for i in seen}
     if first is not None:
-        sub[v] = list(first)
-    deg = dict.fromkeys(seen, 0)
-    for i in seen:
+        sub[start] = list(first)
+    deg = dict.fromkeys(sub, 0)
+    for i in sub:
         for j in sub[i]:
             deg[j] += 1
-    ways, ready, done = {v: 1}, collections.deque(i for i in seen if not deg[i]), set()
-    while ready:                                  # v is the only source unless v is itself on a cycle
+    ways, ready, done = {start: 1}, collections.deque(i for i in sub if not deg[i]), set()
+    while ready:                                  # the start is the only source unless v is itself on a cycle
         i = ready.popleft()
         done.add(i)
         for j in sub[i]:
@@ -1248,8 +1279,7 @@ def route_counts(adj, v, first=None):
             deg[j] -= 1
             if not deg[j]:
                 ready.append(j)
-    unknown = seen - done                         # on a cycle, or below one
-    return {i: n for i, n in ways.items() if i in done and i != v}, unknown - {v} | ({v} & unknown)
+    return {i: n for i, n in ways.items() if i in done and i != start}, seen - done      # on a cycle, or below one
 
 
 def routes_into(adj, adj_users, t):
@@ -1289,6 +1319,9 @@ def strata(counts):
     return dict(sorted(out.items(), key=lambda kv: int(kv[0].split("-")[0])))
 
 
+NOT_DEFINED = "not defined"
+
+
 def cmd_counts(g, a):
     """The routes from a declaration to each thing it rests on, as exact counts."""
     v = g.find(a.name)
@@ -1296,9 +1329,9 @@ def cmd_counts(g, a):
     first = g.view(a.first, a.direct_only) if a.first else None
     ok, why = standing(g)
     e, unknown = route_counts(adj, v, first and first[v])
-    rests_on = len(e) + len(unknown - {v})
+    rests_on = len(e.keys() - {v}) + len(unknown - {v})
     if a.inclusive and v not in unknown:
-        e[v] = 1
+        e[v] = e.get(v, 0) + 1                  # the route of no step, beside any that come back to it
     res = {"name": g.names[v], "complete": ok, "why_not": why, "with_itself": a.inclusive,
            **({"first_step_in": a.first, "later_steps_in": a.layers} if a.first else {}), "rests_on": rests_on,
            "counted": len(e), "not_defined": len(unknown), "not_defined_names": sorted(g.names[i] for i in unknown)[:a.show],
@@ -1308,24 +1341,150 @@ def cmd_counts(g, a):
         w = g.find(a.other)
         f, unknown2 = route_counts(adj, w, first and first[w])
         if a.inclusive and w not in unknown2:
-            f[w] = 1
-        both, either = e.keys() & f.keys(), e.keys() | f.keys()
+            f[w] = f.get(w, 0) + 1
+        apart = unknown | unknown2              # a coordinate either side has no count for is compared on neither
+        here, there = ({i: n for i, n in x.items() if i not in apart} for x in (e, f))
+        both, either = here.keys() & there.keys(), here.keys() | there.keys()
         res["with"] = {"name": g.names[w], "counted": len(f), "not_defined": len(unknown2), "routes": num(sum(f.values())),
-                       "squares": num(sum(n * n for n in f.values())), "both_rest_on": len(both), "either_rests_on": len(either),
-                       "inner_product": num(sum(e[i] * f[i] for i in both)), "smaller_counts": num(sum(min(e[i], f[i]) for i in both)),
-                       "larger_counts": num(sum(max(e.get(i, 0), f.get(i, 0)) for i in either)),
-                       "more_here": num(sum(max(0, e[i] - f.get(i, 0)) for i in e)), "more_there": num(sum(max(0, f[i] - e.get(i, 0)) for i in f)),
-                       "same_count": sum(1 for i in both if e[i] == f[i])}
-    rows = sorted(({**g.said(i), "routes": num(n), **({"there": num(f.get(i, 0))} if a.other else {})} for i, n in e.items() if n >= a.min),
-                  key=lambda r: (-int(r["routes"]), r["name"]))
+                       "squares": num(sum(n * n for n in f.values())),
+                       "not_compared": len(apart), "not_compared_names": sorted(g.names[i] for i in apart)[:a.show],
+                       "both_rest_on": len(both), "either_rests_on": len(either),
+                       "inner_product": num(sum(here[i] * there[i] for i in both)), "smaller_counts": num(sum(min(here[i], there[i]) for i in both)),
+                       "larger_counts": num(sum(max(here.get(i, 0), there.get(i, 0)) for i in either)),
+                       "more_here": num(sum(max(0, here[i] - there.get(i, 0)) for i in here)),
+                       "more_there": num(sum(max(0, there[i] - here.get(i, 0)) for i in there)),
+                       "same_count": sum(1 for i in both if here[i] == there[i])}
+    rows = sorted(({**g.said(i), "routes": num(n), **({"there": NOT_DEFINED if i in unknown2 else num(f.get(i, 0))} if a.other else {})}
+                   for i, n in e.items() if n >= a.min), key=lambda r: (-int(r["routes"]), r["name"]))
     res.update(means="`routes` to a declaration is the number of different chains of references that lead to it, in the layers shown; "
                      "written with one prime to a declaration it is that prime's exponent. Two declarations are one step of a chain "
                      "however many layers join them. --layers keeps only steps in those layers, every one; --first keeps only chains "
                      "whose first step is in the layers it names, and the later steps are any in --layers: the two are different "
                      "questions. `with_at_least` counts the declarations reached by at least 1, 2, 3, 5 … chains, and --min lists those. A count says how many ways the text refers, "
                      "not how much the mathematics depends. `not_defined`: a chain there passes declarations that refer to each other, "
-                     "and no count is given; sums and products leave those coordinates out", **page(rows, a))
+                     "and no count is given; sums and products leave those coordinates out, and with --with a coordinate that either "
+                     "declaration has no count for is compared on neither side (`not_compared`). `respond` asks something else of a "
+                     "ban on routes: a route there ends where it first reaches the declaration, so a cycle beyond it changes nothing, "
+                     "while here a declaration below such a cycle has no count", **page(rows, a))
     return res
+
+
+EVERY = {
+    "single-use": "every declaration that exactly one other declaration refers to, with that one. `by_users` counts all the "
+                  "declarations by how many refer to them: 0 is where a development ends, and says nothing against the declaration",
+    "alike": "every set of two or more declarations that rest on exactly the same declarations, by one step or more. Those that rest "
+             "on nothing in the population are counted and not listed. `refer_to_each_other`: the members rest on each other, which "
+             "alone makes them alike",
+    "together": "every pair of declarations that at least --at-least declarations refer to directly, both at once, and that no one "
+                "declaration stands for: `rest_on_both` counts what rests on both by any route, and no declaration has exactly those "
+                "as itself and its users (`joint X Y` gives the rest). `never_apart`: whatever refers to one directly refers to the "
+                "other. Pairs where one rests on the other, or that one declaration stands for, are counted and not listed",
+    "address": "every module whose declarations are named under another place than the module's own: the module's path and the "
+               "declaration's name are compared after the first part of each, to --depth parts. One row for each module and place",
+}
+EVERY_MEANS = (". This is every case in the population and layers shown, by enumeration: `considered` is how many were looked at, and "
+               "the counts beside it are the ones left out, each with its reason. It is a list of where to look, not of what to do: "
+               "a row says nothing about whether the mathematics is the same, redundant or missing")
+
+
+def every_single_use(g, a, pop, adj, users):
+    by, rows = collections.Counter(), []
+    for i in pop:
+        us = [u for u in users[i] if u != i]
+        by[len(us)] += 1
+        if len(us) == 1:
+            rows.append({**g.said(i), "user": g.names[us[0]], "user_in_the_same_module": g.rows[us[0]]["module"] == g.rows[i]["module"]})
+    rows.sort(key=lambda r: r["name"])
+    cut = (0, 1, 2, 3, 5, 10, 20, 50, 100)
+    strata = {(str(lo) if hi == lo + 1 else f"{lo}-{hi - 1}" if hi else f"{lo}+"): sum(k for d, k in by.items() if d >= lo and (not hi or d < hi))
+              for lo, hi in zip(cut, cut[1:] + (0,))}
+    return {"considered": len(pop), "by_users": {k: v for k, v in strata.items() if v},
+            "in_the_same_module_as_the_user": sum(1 for r in rows if r["user_in_the_same_module"])}, rows
+
+
+def every_alike(g, a, pop, adj, users):
+    bits, pos, at = ancestry(adj)
+    by = collections.defaultdict(list)
+    for i in pop:
+        by[bits[i]].append(i)
+    rows, mutual = [], 0
+    for b, ms in by.items():
+        if not b or len(ms) < 2:
+            continue
+        each = all(b >> pos[m] & 1 for m in ms)             # they rest on themselves: they refer to each other
+        mutual += each
+        rows.append({"rests_on": b.bit_count(), "members": sorted(g.names[m] for m in ms), "kinds": sorted({g.rows[m]["kind"] for m in ms}),
+                     "modules": len({g.rows[m]["module"] for m in ms}), **({"refer_to_each_other": True} if each else {})})
+    rows.sort(key=lambda r: (-len(r["members"]), r["members"]))
+    return {"considered": len(pop), "rest_on_nothing_here": len(by.get(0, ())), "alone_in_what_they_rest_on": sum(1 for b, ms in by.items() if b and len(ms) == 1),
+            "declarations_listed": sum(len(r["members"]) for r in rows), "sets_that_refer_to_each_other": mutual}, rows
+
+
+def every_together(g, a, pop, adj, users):
+    if a.at_least < 1:
+        raise Refused("--at-least is 1 or more")
+    n, inside = len(adj), set(pop)
+    direct = [frozenset(u for u in users[i] if u != i) for i in range(n)]
+    able = {i for i in pop if len(direct[i]) >= a.at_least}
+    co = collections.Counter()
+    for u in range(n):
+        refs = sorted(j for j in adj[u] if j in able and j != u)
+        for k, x in enumerate(refs):
+            for y in refs[k + 1:]:
+                co[x * n + y] += 1
+    ub, upos, _ = ancestry(users)                            # everything that rests on each declaration
+    whole = [ub[i] | 1 << upos[i] for i in range(n)]
+    stands = {w: i for i, w in enumerate(whole)}
+    rows, by, nested, carried, pairs = [], collections.Counter(), 0, 0, 0
+    for key, c in co.items():
+        if c < a.at_least:
+            continue
+        x, y = divmod(key, n)
+        pairs += 1
+        if ub[x] >> upos[y] & 1 or ub[y] >> upos[x] & 1:
+            nested += 1
+            continue
+        both = whole[x] & whole[y]
+        if both in stands:
+            carried += 1
+            continue
+        by[c] += 1
+        rows.append({"x": g.names[x], "y": g.names[y], "referred_to_together_by": c, "rest_on_both": both.bit_count(),
+                     **({"never_apart": True} if direct[x] == direct[y] else {})})
+    rows.sort(key=lambda r: (-r["referred_to_together_by"], r["x"], r["y"]))
+    return {"considered": len(pop), "at_least": a.at_least, "declarations_with_that_many_users": len(able),
+            "pairs_referred_to_together": pairs, "one_rests_on_the_other": nested, "one_declaration_stands_for_the_pair": carried,
+            "never_apart": sum(1 for r in rows if r.get("never_apart")), "by_how_many_refer_to_both": strata(by.elements())}, rows
+
+
+def every_address(g, a, pop, adj, users):
+    if a.depth < 1:
+        raise Refused("--depth is 1 or more")
+    by, short = collections.defaultdict(list), 0
+    for i in pop:
+        module, name = (g.rows[i]["module"] or "").split(".")[1:], g.names[i].split(".")[1:-1]
+        if not module:
+            short += 1
+            continue
+        if module[:a.depth] != name[:a.depth]:
+            by[g.rows[i]["module"], ".".join(g.names[i].split(".")[:1] + name[:a.depth])].append(i)
+    rows = [{"module": m, "names_under": place, "declarations": len(ms), "one": min(g.names[i] for i in ms)} for (m, place), ms in by.items()]
+    rows.sort(key=lambda r: (r["module"], r["names_under"]))
+    return {"considered": len(pop), "depth": a.depth, "without_a_module": short, "modules": len({r["module"] for r in rows}),
+            "declarations_listed": sum(r["declarations"] for r in rows)}, rows
+
+
+def cmd_every(g, a):
+    """One family of observations over the whole population, exhausted."""
+    adj, users = g.view(a.layers, a.direct_only), g.view(a.layers, a.direct_only, reverse=True)
+    keep = matcher(a.inside) if a.inside else None
+    pop = [i for i in range(len(adj)) if keep is None or keep(g, i)]
+    if not pop:
+        raise Refused("no declaration is under " + ", ".join(a.inside))
+    ok, why = standing(g)
+    head, rows = {"single-use": every_single_use, "alike": every_alike, "together": every_together, "address": every_address}[a.family](g, a, pop, adj, users)
+    return {"family": a.family, "complete": ok, "why_not": why, "population": len(adj), **({"inside": a.inside} if a.inside else {}),
+            "layers": list(a.layers), **head, "means": EVERY[a.family] + EVERY_MEANS, **page(rows, a)}
 
 
 BAN = ('a ban is "Name", {"any": ["A", "B"]}, {"all": ["A", "B"]} or {"to": "Name", "routes": 2} with, if wanted, '
@@ -1349,11 +1508,13 @@ def read_bans(g, a):
         elif isinstance(b, dict) and len(b) == 1 and next(iter(b)) in ("any", "all") and isinstance(next(iter(b.values())), list) and next(iter(b.values())):
             kind, names = next(iter(b.items()))
             bans.append((f"{kind}: " + ", ".join(names), kind, [g.find(n) for n in names]))
-        elif isinstance(b, dict) and isinstance(b.get("to"), str) and isinstance(b.get("routes"), int) and b["routes"] >= 1 and set(b) <= {"to", "routes", "first"}:
-            try:
-                first = layers(b["first"] if isinstance(b["first"], str) else ",".join(b["first"])) if b.get("first") else None
+        elif isinstance(b, dict) and isinstance(b.get("to"), str) and type(b.get("routes")) is int and b["routes"] >= 1 and set(b) <= {"to", "routes", "first"}:
+            try:                                 # a number of routes is a whole number, 1 or more: true is not one
+                first = layers(b["first"] if isinstance(b["first"], str) else ",".join(b["first"])) if "first" in b else None
             except (argparse.ArgumentTypeError, TypeError):
                 raise Refused("first: layers are statement, body and proof") from None
+            if first is not None and not first:
+                raise Refused("first: name the layers of the first step, statement, body or proof, or leave `first` out")
             bans.append((f"{b['routes']} route{'s' if b['routes'] > 1 else ''} to {b['to']}" + (f", the first step in {','.join(first)}" if first else ""),
                          "routes", (g.find(b["to"]), b["routes"], first)))
         else:
@@ -1575,6 +1736,7 @@ def cmd_controls(g, a):
 
 COMMANDS = {"coverage": cmd_coverage, "uses": cmd_trace, "used-by": cmd_trace, "export": cmd_export, "path": cmd_path, "cut": cmd_cut,
             "joint": cmd_joint, "gates": cmd_gates, "corner": cmd_corner, "exchange": cmd_exchange, "counts": cmd_counts, "respond": cmd_respond,
+            "every": cmd_every,
             "word": cmd_word, "returns": cmd_returns, "controls": cmd_controls}
 
 
@@ -1628,7 +1790,7 @@ def main(argv=None):
         if name == "counts":
             p.add_argument("name")
             p.add_argument("--with", dest="other", metavar="OTHER", help="a second declaration to compare coordinate by coordinate")
-            p.add_argument("--inclusive", action="store_true", help="count the declaration itself, once")
+            p.add_argument("--inclusive", action="store_true", help="add the route of no step from the declaration to itself, beside any that come back to it")
             p.add_argument("--first", type=layers, metavar="LAYERS", help="only chains whose first step is in these layers; later steps as --layers")
             p.add_argument("--min", type=int, default=1, help="list the declarations reached by at least this many chains")
             p.add_argument("--show", type=int, default=12)
@@ -1641,6 +1803,11 @@ def main(argv=None):
             p.add_argument("--class-of", metavar="NAME", help="what would split the class this declaration is in")
             p.add_argument("--candidates", type=int, default=10)
             p.add_argument("--show", type=int, default=12)
+        if name == "every":
+            p.add_argument("family", choices=sorted(EVERY))
+            p.add_argument("--in", dest="inside", nargs="+", help="the declarations looked at; what refers to them is still the whole population")
+            p.add_argument("--at-least", type=int, default=2, help="together: how many declarations refer to both directly")
+            p.add_argument("--depth", type=int, default=1, help="address: how many parts of the path and the name are compared")
         if name in ("word", "returns", "controls"):
             p.add_argument("--labels", required=True)
         if name == "word":

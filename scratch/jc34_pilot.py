@@ -70,7 +70,7 @@ def main():
             continue
         if len({x for x in (r.get("refs") or {}).get("statement", []) if x in at_name}) < 2 or bin(all_bits[i]).count("1") < 8:
             continue
-        if not 3 <= len(set(refs(i))) <= 14:
+        if not 3 <= len(set(refs(i))) <= 14 or names[i] in seen or names[i].startswith("_private."):
             continue
         elig.append(i)
     theorems = [i for i in range(n) if g.rows[i].get("kind") == "theorem" and st_bits[i]]
@@ -84,7 +84,8 @@ def main():
                      key=lambda t: (-t[0], t[1]))[:20]
         twins = [y for _, _, y in sim]
         stm = {j for j in range(n) if own >> spos[j] & 1}
-        pool = [j for j in range(n) if all_bits[i] >> pos[j] & 1 and j not in stm and j not in ctx and j != i and facts.get(names[j], {}).get("sig")]
+        pool = [j for j in range(n) if all_bits[i] >> pos[j] & 1 and j not in stm and j not in ctx and j != i and facts.get(names[j], {}).get("sig")
+                and not names[j].startswith("_private.")]
         if len(pool) < 10:
             continue
         share = {j: sum(1 for y in twins if all_bits[y] >> pos[j] & 1) for j in pool}
@@ -93,6 +94,7 @@ def main():
         lo, hi = lens[0] // 2, lens[-1] * 2
         rnd = [j for j in sorted(range(n), key=lambda j: h(seed, "random", names[i], names[j]))
                if g.rows[j].get("kind") in ("theorem", "definition") and j != i and not all_bits[i] >> pos[j] & 1 and not all_bits[j] >> pos[i] & 1
+               and not names[j].startswith("_private.")
                and lo <= len(facts.get(names[j], {}).get("sig") or "") <= hi][:10]
         r = facts[names[i]]
         cases.append({"home": show(i), "file": r["file"], "line": r["line"], "end": r["end"], "module": g.rows[i]["module"],

@@ -89,7 +89,16 @@ def main():
         def found(ms):
             c = collections.Counter(dg[m] for m in ms if m in dg)
             return sum(k * (k - 1) // 2 for k in c.values())
-        for arm, sets_ in (("old", old), ("corrected", new), ("corrected, unknown sets last", new + unknown)):
+        reachof = lambda ms: bin(bits[ms[0]]).count("1")
+        nm = lambda ms: sorted(g.names[m] for m in ms)
+        known = [ms for ms in old if S[ms[0]] is not None]
+        arms = (("old sets, largest first (historical)", old),
+                ("old sets, by how many declarations they rest on (membership only)", sorted(old, key=lambda ms: (-reachof(ms), -len(ms), nm(ms)))),
+                ("old sets, by score", sorted(known, key=lambda ms: (-S[ms[0]], -len(ms), nm(ms)))),
+                ("exact-row groups, by how many declarations they rest on", sorted(new, key=lambda ms: (-reachof(ms), -len(ms), nm(ms)))),
+                ("exact-row groups, by score (corrected)", new),
+                ("exact-row groups, smallest score first", new[::-1]))
+        for arm, sets_ in arms:
             hits = [found(ms) for ms in sets_]
             run = lambda order: {str(k): sum(1 for h in order[:k] if h) for k in (10, 100, 1000, len(order))}
             rnd, shuf = random.Random(46), []

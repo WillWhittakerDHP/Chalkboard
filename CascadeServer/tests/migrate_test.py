@@ -112,6 +112,15 @@ async def main():
     poll = lambda **kw: I.poll_workspace("p", "w", work, **{"action": "assess", **kw})  # noqa: E731
     first, again = await poll(), await poll()
     ok(first["state"] == again["state"] == "running" and len(starts) == 1, "repeating a call that runs starts nothing", (first, starts))
+    ok("jobs" not in first, "with no job of the gateway's in the workspace it names none", first)
+    mine = C.Ticket("w", "python", "research", "oauth:x", "CE-90", "migrate", 3)
+    mine.state, mine.started_at = "running", mine.queued_at - 1800
+    C.ADMISSION.running[mine.id] = mine
+    C.ADMISSION.running["elsewhere"] = C.Ticket("v", "python", "research", "oauth:x", "CE-90", "migrate", 4)
+    third = await poll()
+    ok([j["job"] for j in third["jobs"]] == [mine.id] and third["jobs"][0]["running_secs"] >= 1800 and third["jobs"][0]["tool"] == "migrate"
+       and len(starts) == 1, "while it runs it names the workspace's job and how long that has run", third)
+    C.ADMISSION.running.clear()
     ok((await poll(action="status"))["state"] == "running" and len(starts) == 2, "another question is other work", starts)
     go.set()
     ok(await poll() == {"said": 2}, "then the result")

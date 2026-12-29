@@ -1385,7 +1385,9 @@ async def _long_poll(key, make, running, once=False):
     task = entry["task"]
     await asyncio.wait([task], timeout=checks.LONG_POLL)
     if not task.done():
+        jobs = C.jobs_in(running["workspace"]) if running.get("workspace") else []
         return {"state": "running", "started_at": entry["started_at"], **running, "poll_after_seconds": 1,
+                **({"jobs": jobs} if jobs else {}),             # which job it is and how long it has run; job_cancel takes `job`
                 "note": "accepted; repeat this call with the same inputs to retrieve the result (each call waits up "
                         "to 40 s; repeating never starts a second job)"}
     if task.cancelled() or task.exception() is not None:

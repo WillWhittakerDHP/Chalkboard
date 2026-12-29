@@ -1181,7 +1181,8 @@ async def migrate(workspace: str, action: str, commission: str, participant_id: 
     removal before editing, use trace_dependencies(direction="used_by"). A declaration may go without a successor.
     Preserve independent results and explain losses. Where something outside the corpus cites a removed name,
     the integrating commit's message says `Removed: NAME` on a line of its own. Integration checks downstream builds and external citations separately.
-    While it runs the answer is state=running: repeat the same call for the result. state="in use": another job holds
+    While it runs the answer is state=running, with `jobs`: the job and how long it has run (job_cancel takes `job`);
+    repeat the same call for the result. state="in use": another job holds
     this workspace's build (`held_by`); nothing was done, and the same call is repeated when that job has ended."""
     b = await bound(commission, participant_id, "workspace_publish" if apply else "file_write")
     C.require(me(), "experiment")

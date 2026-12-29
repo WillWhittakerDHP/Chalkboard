@@ -74,7 +74,8 @@ def declaration(name):
     r = f and f.get(name)
     if not r:
         return None
-    users = f.users.get(name) or {"statement": [], "proof": []}
+    users = f.users(name)
+    whole, why = f.complete
     row = lambda n: f.get(n) or {}
     limits = [n for n in users["statement"] + users["proof"] if "limit" in row(n).get("roles", ())]
     out = {"kind": r["kind"], "statement": r.get("sig"), "value": r.get("value"), "parts": r.get("parts"), "doc": r.get("doc"),
@@ -86,7 +87,9 @@ def declaration(name):
            "rests_on_open": _some(r.get("rests_on_open", ())), "specializes": r.get("specializes"),
            "witness_for": _some(r.get("witness_for", ())), "stated_with": _some(r["refs"]["statement"]),
            "proof_uses": _some(r["refs"]["proof"]), "used_in_statements_of": _some(users["statement"]),
-           "used_in_proofs_of": _some(users["proof"]), "limits_involving_it": _some(limits), "digests": r["digests"]}
+           "used_in_proofs_of": _some(users["proof"]), "used_only_in_generated_parts_of": _some(users["generated"]),
+           "users_not_complete": None if whole else why,
+           "limits_involving_it": _some(limits), "digests": r["digests"]}
     if r["kind"] == "wanted":
         w = f.wanted[name]
         out["open_statement"] = {k: v for k, v in w.items() if v and k not in ("tree", "name", "module", "file", "line")}

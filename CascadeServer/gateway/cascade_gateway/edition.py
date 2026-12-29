@@ -142,8 +142,8 @@ def status(build_id=None):
         cov = doc.get("coverage") or {}
         out["coverage"] = {k: v for k, v in cov.items() if k != "not_compiled"}
         out["not_compiled"] = (cov.get("not_compiled") or [])[:20]
-        out["indexes"] = {s: {"secs": r.get("secs"), "reused": r.get("reused")}
-                          for s, r in (doc.get("stages") or {}).items()}
+        out["indexes"] = {s: {"secs": r.get("secs"), "reused": r.get("reused"), **({"failed": str(r["failed"])[-300:]} if r.get("failed") else {})}
+                          for s, r in (doc.get("stages") or {}).items()}       # an edition is made without a part that failed, and says so
     run = _read(home() / "refresh.json")
     if run:
         out["last_refresh"] = {k: run[k] for k in ("state", "stage", "started_at", "ended_at", "secs", "failed", "why",

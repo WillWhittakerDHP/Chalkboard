@@ -11,7 +11,7 @@ The edges are `dependencies.py`'s and the rest is `facts.py`'s; nothing here rea
     manifest.json   what this is of: counts, layers, what is left out and why, the digest of every input and tool
     files.json      every other file with its size and SHA-256
     modules.json    modules in order, with counts; module links by layer; the import edges Lean records
-    names.json      every declaration's name, kind and standing, by id
+    names.json      every declaration's name, kind and standing, by id, and how many constants outside the population it refers to
     uses.json       every edge at once, for a reader that follows them through the whole corpus
     words.json      which modules use a word in their comments and docstrings, so that a question in ordinary words finds them
     groups.json     groupings to draw: by module name, and clusters computed from the references.  No grouping is a dependency
@@ -317,7 +317,7 @@ def compose(rows, view, about, headers=None, imports=None, notes=None):
     files["names.json"] = {"view": view, "kinds": KINDS, "standings": STANDINGS, "names": [r["name"] for r in rows],
                            "kind": [KINDS.index(r["kind"]) if r["kind"] in KINDS else None for r in rows],
                            "standing": [STANDINGS.index(r["standing"]) if r["standing"] else None for r in rows],
-                           "first": first}
+                           "first": first, **({"outside": [r["outside"]["count"] for r in rows]} if all("outside" in r for r in rows) else {})}
     files["uses.json"] = {"view": view, "row": "[step to the next id, bits, …] for each declaration by id: what it refers to",
                           "uses": [[x for (j, b), (before, _) in zip(es, [(0, 0), *es]) for x in (j - before, b)] for es in uses]}
     files["words.json"] = {"view": view, "row": "word: steps from one module that uses it to the next", "words": word_index(said)}

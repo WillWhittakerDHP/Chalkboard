@@ -15,6 +15,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import dependencies as D  # noqa: E402
+import graph as G  # noqa: E402
 import intervene as I  # noqa: E402
 import measure as M  # noqa: E402
 import premises as P  # noqa: E402
@@ -72,6 +73,21 @@ def edition(home, leads=None):
         {"id": "2", "kind": "proved_inside", "names": ["Zz.apart", "Zz.far"], "theorem": "Zz.apart", "trial": {"result": "kernel", "size": [50, 20]}},
         {"id": "3", "kind": "common_part", "names": ["Zz.apart", "Zz.far"], "trial": {"result": "refused", "why": "x"}}]}))
     (home / "EDITION.json").write_text(json.dumps({"revision": "f" * 40, "foundation_build": "b", "outputs": "o", "coverage": {"files": 2, "not_compiled": [], "left_out": 0}}))
+    uses = {r["name"]: {**{n: 1 for n in r["refs"]["statement"]}, **{n: 4 for n in r["refs"]["proof"]}} for r in FACTS}
+    uses["Zz.far"]["Zz.Base"] |= 32                 # `Zz.far._proof_1` names the base and `Zz.apart`, which the proof names itself
+    uses["Zz.apart"]["Zz.w2"] = 32                  # only `Zz.apart._proof_1` names it
+    publish_graph(home, [{"name": r["name"], "kind": r["kind"], "module": r["module"], "file": r["file"], "standing": "developing",
+                          "sig": r["sig"], "outside": {"count": 0, "statement": []}, "uses": uses[r["name"]]} for r in FACTS])
+
+
+def publish_graph(home, rows):
+    """An edition's `graph/` of these rows, as graph.py writes one from a dump."""
+    rows = sorted(rows, key=lambda r: r["module"])
+    at = {r["name"]: i for i, r in enumerate(rows)}
+    g = D.Graph([r["name"] for r in rows], [{} for _ in rows], [{at[n]: b for n, b in r["uses"].items()} for r in rows], {})
+    about = {"population": {"units_read": 2, "units_left_out": {}}, "layers": {"exact": True, "read_from": "dump", "limits": []},
+             "complete": True, "why_incomplete": [], "inputs": {"references": D.identity(g)["digest"]}}
+    G.write(home / "graph", G.compose(rows, "v", about))
 
 
 class Rooms(unittest.TestCase):

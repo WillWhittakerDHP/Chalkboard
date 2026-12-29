@@ -50,6 +50,18 @@ def main():
                       "unknown_declarations": sum(map(len, unknown)), "first_position_the_arms_differ": first,
                       "old_first": {"size": len(old[0]), "score": S[old[0][0]]}, "corrected_first": {"size": len(new[0]), "score": S[new[0][0]]},
                       "corrected_scores_at_positions": {str(k): S[new[k][0]] for k in (0, 9, 99, 999, len(new) - 1) if k < len(new)}}))
+    if probes and probes[0] == "say":                         # what the members of the first corrected groups state
+        F = {}
+        for line in (D.EDITION.resolve() / "facts" / "facts.jsonl").read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            F[r["name"]] = r
+        print(json.dumps({"facts_keys": sorted(next(iter(F.values())))}))
+        for i, ms in enumerate(new[int(probes[1]):int(probes[2])], int(probes[1])):
+            for x in name(ms):
+                r = F.get(x, {})
+                text = next((r[k] for k in ("statement", "type", "signature", "says") if isinstance(r.get(k), str)), "")
+                print(json.dumps({"position": i, "name": x, "states": " ".join(text.split())[:420]}))
+        return
     if probes and probes[0] == "open":                        # the first of each arm, as each would show them
         k = int(probes[1])
         show = lambda ms: {"size": len(ms), "score": S[ms[0]], "depth": depth[ms[0]], "kinds": sorted({g.rows[m]["kind"] for m in ms}),

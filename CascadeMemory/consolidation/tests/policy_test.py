@@ -82,6 +82,11 @@ class Policy(unittest.TestCase):
             # facts that leave out the copy, or the banned declaration itself, do not admit it
             got = verdict(B, {k: d for k, d in dig.items() if k[0] != "L"})
             self.assertEqual((got["verdict"], "no content in the facts given (L)" in got["unknown_because"][-1]), ("unknown", True))
+            # 34-V17: so too when the entry is the copy itself
+            self.assertEqual([self.ask(td, B, ["L"], ["F"], digests=d, copies=True)["entries"][0]["verdict"]
+                              for d in (dig, {k: x for k, x in dig.items() if k[0] != "L"}, {k: x for k, x in dig.items() if k[0] != "F"})],
+                             ["refused", "unknown", "unknown"])
+            self.assertEqual(self.ask(td, B, ["K"], require=["K"], digests={}, copies=True)["entries"][0]["verdict"], "refused")
             got = verdict(B, {k: d for k, d in dig.items() if k[0] != "F"})
             self.assertEqual((got["verdict"], got["unknown_because"][0].startswith("F: banned")), ("unknown", True))
             # without --copies nothing of this is asked, and the twin is still named
@@ -132,7 +137,7 @@ class Policy(unittest.TestCase):
             self.assertIn("Classical.choice", got[1]["unknown_because"][0])
             self.assertTrue(got[0]["refused_by"][0]["route"][-1]["outside_the_population"])
             # the same content under another name: said, and barred only when asked
-            dig = {"rival": "d1", "twin": "d1", "basis": "d2"}
+            dig = {**{n: "d-" + n for _, rows in self.U.values() for n, *_ in rows}, "rival": "d1", "twin": "d1", "basis": "d2"}
             one = self.ask(td, self.U, ["copy"], ["rival"], digests=dig)
             self.assertEqual(one["entries"][0]["verdict"], "admitted")
             self.assertEqual(one["entries"][0]["rests_on_the_content_of_something_banned_under_another_name"], [{"constant": "twin", "has_the_content_of": "rival"}])

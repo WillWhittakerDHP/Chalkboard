@@ -233,13 +233,13 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
             if unsure:
                 why.append(f"{len(unsure)} constants it names are not of the units read and not permitted outside ({', '.join(sorted(unsure)[:show])}): "
                            "whether they are Mathlib's and Lean's or of a unit that was not read is not known")
-            if copies:
-                dark = sorted({name[w] for w in {inc.written(i) for i in order[1:]} - {None, inc.written(v)} if content_of(w) is None})
+            if copies and members:              # the entry's own content too: a copy of what is banned is itself barred
+                dark = sorted({name[w] for w in {inc.written(i) for i in order} - {None} if content_of(w) is None})
                 if blind:
                     why.append(f"{', '.join(sorted(set(blind))[:show])}: banned, and the facts given do not say what its content is: "
                                "what has that content under another name is not looked for")
                 if dark:
-                    why.append(f"{len(dark)} declarations it rests on have no content in the facts given ({', '.join(dark[:show])}): "
+                    why.append(f"{len(dark)} declarations, of it and what it rests on, have no content in the facts given ({', '.join(dark[:show])}): "
                                "whether one of them is a copy of something banned is not read")
             if away_only:
                 why.append(f"{', '.join(away_only)}: required, outside the population and not named by anything this rests on there; whether the "

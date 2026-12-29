@@ -28,7 +28,8 @@ ROUTINE = "CascadeMemory/consolidation/consolidate.py"
 NEXT = ('existing(name="<declaration>") for copies, members, callers and what relates them; '
         'existing(family="<id>") for one family; read-only')
 LIST_MAX = 30
-_CACHE: dict = {"key": None, "meta": None, "names": {}}
+_NONE: dict = {"key": None, "meta": None, "names": {}}
+_CACHE: dict = _NONE                            # one index as read; replaced whole and never changed, so a reader keeps its own
 
 
 def root_dir():
@@ -41,14 +42,16 @@ def root_dir():
 
 
 def _load() -> dict:
-    root = root_dir()
+    """The index of this call's edition: {key, meta, names}. What is returned is not changed afterwards, whatever another
+    thread reads meanwhile (34-V37); nobody writes into it."""
+    global _CACHE
+    held, root = _CACHE, root_dir()
     try:
         st = (root / "META.json").stat()
         key = (str(root), st.st_mtime_ns, st.st_size)
     except OSError:
-        _CACHE.update(key=None, meta=None, names={})
-        return _CACHE
-    if _CACHE["key"] != key:
+        return _NONE
+    if held["key"] != key:
         meta, names = None, {}
         try:
             meta = json.loads((root / "META.json").read_text(encoding="utf-8"))
@@ -66,8 +69,8 @@ def _load() -> dict:
                             names.setdefault(m["name"], []).append(row)
         except Exception:  # noqa: BLE001 — whatever is wrong with the index, it is read once and adds nothing
             meta, names = None, {}
-        _CACHE.update(key=key, meta=meta, names=names)
-    return _CACHE
+        _CACHE = held = {"key": key, "meta": meta, "names": names}
+    return held
 
 
 def status() -> dict | None:

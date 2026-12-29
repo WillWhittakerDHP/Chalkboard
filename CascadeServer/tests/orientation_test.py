@@ -370,6 +370,17 @@ async def main():
        and CO._load()["meta"] is None, "an edition without an index is not answered from the commit's", (CO.root_dir(), CO._load()["meta"]))
     r = await call("search_theorems", query="pot stove heats", match="words")
     ok(r["population"]["edition"] == "whole-b", "and the next call is at the next", r["population"])
+    # the index one reader was given is not changed under it by another reader, in another thread, of another edition (34-V37)
+    serve("index-a", base(), graph=compiled)
+    held = CO._load()
+    before = (held["key"], held["meta"] is not None, len(held["names"]))
+    serve("index-b", others(), index=False)
+    t = threading.Thread(target=lambda: CO._load()); t.start(); t.join()
+    ok(before[1] and (held["key"], held["meta"] is not None, len(held["names"])) == before and CO._load()["meta"] is None,
+       "an index that was read stays as it was read while another edition's is read", (before, held["key"]))
+    (T / "corpus/wanted.json").write_text(json.dumps({"key": "whole-b"}))         # and the fixture goes on from where it was
+    (T / "corpus/next").symlink_to(T / "corpus/editions/whole-b")
+    os.replace(T / "corpus/next", T / "corpus/current")
     # the same edition under a new revision (34-V22: the refresh names the revision again, same key, same contents): an
     # answer already warm says the new revision at the next call
     for tool, args, at in (("inspect_definition", {"name": "Cascade.Pan.Pot"}, lambda v: v["corpus"]["from"]),

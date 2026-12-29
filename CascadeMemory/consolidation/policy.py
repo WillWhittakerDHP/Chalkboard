@@ -237,6 +237,18 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
                      "and a definition written out again by hand is barred by neither"}
 
 
+def under(directory, build):
+    """An edition's incidence, to read beneath what was compiled here on `build`.  The refresh reads a foundation build by
+    its content and is told the server's name for it; a workspace on that build knows it by the server's name.  The
+    edition says both, so the one build under two names is one, and any other build is another."""
+    inc = Incidence(directory)
+    said = pathlib.Path(directory or EDITION).parent / "EDITION.json"
+    doc = tree.read_json(said) if said.is_file() else {}
+    if build and build == doc.get("foundation_build") and doc.get("foundation") == inc.about.get("foundation"):
+        inc.about = {**inc.about, "foundation": build}
+    return inc
+
+
 def cmd_audit(a):
     apart = []
     if a.file:
@@ -260,7 +272,7 @@ def cmd_audit(a):
             mine = Incidence(of=records(stage / "dump"))
         finally:
             shutil.rmtree(stage, ignore_errors=True)
-        inc = over(mine, Incidence(a.dir))
+        inc = over(mine, under(a.dir, mine.about.get("foundation")))
         facts = pathlib.Path(a.dir or EDITION).parent / "facts" / "facts.jsonl"
         apart = [f"the {len(order)} files compiled now are read as they stand in this checkout, and their declarations are not compared by "
                  "content here: `existing.py file FILE` says which of them is a copy of what"]

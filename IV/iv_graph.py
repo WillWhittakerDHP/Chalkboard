@@ -45,7 +45,7 @@ def packed(home):
     print('comparison',doc['facts_digest'],len(doc.get('failures') or []))
     return doc['imports'],[(d['module'],d) for d in doc['rows']]
 
-def project(imports,data,packed_top):
+def project(imports,data,packed_top,cross_unit=False):
     # Import resolution. Refuse ambiguous visible names instead of taking the first.
     by_name=collections.defaultdict(list)
     ambiguous={}
@@ -124,14 +124,14 @@ def project(imports,data,packed_top):
             for n in (part or {}).get('c',[]):
                 j=locate(u,n)
                 if j is None:
-                    if data[h][0]==u:
+                    if data[h][0]==u or cross_unit:
                         outside[key].add(n)
                     continue
                 k=dest[j]
                 if k is None or k==h:
                     continue
                 v=tops[k]
-                if data[h][0]!=u:
+                if data[h][0]!=u and not cross_unit:
                     cross[key,v]|=8*role
                 else:
                     out[key][v]=out[key].get(v,0) | role*(1 if i==h else 8)

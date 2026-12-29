@@ -1,0 +1,60 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "IV/EqualityRoute.lean",
+ "foundation_build": "1.1.0+lean4.36.0-4606f100212386d3",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-29T15:15:37Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "CascadeMemory/State/Observation/ResetWords.lean",
+   "module": "CascadeMemory.State.Observation.ResetWords",
+   "sha256": "d8a0091922e683264d5172cf11068d3f2f91176d07d78672fd09a5ccf3401d0b",
+   "axioms": [
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 7,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.2
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/State/Observation/Distinguishability.lean",
+   "module": "CascadeMemory.State.Observation.Distinguishability",
+   "sha256": "ea4ef3bfd445ce1790ffc81f04105f565ece8884a2b1e9492d2349fd200ab9bf",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 104,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.3
+    }
+   }
+  },
+  {
+   "path": "IV/EqualityRoute.lean",
+   "module": "EqualityRoute",
+   "sha256": "bd4ef4d80f01677be185543b16779cc9324818421ef177569be4980673caf7b7",
+   "axioms": [],
+   "declarations": 1,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.7
+    }
+   }
+  }
+ ]
+}

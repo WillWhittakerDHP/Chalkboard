@@ -1,0 +1,43 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "IV/OutsideComparison.lean",
+ "foundation_build": "1.1.0+lean4.36.0-4606f100212386d3",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-29T15:15:37Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "IV/UnfoldedControl.lean",
+   "module": "UnfoldedControl",
+   "sha256": "c09c9a6db20a8a8678fa12f29b52fc629809acc61443bfdfd977c8f6beb6d8c9",
+   "axioms": [
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 3,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.4
+    }
+   }
+  },
+  {
+   "path": "IV/OutsideComparison.lean",
+   "module": "OutsideComparison",
+   "sha256": "290ab6b49e4797e86ed2f57e4cddb4a4982b7fbe2cb52d06b11041063ad0cdbf",
+   "axioms": [],
+   "declarations": 1,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 9.6
+    }
+   }
+  }
+ ]
+}

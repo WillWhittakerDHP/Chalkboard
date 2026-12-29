@@ -1,0 +1,73 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "IV/CellRoute.lean",
+ "foundation_build": "1.1.0+lean4.36.0-4606f100212386d3",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-29T15:15:37Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "CascadeMemory/State/Observation/ResetWords.lean",
+   "module": "CascadeMemory.State.Observation.ResetWords",
+   "sha256": "d8a0091922e683264d5172cf11068d3f2f91176d07d78672fd09a5ccf3401d0b",
+   "axioms": [
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 7,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 41.6
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/State/Observation/Distinguishability.lean",
+   "module": "CascadeMemory.State.Observation.Distinguishability",
+   "sha256": "ea4ef3bfd445ce1790ffc81f04105f565ece8884a2b1e9492d2349fd200ab9bf",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 104,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.4
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/Inquiry/Schema/OutcomeCells.lean",
+   "module": "CascadeMemory.Inquiry.Schema.OutcomeCells",
+   "sha256": "26295a299e8c050088431a2e91a330649b76d44fe219a988a5414b36d571ed1b",
+   "axioms": [],
+   "declarations": 1,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.3
+    }
+   }
+  },
+  {
+   "path": "IV/CellRoute.lean",
+   "module": "CellRoute",
+   "sha256": "43da953aff9676c03f095af2327892c55164126d015967c3f41d07a399735743",
+   "axioms": [],
+   "declarations": 1,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.1
+    }
+   }
+  }
+ ]
+}

@@ -325,8 +325,28 @@ def coverage():
     ok(set(K.KINDS) <= set(took) and all(n == "lean_check" or K.RULE in t.description for n, t in took.items()), "each of them says how to follow a run", took.keys())
 
 
+async def barring():
+    """A check that bars names looks nothing up in the corpus: a match could name what it bars."""
+    seen, real = [], C.run_job
+
+    async def fake(ws, profile, argv, **kw):
+        seen.append(argv)
+        return {"job": "j", "exit": 0}, json.dumps({"ok": True, "modules": []}), ""
+    reset(2)
+    C.run_job, A.PU.edition = fake, lambda: "corpus--x"
+    try:
+        plain = await short("lean_check", files=["B.lean"])
+        barred = await short("lean_check", files=["B.lean"], must_not_use=["X"])
+        import_only = await short("lean_check", files=["B.lean"], must_not_import=["Y"])
+    finally:
+        C.run_job, A.PU.edition = real, lambda: None
+    ok("--corpus" in seen[0] and "--limits" not in seen[0] and "corpus" not in plain, "a plain check is told which edition to look things up in", (seen[:1], plain))
+    ok(all("--corpus" not in x and "--limits" in x for x in seen[1:]) and barred.get("corpus") == A.PU.BARRED == import_only.get("corpus"),
+       "a check that bars a use or an import is told none, and says that it did not look", (seen[1:], barred))
+
+
 async def main():
-    for part in (every_tool, queue, while_running, boundaries, endings, keeping, over_http):
+    for part in (every_tool, queue, while_running, boundaries, endings, keeping, barring, over_http):
         await part()
     coverage()
 

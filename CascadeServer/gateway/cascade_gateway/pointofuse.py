@@ -45,8 +45,13 @@ def recipient(principal):
     return f"{com}--{part or 'lead'}" if com else f"connection--{principal.name}"
 
 
+BARRED = {"not_looked_up": "this check bars names, and a match could name what it bars: what the corpus already holds of these files is "
+                           "not said beside it. The same check without must_not_use and must_not_import says it"}
+
+
 def edition():
-    """The edition a check should look things up in, or None when none that can answer is served."""
+    """The edition a check should look things up in, or None when none that can answer is served.  A check that bars
+    names is given none (BARRED): a match, a near match or advice to reuse can name the very thing it was asked to do without."""
     d, _ = ED.served()
     return d.name if d and (d / "reader/TOOL").is_file() else None
 

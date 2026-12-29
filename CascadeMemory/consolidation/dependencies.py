@@ -1399,7 +1399,9 @@ EVERY = {
                   "declarations by how many refer to them: 0 is where a development ends, and says nothing against the declaration",
     "alike": "every set of two or more declarations that rest on exactly the same declarations, by one step or more. Those that rest "
              "on nothing in the population are counted and not listed. `refer_to_each_other`: the members rest on each other, which "
-             "alone makes them alike",
+             "alone makes them alike. `by_routes` divides a set by the exact number of routes to each of those declarations (the rows "
+             "`score` gives): one number is a set alike in that too, several are how many members share each row, and `null` is a set "
+             "whose routes pass declarations that refer to each other. `modules` counts the modules that are known",
     "together": "every pair of declarations that at least --at-least declarations refer to directly, both at once, and that no one "
                 "declaration stands for: `rest_on_both` counts what rests on both by any route, and no declaration has exactly those "
                 "as itself and its users (`joint X Y` gives the rest). `never_apart`: whatever refers to one directly refers to the "
@@ -1445,17 +1447,29 @@ def every_alike(g, a, pop, adj, users):
     by = collections.defaultdict(list)
     for i in pop:
         by[bits[i]].append(i)
-    rows, mutual = [], 0
+    par = [[j for j in adj[i] if j != i] for i in range(len(adj))]
+    rows, mutual, whole, divided, undefined, still = [], 0, 0, 0, 0, 0
     for b, ms in by.items():
         if not b or len(ms) < 2:
             continue
         each = all(b >> pos[m] & 1 for m in ms)             # they rest on themselves: they refer to each other
         mutual += each
+        exact = collections.Counter()                       # the same declarations, and by as many routes to each?
+        for m in ms:
+            e, unknown = route_counts(par, m)
+            exact[None if unknown else frozenset(e.items())] += 1
+        counts = None if None in exact else sorted(exact.values(), reverse=True)
+        undefined, whole, divided = undefined + (counts is None), whole + (counts is not None and len(counts) == 1), divided + bool(counts and len(counts) > 1)
+        still += sum(k for k in counts or () if k > 1)
+        where = [g.rows[m]["module"] for m in ms]
         rows.append({"rests_on": b.bit_count(), "members": sorted(g.names[m] for m in ms), "kinds": sorted({g.rows[m]["kind"] for m in ms}),
-                     "modules": len({g.rows[m]["module"] for m in ms}), **({"refer_to_each_other": True} if each else {})})
+                     "modules": len({w for w in where if w is not None}), **({"module_not_known": where.count(None)} if None in where else {}),
+                     "by_routes": counts, **({"refer_to_each_other": True} if each else {})})
     rows.sort(key=lambda r: (-len(r["members"]), r["members"]))
     return {"considered": len(pop), "rest_on_nothing_here": len(by.get(0, ())), "alone_in_what_they_rest_on": sum(1 for b, ms in by.items() if b and len(ms) == 1),
-            "declarations_listed": sum(len(r["members"]) for r in rows), "sets_that_refer_to_each_other": mutual}, rows
+            "declarations_listed": sum(len(r["members"]) for r in rows), "sets_that_refer_to_each_other": mutual,
+            "sets_alike_in_every_count_of_routes": whole, "sets_the_counts_of_routes_divide": divided, "sets_whose_counts_are_not_defined": undefined,
+            "declarations_still_alike_by_routes": still}, rows
 
 
 def every_together(g, a, pop, adj, users):

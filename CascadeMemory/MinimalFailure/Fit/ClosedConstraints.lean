@@ -6,7 +6,9 @@ import CascadeMemory.MinimalFailure.Fit.Compactness
 When the constraints on a record of any size are closed and compact, a hypothesis that does not fit the record already
 fails to fit some finite part of it; and if there are finitely many hypotheses and none fits the record, some finite
 part fits none.  In a Hausdorff space compact constraints are closed; in `ℝ` the constraints meant are the closed and
-bounded ones.
+bounded ones.  With a Helly-type witness size `h` for one hypothesis this gives the passage from small parts to the whole:
+if every part of at most `h` rounds of a record fits that hypothesis, the record fits it, with one parameter for all of
+its rounds, however many there are.
 -/
 
 set_option autoImplicit false
@@ -24,6 +26,14 @@ theorem finite_fail_of_isClosed_isCompact {p : P} (hcl : ∀ i ∈ R, IsClosed (
     (Set.disjoint_left.2 fun x _ hx => hfail ⟨x, fun i hi => Set.mem_iInter.1 hx ⟨i, hi⟩⟩)
   refine ⟨insert i₀ (u.image (↑)), by simp [Set.insert_subset_iff, h₀], fun ⟨x, hx⟩ => ?_⟩
   exact Set.disjoint_left.1 hu (hx i₀ (by simp)) (Set.mem_iInter₂.2 fun i hi => hx i (by simp [hi]))
+
+theorem setPFits_of_small_parts {p : P} {h : ℕ} (hH : HellyWitness C p h)
+    (hcl : ∀ i ∈ R, IsClosed (C p i)) (hcpt : ∀ i ∈ R, IsCompact (C p i))
+    (hsmall : ∀ T : Finset ι, (T : Set ι) ⊆ R → T.card ≤ h → PFits C p T) : SetPFits C p R := by
+  by_contra hfail
+  obtain ⟨S, hSR, hS⟩ := finite_fail_of_isClosed_isCompact hcl hcpt hfail
+  obtain ⟨T, hTS, hTc, hT⟩ := hH S hS
+  exact hT (hsmall T ((Finset.coe_subset.2 hTS).trans hSR) hTc)
 
 theorem finite_failure_of_isClosed_isCompact [Fintype P] (hcl : ∀ p, ∀ i ∈ R, IsClosed (C p i))
     (hcpt : ∀ p, ∀ i ∈ R, IsCompact (C p i)) (hfail : ∀ p, ¬ SetPFits C p R) :

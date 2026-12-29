@@ -1,3 +1,4 @@
+import CascadeMemory.MinimalFailure.Fit.ClosedConstraints
 import CascadeMemory.MinimalFailure.Fit.ConvexConstraints
 import CascadeMemory.MinimalFailure.Fit.Occurrences
 
@@ -8,7 +9,8 @@ A round allows the parameters within `1` of one of its at most `k` occurrences. 
 When every gap they leave has length at least `g > 0`, so that two allowed parameters less than `g` apart have only
 allowed parameters between them, minimal failures are bounded, by a quantity of order `1/g` for fixed `k`.  This covers
 occurrences pairwise at least `2 + g` apart.  The order is attained: the `n + 2` rounds of `twoC_minFail` have gaps
-`4 / n`.  Without a lower bound on the gaps there is no bound, for any positive number of hypotheses.
+`4 / n`.  Without a lower bound on the gaps there is no bound, for any positive number of hypotheses.  The constraints
+are compact, so for one hypothesis a record of any size fits as soon as every part of it of that bounded size does.
 -/
 
 set_option autoImplicit false
@@ -56,6 +58,17 @@ theorem separated_helly {D : P → ι → Finset ℝ} {p : P} {k : ℕ} {g : ℝ
       gcongr
       linarith [hxc.2]
     exact hU _ ⟨x, fun i hi => ⟨hx i (mem_insert_of_mem (mem_biUnion.2 ⟨_, hT, hi⟩)), rfl⟩⟩
+
+theorem setPFits_of_separated_occurrences {D : P → ι → Finset ℝ} {p : P} {k : ℕ} {g : ℝ} (hg : 0 < g)
+    (hk : ∀ i, (D p i).card ≤ k)
+    (hD : ∀ i, ∀ x ∈ ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1), ∀ z ∈ ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1),
+      z - x < g → Set.Icc x z ⊆ ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1)) {R : Set ι}
+    (hsmall : ∀ T : Finset ι, (T : Set ι) ⊆ R → T.card ≤ 2 * k * (⌊2 / g⌋₊ + 1) + 1 →
+      PFits (fun p i => ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1)) p T) :
+    SetPFits (fun p i => ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1)) p R :=
+  setPFits_of_small_parts (separated_helly hg hk hD)
+    (fun i _ => ((D p i).isCompact_biUnion fun _ _ => isCompact_Icc).isClosed)
+    (fun i _ => (D p i).isCompact_biUnion fun _ _ => isCompact_Icc) hsmall
 
 theorem separated_minFail_card_le [Fintype P] {D : P → ι → Finset ℝ} {k : ℕ} {g : ℝ} (hg : 0 < g)
     (hk : ∀ p i, (D p i).card ≤ k)

@@ -42,13 +42,6 @@ class Facts:
         return self.rows.get(name)
 
     @cached_property
-    def of(self):
-        """(directory, EDITION.json) of the edition these facts are: `ED.stamp(of=…)` signs an answer read from them with
-        that edition, whatever is served by the time the answer is given.  None for facts that stand in no edition."""
-        doc = ED._read(self.path.parent / "EDITION.json")
-        return (self.path.parent, doc) if isinstance(doc, dict) else None
-
-    @cached_property
     def _users(self):
         """What each name is referred to by: [{user's index: bits}] by index for a graph, else {name: {user: bits}}."""
         g = self.references

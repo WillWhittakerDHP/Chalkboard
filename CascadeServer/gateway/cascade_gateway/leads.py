@@ -98,14 +98,12 @@ def _touches(scope):
 
 
 def _rows(role):
-    """(the leads for a role, the edition they are of): one edition, resolved once, for the leads and the facts beside them."""
-    of = ED.served()
-    d = of[0]
+    d, _ = ED.served()
     doc = ED._read(d / "leads" / "leads.json") if d else None
     if doc is None:
         raise C.GatewayError("no opening leads are served: " + (ED.stamp().get("why") or "the served edition predates them"))
     out = [(r["kind"], r["score"], r["key"], r["text"], r["names"], r["files"]) for r in doc["leads"] if r["kind"] in ORDER[role]]
-    run, f = CA.latest_run(), F.load(d / "facts")[0]
+    run, f = CA.latest_run(), F.load()[0]
     for c in (run or {}).get("candidates", ()):
         kind = SWEEP[role].get(c["kind"])
         names = [m["name"] for m in c["members"]]
@@ -116,7 +114,7 @@ def _rows(role):
         files = sorted({r["file"] for n in names if f and (r := f.get(n))})
         out.append((kind, c["score"], c["fingerprint"], f"{c['kind'].replace('_', ' ')}: " + ", ".join(names[:4])
                     + (f" and {len(names) - 4} more" if len(names) > 4 else ""), names, files))
-    return out, of
+    return out
 
 
 def give(commission, participant, scope=None, kind=None, offset=0):
@@ -135,8 +133,7 @@ def give(commission, participant, scope=None, kind=None, offset=0):
     if unknown and not had["named"] and scope == had["scope"]:        # words of the purpose that name nothing here
         scope, unknown = [s for s in scope if s not in unknown], []
         test = _touches(scope)[0] if scope else None
-    served, of = _rows(role)
-    rows = [r for r in served if test is None or test(r[4], r[5])]
+    rows = [r for r in _rows(role) if test is None or test(r[4], r[5])]
     rows.sort(key=lambda r: (ORDER[role].index(r[0]), -r[1], r[3]))
     told = set(had["told"])
     new = rows if kind else [r for r in rows if r[2] not in told]
@@ -165,7 +162,7 @@ def give(commission, participant, scope=None, kind=None, offset=0):
         out["note"] = "Generated, not judged: take up, reorder or set aside as the question needs. Nothing is owed on them."
     if not kind:
         _write(f, {**had, "first": False, "told": (had["told"] + [r[2] for r in new])[-KEPT:]})
-    return {**out, "from": ED.stamp(of=of)}
+    return {**out, "from": ED.stamp()}
 
 
 def with_first_call(commission, participant):

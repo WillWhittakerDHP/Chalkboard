@@ -17,25 +17,23 @@ NAME_RE = re.compile(r"^[A-Za-z0-9_]+$")
 
 
 def _views():
-    """(the served edition's views, that edition): the edition is resolved once, and the answer is signed with it."""
-    of = ED.served()
-    d = of[0]
+    d, _ = ED.served()
     if d is None or not (d / "views" / "VIEWS.json").is_file():
         raise C.GatewayError("no generated views are served: " + (ED.stamp().get("why") or "the served edition predates them"))
-    return d / "views", of
+    return d / "views"
 
 
 def landscape(detail="compact"):
     if detail not in ("compact", "extended"):
         raise C.GatewayError('detail: "compact" or "extended"')
-    d, of = _views()
+    d = _views()
     return {"landscape": (d / ("landscape.md" if detail == "compact" else "landscape-extended.md")).read_text(encoding="utf-8"),
-            "from": ED.stamp(of=of)}
+            "from": ED.stamp()}
 
 
 def development(name, detail="budgeted", group=None):
     """One generated page; `group`: the statements about one of its constructions, in full."""
-    d, of = _views()
+    d = _views()
     have = ED._read(d / "VIEWS.json")["developments"]
     name = str(name).split("/")[0]               # word search names parts, "Settling/Parity"
     hit = name if name in have else next((x for x in have if x.lower() == str(name).lower()), None)
@@ -52,7 +50,7 @@ def development(name, detail="budgeted", group=None):
         text = groups[full[0]]
     else:
         text = (d / "developments" / (f"{hit}.full.md" if detail == "full" else f"{hit}.md")).read_text(encoding="utf-8")
-    return {"development": hit, "view": text, "from": ED.stamp(of=of)}
+    return {"development": hit, "view": text, "from": ED.stamp()}
 
 
 def _some(names):
@@ -95,7 +93,7 @@ def declaration(name):
     if r["kind"] == "wanted":
         w = f.wanted[name]
         out["open_statement"] = {k: v for k, v in w.items() if v and k not in ("tree", "name", "module", "file", "line")}
-    return {k: v for k, v in out.items() if v not in (None, [], {})} | {"from": ED.stamp(of=f.of)}
+    return {k: v for k, v in out.items() if v not in (None, [], {})} | {"from": ED.stamp()}
 
 
 def citing(sources):

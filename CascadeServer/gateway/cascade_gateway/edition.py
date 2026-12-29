@@ -23,6 +23,7 @@ from . import core as C
 SCHEMA = "CASCADE-CORPUS-EDITION-1"
 _CACHE: dict = {}
 PIN: contextvars.ContextVar = contextvars.ContextVar("cascade_corpus_pin", default=None)     # trials.py: a commit, per call
+SNAP: contextvars.ContextVar = contextvars.ContextVar("cascade_corpus_snapshot", default=None)  # bind(): one call's edition
 
 
 def home() -> Path:
@@ -49,10 +50,23 @@ def _read(path):
     return doc
 
 
+def bind():
+    """Resolve the served edition for the call that begins (trials.gate, before every tool). Everything the call reads,
+    and what signs its answer, is then of that one edition as it was named then, whatever is published, renamed or
+    removed while the call runs: the next call sees the next one. Outside a call nothing is bound, and each look reads."""
+    SNAP.set((_resolve(),))
+
+
 def served():
     """(directory, EDITION.json) of the served edition, or (None, None). The directory is the edition's own, not the
     `current` link, so what is read from it stays one edition while the link moves. In a call that belongs to a
-    commission working on one corpus revision, it is that revision's edition or nothing."""
+    commission working on one corpus revision, it is that revision's edition or nothing. Within one call it is the
+    edition the call began with (`bind`)."""
+    got = SNAP.get()
+    return got[0] if got else _resolve()
+
+
+def _resolve():
     if PIN.get():
         row = (_read(home() / "pinned.json") or {}).get(PIN.get()) or {}
         d = home() / "editions" / str(row.get("edition") or "none")

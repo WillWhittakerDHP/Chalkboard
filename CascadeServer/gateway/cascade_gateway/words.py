@@ -126,7 +126,7 @@ def search(query, limit=20):
     part = {n: "" if a else p for n, a, p in zip(ix.names, ix.aside, ix.parts)}
     return {"query": query, "match": "words", "parts": by_part(hits, part)[:5], "results": rows,
             "matched": len(hits), "searched": len(ix.names),
-            **({"words_nothing_has": unknown} if unknown else {}), "population": ED.stamp(of=f.of),
+            **({"words_nothing_has": unknown} if unknown else {}), "population": ED.stamp(),
             "note": "ranked by the words of names, docstrings, the constants a statement mentions and, faintly, its file's opening "
                     "comment; `parts` are the parts of the corpus the best results lie in, best first. An empty or poor result "
                     "says only that these words are not used there: try the landscape's own terms, or a pattern"}

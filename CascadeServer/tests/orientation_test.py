@@ -27,7 +27,8 @@ os.environ.update(CASCADE_ROOT=str(T), CASCADE_GW_STATE=str(T / "state/gateway")
 (T / "r").mkdir()
 (T / "state/gateway").mkdir(parents=True)
 sys.path[:0] = [str(HERE.parent / "gateway"), str(REPO / "CascadeMemory/consolidation")]
-from cascade_gateway import app as A, core as C, edition as ED, facts as F, inspect as I, orientation as OR, research as R, reviews as RV  # noqa: E402
+from cascade_gateway import (app as A, consolidation as CO, core as C, edition as ED, facts as F, inspect as I, open_premises as OP,  # noqa: E402
+                             orientation as OR, research as R, reviews as RV, words as W)
 import graph as G  # noqa: E402
 import views  # noqa: E402
 
@@ -346,6 +347,48 @@ async def main():
         r = await call("search_theorems", query="pot stove heats", match="words")
         ok(r["population"]["edition"] == f"warm-words-{n}" and "Cascade.Stove.heats" not in [x["name"] for x in r["results"]], "and the next", r)
     F._read = read
+    # one call reads one edition throughout (34-V21): what annotates an answer, looked up after the rows were found and
+    # in another thread, is of the edition the call began with, though another is served by then
+    serve("whole-a", base(), graph=compiled)
+    inside, search = [], W.search
+
+    def then_published(query, limit):
+        res = search(query, limit)
+        serve("whole-b", others())
+        inside.append((ED.served()[0].name, ED.stamp()["edition"], F.load()[0].path.parent.name, CO.root_dir() == REPO / CO.DIR))
+        return res
+    W.search = then_published
+    r = await call("search_theorems", query="pot stove heats", match="words")
+    W.search = search
+    ok(inside == [("whole-a", "whole-a", "whole-a", True)] and r["population"]["edition"] == "whole-a"
+       and ED.served()[0].name == "whole-b", "every look inside one call is at the edition it began with", (inside, r["population"]))
+    r = await call("search_theorems", query="pot stove heats", match="words")
+    ok(r["population"]["edition"] == "whole-b", "and the next call is at the next", r["population"])
+    # the same edition under a new revision (34-V22: the refresh names the revision again, same key, same contents): an
+    # answer already warm says the new revision at the next call
+    for tool, args, at in (("inspect_definition", {"name": "Cascade.Pan.Pot"}, lambda v: v["corpus"]["from"]),
+                           ("search_theorems", {"query": "pot lid", "match": "words"}, lambda v: v["population"]),
+                           ("landscape", {}, lambda v: v["from"])):
+        before = at(await call(tool, **args))
+        doc = json.loads((T / "corpus/editions/whole-b/EDITION.json").read_text())
+        (T / "corpus/editions/whole-b/EDITION.json").write_text(json.dumps({**doc, "revision": f"renamed-for-{tool}"}))
+        after = at(await call(tool, **args))
+        ok(before["edition"] == after["edition"] == "whole-b" and after["revision"] == f"renamed-for-{tool}" != before["revision"],
+           f"{tool} says the revision the edition has now", (before, after))
+    # open premises are kept for the edition they were read on, not for whichever is asked next (34-V21)
+    asked, named = C.bank_request, OP._named
+
+    async def no_cases(*a, **k):
+        return 200, {"open": []}
+    C.bank_request, OP._named = no_cases, lambda rows, f: [{"declaration": "X", "premise": f.path.parent.name}]
+    OP._LAST.clear()
+    serve("premise-a", base())
+    first = await OP.current()
+    serve("premise-b", others())
+    second = await OP.current()
+    C.bank_request, OP._named = asked, named
+    OP._LAST.clear()
+    ok((first[0]["premise"], second[0]["premise"]) == ("premise-a", "premise-b"), "open premises read on one edition are not given for another", (first, second))
     serve("again", base(), headers={"CascadeMemory/Pan/Basic.lean": "Kitchenware, after SRC-0001."})
     I.trace_dependencies = real_trace
 

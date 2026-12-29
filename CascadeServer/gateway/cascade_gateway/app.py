@@ -795,6 +795,7 @@ class RecordedMCP(MCPServer):
             outcome, err = "error", str(e)
             raise
         finally:
+            ED.SNAP.set(None)                  # the edition was fixed for this call (trials.gate): the next look reads anew
             U.record("mcp", name, arguments, PRINCIPAL.get(), outcome, err, time.time() - t0)
 
 
@@ -2205,6 +2206,7 @@ async def rest(request: Request):
         outcome, err = "error", f"internal error: {type(e).__name__}"
         return JSONResponse({"ok": False, "error": f"internal error: {type(e).__name__}"}, 500)
     finally:
+        ED.SNAP.set(None)
         U.record("rest", name, args, PRINCIPAL.get(), outcome, err, time.time() - t0)
 
 

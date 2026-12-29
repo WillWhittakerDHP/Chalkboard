@@ -1644,10 +1644,14 @@ def _corpus_trace(name, direction, limit, transitive):
     """The same question asked of the served corpus, or None when it does not hold the declaration. What comes back is
     asked once the release has answered or not: `beside_release` leaves an adopted declaration's foundation users to the
     release's own answer, which then stands above it; with no such answer every user is given. The count and the
-    truncation are of what is given."""
-    f, _ = FA.load()
+    truncation are of what is given. The edition is resolved once: the rows, whether they are complete and the stamp are
+    of that one edition, as it stood when it was read, although the answer is given after the release has been asked
+    and another edition may be served by then."""
+    of = ED.served()
+    f, _ = FA.load(of[0] / "facts") if of[0] else (None, None)
     if f is None or name not in f.rows or direction not in ("uses", "used_by"):
         return None
+    stamp = ED.stamp(of=of)
     limit = max(1, min(int(limit), 5000))
     found = f.trace(name, direction, transitive)
     whole, why = f.complete
@@ -1658,7 +1662,7 @@ def _corpus_trace(name, direction, limit, transitive):
         research_only = beside_release and direction == "used_by" and f.rows[name]["tier"] == "foundation"
         rows = [r for r in found if r.get("tier") != "foundation"] if research_only else found
         return {direction: rows[:limit], "count": len(rows), "truncated": len(rows) > limit, "complete": whole,
-                **({} if whole else {"why_not": why}), **({} if outside is None else {"outside_the_population": outside}), "from": ED.stamp(),
+                **({} if whole else {"why_not": why}), **({} if outside is None else {"outside_the_population": outside}), "from": stamp,
                 **({"scope": "its research users; the foundation's are in the release's answer"} if research_only else {}),
                 "note": "Written declarations only, in the foundation and the corpus; Mathlib is not listed. `in`: the layers in which "
                         "one refers to the other (statement, definition, proof); `through_generated_parts`: those of them made only "

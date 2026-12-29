@@ -421,6 +421,63 @@ class AgainstEnumeration(unittest.TestCase):
         self.assertEqual((got["rests_on"], got["counted"], got["not_defined_names"]), (5, 2, ["N.d01", "N.d02", "N.d03"]))
         self.assertEqual(run(g, "counts", "N.d01")["not_defined"], 3)                # itself, 2 and 3
 
+    def test_a_count_one_side_lacks_is_compared_on_neither(self):
+        """34-V8(3).  A -> T; B -> T, B -> C, C and D refer to each other, D -> T.  B has no count for T, which is not a count of 0."""
+        g = graph(5, [(0, 4), (1, 4), (1, 2), (2, 3), (3, 2), (3, 4)])
+        got = run(g, "counts", "N.d00", "--with", "N.d01")
+        w = got["with"]
+        self.assertEqual((w["not_compared"], w["not_compared_names"], w["more_here"], w["more_there"], w["both_rest_on"], w["either_rests_on"]),
+                         (3, ["N.d02", "N.d03", "N.d04"], 0, 0, 0, 0))
+        self.assertEqual([(r["name"], r["routes"], r["there"]) for r in got["items"]], [("N.d04", 1, "not defined")])
+        back = run(g, "counts", "N.d01", "--with", "N.d00")["with"]
+        self.assertEqual((back["not_compared"], back["more_here"], back["more_there"]), (3, 0, 0))
+        # and where both have their counts the comparison is what it was: 0 -> 1, 0 -> 2, 1 -> 2 against 1 -> 2
+        g = graph(3, [(0, 1), (0, 2), (1, 2)])
+        w = run(g, "counts", "N.d00", "--with", "N.d01")["with"]
+        self.assertEqual((w["not_compared"], w["both_rest_on"], w["more_here"], w["more_there"], w["inner_product"]), (0, 1, 2, 0, 2))
+
+    def test_a_first_step_is_taken_once_though_a_route_comes_back(self):
+        """34-V8(4).  A -> B in a statement; B -> A, A -> X, X -> T in bodies.  One route with a first step in a statement and
+        later steps in bodies leads to each of B, A, X and T; with any later step the four refer to each other."""
+        g = graph(4, [(0, 1, 1), (1, 0, 2), (0, 2, 2), (2, 3, 2)])
+        got = run(g, "counts", "N.d00", "--first", "statement", "--layers", "body")
+        self.assertEqual(({r["name"]: r["routes"] for r in got["items"]}, got["rests_on"], got["not_defined"], got["routes"]),
+                         ({"N.d00": 1, "N.d01": 1, "N.d02": 1, "N.d03": 1}, 3, 0, 4))
+        got = run(g, "counts", "N.d00", "--first", "statement")
+        self.assertEqual((got["counted"], got["not_defined_names"]), (0, ["N.d00", "N.d01", "N.d02", "N.d03"]))
+        # every such route written out, over small graphs with both layers on their edges
+        rng = random.Random(8)
+        for _ in range(400):
+            n = rng.randrange(2, 6)
+            edges = [(i, j, rng.choice((1, 2, 3))) for i in range(n) for j in range(n) if i != j and rng.random() < 0.3]
+            later = [[j for a, j, b in edges if a == i and b & 2] for i in range(n)]
+            first = [j for a, j, b in edges if a == 0 and b & 1]
+
+            def under(v):                         # v and all that a route of later steps reaches from it
+                seen, todo = [v], [v]
+                while todo:
+                    for j in later[todo.pop()]:
+                        if j not in seen:
+                            seen.append(j)
+                            todo.append(j)
+                return seen
+            below = {i for f in first for i in under(f)}
+            turning = {c for c in below if any(c in under(j) for j in later[c])}
+            bad = {i for c in turning for i in under(c)}
+            want = collections.Counter()
+
+            def walk(i):                          # routes to a declaration with a count pass none without one
+                if i not in bad:
+                    want[i] += 1
+                    for j in later[i]:
+                        walk(j)
+            for f in first:
+                walk(f)
+            g = graph(n, edges)
+            got = run(g, "counts", "N.d00", "--first", "statement", "--layers", "body", "--limit", "1000", "--show", "1000")
+            self.assertEqual(set(got["not_defined_names"]), {g.names[i] for i in bad}, edges)
+            self.assertEqual({r["name"]: r["routes"] for r in got["items"]}, {g.names[i]: k for i, k in want.items()}, edges)
+
     def test_respond(self):
         for seed, (adj, _, routes, rng) in enumerate(self.cases):
             g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])

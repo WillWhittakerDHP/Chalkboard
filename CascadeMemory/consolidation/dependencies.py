@@ -1238,17 +1238,19 @@ def cmd_exchange(g, a):
 def route_counts(adj, v, first=None):
     """How many routes lead from `v` to each thing it rests on: ({node: count}, the nodes whose count is not defined
     because a route to them passes declarations that refer to each other).  With `first`, a route's first step is to one
-    of those, and its later steps are any in `adj`.  Two declarations are one step however many layers join them."""
-    seen = set(reach(adj, [v])) if first is None else {v, *reach(adj, first)}
-    sub = {i: [j for j in adj[i]] for i in seen}
+    of those, and its later steps are any in `adj`: a route that comes back to `v` goes on from it by `adj` like from any
+    other declaration, and `v` then has a count of its own.  Two declarations are one step however many layers join them."""
+    start = v if first is None else -1            # with `first` the routes begin at a place of their own, which nothing returns to
+    seen = set(reach(adj, [v])) if first is None else set(reach(adj, first))
+    sub = {i: adj[i] for i in seen}
     if first is not None:
-        sub[v] = list(first)
-    deg = dict.fromkeys(seen, 0)
-    for i in seen:
+        sub[start] = list(first)
+    deg = dict.fromkeys(sub, 0)
+    for i in sub:
         for j in sub[i]:
             deg[j] += 1
-    ways, ready, done = {v: 1}, collections.deque(i for i in seen if not deg[i]), set()
-    while ready:                                  # v is the only source unless v is itself on a cycle
+    ways, ready, done = {start: 1}, collections.deque(i for i in sub if not deg[i]), set()
+    while ready:                                  # the start is the only source unless v is itself on a cycle
         i = ready.popleft()
         done.add(i)
         for j in sub[i]:
@@ -1256,8 +1258,7 @@ def route_counts(adj, v, first=None):
             deg[j] -= 1
             if not deg[j]:
                 ready.append(j)
-    unknown = seen - done                         # on a cycle, or below one
-    return {i: n for i, n in ways.items() if i in done and i != v}, unknown - {v} | ({v} & unknown)
+    return {i: n for i, n in ways.items() if i in done and i != start}, seen - done      # on a cycle, or below one
 
 
 def routes_into(adj, adj_users, t):
@@ -1297,6 +1298,9 @@ def strata(counts):
     return dict(sorted(out.items(), key=lambda kv: int(kv[0].split("-")[0])))
 
 
+NOT_DEFINED = "not defined"
+
+
 def cmd_counts(g, a):
     """The routes from a declaration to each thing it rests on, as exact counts."""
     v = g.find(a.name)
@@ -1304,9 +1308,9 @@ def cmd_counts(g, a):
     first = g.view(a.first, a.direct_only) if a.first else None
     ok, why = standing(g)
     e, unknown = route_counts(adj, v, first and first[v])
-    rests_on = len(e) + len(unknown - {v})
+    rests_on = len(e.keys() - {v}) + len(unknown - {v})
     if a.inclusive and v not in unknown:
-        e[v] = 1
+        e[v] = e.get(v, 0) + 1                  # the route of no step, beside any that come back to it
     res = {"name": g.names[v], "complete": ok, "why_not": why, "with_itself": a.inclusive,
            **({"first_step_in": a.first, "later_steps_in": a.layers} if a.first else {}), "rests_on": rests_on,
            "counted": len(e), "not_defined": len(unknown), "not_defined_names": sorted(g.names[i] for i in unknown)[:a.show],
@@ -1316,23 +1320,31 @@ def cmd_counts(g, a):
         w = g.find(a.other)
         f, unknown2 = route_counts(adj, w, first and first[w])
         if a.inclusive and w not in unknown2:
-            f[w] = 1
-        both, either = e.keys() & f.keys(), e.keys() | f.keys()
+            f[w] = f.get(w, 0) + 1
+        apart = unknown | unknown2              # a coordinate either side has no count for is compared on neither
+        here, there = ({i: n for i, n in x.items() if i not in apart} for x in (e, f))
+        both, either = here.keys() & there.keys(), here.keys() | there.keys()
         res["with"] = {"name": g.names[w], "counted": len(f), "not_defined": len(unknown2), "routes": num(sum(f.values())),
-                       "squares": num(sum(n * n for n in f.values())), "both_rest_on": len(both), "either_rests_on": len(either),
-                       "inner_product": num(sum(e[i] * f[i] for i in both)), "smaller_counts": num(sum(min(e[i], f[i]) for i in both)),
-                       "larger_counts": num(sum(max(e.get(i, 0), f.get(i, 0)) for i in either)),
-                       "more_here": num(sum(max(0, e[i] - f.get(i, 0)) for i in e)), "more_there": num(sum(max(0, f[i] - e.get(i, 0)) for i in f)),
-                       "same_count": sum(1 for i in both if e[i] == f[i])}
-    rows = sorted(({**g.said(i), "routes": num(n), **({"there": num(f.get(i, 0))} if a.other else {})} for i, n in e.items() if n >= a.min),
-                  key=lambda r: (-int(r["routes"]), r["name"]))
+                       "squares": num(sum(n * n for n in f.values())),
+                       "not_compared": len(apart), "not_compared_names": sorted(g.names[i] for i in apart)[:a.show],
+                       "both_rest_on": len(both), "either_rests_on": len(either),
+                       "inner_product": num(sum(here[i] * there[i] for i in both)), "smaller_counts": num(sum(min(here[i], there[i]) for i in both)),
+                       "larger_counts": num(sum(max(here.get(i, 0), there.get(i, 0)) for i in either)),
+                       "more_here": num(sum(max(0, here[i] - there.get(i, 0)) for i in here)),
+                       "more_there": num(sum(max(0, there[i] - here.get(i, 0)) for i in there)),
+                       "same_count": sum(1 for i in both if here[i] == there[i])}
+    rows = sorted(({**g.said(i), "routes": num(n), **({"there": NOT_DEFINED if i in unknown2 else num(f.get(i, 0))} if a.other else {})}
+                   for i, n in e.items() if n >= a.min), key=lambda r: (-int(r["routes"]), r["name"]))
     res.update(means="`routes` to a declaration is the number of different chains of references that lead to it, in the layers shown; "
                      "written with one prime to a declaration it is that prime's exponent. Two declarations are one step of a chain "
                      "however many layers join them. --layers keeps only steps in those layers, every one; --first keeps only chains "
                      "whose first step is in the layers it names, and the later steps are any in --layers: the two are different "
                      "questions. `with_at_least` counts the declarations reached by at least 1, 2, 3, 5 … chains, and --min lists those. A count says how many ways the text refers, "
                      "not how much the mathematics depends. `not_defined`: a chain there passes declarations that refer to each other, "
-                     "and no count is given; sums and products leave those coordinates out", **page(rows, a))
+                     "and no count is given; sums and products leave those coordinates out, and with --with a coordinate that either "
+                     "declaration has no count for is compared on neither side (`not_compared`). `respond` asks something else of a "
+                     "ban on routes: a route there ends where it first reaches the declaration, so a cycle beyond it changes nothing, "
+                     "while here a declaration below such a cycle has no count", **page(rows, a))
     return res
 
 

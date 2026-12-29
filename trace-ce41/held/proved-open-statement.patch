@@ -1,0 +1,562 @@
+diff --git a/.claude/specialists/MIGRATION_RUNBOOK.md b/.claude/specialists/MIGRATION_RUNBOOK.md
+index 1176ccc..90efe27 100644
+--- a/.claude/specialists/MIGRATION_RUNBOOK.md
++++ b/.claude/specialists/MIGRATION_RUNBOOK.md
+@@ -12,8 +12,8 @@ For [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md), a
+ | --- | --- |
+ | No `.lean` change, only another toolchain | Build `X.Y.Z+lean<ver>` under the existing release |
+ | Every one M0 and nothing added; proofs may have been repaired | Patch `X.Y.(Z+1)` |
+-| M0 and M1 only, with additions, moves, attribute changes or a newly required permitted axiom | Minor |
+-| Any M2 or M3, lost computability and changed evaluation included | Major |
++| M0 and M1 only, with additions, moves, attribute changes, a newly required permitted axiom or open statements (`Cascade.Wanted`) proved as they stood | Minor |
++| Any other M2 or M3, lost computability and changed evaluation included | Major |
+ | Anything unresolved | No number: the lower bound that is established, and what is missing |
+ | Work available but not adopted | Prerelease `-rc.N` on `candidate/<version>-rc.N` |
+ 
+@@ -21,7 +21,7 @@ For [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md), a
+ - **Adoption** is a tag on Cascade plus the change to `active_release` (or to the ordinary build). Both are the Owner's.
+ - **The corpus travels with the foundation.** The maintained research corpus is built against the foundation, so every Lean or Mathlib change ports it too. Check the full comparison before calling a port a build-only change. Show reviews whose statement, definition closure or glosses changed as outrun.
+ - **One comparison engine.** Every comparison in this runbook comes from it: between two revisions, two builds, or the last edition and a candidate. It gives each declaration a class (M0 identical, M1 verified migration, M2 checked restatement or strengthening, M3 changed or removed) or an unresolved status with its reason, and the composed migration map σ. Never assemble a comparison by hand where the engine gives it. A changed digest is not a demonstrated change of meaning, and an unresolved item is neither preservation nor loss.
+-- **The transition gate.** Until Will activates the edition arrangements, `ops_land` refuses any M2 or M3 change to a declaration of the adopted release (`assess.py`, check `memory`): such a change goes through a candidate in Cascade, and lands nowhere here. It also refuses, for any mathematics, a comparison that is unresolved. M0, M1 and additions pass, and so do M2 and M3 changes to the corpus, which are shown. Nothing in this runbook lifts the gate, and neither does a candidate that passes. After activation such a change is ordinary, and an edition is a tag of `main` (Routine 9).
++- **The transition gate.** Until Will activates the edition arrangements, `ops_land` refuses any M2 or M3 change to a declaration of the adopted release, except an open statement proved as it stood (`assess.py`, check `memory`): such a change goes through a candidate in Cascade, and lands nowhere here. It also refuses, for any mathematics, a comparison that is unresolved. M0, M1 and additions pass, and so do M2 and M3 changes to the corpus, which are shown. Nothing in this runbook lifts the gate, and neither does a candidate that passes. After activation such a change is ordinary, and an edition is a tag of `main` (Routine 9).
+ 
+ - **Deploys** go through `ops_deploy` and cover commits landed on `main` only, one at a time, followed by e2e. Plan first (`ops_deploy_plan`), because other agents deploy too.
+ 
+diff --git a/CascadeMemory/consolidation/Dump.lean b/CascadeMemory/consolidation/Dump.lean
+index 049acc4..a012e87 100644
+--- a/CascadeMemory/consolidation/Dump.lean
++++ b/CascadeMemory/consolidation/Dump.lean
+@@ -24,6 +24,9 @@ independent 64-bit mixes).
+ 
+ A row that names an abbreviation of Cascade's has, beside its digests, the field `unfolded`: the same skeletons
+ taken after the abbreviations are written out (`Abbrevs`).  Nothing else in the row, nor its `.ext`, reads it.
++
++The row of an open statement (a definition of type `Cascade.Wanted` given as `⟨s⟩`) has the field `states`: the
++skeleton of `s`, as the row of a theorem that says `s` has it in `type`.
+ -/
+ import Lean
+ open Lean
+@@ -1030,11 +1033,16 @@ def constJson (cx : Ctx) (modName : Name) (ci : ConstantInfo) : IO (Json × Arra
+     ("type", tsk.json), ("bind", bind)]
+   -- the parts a canonical digest reads (a theorem's is its statement)
+   let mut parts : List (String × Expr × Array Name) := [("type", ci.type, tsk.consts)]
++  let mut states : List (String × Json) := []
+   if let some v := value? then
+     let vsk := skel lps v rc
+-    if let .defnInfo _ := ci then parts := parts ++ [("value", v, vsk.consts)]
++    if let .defnInfo _ := ci then
++      parts := parts ++ [("value", v, vsk.consts)]
++      if ci.type.consumeMData.isConstOf `Cascade.Wanted then
++        if let .app (.const `Cascade.Wanted.mk _) s := v.consumeMData then
++          states := [("states", (skel lps s rc).json)]
+     used := used ++ vsk.refs
+-    fields := fields ++ [("value", vsk.json),
++    fields := fields ++ states ++ [("value", vsk.json),
+       ("sorry", toJson (tsk.consts.contains ``sorryAx || vsk.consts.contains ``sorryAx))]
+   else
+     fields := fields ++ [("sorry", toJson (tsk.consts.contains ``sorryAx))]
+diff --git a/CascadeMemory/consolidation/README.md b/CascadeMemory/consolidation/README.md
+index 47a36d5..bb631b7 100644
+--- a/CascadeMemory/consolidation/README.md
++++ b/CascadeMemory/consolidation/README.md
+@@ -137,6 +137,7 @@ to Y`; one that σ leaves in place is accepted.
+ | `comp` | `computable`, `noncomputable` (a `noncomputable` definition) or `na` (a proof, type, constructor, recursor or axiom). |
+ | `bind` | The complete binder list of the type, outermost first: `[{"bi": "d|i|s|c", "t": {"d", "c", "v"}}]`; `v` lists the earlier binders the binder's type mentions, by position. Instance constraints such as `[Nonempty α]` are data here (`"bi": "c"`). |
+ | `unfolded` | Only where the statement, body or a constructor names an abbreviation of Cascade's: `{"by", "type", "value", ctor…}`, the skeletons of the parts that do, after the abbreviations named in `by` are written out. For leads (`same_after_unfolding`); no digest, fact, external or comparison reads it. |
++| `states` | Only for an open statement, a definition of type `Cascade.Wanted` given as `⟨s⟩`: the skeleton of `s`, in the form `type` has. The comparison engine compares a theorem's `type` with it. |
+ 
+ Beside the rows, `externals.jsonl` (in the dump directory, named by `INDEX.json` `externals`) holds one row for
+ every constant outside the dumped population that a row's `type`, `value` or `bind` names: `{"name", "root",
+@@ -287,12 +288,17 @@ type without checked preservation (unresolved until it is observed or preserved)
+ disappearance the evidence does not explain is a *proposed* mapping. It counts only once it verifies as a rename or a merge (`proposals`:
+ `verify`, `report` or `off`). Several candidates leave it unresolved.
+ 
++An open statement (`Cascade.Wanted`) that becomes a theorem with exactly its wording, in an unchanged context and on the
++standard axioms alone, counts as an addition in the version, not as a breaking change (Owner, 29 December 2026). It
++stays M3, with accounting `proved`, because whatever uses the definition has to be edited, and what was stated with it
++keeps its own class.
++
+ **Result** (`CASCADE-COMPARISON-1`): `execution` (`completed|refused|interrupted|error` with its reason),
+ `inputs` (identities and facts digests of A and B, evidence entries and digest, tool digests, config, a key over
+ all of them), `coverage` (declarations, classified, unresolved by reason, authored/generated/private counts,
+ exclusions, observations), `finding` (classes, additions, merges, reused names, σ summary and digest, `complete`,
+ gaps, proposed mappings, upstream changes reported once each with their affected declarations, attribute changes,
+-new axioms, computability lost, evaluation changed, the version as `proposed` or `lower_bound` with what blocks a
++new axioms, open statements `proved` as they stood, computability lost, evaluation changed, the version as `proposed` or `lower_bound` with what blocks a
+ number), `records` (one per declaration of A: class or reason, σ target, local/closure/grounding, attribute, axiom,
+ computability and observation differences, witness) and `action` (what is warranted, granting no authority). A
+ negative finding is a completed execution. A run that could not complete is a failed check, never a skip
+@@ -374,7 +380,7 @@ It refuses a change when:
+ - what a review or a bank application cites could no longer be found, by its name or its closure digest. That covers a declaration cited under an earlier name and now restated. If the server can't say what is cited, that is refused too;
+ - a cited declaration goes, or is restated, while another with the same content stood beside it. The citation would pass to that other, so no commit message allows this: remove the uncited one instead;
+ - the comparison of the change itself is unresolved;
+-- it changes adopted mathematics outside a candidate (M2 or M3), until the edition arrangements are activated;
++- it changes adopted mathematics outside a candidate (M2 or M3), until the edition arrangements are activated. A proof of an open statement as it stood is an addition, and is shown as one;
+ - it brings in an axiom the corpus doesn't accept;
+ - it moves the adopted release without the Owner's ruling, quoted in the registry (`adoption` of the release) and in the message of the change, or together with a change of the mathematics.
+ 
+diff --git a/CascadeMemory/consolidation/assess.py b/CascadeMemory/consolidation/assess.py
+index e0c00c0..0a2ab4b 100644
+--- a/CascadeMemory/consolidation/assess.py
++++ b/CascadeMemory/consolidation/assess.py
+@@ -30,7 +30,8 @@ Refused (exit 1):
+   - a cited declaration would go while another with the same closure digest stood beside it: the citation would then
+     be answered with that other one.  No commit message allows this;
+   - the comparison of the change itself is unresolved;
+-  - until the edition arrangements are activated, an M2 or M3 change to a declaration of the adopted release;
++  - until the edition arrangements are activated, an M2 or M3 change to a declaration of the adopted release, except a
++    proof of an open statement (`Cascade.Wanted`) as it stood, which counts as an addition;
+   - an axiom outside propext, Classical.choice and Quot.sound.
+ Everything else is shown and does not block: other M2 and M3 changes, new permitted axioms, computability, attributes,
+ reused names, names that vanished uncited, and the residual questions.  `leaves` names every theorem that goes, one whose
+@@ -260,13 +261,16 @@ def judge(a, b, evidence=(), cited=None, activated=False, historical=lambda modu
+                                       "change, on a line of its own: Moved: OLD=NEW"}
+                            if any(q["kind"] == "migration_evidence_missing" for q in qs) else {})})
+     changed = [r for r in recs if r.get("class") in ("M2", "M3") and not r.get("artifact")]
++    proved = [r for r in changed if r.get("accounting") == "proved"]        # an addition, whatever its module
++    changed = [r for r in changed if r.get("accounting") != "proved"]
+     adopted = [r for r in changed if r["module"] in a.adopted]
+     if adopted and not activated:
+         refused.append({"why": "changes adopted mathematics outside a candidate (M2 or M3)", **names(adopted)})
+     if f["nonstandard_axioms"]:
+         refused.append({"why": "an axiom the corpus does not accept", "names": f["nonstandard_axioms"]})
+     rest = [r for r in changed if r["module"] not in a.adopted and r not in gone]
+-    for why, rows in (("restated or strengthened (M2)", [r for r in rest if r["class"] == "M2"]),
++    for why, rows in (("open statements proved as they stood", proved),
++                      ("restated or strengthened (M2)", [r for r in rest if r["class"] == "M2"]),
+                       ("changed (M3)", [r for r in rest if r["class"] == "M3" and r.get("accounting") != "intended_removal"]),
+                       ("removed, as the change says", [r for r in rest if r.get("accounting") == "intended_removal"]),
+                       ("gone, and cited by nothing outside the corpus", [r for r in gone if r["name"] not in {**hit, **twins} and r not in named] if not unknown else []),
+@@ -293,7 +297,7 @@ def judge(a, b, evidence=(), cited=None, activated=False, historical=lambda modu
+             leaves[r["name"]] = f"{to} says the same, with another proof: this proof goes"
+     doc.update({"verdict": "refused" if refused else "may be integrated", "refused": refused, "shown": shown, "questions": qs,
+                 "leaves": [{"name": n, "how": leaves[n]} for n in sorted(leaves)],
+-                "classes": f["classes"], "additions": f["additions"]["count"], "version": f["version"],
++                "classes": f["classes"], "proved": f["proved"]["count"], "additions": f["additions"]["count"], "version": f["version"],
+                 "coverage": {k: res["coverage"][k] for k in ("declarations_a", "declarations_b", "classified", "unresolved", "exclusions")},
+                 "sigma": f["sigma"], "upstream": [{k: u.get(k) for k in ("kind", "name", "class", "affected_count")} for u in f["upstream_changes"]][:CAP]})
+     doc["key"] = C.digest_obj([res["inputs"]["key"], C.file_sha(__file__), sorted(instruments), citations])
+@@ -305,7 +309,9 @@ def text(doc):
+     if "classes" in doc:
+         c = doc["classes"]
+         L.append(f"  {doc['coverage']['declarations_a']} declarations before: {c['M0']} unchanged, {c['M1']} moved or renamed with "
+-                 f"checked evidence, {c['M2']} restated, {c['M3']} changed or gone, {doc['coverage']['unresolved']} unresolved; "
++                 f"checked evidence, {c['M2']} restated, {c['M3']} changed or gone"
++                 + (f" (of them open statements proved as they stood: {doc['proved']})" if doc["proved"] else "")
++                 + f", {doc['coverage']['unresolved']} unresolved; "
+                  f"{doc['additions']} new")
+     for x in doc["refused"]:
+         L.append(f"  REFUSED: {x['why']}" + (f" ({x['count']})" if x.get("count") else "") +
+diff --git a/CascadeMemory/consolidation/compare.py b/CascadeMemory/consolidation/compare.py
+index 77c0c99..58a3c08 100644
+--- a/CascadeMemory/consolidation/compare.py
++++ b/CascadeMemory/consolidation/compare.py
+@@ -157,6 +157,15 @@ def _own(row):
+ LITERALS = (("nl", "n"), ("sl", "s"), ("ns", "ns"))     # a skeleton's literal lists and their slim suffixes
+ 
+ 
++def _skeleton(t, side, intern=sys.intern):
++    """A dumped skeleton under the keys of `side` (`t` for a statement, `v` for a body)."""
++    d = {side + "d": t.get("d"), side + "c": tuple(intern(c) for c in t.get("c", ()))}
++    # literals that are references (Dump.lean): name literals naming constants (`nl`), strings printing a
++    # constant's full name (`sl`, a derived `Repr`), name literals naming namespaces (`ns`)
++    d.update((side + short, tuple(intern(c) for c in t[key])) for key, short in LITERALS if t.get(key))
++    return d
++
++
+ def slim(row, intern=sys.intern):
+     """The fields of a dumped row that the comparison reads, with names interned."""
+     name = intern(row["name"])
+@@ -165,19 +174,11 @@ def slim(row, intern=sys.intern):
+         d["failed"] = row["failed"]
+         d["own"], d["parent"], d["by"] = "authored", None, ()
+         return d
+-    t = row.get("type") or {}
+-    d["td"], d["tc"] = t.get("d"), tuple(intern(c) for c in t.get("c", ()))
+-    # literals that are references (Dump.lean): name literals naming constants (`nl`), strings printing a
+-    # constant's full name (`sl`, a derived `Repr`), name literals naming namespaces (`ns`)
+-    for key, short in LITERALS:
+-        if t.get(key):
+-            d["t" + short] = tuple(intern(c) for c in t[key])
+-    v = row.get("value")
+-    if v:
+-        d["vd"], d["vc"] = v.get("d"), tuple(intern(c) for c in v.get("c", ()))
+-        for key, short in LITERALS:
+-            if v.get(key):
+-                d["v" + short] = tuple(intern(c) for c in v[key])
++    d.update(_skeleton(row.get("type") or {}, "t", intern))
++    if row.get("value"):
++        d.update(_skeleton(row["value"], "v", intern))
++    if row.get("states"):
++        d["states"] = _skeleton(row["states"], "t", intern)      # what an open statement says, as a theorem's `type`
+     kind, parent, by = _own(row)
+     d["own"], d["parent"], d["by"] = kind, intern(parent) if parent else None, by
+     if row.get("closure"):
+@@ -237,7 +238,7 @@ class Facts:
+     def _digest(self):
+         sha = hashlib.sha256()
+         for d in sorted(self.decls, key=lambda d: (d["module"], d["name"])):
+-            sha.update(json.dumps([d.get(k) for k in ("module", "name", "kind", "td", "tc", "tn", "ts", "tns", "vd", "vc", "vn", "vs", "vns", "attrs", "axioms",
++            sha.update(json.dumps([d.get(k) for k in ("module", "name", "kind", "td", "tc", "tn", "ts", "tns", "vd", "vc", "vn", "vs", "vns", "attrs", "axioms", "states",
+                                                       "comp", "own", "parent", "ctors", "fields", "ctor", "shape", "failed")],
+                                   sort_keys=True, default=list).encode("utf-8"))
+         sha.update(json.dumps([sorted((self.externals or {}).items()), sorted(self.observations.items()),
+@@ -362,7 +363,7 @@ def pack(directory, out, identity=None):
+                 r = json.loads(line)
+                 row = {k: r[k] for k in COMPARED if r.get(k) is not None}
+                 row["module"] = row.get("module") or u.get("module") or u.get("modpath", "").replace("/", ".")
+-                for part in ("type", "value"):
++                for part in ("type", "value", "states"):
+                     if r.get(part):
+                         row[part] = {k: r[part][k] for k in ("d", "c", "nl", "sl", "ns") if r[part].get(k)}
+                 if (uid, r["name"]) in closure:
+@@ -1138,6 +1139,13 @@ class _Engine:
+                 worst = self._worse(worst, DIFF if st0 != UNKNOWN else UNKNOWN)
+         return worst, diffs
+ 
++    def proves(self, i, j):
++        """Is A's `i` an open statement, and B's `j` a theorem that says the same under σ, proved from the standard axioms alone?"""
++        da, db = self.A.decls[i], self.B.decls[j]
++        return bool(da.get("states")) and db["kind"] == "theorem" and da["shape"] == db["shape"] \
++            and db["axioms"] is not None and set(db["axioms"]) <= set(STANDARD_AXIOMS) \
++            and self.skel(i, da["states"], j, db, "td", "tc", "statement", []) == SAME
++
+     @staticmethod
+     def _worse(a, b):
+         order = {SAME: 0, NONINJ: 1, REPL: 2, UNKNOWN: 3, DIFF: 4}
+@@ -1503,6 +1511,7 @@ def _run(A, B, sigma, cfg, result):
+     counts = {"authored": 0, "generated": 0, "ambiguous_ownership": 0, "private": 0, "artifacts": 0,
+               "artifacts_not_regenerated": 0}
+     attr_changes, new_axioms, comp_changes, gaps, unlisted_moves, eval_changes = [], [], [], [], [], []
++    proved = []
+     missing_facts = {}
+     presented = []
+     reused_names = {}
+@@ -1623,6 +1632,10 @@ def _run(A, B, sigma, cfg, result):
+                     unresolve(rec, "recovery_chain_broken", w["broken"])
+                 else:
+                     rec["class"] = "M3"
++                    context = (own_unv, own_ext, dep_chg, dep_ichg, dep_unv, dep_ext)
++                    if not (ob and ob[0] != "same") and not any(x[i] for x in context) and eng.proves(i, t):
++                        rec.update({"accounting": "proved", "why": "an open statement, now a theorem: it is proved as it stood"})
++                        proved.append(i)
+             elif st == REPL:
+                 rec["accounting"] = "changed"
+                 if w and w.get("accepted"):
+@@ -1838,8 +1851,14 @@ def _run(A, B, sigma, cfg, result):
+         level, why = max(level, 1), why + [f"{len(new_axioms)} declarations newly require a permitted axiom"]
+     if attr_changes:
+         level, why = max(level, 1), why + [f"{len(attr_changes)} attribute changes"]
+-    if classes["M2"] or classes["M3"]:
+-        level, why = 2, why + [f"{classes['M2']} M2 and {classes['M3']} M3 among A's declarations"]
++    if proved:
++        level, why = max(level, 1), why + [f"{len(proved)} open statement{'s proved as they' if len(proved) > 1 else ' proved as it'} stood"]
++    # an open statement proved as it stood counts as an addition, and so does what Lean generated for it
++    settled = set(proved)
++    m3 = sum(r.get("class") == "M3" and not (i in settled or r.get("via_parent") and A.resolve(DA[i]["parent"], i) in settled)
++             for i, r in enumerate(records))
++    if classes["M2"] or m3:
++        level, why = 2, why + [f"{classes['M2']} M2 and {m3} M3 among A's declarations"]
+     final = n_unres == 0 and (domain_complete or "unread_modules" in allow) and not any(
+         e for e in blocking if e["what"] != "modules of A that could not be read")
+     version = {"status": "proposed" if final else "lower_bound", "level": LEVELS[level], "because": why}
+@@ -1860,6 +1879,7 @@ def _run(A, B, sigma, cfg, result):
+                "upstream_changes": upstream[:cap], "upstream_change_count": len(upstream),
+                "attribute_changes": names(attr_changes), "new_axioms": names(new_axioms),
+                "nonstandard_axioms": nonstandard,
++               "proved": names(proved),
+                "computability_lost": names(comp_changes), "evaluation_changed": names(eval_changes),
+                "grounding_changed": sum(1 for i in range(nA) if g_chg[i]),
+                "proofs_changed": sum(1 for i in range(nA) if not proof_same[i]),
+@@ -1984,7 +2004,7 @@ def _action(finding, coverage, unresolved):
+     if finding["gaps"]["count"]:
+         out.append(f"{finding['gaps']['count']} declarations of A have no successor and no removal given: give "
+                    "the removal with its reason, or the mapping, in an entry (--evidence).")
+-    if finding["classes"]["M2"] or finding["classes"]["M3"]:
++    if finding["version"]["level"] == "major":
+         out.append("M2 and M3 changes to adopted mathematics outside a candidate are refused at integration until "
+                    "the edition arrangements are activated; adoption is the Owner's alone.")
+     if finding["nonstandard_axioms"]:
+@@ -2689,7 +2709,7 @@ def report(result):
+     if fin["upstream_change_count"]:
+         lines.append(f"upstream changes: {fin['upstream_change_count']} (first: "
+                      + "; ".join(f"{u['name']} → {u['affected_count']}" for u in fin["upstream_changes"][:3]) + ")")
+-    for key in ("attribute_changes", "new_axioms", "computability_lost", "evaluation_changed"):
++    for key in ("proved", "attribute_changes", "new_axioms", "computability_lost", "evaluation_changed"):
+         if fin[key]["count"]:
+             lines.append(f"{key.replace('_', ' ')}: {fin[key]['count']} ({', '.join(fin[key]['names'][:5])})")
+     for a in result["action"]["warranted"]:
+diff --git a/CascadeMemory/consolidation/tests/assess_test.py b/CascadeMemory/consolidation/tests/assess_test.py
+index 3322243..882746a 100644
+--- a/CascadeMemory/consolidation/tests/assess_test.py
++++ b/CascadeMemory/consolidation/tests/assess_test.py
+@@ -15,7 +15,7 @@ HERE = pathlib.Path(__file__).resolve().parent
+ sys.path[:0] = [str(HERE.parent), str(HERE)]
+ import assess as A  # noqa: E402
+ import compare as C  # noqa: E402
+-from compare_test import NAT, base_rows, facts, rename, row  # noqa: E402
++from compare_test import NAT, WANTED, base_rows, facts, rename, row, settled, wanted  # noqa: E402
+ 
+ ADOPTED = "Adopted"
+ 
+@@ -42,7 +42,7 @@ def closures(rows):
+ 
+ def side(rows, failures=(), adopted=True):
+     dig = closures(rows)
+-    f = C.Facts([dict(r, closure=dig[r["name"]]) for r in copy.deepcopy(rows)], externals=copy.deepcopy(NAT), failures=list(failures))
++    f = C.Facts([dict(r, closure=dig.get(r["name"])) for r in copy.deepcopy(rows)], externals=copy.deepcopy(NAT), failures=list(failures))
+     f.adopted = {ADOPTED} if adopted else set()
+     return f
+ 
+@@ -194,6 +194,21 @@ class Assess(unittest.TestCase):
+         d = judged(a, c)                        # the corpus's own changes are shown
+         self.assertEqual((d["verdict"], d["shown"][0]["what"], d["shown"][0]["names"]), ("may be integrated", "changed (M3)", ["h"]))
+ 
++    def test_an_open_statement_proved_as_it_stood_is_no_change(self):
++        base = ROWS + WANTED
++        a, b = base + [wanted(module=ADOPTED)], base + [settled(module=ADOPTED)]
++        d = judged(a, b, cites=["open"])
++        self.assertEqual((d["verdict"], d["version"]["level"], d["proved"]), ("may be integrated", "minor", 1))
++        self.assertEqual([(x["what"], x["names"]) for x in d["shown"]][0], ("open statements proved as they stood", ["open"]))
++        self.assertNotIn("changed (M3)", [x["what"] for x in d["shown"]])
++        self.assertIn("open statements proved as they stood: 1", A.text(d))
++        d = judged(a, base + [settled(("S-other", ["Eq", "g"]), module=ADOPTED)])      # another wording is a change of adopted mathematics
++        self.assertIn("adopted mathematics", why(d)[0])
++        d = judged(a, base + [settled(module=ADOPTED, axioms=["sorryAx"])])
++        self.assertEqual({"changes adopted mathematics outside a candidate (M2 or M3)", "an axiom the corpus does not accept"}, set(why(d)))
++        d = judged(a, base + [settled(module=ADOPTED, name="answer")], A.said("Moved: open=answer"), instruments=["open"])
++        self.assertEqual([x.split(",")[0] for x in why(d)], ["a Laboratory instrument names it"])
++
+     def test_a_question_keeps_its_key_while_its_evidence_stands(self):
+         b = without(ROWS, "h") + [dict(ROWS[3], name="h1"), dict(ROWS[3], name="h2")]
+         d = judged(ROWS, b)
+@@ -258,6 +273,10 @@ class Assess(unittest.TestCase):
+                 self.assertEqual(second["inputs"]["a"]["facts_digest"], first["inputs"]["b"]["facts_digest"])
+                 self.assertEqual((second["inputs"]["a"]["revision"], second["classes"]["M3"] > 0, second["version"]["level"]), ("A", True, "major"))
+                 self.assertEqual((second["added"], "added" in first), ([], False))
++                (t / "q").mkdir(), (t / "p").mkdir()
++                dump(copy.deepcopy(ground + ROWS + WANTED + [wanted()]), t / "q"), dump(copy.deepcopy(ground + ROWS + WANTED + [settled()]), t / "p")
++                number("open", "A", "q")
++                self.assertEqual(number("proved", "B", "p", edition=t / "open/reading.json.gz")["version"]["level"], "minor")
+                 self.assertEqual(number("same", "C", "a", edition=t / "first/reading.json.gz")["version"]["level"], "none")
+                 back = number("back", "A", "a", edition=t / "second/reading.json.gz") if release("B") is None else None
+                 self.assertEqual(back["added"], [ROWS[-1]["name"]])                    # what came after the corpus the release holds, by name
+diff --git a/CascadeMemory/consolidation/tests/compare_test.py b/CascadeMemory/consolidation/tests/compare_test.py
+index cfd9304..33c481c 100644
+--- a/CascadeMemory/consolidation/tests/compare_test.py
++++ b/CascadeMemory/consolidation/tests/compare_test.py
+@@ -102,6 +102,23 @@ def witness(old_row, new_row, direction="one_way", kind="theorem", transformatio
+     return w
+ 
+ 
++WANTED = [row("Cascade.Wanted", "structure", ("W", [])),
++          row("Cascade.Wanted.mk", "constructor", ("Wmk", ["Cascade.Wanted"]), induct="Cascade.Wanted", cidx=0, fields=1,
++              own={"kind": "generated", "parent": "Cascade.Wanted", "by": ["constructor"]})]
++SAYS = ("S-open", ["Eq", "g"])
++
++
++def wanted(says=SAYS, name="open", **kw):
++    """The row of an open statement, `def name : Cascade.Wanted := ⟨says⟩`."""
++    return row(name, "definition", ("TW", ["Cascade.Wanted"]), ("VW" + says[0], ["Cascade.Wanted.mk", *says[1]]),
++               **{"states": {"d": says[0], "c": list(says[1])}, **kw})
++
++
++def settled(says=SAYS, name="open", **kw):
++    """The row of a theorem that says it."""
++    return row(name, "theorem", says, ("PW", ["rfl"]), **{"axioms": ["Classical.choice", "propext"], **kw})
++
++
+ class ComparisonTest(unittest.TestCase):
+     # ------------------------------------------------------------------ composition table
+ 
+@@ -402,6 +419,64 @@ class ComparisonTest(unittest.TestCase):
+         res = C.compare(facts(rows, moved), facts(b_rows, moved), {"kind": "restate", "witnesses": [witness(rows[2], b_rows[2])]})
+         self.assertEqual(cls(res, "thm"), "unresolved:recovery_chain_broken")
+ 
++    # ------------------------------------------------------------------ open statements
++
++    def open_pair(self, theorem, question=None, evidence=None, a=(), b=None):
++        """An open statement in A beside `a`, and in B `theorem` beside `b`."""
++        base = base_rows() + WANTED
++        return C.compare(facts(base + [question or wanted(), *a]), facts((b or base) + [theorem]), evidence)
++
++    def test_an_open_statement_proved_as_it_stood_is_an_addition(self):
++        res = self.open_pair(settled())
++        r = rec(res, "open")
++        self.assertEqual((r["class"], r["accounting"]), ("M3", "proved"))      # who uses it as a definition has to edit
++        self.assertEqual(res["finding"]["proved"]["names"], ["open"])
++        self.assertEqual(res["finding"]["version"]["level"], "minor")
++        self.assertIn("1 open statement proved as it stood", res["finding"]["version"]["because"])
++        self.assertNotIn("M3 among", " ".join(res["finding"]["version"]["because"]))
++        self.assertEqual(res["coverage"]["unresolved"], 0)
++        # what Lean generated for the definition goes with it
++        lemma = row("open.eq_1", "theorem", ("SE", ["open"]), ("PE", ["rfl"]),
++                    own={"kind": "generated", "parent": "open", "by": ["reserved_name"]})
++        res = self.open_pair(settled(), a=[lemma])
++        self.assertEqual((cls(res, "open.eq_1"), res["finding"]["version"]["level"]), ("M3", "minor"))
++
++    def test_an_open_statement_settled_otherwise_stays_a_change(self):
++        moved = [dict(r, value={"d": "V2'", "c": ["f"]}) if r["name"] == "g" else r for r in base_rows() + WANTED]
++        for why, theorem, question, b in (
++                ("another wording", settled(("S-other", SAYS[1])), None, None),
++                ("another constant", settled((SAYS[0], ["Eq", "h"])), None, None),
++                ("a changed context", settled(), None, moved),
++                ("sorry", settled(axioms=["propext", "sorryAx"]), None, None),
++                ("a further axiom", settled(axioms=["Lean.ofReduceBool"]), None, None),
++                ("axioms unknown", settled(axioms=None), None, None),
++                ("another universe count", settled(levels=1), None, None),
++                ("no theorem", dict(settled(), kind="axiom"), None, None),
++                ("a definition of another type", settled(), wanted(states=None), None)):
++            with self.subTest(why):
++                res = self.open_pair(theorem, question, b=b)
++                self.assertEqual((cls(res, "open"), rec(res, "open")["accounting"]), ("M3", "changed"))
++                self.assertEqual((res["finding"]["version"]["level"], res["finding"]["proved"]["count"]), ("major", 0))
++
++    def test_an_open_statement_proved_under_another_name_needs_a_mapping(self):
++        theorem = settled(name="answer")
++        res = self.open_pair(theorem)
++        self.assertEqual((rec(res, "open")["accounting"], res["finding"]["version"]["level"]), ("gap", "major"))
++        res = self.open_pair(theorem, evidence={"kind": "move", "mapping": {"declarations": {"open": "answer"}}})
++        self.assertEqual((rec(res, "open")["accounting"], res["finding"]["version"]["level"]), ("proved", "minor"))
++        # the constants of the statement are compared under σ
++        b = rename(base_rows(), {"g": "g'"}) + WANTED
++        ev = {"kind": "rename", "mapping": {"declarations": {"g": "g'"}}}
++        self.assertEqual(rec(self.open_pair(settled((SAYS[0], ["Eq", "g'"])), b=b, evidence=ev), "open")["accounting"], "proved")
++
++    def test_what_was_stated_with_an_open_statement_stays_a_change(self):
++        user = row("given", "theorem", ("SG", ["open", "g"]), ("PG", []))
++        res = self.open_pair(settled(), a=[user], b=base_rows() + WANTED + [user])
++        self.assertEqual(rec(res, "open")["accounting"], "proved")
++        self.assertEqual(cls(res, "given"), "M3")
++        self.assertEqual(res["finding"]["version"]["level"], "major")
++        self.assertIn("0 M2 and 1 M3 among A's declarations", res["finding"]["version"]["because"])
++
+     def test_proof_only_change_affects_grounding_separately(self):
+         rows = base_rows()
+         b_rows = copy.deepcopy(rows)
+@@ -1141,6 +1216,92 @@ end IR.FixedGraph
+ """
+ 
+ 
++OPEN = """
++import CascadeMemory.Inquiry.Wanted
++namespace T
++def Even (n : Nat) : Prop := ∃ k, n = 2 * k
++def same : Cascade.Wanted := ⟨∀ n : Nat, Even n → Even (n + 2)⟩
++def braces : Cascade.Wanted where
++  statement := ∀ {n : Nat}, Even n → Even (n + 2)
++def poly.{u} : Cascade.Wanted := ⟨∀ (α : Type u) (x : α), x = x⟩
++def reworded : Cascade.Wanted := ⟨∀ n : Nat, Even n → Even (n + 2)⟩
++def binder : Cascade.Wanted := ⟨∀ n : Nat, Even n → Even (n + 2)⟩
++def unproved : Cascade.Wanted := ⟨∀ n : Nat, Even n → Even (n + 2)⟩
++def alias : Cascade.Wanted := same
++def other : Prop := ∀ n : Nat, Even n → Even (n + 2)
++end T
++"""
++PROVED = """
++import CascadeMemory.Inquiry.Wanted
++namespace T
++def Even (n : Nat) : Prop := ∃ k, n = 2 * k
++theorem same (n : Nat) (h : Even n) : Even (n + 2) := h.elim fun k e => ⟨k + 1, by omega⟩
++theorem braces {n : Nat} (h : Even n) : Even (n + 2) := same n h
++theorem poly.{u} (α : Type u) (x : α) : x = x := rfl
++theorem reworded (n : Nat) (h : Even n) : Even (2 + n) := Nat.add_comm n 2 ▸ same n h
++theorem binder {n : Nat} (h : Even n) : Even (n + 2) := same n h
++theorem unproved (n : Nat) (h : Even n) : Even (n + 2) := sorry
++theorem alias (n : Nat) (h : Even n) : Even (n + 2) := same n h
++theorem other (n : Nat) (h : Even n) : Even (n + 2) := same n h
++end T
++"""
++
++
++@unittest.skipUnless(LEAN, "Lean and the foundation are not available here (CI has none)")
++class OpenStatementLeanTest(unittest.TestCase):
++    """Open statements and the theorems that prove them, compiled with the corpus's own `Cascade.Wanted` and read with
++    the real reader."""
++
++    @classmethod
++    def setUpClass(cls):
++        import finder
++        cls.tmp = tempfile.TemporaryDirectory(prefix="open-statement-test-")
++        root = pathlib.Path(cls.tmp.name)
++        env, paths, foundation, project = finder.lean_setup()
++        exe, key = finder.build_tool(env, foundation)
++        home = (HERE.parents[1] / "Inquiry/Wanted.lean").read_text(encoding="utf-8")
++        cls.dumps = {}
++        for side, text in (("a", OPEN), ("b", PROVED)):
++            src, out, units = root / side / "src", root / side / "olean", []
++            e = dict(env, LEAN_PATH=os.pathsep.join([str(out), paths[-1]]))
++            for mod, body in (("CascadeMemory/Inquiry/Wanted", home), ("T/Open", text)):
++                olean = out / (mod + ".olean")
++                for p in (src / mod, olean):
++                    p.parent.mkdir(parents=True, exist_ok=True)
++                (src / (mod + ".lean")).write_text(body.lstrip("\n"), encoding="utf-8")
++                p = subprocess.run(["lean", f"--root={src}", "-o", str(olean), str(src / (mod + ".lean"))], env=e,
++                                   capture_output=True, text=True)
++                assert p.returncode == 0 and ": error" not in p.stdout, p.stdout + p.stderr
++                units.append({"id": "research:" + mod, "tier": "research", "modpath": mod, "module": mod.replace("/", "."),
++                              "olean": str(olean), "file": mod + ".lean", "state": "ok"})
++            cls.dumps[side] = root / side / "dump"
++            finder.read_units(units, e, exe, key, {"lean": foundation["lean"], "foundation": "test"},
++                              dump=cls.dumps[side], jobs=1, say=lambda m: None)
++
++    @classmethod
++    def tearDownClass(cls):
++        cls.tmp.cleanup()
++
++    def test_the_reader_says_what_an_open_statement_states(self):
++        rows = [json.loads(line) for p in self.dumps["a"].rglob("*.jsonl") for line in p.read_text(encoding="utf-8").splitlines()]
++        said = {r["name"]: r["states"] for r in rows if "states" in r}
++        self.assertEqual(set(said), {"T." + n for n in ("same", "braces", "poly", "reworded", "binder", "unproved")})
++        self.assertEqual(said["T.same"]["c"], ["Nat", "T.Even", "HAdd.hAdd", "instHAdd", "instAddNat", "OfNat.ofNat", "instOfNatNat"])
++
++    def test_a_proof_of_it_as_it_stood_is_told_from_any_other(self):
++        res = C.compare(*(C.load_facts(self.dumps[side]) for side in "ab"))
++        self.assertEqual(res["coverage"]["unresolved"], 0)
++        self.assertEqual(sorted(res["finding"]["proved"]["names"]), ["T.braces", "T.poly", "T.same"])
++        self.assertEqual({r["name"] for r in res["records"] if r["class"] == "M3" and r["accounting"] == "changed"},
++                         {"T.reworded", "T.binder", "T.unproved", "T.alias", "T.other"})
++        self.assertEqual(res["finding"]["version"]["level"], "major")
++        # with the file packed, as an edition's reading is kept
++        packed = [self.dumps[side].with_suffix(".json.gz") for side in "ab"]
++        for side, p in zip("ab", packed):
++            C.pack(self.dumps[side], p)
++        self.assertEqual(C.compare(*map(C.load_facts, packed))["finding"]["proved"], res["finding"]["proved"])
++
++
+ @unittest.skipUnless(LEAN, "Lean and the foundation are not available here (CI has none)")
+ class ModuleMoveLeanTest(unittest.TestCase):
+     """A module move compiled with the real elaborator and read with the real reader: `deriving DecidableEq` in
+diff --git a/CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md b/CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md
+index d7956af..3c34a5b 100644
+--- a/CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md
++++ b/CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md
+@@ -240,7 +240,7 @@ The [engine](../../../CascadeMemory/consolidation/README.md#the-comparison-engin
+ | **M0** · identical | Same name, statement, definition and attributes, with unchanged defining context | Structural equality including the definition closure |
+ | **M1** · verified migration | Same mathematics under the verified mapping σ, subject to the attribute rule below | Check statement, body, defining context and attributes under σ |
+ | **M2** · checked restatement or strengthening | Recover the old mathematical use at its original scope by a recognized transformation | Pin the checked witness, endpoints, direction, assumptions and transformation at their revisions |
+-| **M3** · changed or removed | A demonstrated formal difference with no evidence of preservation. This does not demonstrate a change of meaning. | The comparison |
++| **M3** · changed or removed | A demonstrated formal difference with no evidence of preservation. This does not demonstrate a change of meaning. An open statement (`Cascade.Wanted`) that is now a theorem with the same wording is M3, and counts as an addition in the version number (Owner, 29 December 2026). | The comparison |
+ 
+ **Unresolved is a status, not a class.** It never becomes demonstrated preservation or demonstrated loss, and coverage says how many declarations are unresolved, by reason.
+ 
+@@ -293,8 +293,8 @@ The promise concerns names, statements, definitions including their defining con
+ The proposed number is calculated from the edition comparison, over a fully classified domain:
+ 
+ - **Patch:** every declaration of the previous edition is M0, and nothing is added. Proof repairs, toolchain-forced repairs and documentation may change.
+-- **Minor:** additions, M1 migrations, newly required permitted axioms and attribute changes.
+-- **Major:** any M2 or M3 among the previous edition's declarations, including lost computability unless Will rules an exception.
++- **Minor:** additions, open statements proved as they stood, M1 migrations, newly required permitted axioms and attribute changes.
++- **Major:** any other M2 or M3 among the previous edition's declarations, including lost computability unless Will rules an exception.
+ 
+ While anything is unresolved, no number is calculated. The report gives the lower bound the resolved items establish instead. Builds remain `X.Y.Z+lean<version>`. Changes introduced and eliminated between editions have no effect on the number.
+ 
+@@ -321,7 +321,7 @@ Publishing a workspace to `lab/*` is not integration. Such work is examined at s
+ - a caller in `main` that no longer elaborates;
+ - a declaration cited by external evidence (bank, review, receipt) that disappears or changes name and is neither found by the comparison nor stated in a commit message as moved or removed;
+ - a comparison that is unresolved for the change itself;
+-- until activation, any M2 or M3 change to a declaration of the adopted release outside a candidate.
++- until activation, any M2 or M3 change to a declaration of the adopted release outside a candidate, except an open statement proved as it stood.
+ 
+ **Visible, not blocking:**
+ 

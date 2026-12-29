@@ -9,6 +9,11 @@
     dependencies.py [--from WHERE] joint A B [C …]                   what rests on all of them at once, and whether one declaration stands for that
     dependencies.py [--from WHERE] gates NAME [--of USER] [--min N] [--max N]   which users reach NAME only through another of its users,
                                                                      and how many each such gate carries; with --of, what every route of one user passes
+    dependencies.py [--from WHERE] corner A B C [--check D] [--clamp]   the fourth corner B + C - A on what each rests on: whether it is
+                                                                     a set at all, whether anything could rest on exactly it, what
+                                                                     does, and what is nearest
+    dependencies.py [--from WHERE] exchange A B [--vacant]           every C that the difference between A and B applies to, with the
+                                                                     D at its fourth corner, or the places where there is none
     dependencies.py [--from WHERE] word --labels FILE A B A …        is this sequence of labels realized, and how
     dependencies.py [--from WHERE] returns --labels FILE [--label L …]     first and repeated returns to a label
     dependencies.py [--from WHERE] controls --labels FILE (--word "A B A" | --return L) [--shuffle module|level|declaration]
@@ -584,6 +589,67 @@ def gates(adj, adj_users, goal):
     return gate, order
 
 
+def ancestry(adj):
+    """For each node everything it rests on, by one step or more, as the bits of an integer: (bits, the bit of each node,
+    the node of each bit).  Bits are given so that what a node rests on comes before it.  Nodes that refer to each other
+    rest on each other and on themselves."""
+    import families
+    n = len(adj)
+    comps = families.sccs(n, adj)
+    pos, at = [0] * n, []
+    for c in comps:
+        for i in sorted(c):
+            pos[i] = len(at)
+            at.append(i)
+    bits = [0] * n
+    for c in comps:
+        inside, own = set(c), 0
+        for i in c:
+            for j in adj[i]:
+                if j not in inside:
+                    own |= bits[j] | 1 << pos[j]
+        if len(c) > 1 or c[0] in adj[c[0]]:
+            for i in c:
+                own |= 1 << pos[i]
+        for i in c:
+            bits[i] = own
+    return bits, pos, at
+
+
+def members(b, at):
+    """The nodes of a set of bits."""
+    out = []
+    while b:
+        low = b & -b
+        out.append(at[low.bit_length() - 1])
+        b ^= low
+    return out
+
+
+def closing(bits, pos, at, s):
+    """What a set of declarations would have to hold as well to be all that something rests on: (those of it that rest
+    on something outside it, what is outside)."""
+    open_, lack = [], 0
+    for x in members(s, at):
+        out = bits[x] & ~s
+        if out:
+            open_.append(x)
+            lack |= out
+    return open_, lack
+
+
+def tops(bits, pos, at, s):
+    """The members of a set that no other member rests on, and whether the set is exactly they and what they rest on."""
+    below = given = 0
+    ms = members(s, at)
+    for x in ms:
+        below |= bits[x]
+    top = [x for x in ms if not below >> pos[x] & 1]
+    for x in top:
+        given |= bits[x] | 1 << pos[x]
+    return top, given == s
+
+
 # -- words over labels
 
 def word_route(adj, letters, sets, mode):
@@ -1038,6 +1104,105 @@ def cmd_gates(g, a):
     return res
 
 
+CORNER = ("this is arithmetic on which declarations each rests on, in the layers shown: it nominates and proves nothing. A set of "
+          "declarations that could be all that something rests on does not say that such a statement exists, is true or is "
+          "worth writing, and a declaration that rests on exactly that set may be different mathematics")
+
+
+def cmd_corner(g, a):
+    """The fourth corner D = B + C - A of three declarations, on what each rests on."""
+    ids = [g.find(n) for n in (a.a, a.b, a.c)]
+    if len(set(ids)) < 3:
+        raise Refused("corner takes three different declarations")
+    adj = g.view(a.layers, a.direct_only)
+    bits, pos, at = ancestry(adj)
+    A, B, C = (bits[i] for i in ids)
+    ok, why = standing(g)
+    twice, below = B & C & ~A, A & ~(B | C)
+    named = lambda b: sorted(g.names[i] for i in members(b, at))
+    res = {"a": g.names[ids[0]], "b": g.names[ids[1]], "c": g.names[ids[2]], "complete": ok, "why_not": why,
+           "rests_on": {"a": A.bit_count(), "b": B.bit_count(), "c": C.bit_count(), "all_three": (A & B & C).bit_count()},
+           "from_a_to_b": {"gains": (B & ~A).bit_count(), "loses": (A & ~B).bit_count()},
+           "from_a_to_c": {"gains": (C & ~A).bit_count(), "loses": (A & ~C).bit_count()},
+           "exact": not twice and not below,
+           "gained_twice": {"count": twice.bit_count(), "names": named(twice)[:a.show]},
+           "lost_twice": {"count": below.bit_count(), "names": named(below)[:a.show]}}
+    if not res["exact"] and not a.clamp:
+        return {**res, "refused": "B + C - A is not a set of declarations here: what both B and C gain over A would count twice, and what "
+                                  "both lose would count below nothing. --clamp reads those as held once and not held, which is a "
+                                  "choice of yours and not the operation", "means": CORNER}
+    S = (B | C) & ~A | B & C
+    open_, lack = closing(bits, pos, at, S)
+    top, gives = tops(bits, pos, at, S)
+    same = [i for i in range(len(bits)) if bits[i] == S]
+    near = sorted(((bits[i] ^ S).bit_count(), g.names[i], i) for i in range(len(bits)) if bits[i] != S)[:a.near]
+    res.update(clamped=not res["exact"], support=S.bit_count(), closed=not open_,
+               not_closed={"members_resting_on_something_outside": len(open_), "outside": lack.bit_count(), "names_outside": named(lack)[:a.show]},
+               nearest_prerequisites=[g.said(i) for i in sorted(top, key=lambda i: g.names[i])][:a.show], nearest_prerequisites_count=len(top),
+               they_and_what_they_rest_on_are_all_of_it=gives,
+               declarations_resting_on_exactly_this=[{**g.said(i), **({"is": "abc"[ids.index(i)]} if i in ids else {})} for i in same],
+               nearest=[{**g.said(i), "lacks": (S & ~bits[i]).bit_count(), "has_more": (bits[i] & ~S).bit_count()} for _, _, i in near])
+    if a.check:
+        d = g.find(a.check)
+        res["check"] = {"d": g.names[d], "rests_on": bits[d].bit_count(), "is_the_corner": bits[d] == S,
+                        "lacks": named(S & ~bits[d])[:a.show], "lacks_count": (S & ~bits[d]).bit_count(),
+                        "has_more": named(bits[d] & ~S)[:a.show], "has_more_count": (bits[d] & ~S).bit_count()}
+    res.update(means=CORNER + ". `closed` false: no declaration can rest on exactly this, and `names_outside` is what it would need as "
+                              "well. `nearest_prerequisites` are the members nothing else in the set rests on: a declaration with this "
+                              "support names all of them, and may name more", **page(named(S), a))
+    return res
+
+
+def cmd_exchange(g, a):
+    """Every declaration C to which the difference between A and B applies, and whether a D stands at C's fourth corner."""
+    ia, ib = g.find(a.a), g.find(a.b)
+    adj = g.view(a.layers, a.direct_only)
+    bits, pos, at = ancestry(adj)
+    gain, loss = bits[ib] & ~bits[ia], bits[ia] & ~bits[ib]
+    ok, why = standing(g)
+    res = {"a": g.names[ia], "b": g.names[ib], "complete": ok, "why_not": why, "gains": gain.bit_count(), "loses": loss.bit_count(),
+           "gained": sorted(g.names[i] for i in members(gain, at))[:a.show], "lost": sorted(g.names[i] for i in members(loss, at))[:a.show]}
+    if not gain and not loss:
+        raise Refused(f"{g.names[ia]} and {g.names[ib]} rest on the same declarations in these layers: there is nothing to exchange")
+    needs = 0                                   # what the gained ones rest on beyond themselves: C must hold it already
+    for x in members(gain, at):
+        needs |= bits[x]
+    needs &= ~gain
+    on_lost = 0                                 # whatever rests on something lost cannot stay
+    for i in range(len(bits)):
+        if bits[i] & loss:
+            on_lost |= 1 << pos[i]
+    by = {}
+    for i, b in enumerate(bits):
+        by.setdefault(b, []).append(i)
+    filled, vacant, unclosed, twins = [], [], 0, 0
+    for c in range(len(bits)):
+        if c in (ia, ib) or bits[c] & gain or loss & ~bits[c]:
+            continue
+        if bits[c] == bits[ia]:                 # it rests on what A does: its fourth corner is B's own support
+            twins += 1
+            continue
+        kept = bits[c] & ~loss
+        if kept & on_lost or needs & ~kept:
+            unclosed += 1
+            continue
+        S = kept | gain
+        ds = [d for d in by.get(S, ()) if d != c]
+        (filled if ds else vacant).append((c, S, ds))
+    rows = [{"c": g.names[c], "d": sorted(g.names[d] for d in ds)} for c, _, ds in filled]
+    if a.vacant:
+        rows = [{"c": g.names[c], "would_rest_on": S.bit_count(),
+                 "nearest_prerequisites": sorted(g.names[i] for i in tops(bits, pos, at, S)[0])[:a.show]} for c, S, _ in vacant]
+    rows.sort(key=lambda r: r["c"])
+    res.update(applies_to=len(filled) + len(vacant) + unclosed, with_a_fourth_corner=len(filled), without_one=len(vacant),
+               where_the_result_could_not_be_all_something_rests_on=unclosed, left_out_resting_on_exactly_what_a_does=twins, listed="without_one" if a.vacant else "with_a_fourth_corner",
+               means="C is every declaration that holds all A loses on the way to B and none of what it gains, and does not rest on exactly what "
+                     "A does. D rests on exactly what C "
+                     "does with that exchange made. " + CORNER + ". `without_one` counts places where no declaration has that support; "
+                     "--vacant lists them", **page(rows, a))
+    return res
+
+
 def read_labels(g, a):
     sets, about = labels_of(g, json.loads(pathlib.Path(a.labels).read_text(encoding="utf-8")))
     return sets, about
@@ -1151,7 +1316,7 @@ def cmd_controls(g, a):
 
 
 COMMANDS = {"coverage": cmd_coverage, "uses": cmd_trace, "used-by": cmd_trace, "export": cmd_export, "path": cmd_path, "cut": cmd_cut,
-            "joint": cmd_joint, "gates": cmd_gates,
+            "joint": cmd_joint, "gates": cmd_gates, "corner": cmd_corner, "exchange": cmd_exchange,
             "word": cmd_word, "returns": cmd_returns, "controls": cmd_controls}
 
 
@@ -1190,6 +1355,17 @@ def main(argv=None):
             p.add_argument("--of", help="one user: the declarations every one of its routes passes")
             p.add_argument("--min", type=int, default=1, help="list the gates that carry at least this many")
             p.add_argument("--max", type=int, help="and at most this many")
+        if name in ("corner", "exchange"):
+            p.add_argument("a")
+            p.add_argument("b")
+            p.add_argument("--show", type=int, default=12, help="how many names to give in each short list")
+        if name == "corner":
+            p.add_argument("c")
+            p.add_argument("--check", metavar="D", help="a declaration to compare with the corner")
+            p.add_argument("--clamp", action="store_true", help="where the arithmetic leaves 2 or -1, read them as 1 and 0")
+            p.add_argument("--near", type=int, default=8, help="how many nearest declarations to give")
+        if name == "exchange":
+            p.add_argument("--vacant", action="store_true", help="list the places without a fourth corner")
         if name in ("word", "returns", "controls"):
             p.add_argument("--labels", required=True)
         if name == "word":

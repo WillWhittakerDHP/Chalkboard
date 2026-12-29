@@ -1,5 +1,7 @@
 # Work after CE-46
 
+> **Owner direction, 29 December 2026 — remaining CE program transferred to [JC-3.5](https://github.com/WillWhittakerDHP/Chalkboard/issues/41), draft/on hold.** All remaining planned CE work in this document, including open or incomplete earlier CE scope and the later proposals, is inherited by that joint commission, not a separate future CE campaign. [JC-3.4](https://github.com/WillWhittakerDHP/Chalkboard/issues/40) prepares the common incremental index, instruments, naming/namespace migration and the entrance through language; JC-3.5 uses them to enter, investigate, strengthen, consolidate and organize the mathematics and reconcile all remaining engineering, investigator, edition and application/composition obligations. Preserve these detailed source specifications, verified CE returns, dependencies, acceptance and authority; reconcile against actual delivery rather than repeat settled or redundant work. Routine operations and incident response retain existing authority; Phase D remains closed and activation/adoption, role changes, deployment and protected-data access remain separate owner decisions. This is a change of planning ownership only; neither draft is launched.
+
 These proposals guide later decisions. What [CE-47](IMPLEMENTATION.md#ce-47--four-parallel-parts) established and left open is an input to them. [Standing rules and release safeguards](IMPLEMENTATION.md#rules-for-every-commission) apply throughout.
 
 | Decision | Earliest useful input | What it can change |

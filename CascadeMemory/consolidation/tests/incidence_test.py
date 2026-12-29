@@ -285,10 +285,10 @@ def small(units, left=()):
 
 
 class Audit(unittest.TestCase):
-    def ask(self, td, units, entries, bans=(), permit=(), outside=(), digests=None, copies=False, left=()):
+    def ask(self, td, units, entries, bans=(), permit=(), outside=(), digests=None, copies=False, left=(), require=()):
         dump = write(pathlib.Path(td) / str(len(list(pathlib.Path(td).iterdir()))) / "dump", *small(units, left))
         inc = I.Incidence(of=I.records(dump))
-        return I.audit(inc, entries, [(str(b), b if isinstance(b, list) else [b]) for b in bans], list(permit), list(outside), digests, copies)
+        return I.audit(inc, entries, [(str(b), b if isinstance(b, list) else [b]) for b in bans], list(permit), list(outside), digests, copies, require=require)
 
     U = {"research:A": ((), [("rival", "definition", [], ["Nat.add"], None), ("basis", "definition", [], [], None),
                              ("rival.match_1", "definition", ["rival"], [], "rival"), ("twin", "definition", [], ["Nat.add"], None)]),
@@ -344,6 +344,14 @@ class Audit(unittest.TestCase):
             # a name in a quotation is no dependence, and is said
             q = self.ask(td, self.U, ["quoted"], ["rival"])["entries"][0]
             self.assertEqual((q["verdict"], q["names_something_banned_only_as_a_literal"]), ("admitted", ["rival"]))
+            # what must be rested on: a proof that goes round it keeps every ban, and is refused for that
+            got = self.ask(td, self.U, ["proved", "clean", "through"], ["twin"], require=["rival"])["entries"]
+            self.assertEqual([(r["verdict"], r.get("does_not_rest_on")) for r in got], [("admitted", None), ("refused", ["rival"]), ("admitted", None)])
+            self.assertEqual([s["constant"] for s in got[2]["rests_on_what_is_required"][0]["route"]], ["through", "proved", "rival"])
+            got = self.ask(td, self.U, ["clean", "stated", "basis"], require=["Classical.choice"])["entries"]
+            self.assertEqual([r["verdict"] for r in got], ["admitted", "unknown", "refused"])
+            with self.assertRaises(I.Refused):
+                self.ask(td, self.U, ["clean"], require=["nothing_has_this"])
             # a ban nothing answers to would admit everything
             for bad in (["nothing_has_this"], ["Nowhere.*"]):
                 with self.assertRaises(I.Refused):

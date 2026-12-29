@@ -262,13 +262,17 @@ a banned definition is refused by its type however harmless its proof, and a pro
 by that route. The answer for each entry is `admitted`, `refused` with a shortest route (each constant with the part of the one before it that names
 it), or `unknown` when nothing refuses it and units were not read. A ban is a name with everything generated for it, `Prefix.*` for a namespace, or
 `{"all": […]}` for resting on all of them together; `--permit` gives a basis, and then anything else of the population is named with its route;
-`--outside` does the same for Mathlib and Lean constants; `--policy FILE` holds all three. A ban on a Mathlib or Lean constant refuses what names
+`--outside` does the same for Mathlib and Lean constants; `--require NAME` is what the entry must rest on, so that a proof which reaches the statement
+round it, keeping every ban, is refused, with the route where it is met (that the argument goes through it, and does not merely name it, is not
+read); `--policy FILE` holds all four. A ban on a Mathlib or Lean constant refuses what names
 it and leaves the rest `unknown`, since what those constants rest on themselves is not in the dump. `checked` and `not_checked` say what the verdict covers:
 no basis given means that what is not banned was not thereby chosen. A ban that names nothing is refused, since it would admit everything.
 A ban is on names. With the edition's facts beside it (or `--facts`), a constant with the content of something banned under another name is listed,
 and `--copies` bars it; a definition written out again in other terms is barred by neither, and a banned name met only as a literal is listed
 apart. `--file FILE.lean` is for an entry that is not in the edition: the file is compiled now with what it imports, as `existing.py file` does it, and
-read over the edition, so what a new witness rests on in the foundation is followed there. `dependencies.py respond` asks the other question, what a whole population answers to bans, on the folded graph.
+read over the edition, so what a new witness rests on in the foundation is followed there. The Lab's `lean_check must_not_use` asks Lean itself the
+single-ban question of a whole file, through Mathlib to Lean's core, and is the one to use for a ban on a Mathlib or Lean constant; the two follow the same
+relation (the constants a constant's type, value and constructors name) and must agree where both answer. `dependencies.py respond` asks the other question, what a whole population answers to bans, on the folded graph.
 
 ### Linked declarations (`graph.py`)
 

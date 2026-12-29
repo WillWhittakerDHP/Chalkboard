@@ -19,7 +19,8 @@ def ask(*args):
         return {"exit": p.returncode, "said": (p.stdout + p.stderr)[-1200:], "seconds": round(time.time() - t, 1)}
     brief = [{k: r.get(k) for k in ("entry", "verdict", "rests_on", "unknown_because", "outside_the_permitted", "outside_constants_not_permitted",
                                     "rests_on_the_content_of_something_banned_under_another_name", "names_something_banned_only_as_a_literal") if r.get(k) is not None}
-             | {"refused_by": [{"ban": b["ban"], "by": b["by_the_entry's"], "route": [s["constant"] for s in b.get("route") or b["routes"][0]]} for b in r.get("refused_by", ())]}
+             | {"refused_by": [{"ban": b["ban"], "by": b["by_the_entry's"], "route": [s["constant"] for s in b.get("route") or b["routes"][0]]} for b in r.get("refused_by", ())],
+                "does_not_rest_on": r.get("does_not_rest_on")}
              for r in d["entries"]]
     return {"seconds": round(time.time() - t, 1), "complete": d["complete"], "checked": d["checked"], "not_checked": d["not_checked"], "entries": brief}
 
@@ -63,5 +64,7 @@ end Jc34Witness
     names = ["Jc34Witness." + n for n in ("harmless", "neutral", "by_the_rival", "on_the_alias", "on_the_copy")]
     out["witness"] = ask(*names, "--file", rel, "--ban", RIVAL)
     out["witness_copies"] = ask("Jc34Witness.on_the_copy", "--file", rel, "--ban", RIVAL, "--copies")
+    out["witness_basis"] = ask(*names, "--file", rel, "--ban", RIVAL, "--require", "Cascade.Answer.Field.Determined", "--permit", "Cascade.Answer.*", "--permit", "Jc34Witness.*")
+    out["witness_joint"] = ask(*names, "--file", rel, "--ban", json.dumps({"all": [RIVAL, "Cascade.Answer.Field.Determined"]}))
     (REPO / rel).unlink()
 print(json.dumps(out, indent=1, ensure_ascii=False))

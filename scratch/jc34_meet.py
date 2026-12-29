@@ -11,6 +11,9 @@ REGION = ["Cascade.MinimalFailure.HellyWitness", "Cascade.MinimalFailure.separat
 WORDS = ["Cascade.Balance.Meter.field_continued_eq_iff", "Cascade.Balance.Meter.exists_longer_history",
          "Cascade.State.Present.Stages.Continuation.Consistent", "Cascade.Choice.Transversal.Compactness.exists_finite_sufficient_iff_ultrafilter",
          "Cascade.Histories.Records.stage₁"]
+if sys.argv[1:] == ["answer"]:                  # what the question's answer turned out to be, in the corpus's own words
+    WORDS = ["Cascade.MinimalFailure.finite_fail_of_isClosed", "Cascade.MinimalFailure.finite_failure_of_isClosed",
+             "Cascade.MinimalFailure.iocC_no_finite_witness", "Cascade.MinimalFailure.SetPFits"]
 adj = g.view(D.layers("statement,body,proof"), False)
 rev = g.view(D.layers("statement,body,proof"), False, reverse=True)
 

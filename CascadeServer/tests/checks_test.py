@@ -194,6 +194,35 @@ async def while_running():
     ok(y["check_id"] != x["check_id"] and await refused(call("lean_check", check_id=x["check_id"], **v), "superseded"), "while lean_check runs: it is replaced, and says so")
 
 
+async def chosen_for_the_run():
+    """34-V23.  The edition a check looks things up in is chosen by the gateway when the run starts.  Asked for by its id, a
+    run is the one that was started, whatever is served by now; everything the caller gave is still compared; and a call
+    without an id is a run on what is served now."""
+    served, v = ["corpus--a"], {"files": ["A.lean", "wait.lean"]}
+    of = lambda r: (r["report"]["args"] + [None])[r["report"]["args"].index("--corpus") + 1] if "--corpus" in r["report"]["args"] else None  # noqa: E731
+    A.PU.edition = lambda: served[0]
+    try:
+        for then in ("corpus--b", None):
+            reset(1); served[0] = "corpus--a"; free = await busy()
+            q = await call("lean_check", **v); served[0] = then
+            waits = await call("lean_check", check_id=q["check_id"], **v); free()
+            goes = await call("lean_check", check_id=q["check_id"], **v)
+            other = [await refused(call("lean_check", check_id=q["check_id"], **{**v, **d}), "other inputs")
+                     for d in ({"connected": True}, {"must_not_use": ["X"]}, {"must_not_import": ["X"]}, {"files": ["wait.lean", "A.lean"]})]
+            A.ED.PIN.set("a" * 40); pinned = await refused(call("lean_check", check_id=q["check_id"], **v), "other inputs"); A.ED.PIN.set(None)
+            twin = await refused(call("lean_check", who=C.Principal("t2", "oauth:Claude", ["lean"], connection="family-2"), check_id=q["check_id"], **v), "no lean_check run is kept")
+            fresh = await call("lean_check", **v); GO.touch()
+            done, new = await finish("lean_check", q, **v), await finish("lean_check", fresh, **v)
+            again = await call("lean_check", check_id=q["check_id"], **v)
+            ok((waits["state"], goes["state"], waits["check_id"], goes["check_id"]) == ("queued", "running", q["check_id"], q["check_id"]) and len(runs()) == 2,
+               f"the edition moves to {then}: a check is given under its id while it waits and while it runs", (waits, goes))
+            ok(all(other) and pinned and twin, "and the id does not answer other files, another connected flag, other bars, another pinned revision or another caller", (other, pinned, twin))
+            ok(of(done) == "corpus--a" and again["state"] == "complete" and of(again) == "corpus--a", "it ends as the run that was started, and is given again once it has ended", (done, again))
+            ok(fresh["new_submission"] and fresh["check_id"] != q["check_id"] and of(new) == then, "a call without the id is a new run, on what is served now", (fresh, new))
+    finally:
+        A.PU.edition = lambda: None
+
+
 async def boundaries():
     repo = reset(); s = {"script": "x.py", "args": ["wait"]}
     a = await call("python_script", **s)
@@ -375,7 +404,7 @@ async def barring():
 
 
 async def main():
-    for part in (every_tool, queue, while_running, boundaries, endings, keeping, barring, over_http):
+    for part in (every_tool, queue, while_running, chosen_for_the_run, boundaries, endings, keeping, barring, over_http):
         await part()
     coverage()
 

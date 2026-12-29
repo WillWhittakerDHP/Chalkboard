@@ -745,9 +745,9 @@ class _Engine:
         self.notes = []
         self.cmap_by_name = {}                     # constant name -> its keys in cmap (forgotten after a proposal)
         self.ns_index, self.ns_cache = None, {}    # namespaces of A: their declarations; where σ sends them
-        self.children = {}                         # name -> generated declarations of A named below it
+        self.children = {}                         # name -> generated declarations of A it is the parent of
         for d in a.decls:
-            if d["own"] == "generated" and d["parent"] and d["name"].startswith(d["parent"] + "."):
+            if d["own"] == "generated" and d["parent"]:
                 self.children.setdefault(d["parent"], []).append(d["i"])
 
     # -- where each declaration of A is in B
@@ -864,7 +864,32 @@ class _Engine:
             info["macro_scope_module"] = True
         if extra:
             info.update(extra)
+        if j == GONE and how == "identity" and d["own"] == "generated" and d["parent"]:
+            return self._beside(i) or (j, info)
         return j, info
+
+    def _beside(self, i):
+        """A generated declaration that Lean names beside its parent, not below it (`instDecidableEqT`, derived for
+        `T`), whose parent has a successor of another name and of which σ says nothing: the same name in the
+        successor's namespace, with the successor's last name where the parent's was written."""
+        A, B = self.A, self.B
+        d = A.decls[i]
+        name, module, pi = d["name"], d["module"], A.resolve(d["parent"], i)
+        if pi is None or pi < 0 or pi == i:
+            return None
+        pname, pj = A.decls[pi]["name"], self.target(pi)
+        if pj < 0 or B.decls[pj]["name"] == pname:
+            return None
+        (ns_a, _, last_a), (ns_b, _, last_b) = pname.rpartition("."), B.decls[pj]["name"].rpartition(".")
+        if not name.startswith(ns_a + ".") and ns_a:
+            return None
+        rest = name[len(ns_a) + 1:] if ns_a else name
+        cands = dict.fromkeys((ns_b + "." if ns_b else "") + r for r in (rest, rest.replace(last_a, last_b)))
+        mods = self.sigma.map_module(module)
+        if B.decls[pj]["module"] not in mods and A.decls[pi]["module"] == module:
+            mods = mods + [B.decls[pj]["module"]]
+        j, extra = self._locate([n for c in cands for n in self.sigma.map_macro(c, module)], mods, True, i)
+        return (j, {"how": "parent", "parent": pname, "beside": True, **(extra or {})}) if j >= 0 else None
 
     # -- constants under σ
 

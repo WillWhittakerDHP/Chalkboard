@@ -18,6 +18,7 @@ Lab's `lean_check must_not_use` asks Lean itself the single-ban question of a wh
 the two follow the same relation and must agree where both answer."""
 import argparse
 import collections
+import hashlib
 import json
 import pathlib
 import shutil
@@ -75,8 +76,10 @@ def read_policy(a):
 
 def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False, show=12, apart=(), require=()):
     """Each entry against the whole policy, on what its checked constant depends on: the constants its type, value and
-    constructors name, and theirs, generated parts as they are and nothing folded.  `digests`: {written name: content}."""
+    constructors name, and theirs, generated parts as they are and nothing folded.  `digests`: {(written name, module):
+    content}; a name alone stands for the one constant of the population that has it, and for none where two have."""
     name, owned = inc.name, {}
+    incomplete = bool(inc.about["why_incomplete"])
 
     def owner(i):                               # the written declaration's name where it has one: a ban on f bars f.match_1
         if i not in owned:
@@ -84,10 +87,19 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
             owned[i] = name[i] if w is None else name[w]
         return owned[i]
     abroad_all = {t for rs in inc.refs for role, ts in rs.items() if role in KERNEL for t in ts if isinstance(t, str)}
-    content = collections.defaultdict(set)      # what has the content of something a ban names, under another name
-    for n, d in (digests or {}).items():
-        content[d].add(n)
-    members, alike, beyond = [], {}, []
+
+    def content_of(w):
+        """The content of written declaration `w`, the one in its own unit: two units may each have a constant of one name."""
+        if not digests or w is None:
+            return None
+        d = digests.get((name[w], inc.docs[inc.unit[w]]["module"]))
+        return digests.get(name[w]) if d is None and len(inc.at.get(name[w], ())) == 1 else d
+    tops = [i for i in range(len(name)) if inc.top[i]]
+    holders = collections.defaultdict(set)      # content -> the written declarations that have it
+    for w in tops if digests else ():
+        if content_of(w):
+            holders[content_of(w)].add(w)
+    members, alike, beyond, blind = [], {}, [], []
 
     def named(n, what):
         """The names `n` stands for, which something must have."""
@@ -103,20 +115,22 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
                                           "they": short[:20]}))
             m = Names([short[0]])
         return m
-    needed = [(n, named(n, "require")) for n in require]
+    needed = [(n, (named(n, "require"), set())) for n in require]
     far = set(beyond)                           # a requirement outside is met only where it is named; a ban outside is the open question
     del beyond[:]
     for label, names in bans:
         sets = []
         for n in names:
             m = named(n, "ban")
-            same = set()
-            for b in sorted(b for b in digests or () if b in m):       # every banned declaration whose content is known
-                for x in content[digests[b]]:
-                    if x not in m:
+            same = set()                        # what has a banned declaration's content under a name the ban does not bar
+            for b in (w for w in tops if digests and name[w] in m):
+                if content_of(b) is None:
+                    blind.append(name[b])       # banned, and what its content is was not given: its copies are not seen
+                for x in holders.get(content_of(b), ()):
+                    if name[x] not in m:
                         same.add(x)
-                        alike.setdefault(x, b)
-            sets.append(Names([*m.given, *(same if copies else ())]))
+                        alike.setdefault(x, name[b])
+            sets.append((m, same if copies else set()))
         members.append(sets)
     allowed, abroad = Names(permit) if permit else None, Names(outside) if outside else None
     out = []
@@ -147,20 +161,26 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
                     step = {"constant": name[i], **({"belongs_to": owner(i)} if owner(i) != name[i] else {})}
                     if pred[i]:
                         step["named_in_the"] = pred[i][1]
-                    if owner(i) in alike and copies:
-                        step["has_the_content_of"] = alike[owner(i)]
+                    if inc.written(i) in alike and copies:
+                        step["has_the_content_of"] = alike[inc.written(i)]
                     steps.append(step)
                     i = pred[i][0] if pred[i] else None
                 return steps[::-1]
 
-            def first(m):                       # the nearest constant a set of names bars, inside or outside the population
-                if name[v] in m or owner(v) in m:
+            def named_by(bar, i):               # a name the set has, or the content of something it bars, in this very unit
+                return owner(i) in bar[0] or name[i] in bar[0] or inc.written(i) in bar[1]
+
+            def first(bar, beneath=False):
+                """The nearest constant the set names, inside or outside the population.  `beneath`: the entry itself and
+                what Lean generated for it do not count, for nothing rests on itself."""
+                if not beneath and named_by(bar, v):
                     return [{"constant": name[v], "is_itself_banned": True}]
+                mine = inc.written(v)
                 for i in order[1:]:
-                    if owner(i) in m or name[i] in m:
+                    if named_by(bar, i) and not (beneath and mine is not None and inc.written(i) == mine):
                         return route(i)
                 for t, last in away.items():
-                    if t in m:
+                    if t in bar[0]:
                         return route(t, last)
                 return None
             refused = []
@@ -170,8 +190,8 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
                     refused.append({"ban": label, "by_the_entry's": sorted({r[1]["named_in_the"] if len(r) > 1 else "name" for r in routes}),
                                     **({"routes": routes} if len(routes) > 1 else {"route": routes[0]})})
             lacks, has = [], []
-            for n, m in needed:
-                r = first(m)
+            for n, bar in needed:
+                r = first(bar, beneath=True)
                 (has if r else lacks).append({"requires": n, "route": r} if r else n)
             row = {"entry": name[v], **{k: x for k, x in inc.said(v).items() if k in ("kind", "module", "file", "line")},
                    "rests_on": {"constants": len(order) - 1, "of_them_generated": sum(1 for i in order[1:] if not inc.top[i]),
@@ -184,22 +204,44 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
                 off = sorted(t for t in away if t not in abroad)
                 row["outside_constants_not_permitted"] = {"count": len(off), "nearest": [route(t, away[t]) for t in off[:show]],
                                                           **({"not_all_listed": True} if len(off) > show else {})}
-            barred = [n for sets in members for m in sets for n in literal if n in m]
+            barred = [n for sets in members for m, _ in sets for n in literal if n in m]
             if barred:                          # a name in a quotation or a list of names: no dependence, and not nothing
                 row["names_something_banned_only_as_a_literal"] = sorted(set(barred))[:show]
-            twins = sorted({(owner(i), alike[owner(i)]) for i in order[1:] if owner(i) in alike})
+            twins = sorted({(owner(i), alike[inc.written(i)]) for i in order[1:] if inc.written(i) in alike})
             if twins and not copies:
                 row["rests_on_the_content_of_something_banned_under_another_name"] = [{"constant": x, "has_the_content_of": b} for x, b in twins[:show]]
             if has:
                 row["rests_on_what_is_required"] = has
+            itself = [n for n, bar in needed if named_by(bar, v)]
+            if itself:
+                row["is_itself_required"] = itself
             away_only = [n for n in lacks if n in far and away]
-            lacks = [n for n in lacks if n not in away_only]
+            unread = [n for n in lacks if n not in away_only and incomplete and away]      # a route through a unit not read is not seen
+            lacks = [n for n in lacks if n not in away_only and n not in unread]
             if lacks:
                 row["does_not_rest_on"] = lacks
-            bad = bool(refused or lacks or row.get("outside_the_permitted", {}).get("count") or row.get("outside_constants_not_permitted", {}).get("count"))
+            # a constant that is not of the units read is Mathlib's or Lean's, or of a unit that was not read: with units
+            # left out, it is a violation only where the population's own basis would not permit it either
+            off = [t for t in away if abroad is not None and t not in abroad]
+            unsure = [t for t in off if incomplete and (allowed is None or t in allowed)]
+            bad = bool(refused or lacks or row.get("outside_the_permitted", {}).get("count") or len(off) > len(unsure))
             if refused:
                 row["refused_by"] = refused
             why = [*inc.about["why_incomplete"]]
+            if unread:
+                why.append(f"{', '.join(unread)}: required, and not reached in what was read; {len(away)} constants this rests on are not of "
+                           "the units read, and a route through a unit that was not read is not seen")
+            if unsure:
+                why.append(f"{len(unsure)} constants it names are not of the units read and not permitted outside ({', '.join(sorted(unsure)[:show])}): "
+                           "whether they are Mathlib's and Lean's or of a unit that was not read is not known")
+            if copies and members:              # the entry's own content too: a copy of what is banned is itself barred
+                dark = sorted({name[w] for w in {inc.written(i) for i in order} - {None} if content_of(w) is None})
+                if blind:
+                    why.append(f"{', '.join(sorted(set(blind))[:show])}: banned, and the facts given do not say what its content is: "
+                               "what has that content under another name is not looked for")
+                if dark:
+                    why.append(f"{len(dark)} declarations, of it and what it rests on, have no content in the facts given ({', '.join(dark[:show])}): "
+                               "whether one of them is a copy of something banned is not read")
             if away_only:
                 why.append(f"{', '.join(away_only)}: required, outside the population and not named by anything this rests on there; whether the "
                            f"{len(away)} outside constants it rests on rest on it is not read")
@@ -230,11 +272,15 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
                      "resting on every one of them together. `refused` gives a shortest route, constant by constant, each with the part of the one "
                      "before it that names it (`named_in_the`): a route that leaves by the entry's type bars the statement whatever its proof. `--require`: the entry "
                      "must rest on it, and the route by which it does is given; a proof that reaches the same statement without it keeps every "
-                     "ban and is refused here. `admitted` "
+                     "ban and is refused here. Nothing rests on itself: an entry that is what is required (`is_itself_required`) meets the "
+                     "requirement only by something beneath it. `admitted` "
                      "is admitted under what `checked` lists, and `not_checked` is not covered by it. `unknown`: nothing refuses it, and "
                      "units were not read or a ban names a Mathlib or Lean constant, which other such constants may rest on unseen (a ban on a "
                      "constant of the population is decided whole: nothing outside rests on the population). A ban is on names: with --copies what has the same content under another name is barred too, "
-                     "and a definition written out again by hand is barred by neither"}
+                     "each declaration by the content it has in its own unit, and where the facts given do not say what a declaration's content is the "
+                     "answer is `unknown`; a definition written out again by hand is barred by neither. Where units were not read, what cannot be "
+                     "shown without them (that a required constant is not reached, that a constant is outside the population) is `unknown`, and "
+                     "what is shown by what was read still refuses"}
 
 
 def under(directory, build):
@@ -249,8 +295,34 @@ def under(directory, build):
     return inc
 
 
+def contents_of(facts, about):
+    """(the bytes of `facts`, a facts.jsonl; whether they are of the compilation an incidence is of; why not).  FACTS.json
+    beside the file says which bytes it describes and which dump they were written from, and the incidence's manifest
+    names its dump.  The bytes returned are the ones compared, so what is believed is what is read, whatever the path
+    leads to afterwards.  True or False when both say; None when one of them does not."""
+    raw = facts.read_bytes()
+    try:
+        meta = json.loads((facts.parent / "FACTS.json").read_bytes())
+    except (OSError, ValueError):
+        meta = {}
+    theirs, ours = (meta.get("dump") or {}).get("index"), (about.get("inputs") or {}).get("index")
+    if not theirs:
+        return raw, None, f"nothing beside {facts} says which compilation it was written from (FACTS.json `dump`)"
+    if (meta.get("files") or {}).get(facts.name) != hashlib.sha256(raw).hexdigest():
+        return raw, False, f"{facts} is not the file that the FACTS.json beside it describes"
+    if not ours:
+        return raw, None, "the incidence does not say which dump it was read from"
+    return raw, theirs == ours, None if theirs == ours else f"{facts} was written from another compilation than the incidence read here"
+
+
 def cmd_audit(a):
     apart = []
+    if a.dump and (a.dir or a.file):
+        raise Refused("--dump reads a dump of this checkout by itself: --dir names an edition, and --file is read over one")
+    # One place, found once: an edition's incidence, what it says of itself and its facts, or a dump and the facts beside
+    # it, are then read there, whatever the name leads to meanwhile.  What stands there is taken not to change.
+    a.dir = None if a.dump else pathlib.Path(a.dir or EDITION).resolve()
+    a.facts = pathlib.Path(a.facts).resolve() if a.facts else None
     if a.file:
         import tempfile
         import existing
@@ -272,30 +344,45 @@ def cmd_audit(a):
             mine = Incidence(of=records(stage / "dump"))
         finally:
             shutil.rmtree(stage, ignore_errors=True)
-        inc = over(mine, under(a.dir, mine.about.get("foundation")))
-        facts = pathlib.Path(a.dir or EDITION).parent / "facts" / "facts.jsonl"
+        beneath = under(a.dir, mine.about.get("foundation"))
+        inc, about, published = over(mine, beneath), beneath.about, True
+        facts = a.dir.parent / "facts" / "facts.jsonl"
         apart = [f"the {len(order)} files compiled now are read as they stand in this checkout, and their declarations are not compared by "
                  "content here: `existing.py file FILE` says which of them is a copy of what"]
     elif a.dump:
-        d = pathlib.Path(a.dump)
+        d = pathlib.Path(a.dump).resolve()
         inc = Incidence(of=records(d, d.parent / "incidence" / "kept"))
+        about, published = inc.about, False     # facts beside a dump are whatever was last built there
         facts = d.parent / "facts" / "facts.jsonl"
     else:
         inc = Incidence(a.dir)
-        facts = pathlib.Path(a.dir or EDITION).parent / "facts" / "facts.jsonl"       # an edition's, beside its incidence
+        about, published = inc.about, True
+        facts = a.dir.parent / "facts" / "facts.jsonl"       # an edition's, beside its incidence
     digests = None
-    if a.facts and not pathlib.Path(a.facts).is_file():
+    if a.facts and not a.facts.is_file():
         raise Refused(f"{a.facts} is not there: --facts names the facts written from the same compilation")
-    facts = pathlib.Path(a.facts) if a.facts else facts if facts.is_file() else None
+    published = published and not a.facts
+    facts = a.facts or (facts if facts.is_file() else None)
     if facts is not None:
-        digests = {}
-        with facts.open(encoding="utf-8") as fh:
-            for line in fh:
+        # A content says something of a constant only in the compilation it was computed in.  An edition is published
+        # whole, so facts found in its directory are its own unless they say otherwise; any other facts have to say.
+        raw, same, why = contents_of(facts, about)
+        if same is False and published:
+            raise Refused(f"the edition's facts and its incidence are of two compilations: {why}")
+        if not (same or (published and same is None)):
+            apart.append(f"no content was read: {why}")
+            if a.copies:
+                raise Refused(f"--copies needs contents from the compilation the incidence is of: {why}")
+            raw = None
+        if raw is not None:
+            seen = collections.defaultdict(set)     # by the unit it stands in: one name can be two constants of two units
+            for line in raw.decode("utf-8").splitlines():
                 r = json.loads(line)
                 if (r.get("digests") or {}).get("closure"):
-                    digests.setdefault(r["name"], r["digests"]["closure"])
+                    seen[r["name"], r.get("module")].add(r["digests"]["closure"])
+            digests = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
     if a.file and digests:
-        digests = {n: d for n, d in digests.items() if n not in mine.at}       # the edition's digest of a name is not this checkout's
+        digests = {k: d for k, d in digests.items() if k[0] not in mine.at}       # the edition's digest of a name is not this checkout's
     if a.copies and not digests:
         raise Refused("--copies needs the content digests: --facts FILE, the facts written from the same compilation")
     return audit(inc, a.entry, **read_policy(a), digests=digests, copies=a.copies, show=a.show, apart=apart)

@@ -151,6 +151,49 @@ class AgainstEnumeration(unittest.TestCase):
             self.assertEqual(set(D.passes_all(adj, {a}, {b})), set.intersection(*between) if between else set())
             self.assertEqual(D.count_routes(adj, {a}, {b}), len(between))
 
+    def test_cuts_with_nodes_that_may_not_be_removed(self):
+        """34-LAB-CUT-01.  Every directed graph on four nodes, with cycles, each set of kept nodes and several choices of
+        ends, against deletion by size.  A route through kept nodes alone is the answer that no set separates; it was
+        once met after another route had been found, and then counted as a thousand million routes."""
+        def left(adj, gone, start, goal):
+            return set(D.reach([[] if i in gone else [j for j in es if j not in gone] for i, es in enumerate(adj)], start - gone)) & goal
+        pairs = [(i, j) for i in range(4) for j in range(4) if i != j]
+        ends = [({0}, {3}), ({0, 1}, {3}), ({0}, {2, 3}), ({0, 1}, {2, 3}), ({3}, {0})]
+        seen = collections.Counter()
+        for bits in range(1 << len(pairs)):
+            adj = [[] for _ in range(4)]
+            for k, (i, j) in enumerate(pairs):
+                if bits >> k & 1:
+                    adj[i].append(j)
+            for start, goal in ends:
+                free = sorted(set(range(4)) - start - goal)
+                for size in range(len(free) + 1):
+                    for keep in map(set, itertools.combinations(free, size)):
+                        cut, routes = D.smallest_cut(adj, start, goal, keep)
+                        may = sorted(set(free) - keep)
+                        want = next((set(c) for k in range(len(may) + 1) for c in itertools.combinations(may, k)
+                                     if not left(adj, set(c), start, goal)), None)
+                        for r in routes:                    # each is a route of the graph, from one end to the other
+                            self.assertTrue(r[0] in start and r[-1] in goal and all(b in adj[a] for a, b in zip(r, r[1:])), (adj, r))
+                        if want is None:
+                            self.assertIsNone(cut, (adj, start, goal, keep))
+                            self.assertTrue(len(routes) == 1 and set(routes[0]) <= start | goal | keep, (adj, routes))
+                            seen["none separates"] += 1
+                            continue
+                        self.assertEqual((len(cut), len(routes)), (len(want), len(want)), (adj, start, goal, keep, cut, routes))
+                        self.assertFalse(left(adj, set(cut), start, goal))
+                        self.assertTrue(set(cut) <= set(may))
+                        inner = [set(r) & set(may) for r in routes]         # they share nothing that may be removed,
+                        self.assertEqual(sum(map(len, inner)), len(set().union(*inner)) if inner else 0)
+                        self.assertTrue(all(len(x & set(cut)) == 1 for x in inner))      # and each meets the cut once
+                        seen["cut" if cut else "no route"] += 1
+        self.assertTrue(all(seen[k] > 1000 for k in ("none separates", "cut", "no route")), seen)
+        # the reported case, in both orders of the two arms, and the two ends at one node
+        for keep, route in (([1], [0, 1, 3]), ([2], [0, 2, 3])):
+            self.assertEqual(D.smallest_cut([[1, 2], [3], [3], []], [0], [3], keep), (None, [route]))
+        self.assertEqual(D.smallest_cut([[1, 2], [3], [3], []], [0], [3]), ([1, 2], [[0, 1, 3], [0, 2, 3]]))
+        self.assertEqual(D.smallest_cut([[1], []], [0, 1], [1]), (None, [[1]]))
+
     def test_joint(self):
         for seed, (adj, _, routes, rng) in enumerate(self.cases):
             g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])

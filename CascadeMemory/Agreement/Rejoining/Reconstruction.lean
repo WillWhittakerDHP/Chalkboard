@@ -23,7 +23,7 @@ comparing extractions).
 `Realized S r e A`: `A ⊆ S` and `E A i = e i` at every `i`.  Some `A` realizes `e` iff `R e` does (`realize_iff`), and
 `R e` contains every other (`Realized.subset_R`).
 
-The namespace `Cascade.Assembly.Reconstruction` treats the fibre products of `Cascade.Assembly` as the instance whose
+The namespace `Cascade.Agreement.Rejoining.Reconstruction.Fibre` treats the fibre products of `Cascade.Assembly` as the instance whose
 carrier is the interface-matched pairs and whose descriptions are the two projections: `Amalg ↔ A = R (E A)`
 (`amalg_iff_closed`), and the two identifications of the side sets `↔ E A = E (R e)` (`idents_iff_E_eq`), which do not
 say that the side sets are realized (`E_R_sides_eq_iff`).  With these, `recon_eq_iff` gives
@@ -114,7 +114,7 @@ end Cascade.Agreement.Rejoining.Reconstruction
 
 /-! ## Instance: `Cascade.Assembly` fibre products -/
 
-namespace Cascade.Assembly.Reconstruction
+namespace Cascade.Agreement.Rejoining.Reconstruction.Fibre
 variable {X ι : Type} {L : ι → Type}
 variable {S : Set X} {r : ∀ i, X → L i}
 
@@ -234,4 +234,4 @@ example {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y) :
   rw [amalg_iff_closed, idents_iff_E_eq, R_sides]
   exact key
 
-end Cascade.Assembly.Reconstruction
+end Cascade.Agreement.Rejoining.Reconstruction.Fibre

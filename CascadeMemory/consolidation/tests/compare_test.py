@@ -272,6 +272,36 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual((cls(res, "g"), cls(res, "thm")), ("unresolved:migration_evidence_missing",) * 2)
         self.assertEqual((cls(res, "f"), cls(res, "h")), ("M0", "M0"))
 
+    def test_inferred_rename_takes_what_lean_derived_beside_the_parent(self):
+        """`deriving DecidableEq` names its instance beside the type (`P.instDecidableEqSF` for `P.SF`), not below it.
+        When the namespace changes and no evidence says so, the type is matched by its structure, and the instance and
+        its helper follow the type: the same declarations, none gone.  So too when the type's own name changes."""
+        def side(ns, ty="SF"):
+            T, inst = f"{ns}.{ty}", f"{ns}.instDecidableEq{ty}"
+            gen = lambda by: {"kind": "generated", "parent": T, "by": [by], "range_independent": None}  # noqa: E731
+            rows = [
+                row(T, "inductive", ("DSF", []), None, params=0, indices=0, all=[T],
+                    ctors=[{"name": T + ".a", "d": "CA", "c": [T], "fields": 0}]),
+                row(T + ".a", "constructor", ("CA", [T]), own=gen("constructor"), induct=T, cidx=0, fields=0),
+                row(inst, "instance", ("DI", [T]), ("VI", [inst + ".decEq"]), own=gen("range_within_parent")),
+                row(inst + ".decEq", "definition", ("DD", [T]), ("VD", [T]), own=gen("range_within_parent")),
+                row(f"{ns}.use", "theorem", ("DU", [inst, T]), ("VU", [inst + ".decEq"])),
+            ]
+            for r in rows:
+                r["attrs"] = dict(r["attrs"], instance=r["kind"] == "instance")
+            return rows
+        for new in (side("Q.R"), side("Q.R", "TF"), side("P", "TF")):
+            res = C.compare(facts(side("P")), facts(new), None)
+            self.assertEqual([r["name"] for r in res["records"] if r.get("accounting") == "gap"], [])
+            self.assertEqual({r["name"]: r.get("class") for r in res["records"]}, dict.fromkeys(
+                ("P.SF", "P.SF.a", "P.instDecidableEqSF", "P.instDecidableEqSF.decEq", "P.use"), "M1"))
+            self.assertEqual(rec(res, "P.instDecidableEqSF")["target"]["name"], new[2]["name"])
+        # an instance that says something else is not the same declaration
+        other = side("Q.R")
+        other[2]["value"]["d"] = "VI-other"
+        res = C.compare(facts(side("P")), facts(other), None)
+        self.assertNotEqual(cls(res, "P.instDecidableEqSF"), "M1")
+
     def test_ambiguous_structural_match_left_unresolved(self):
         rows = base_rows()
         b_rows = rename(rows, {"h": "h1"}) + [dict(copy.deepcopy(rows[3]), name="h2")]
@@ -1156,13 +1186,14 @@ class ModuleMoveLeanTest(unittest.TestCase):
         env, paths, foundation, project = finder.lean_setup()
         exe, key = finder.build_tool(env, foundation)
         cls.facts = {}
-        for side, mod in (("a", cls.OLD), ("b", cls.NEW)):
+        for side, mod in (("a", cls.OLD), ("b", cls.NEW), ("c", cls.OLD)):
             plain = mod.replace("«", "").replace("»", "")
             rel = plain.replace(".", "/") + ".lean"
             src, out = root / side / "src", root / side / "olean"
             e = dict(env, LEAN_PATH=os.pathsep.join([str(out), paths[-1]]))
             (src / rel).parent.mkdir(parents=True, exist_ok=True)
-            (src / rel).write_text(DERIVED.lstrip("\n"), encoding="utf-8")
+            (src / rel).write_text(DERIVED.lstrip("\n").replace("IR.FixedGraph", "IR.Graph.Fixed" if side == "c" else
+                                                                "IR.FixedGraph"), encoding="utf-8")
             olean = out / (rel[:-5] + ".olean")
             olean.parent.mkdir(parents=True, exist_ok=True)
             p = subprocess.run(["lean", f"--root={src}", "-o", str(olean), str(src / rel)], env=e,
@@ -1199,6 +1230,17 @@ class ModuleMoveLeanTest(unittest.TestCase):
         res = C.verify_relocation(a, b, {"kind": "move", "mapping": dict(moves, declarations=explicit)})
         self.assertFalse(res["certified"])
         self.assertEqual(cls(res, scoped[0]), "unresolved:sigma_ambiguous")
+
+    def test_namespace_rename_without_evidence_keeps_the_derived_instance(self):
+        """The same file under another namespace and nothing said about it: the type is matched by its structure, and
+        what `deriving` named beside it is the same declaration, not one that vanished."""
+        a, c = C.load_facts(self.facts["a"]), C.load_facts(self.facts["c"])
+        res = C.compare(a, c, None)
+        self.assertEqual([r["name"] for r in res["records"] if r.get("accounting") == "gap"], [])
+        self.assertEqual(res["finding"]["classes"]["M3"], 0, res["finding"]["classes"])
+        self.assertEqual(rec(res, "IR.FixedGraph.instDecidableEqSF")["target"]["name"], "IR.Graph.Fixed.instDecidableEqSF")
+        self.assertEqual(cls(res, "IR.FixedGraph.instDecidableEqSF"), "M1")
+
 
 # relocate's JOIN fixture (tests/relocate_test.py), with a private local notation beside the public syntax kind
 MACROS = """namespace {ns}

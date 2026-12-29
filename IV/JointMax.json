@@ -1,5 +1,5 @@
 {
-  "candidate": "IV/JointMax.diff",
+  "candidate": "IV/JointMax.lean",
   "base": "41c7073c7a37f3b208351d3ac4830436648c2e14",
   "original": {
     "CascadeMemory/State/Present/JointReach.lean": "b04b52ea1c65fb3cb7959350a873565d6fbf00031934e1d6afd5ce4575d09a26",
@@ -296,5 +296,6 @@
         "propext"
       ]
     }
-  ]
+  ],
+  "replay": "python3 -IB IV/JointCheck.py prints the two source changes for a disposable copy. The two original module paths were checked together with JointSets as the entry point. The single file also includes separate recovery tests."
 }

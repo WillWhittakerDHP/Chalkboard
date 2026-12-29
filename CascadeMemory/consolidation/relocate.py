@@ -1068,8 +1068,13 @@ class Planner:
                 if n not in seen:
                     seen.add(n); todo.extend(st.g.get(n, ()))
             hit = sorted(seen & touched)
+            row = self.build_rows.get(rel) or {}
             if rel not in declared:
-                bad.append(f"{rel}: did not compile and is not declared in negative_controls.json")
+                bad.append(f"{rel}: " + {
+                    "failed": "did not compile", "cycle": "is in a cycle of imports",
+                    "blocked": "was not compiled, for " + (", ".join(row.get("blocked_by") or ()) or "an import") + " did not compile",
+                }.get(row.get("state"), "has not been compiled here: the build stopped before it (prepare again)")
+                    + (" and is not declared in negative_controls.json" if row.get("state") else ""))
             elif hit or rel in touched:
                 bad.append(f"{rel}: declared, but imports {', '.join(hit[:3]) or 'itself'} which this batch touches")
         if bad:

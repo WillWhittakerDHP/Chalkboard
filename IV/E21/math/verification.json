@@ -1,0 +1,165 @@
+{
+  "commission": "CE-592",
+  "participant": "investigator-2",
+  "run": "8183999931",
+  "method": "Cascade lean_check",
+  "workspace": "cascade-research-12",
+  "base_revision": "4db5228eb597eb19c843fc273cb6c8662a1bfa70",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "foundation_build": "1.1.0+lean4.36.0-4606f100212386d3",
+  "original_e21": "fc8fd0dd4e114518f8d913a0fc9e0fc59104ce34",
+  "checks": [
+    {
+      "check_id": "f22f85567dbe42f2b647295407395410",
+      "submitted_at": "2026-12-29T20:27:06Z",
+      "state": "complete",
+      "seconds": 101.77,
+      "queued_seconds": 0,
+      "ok": true,
+      "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+      "connected": false,
+      "targets": [
+        {
+          "file": "IV/E21/math/LocalRigidity.lean",
+          "sha256": "8e718b70e24b905ae2e9c72717f5f80c8f1e3da0c6359de9d3a1ef5039bd8d1e",
+          "ok": true,
+          "local_imports": 1,
+          "axioms": [
+            "Quot.sound",
+            "Classical.choice",
+            "propext"
+          ],
+          "entry_warnings": [],
+          "boundary": {
+            "read": {
+              "constants": 4887,
+              "modules": 11127
+            },
+            "uses": {
+              "ok": true,
+              "forbidden": [
+                "Cascade.MinimalFailure.card_le_sum_helly",
+                "Cascade.MinimalFailure.crit_card_le_of_helly"
+              ]
+            },
+            "ok": true
+          }
+        },
+        {
+          "file": "IV/E21/math/SlackConsequences.lean",
+          "sha256": "7d11f1ad55cdb51bccd6e4a33bb14fd1aa6cb324bde597c0ab25da06b63e3849",
+          "ok": true,
+          "local_imports": 2,
+          "axioms": [
+            "Quot.sound",
+            "Classical.choice",
+            "propext"
+          ],
+          "entry_warnings": [],
+          "boundary": {
+            "read": {
+              "constants": 5091,
+              "modules": 11128
+            },
+            "uses": {
+              "ok": true,
+              "forbidden": [
+                "Cascade.MinimalFailure.card_le_sum_helly",
+                "Cascade.MinimalFailure.crit_card_le_of_helly"
+              ]
+            },
+            "ok": true
+          }
+        },
+        {
+          "file": "IV/E21/math/DeletionTest.lean",
+          "sha256": "df99b2e471c1db59a8e09a70eecfd930c62553800e93509b3d777932874ccf64",
+          "ok": true,
+          "local_imports": 1,
+          "axioms": [
+            "Quot.sound",
+            "Classical.choice",
+            "propext"
+          ],
+          "entry_warnings": [],
+          "boundary": {
+            "read": {
+              "constants": 2938,
+              "modules": 11127
+            },
+            "uses": {
+              "ok": true,
+              "forbidden": [
+                "Cascade.MinimalFailure.card_le_sum_helly",
+                "Cascade.MinimalFailure.crit_card_le_of_helly"
+              ]
+            },
+            "ok": true
+          }
+        }
+      ],
+      "distinct_files_including_local_imports": 4,
+      "files_with_warnings": [],
+      "axioms_with_local_imports": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "check_id": "e74f507746424b9db63b87033c4710fd",
+      "submitted_at": "2026-12-29T20:22:35Z",
+      "state": "complete",
+      "seconds": 239.87,
+      "queued_seconds": 0,
+      "ok": true,
+      "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+      "connected": false,
+      "targets": [
+        {
+          "file": "IV/E21/math/ArbitraryRounds.lean",
+          "sha256": "a6430587237540cbb0043873116dc7c0a5c84af1ee81bad6325a45630d99236e",
+          "ok": true,
+          "local_imports": 13,
+          "axioms": [
+            "Quot.sound",
+            "Classical.choice",
+            "propext"
+          ],
+          "entry_warnings": []
+        },
+        {
+          "file": "IV/E21/math/SmallParts.lean",
+          "sha256": "91d7bb34d68581fe7344bdf12ae8ec950e42880f1ac1c1769a3ea1484e8a5d16",
+          "ok": true,
+          "local_imports": 6,
+          "axioms": [
+            "Quot.sound",
+            "Classical.choice",
+            "propext"
+          ],
+          "entry_warnings": []
+        }
+      ],
+      "distinct_files_including_local_imports": 17,
+      "files_with_warnings": [
+        "CascadeMemory/Inquiry/Issues/MentionSome.lean",
+        "CascadeMemory/Inquiry/Issues/ObstructionBreaking.lean",
+        "CascadeMemory/MinimalFailure/Fit/ConvexConstraints.lean"
+      ],
+      "axioms_with_local_imports": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ],
+  "source_sha256": {
+    "IV/E21/math/LocalRigidity.lean": "8e718b70e24b905ae2e9c72717f5f80c8f1e3da0c6359de9d3a1ef5039bd8d1e",
+    "IV/E21/math/SlackConsequences.lean": "7d11f1ad55cdb51bccd6e4a33bb14fd1aa6cb324bde597c0ab25da06b63e3849",
+    "IV/E21/math/DeletionTest.lean": "df99b2e471c1db59a8e09a70eecfd930c62553800e93509b3d777932874ccf64",
+    "IV/E21/math/ArbitraryRounds.lean": "a6430587237540cbb0043873116dc7c0a5c84af1ee81bad6325a45630d99236e",
+    "IV/E21/math/SmallParts.lean": "91d7bb34d68581fe7344bdf12ae8ec950e42880f1ac1c1769a3ea1484e8a5d16",
+    "CascadeMemory/MinimalFailure/Fit/Basic.lean": "39c3637c5b82cc64966d15d8b4ad0331bd8272a41701b6e28f3cf38ad0c2c3f8"
+  }
+}

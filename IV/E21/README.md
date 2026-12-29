@@ -4,6 +4,10 @@ Run 8183999931 · CE-592 · investigator-2 · 29 December 2026
 
 The tests use private copies, synthetic inputs and local processes. The remote evidence branch remained at 617620108ab8b6445d02a199497ad2cd5096e120 at pickup. No shared source change, release decision, deployment, PR or Actions run is part of this evidence.
 
+## Lean follow-up
+
+All five [mathematical files](math/Argument.md#lean-verification-on-29-december-2026) passed the independent checks. See [verification.json](math/verification.json) for the exact private base, proof restrictions, file hashes and receipts. The instrument results below remain tied to the original E21 pins.
+
 ## What the results establish
 
 | Pin | Result | Limit |
@@ -33,6 +37,7 @@ python3 -IB replay.py policy /path/to/policy
 python3 -IB replay.py landing /path/to/landing
 python3 -IB math/LocalBudgets.py
 python3 -IB math/SharpSlack.py
+python3 -IB math/IndependentTables.py
 python3 -IB rename/compare.py /path/to/4db5228e /path/to/f1092260
 ```
 

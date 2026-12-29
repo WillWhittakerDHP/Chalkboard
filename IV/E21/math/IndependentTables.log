@@ -1,0 +1,7 @@
+n 1 P 2 columns 1 {'all': 1, 'global': 1, 'false_converse': 0, 'false_at_equality': 0, 'minimal': 1}
+n 2 P 2 columns 7 {'all': 49, 'global': 49, 'false_converse': 0, 'false_at_equality': 0, 'minimal': 21, 'equality': 9, 'extremal': 2}
+n 3 P 2 columns 45 {'all': 2025, 'global': 1764, 'false_converse': 12, 'false_at_equality': 6, 'minimal': 173, 'equality': 340, 'extremal': 6}
+n 4 P 2 columns 534 {'all': 285156, 'global': 209764, 'false_converse': 538, 'false_at_equality': 154, 'minimal': 1937, 'equality': 39990, 'extremal': 14}
+pair total {'all': 287231, 'global': 211578, 'minimal': 2132, 'equality': 40339, 'extremal': 22, 'false_converse': 550, 'false_at_equality': 160}
+n 3 P 3 columns 45 {'all': 91125, 'global': 74088, 'false_converse': 1752, 'false_at_equality': 42, 'minimal': 16189, 'equality': 1000, 'extremal': 6}
+empty-record arithmetic checked

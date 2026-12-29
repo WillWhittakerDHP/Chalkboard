@@ -20,6 +20,7 @@ theorem crit_le_of_local {p : P} {n : ℕ}
   obtain ⟨T, sub, sz, bad⟩ := w
   exact (card_le_card (crit_subset_of_fail sub bad)).trans sz
 
+omit [DecidableEq ι] in
 theorem two_le_of_local [Nonempty X] {p : P} {n : ℕ}
     (ne : ∀ i ∈ S, (C p i).Nonempty)
     (w : ∃ T ⊆ S, T.card ≤ n ∧ ¬ PFits C p T) : 2 ≤ n := by

@@ -77,8 +77,16 @@ def _elsewhere(population, rev, cid):
 
 
 async def gate(tool, args):
-    """Where a call reads from: sets the pinned revision for a commission that has one, and refuses what would leave
-    it. Runs before every tool, on both transports."""
+    """Where a call reads from: sets the pinned revision for a commission that has one, refuses what would leave it,
+    and fixes the corpus edition the call reads (edition.bind). Runs before every tool, on both transports."""
+    ED.SNAP.set(None)
+    try:
+        await _gate(tool, args)
+    finally:
+        ED.bind()
+
+
+async def _gate(tool, args):
     from . import research as R
     ED.PIN.set(None)
     a = args if isinstance(args, dict) else {}

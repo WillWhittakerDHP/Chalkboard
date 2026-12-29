@@ -32,7 +32,7 @@ r = ID.identity(a); ok(r["adopted"]["release"] == C.versions()["cascade"]["activ
 C.MIRROR.parent.mkdir(parents=True); git(T, "clone", "-q", "--mirror", str(work), str(C.MIRROR))
 REL = C.versions()["cascade"]["active_release"]; x, y, _ = REL.split(".")
 said = {"edition": REL, "revision": b, "classes": {"M0": 3}, "additions": 9, "unresolved": 0, "version": {"status": "proposed", "level": "minor", "because": ["9 additions"]}, "note": "n"}
-Q.last_edition = lambda: globals()["said"]
+real_last = Q.last_edition; Q.last_edition = lambda got=...: globals()["said"]
 r = ID.identity(a); s = r["software"]["s"]
 ok(r["developing"]["main"] == b and s["is"] == "1.0.0" and s["main_is_ahead_by"] == 1, "a deployment behind main says by how much", r)
 p = r["prospective"]; ok(p["label"] == f"{x}.{int(y) + 1}.0-dev.{b[:12]}" and p["number"] == f"{x}.{int(y) + 1}.0" and p["over"] == REL and "adopted by nobody" in p["standing"], "the mathematics in development has a name of its own", r)
@@ -48,6 +48,21 @@ ok(t["changed_in_the_adopted_release"][0]["names"] == ["A.x"] and "A.x" not in j
 t = ID.changes("Form.Glue", offset=2); ok(t["added"]["here"] == 3 and [q["name"] for q in t["changes"]] == ["B.t2"] and "next_offset" not in t, "one part of it", t)
 doc = json.loads((ed / "comparison/edition.json").read_text()); (ed / "comparison/edition.json").write_text(json.dumps({**doc, "added": ["B.t1"]}))
 t = ID.changes(); ok([q["name"] for q in t["changes"]] == ["B.t1"] and t["areas"] == {"Form": 1}, "where the adopted release holds a corpus, only what came after it is added", t)
+# 34-V32: the edition is taken away after the heading was read; heading and table are still of the one comparison read
+kept, taken = (ed / "comparison/edition.json").read_text(), ID.F.load
+def gone():
+    (ed / "comparison/edition.json").unlink(); return taken()
+ID.F.load = gone; t = ID.changes(); ID.F.load = taken; (ed / "comparison/edition.json").write_text(kept)
+ok([q["name"] for q in t["changes"]] == ["B.t1"] and t["changed_in_the_adopted_release"][0]["names"] == ["A.x"], "a comparison is read once: taken away meanwhile, the table is still its own", t)
+# 34-V28: the edition came to name a later commit of the same corpus; the comparison was made at the earlier one
+fake, Q.last_edition = Q.last_edition, real_last
+ID.ED.served = lambda: (ed, {"revision": "f" * 40, "stages": {}})
+(ed / "comparison/edition.json").write_text(json.dumps({**json.loads(kept), "edition": REL, "revision": b, "version": {"status": "unchanged", "level": "none"}}))
+p = ID.changes()["prospective"]
+ok(p["revision"] == "f" * 40 and p["label"].endswith("f" * 12) and p["compared_at"] == b, "the mathematics in development is named by the revision the edition names, and says where it was compared", p)
+ID.ED.served = lambda: (ed, {"revision": b, "stages": {}}); p = ID.prospective()
+ok(p["revision"] == b and "compared_at" not in p, "and by the one revision when they are the same", p)
+Q.last_edition = fake; (ed / "comparison/edition.json").write_text(kept); ID.ED.served = lambda: (ed, {"revision": b, "stages": {"views": {"code": {"views.py": "1"}, "config": {}}}})
 g = ID.ED.stamp()["generator"]; ID.ED.served = lambda: (ed, {"revision": b, "stages": {"views": {"code": {"views.py": "2"}, "config": {}}}})
 ok(len(g) == 16 and ID.ED.stamp()["generator"] != g, "a view says which generator made it, and another generator says so", g)
 ID.ED.served, ID.F.load = real

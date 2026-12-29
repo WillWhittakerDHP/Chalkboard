@@ -54,9 +54,9 @@ def _named(rows, f):
 
 async def current():
     """The open premises now, or None when the bank or the corpus could not be asked."""
-    if _LAST.get("at", 0) + KEPT > time.monotonic():
-        return _LAST["rows"]
     f, _ = F.load()
+    if _LAST.get("of", f) is f and _LAST.get("at", 0) + KEPT > time.monotonic():     # kept for the edition they were named on
+        return _LAST["rows"]
     rows = None
     if f is not None:
         try:
@@ -64,7 +64,7 @@ async def current():
             rows = await asyncio.to_thread(_named, res["open"], f) if code == 200 else None
         except (OSError, ValueError, KeyError, IndexError, asyncio.TimeoutError, C.GatewayError):
             rows = None
-    _LAST.update(at=time.monotonic(), rows=rows)
+    _LAST.update(at=time.monotonic(), rows=rows, of=f)
     return rows
 
 

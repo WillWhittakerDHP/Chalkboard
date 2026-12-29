@@ -243,10 +243,13 @@ class CheckRuns:
         return None
 
     async def poll(self, who, workspace, inputs, options, check_id, execute, long_poll=None, digest=None, look=None,
-                   kind=KINDS["lean_check"]):
+                   kind=KINDS["lean_check"], chosen=None):
         """execute(ticket) does the work once admitted. `look` reads what it would read, now (a Source); it is asked at each
-        call, when the run gets its slot and when it ends. `digest` is a Source, or the digest of the named files, already read."""
-        key = (kind.tool, who, workspace, tuple(inputs), options)
+        call, when the run gets its slot and when it ends. `digest` is a Source, or the digest of the named files, already read.
+        `chosen`: what the gateway chose for a run that starts now, which the caller did not give. A call without a check_id is
+        of what is chosen now; a run asked for by its id is the run that was started, whatever would be chosen by now."""
+        given = (kind.tool, who, workspace, tuple(inputs), options)
+        key = (*given, chosen)
         source = digest if isinstance(digest, Source) or digest is None else Source(digest)
         if look is not None and source is None:
             source = await look()
@@ -258,7 +261,7 @@ class CheckRuns:
                 raise C.NotFound(f"no {kind.tool} run is kept under this check_id for this connection, commission and participant. "
                                  "It may have expired, or the gateway restarted; then nothing here says how it ended: look at "
                                  "what it wrote before you start it again")
-            if run.key != key:
+            if run.key[:len(given)] != given:
                 raise C.NotFound(f"this check_id is of a run with other inputs, or of an earlier use of the workspace ({run.kind.tool}). "
                                  "Give the arguments it was started with")
         else:

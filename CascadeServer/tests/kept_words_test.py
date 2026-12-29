@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 from synthetic_lab import A, AX, C, F, N, REPO, ROWS, call, offered, ok, operator, origin, root, run, services
-from cascade_gateway import atlas as AT, edition as ED, leads as LE, lessons as LS, ops as OP, release as RL
+from cascade_gateway import atlas as AT, consolidation as CO, edition as ED, leads as LE, lessons as LS, ops as OP, release as RL
 
 SURFACE = json.loads((REPO / "CascadeServer/config/surface.json").read_text())
 CORPUS = "reads an index of compiled Lean, which nothing makes here"
@@ -111,6 +111,7 @@ def places():
     (C.DIRECTORY / "local/declarations.jsonl").write_text(json.dumps({"name": "Nat.card_le", "package": "mathlib"}) + "\n")
     edition = root / "edition"
     (edition / "leads").mkdir(parents=True); (edition / "leads/leads.json").write_text('{"leads": []}')
+    (edition / "index").symlink_to(C.REPO_SNAPSHOT / CO.DIR)      # an edition holds its index: one without has none to ask
     ED.served = lambda: (edition, {"revision": head, "foundation_build": "local"})
     type(F.load()[0]).rows = ROWS
     # the operations command and the lessons service, both as their own tests run them

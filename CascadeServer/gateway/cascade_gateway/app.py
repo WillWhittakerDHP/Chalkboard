@@ -308,20 +308,22 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
         return C.stamp_currency(workspace, {"job": rec, "report": report, **({"corpus": notice} if notice else {}),
                                             **(glossed_theorems(workspace, files) if not release else {}), "stderr_tail": err[-2000:]})
 
-    return shown(await followed("lean_check", workspace, files, (connected, json.dumps(limits), look), elaborate, check_id, poll, named=files))
+    return shown(await followed("lean_check", workspace, files, (connected, json.dumps(limits)), elaborate, check_id, poll, named=files,
+                                chosen=look))
 
 
-async def followed(tool, workspace, inputs, options, execute, check_id=None, poll=True, named=(), also=()):
+async def followed(tool, workspace, inputs, options, execute, check_id=None, poll=True, named=(), also=(), chosen=None):
     """execute(ticket) as a run with a receipt (checks.py), or, with poll=False and no check_id, in this one call. `inputs` and
     `options` are everything given that bears on what is done; how the answer is shown is not among them. `named`: the files
-    whose content is part of what is asked. `also`: arguments that may name a file, whose changes are only reported."""
+    whose content is part of what is asked. `also`: arguments that may name a file, whose changes are only reported.
+    `chosen`: what the gateway chose for a run that starts now and the caller did not give (the edition a check looks things up in)."""
     if not poll and check_id is None:
         return await execute(None)
     p, call = me(), C.CALL.get() or (None, None, None)
     who = (p.connection or p.token_id, R.canonical(call[2]) if R.is_commission_number(call[2]) else call[2], C.CALL_PARTICIPANT.get())
     use, kind = await asyncio.to_thread(C.incarnation, workspace), checks.KINDS[tool]
     return await checks.RUNS.poll(who, workspace, inputs, (options, use, ED.PIN.get()), check_id, execute, kind=kind,
-                                  look=checks.reader(workspace, use, kind, named, also))
+                                  look=checks.reader(workspace, use, kind, named, also), chosen=chosen)
 
 
 async def op_lean_verify(workspace: str, files: list[str], paranoid: bool = False, check_id: str | None = None, poll: bool = False):
@@ -795,6 +797,7 @@ class RecordedMCP(MCPServer):
             outcome, err = "error", str(e)
             raise
         finally:
+            ED.SNAP.set(None)                  # the edition was fixed for this call (trials.gate): the next look reads anew
             U.record("mcp", name, arguments, PRINCIPAL.get(), outcome, err, time.time() - t0)
 
 
@@ -2205,6 +2208,7 @@ async def rest(request: Request):
         outcome, err = "error", f"internal error: {type(e).__name__}"
         return JSONResponse({"ok": False, "error": f"internal error: {type(e).__name__}"}, 500)
     finally:
+        ED.SNAP.set(None)
         U.record("rest", name, args, PRINCIPAL.get(), outcome, err, time.time() - t0)
 
 

@@ -27,7 +27,8 @@ os.environ.update(CASCADE_ROOT=str(T), CASCADE_GW_STATE=str(T / "state/gateway")
 (T / "r").mkdir()
 (T / "state/gateway").mkdir(parents=True)
 sys.path[:0] = [str(HERE.parent / "gateway"), str(REPO / "CascadeMemory/consolidation")]
-from cascade_gateway import app as A, core as C, edition as ED, facts as F, inspect as I, orientation as OR, research as R, reviews as RV  # noqa: E402
+from cascade_gateway import (app as A, consolidation as CO, core as C, edition as ED, facts as F, inspect as I, open_premises as OP,  # noqa: E402
+                             orientation as OR, research as R, reviews as RV, words as W)
 import graph as G  # noqa: E402
 import views  # noqa: E402
 
@@ -71,9 +72,10 @@ def publish_graph(d, rows, more=(), whole=True, facts=True):
                                     for r in sorted(rows, key=lambda r: r["module"])], "view-" + d.name, about))
 
 
-def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None, graph=(), stages=None):
+def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None, graph=(), stages=None, index=True):
     """Publish an edition of these rows and point `current` at it, as the refresh does. `graph`: the compiled references
-    its rows do not carry, or None for an edition that publishes no graph."""
+    its rows do not carry, or None for an edition that publishes no graph. `index`: the consolidation index it holds, which
+    this fixture takes from the commit; False for an edition published without one."""
     d = T / "corpus/editions" / key
     (d / "facts").mkdir(parents=True)
     raw = {"facts.jsonl": "".join(json.dumps(r) + "\n" for r in rows), "wanted.json": json.dumps(wanted or {}),
@@ -91,6 +93,8 @@ def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None, graph=(
         (d / "comparison/edition.json").write_text(json.dumps(dict(since, key=since["key"] + "e", questions=[], edition="1.0.0", revision=f"rev-{key}")))
     if graph is not None:
         publish_graph(d, rows, graph)
+    if index:
+        (d / "index").symlink_to(REPO / CO.DIR)
     (d / "EDITION.json").write_text(json.dumps({"schema": ED.SCHEMA, "revision": f"rev-{key}", "foundation_build": "B",
                                                 "built_at": "2026-12-22T00:00:00Z", **({"stages": stages} if stages else {})}))
     (T / "corpus/wanted.json").write_text(json.dumps({"key": key}))
@@ -186,7 +190,7 @@ async def main():
     r = await call("search_theorems", query="holding heat", match="words")
     ok(r["parts"][:1] in (["Pan/Basic"], ["Stove/Basic"]), "the answer names the parts too, headers or none", r)
 
-    # existing: the script's own answer (over the committed index here; no edition index in this fixture)
+    # existing: the script's own answer (the fixture's edition holds the commit's index)
     r = await call("existing", residuals=True, limit=2)
     ok(len(r["families"]) == 2 and r["next_offset"] == 2, "existing: what is unsettled, a page at a time", r)
     ok("not in the index" in (await call("existing", name="--help"))["note"], "a name is never read as an option")
@@ -320,6 +324,88 @@ async def main():
            and r["complete"] is (graph is not None), "and the next call is the new edition's, with what it can say", r)
         v = (await call("inspect_definition", name="Cascade.Pan.Pot"))["corpus"]
         ok(v["used_in_statements_of"] == ["Cascade.Lid.covers", "Cascade.Pan.full"], "as is the declaration's view", v)
+    # another edition is served while the facts of this one are read for the first time (34-V13): every answer read from
+    # them is this edition's, and says so; the next is the new one's
+    I.trace_dependencies = absent_trace
+    read = F._read
+    for n, graph in enumerate(((), None)):
+        serve(f"cold-{n}", base(), graph=compiled)
+
+        def switching(d):
+            got = read(d)
+            if d.parent.name.startswith("cold-"):
+                serve(d.parent.name.replace("cold", "warm"), others(), graph=graph)
+            return got
+        F._read = switching
+        v = (await call("inspect_definition", name="Cascade.Pan.Pot"))["corpus"]
+        ok(v["from"]["edition"] == f"cold-{n}" and v["used_in_statements_of"] == ["Cascade.Pan.full", "Cascade.Stove.heats"]
+           and "users_not_complete" not in v, "a declaration's view read while another edition was published is the first one's", v)
+        v = (await call("inspect_definition", name="Cascade.Pan.Pot"))["corpus"]
+        ok(v["from"]["edition"] == f"warm-{n}" and v["used_in_statements_of"] == ["Cascade.Lid.covers", "Cascade.Pan.full"]
+           and ("users_not_complete" in v) is (graph is None), "and the next view is the new edition's, with what it cannot say", v)
+        serve(f"cold-words-{n}", base(), graph=compiled)
+        r = await call("search_theorems", query="pot stove heats", match="words")
+        ok(r["population"]["edition"] == f"cold-words-{n}" and "Cascade.Stove.heats" in [x["name"] for x in r["results"]],
+           "so is a search by words", r)
+        r = await call("search_theorems", query="pot stove heats", match="words")
+        ok(r["population"]["edition"] == f"warm-words-{n}" and "Cascade.Stove.heats" not in [x["name"] for x in r["results"]], "and the next", r)
+    F._read = read
+    # one call reads one edition throughout (34-V21): what annotates an answer, looked up after the rows were found and
+    # in another thread, is of the edition the call began with, though another is served by then
+    serve("whole-a", base(), graph=compiled)
+    inside, search = [], W.search
+
+    def then_published(query, limit):
+        res = search(query, limit)
+        serve("whole-b", others(), index=False)
+        inside.append((ED.served()[0].name, ED.stamp()["edition"], F.load()[0].path.parent.name, CO.root_dir().parent.name))
+        return res
+    W.search = then_published
+    r = await call("search_theorems", query="pot stove heats", match="words")
+    W.search = search
+    ok(inside == [("whole-a", "whole-a", "whole-a", "whole-a")] and r["population"]["edition"] == "whole-a"
+       and ED.served()[0].name == "whole-b", "every look inside one call is at the edition it began with", (inside, r["population"]))
+    # an edition without an index has none (34-V32): the commit's index is of another corpus and is read only while no edition is served
+    ok(CO.root_dir() == ED.served()[0] / "index" and CO.root_dir() != REPO / CO.DIR and not (CO.root_dir() / "META.json").exists()
+       and CO._load()["meta"] is None, "an edition without an index is not answered from the commit's", (CO.root_dir(), CO._load()["meta"]))
+    r = await call("search_theorems", query="pot stove heats", match="words")
+    ok(r["population"]["edition"] == "whole-b", "and the next call is at the next", r["population"])
+    # the index one reader was given is not changed under it by another reader, in another thread, of another edition (34-V37)
+    serve("index-a", base(), graph=compiled)
+    held = CO._load()
+    before = (held["key"], held["meta"] is not None, len(held["names"]))
+    serve("index-b", others(), index=False)
+    t = threading.Thread(target=lambda: CO._load()); t.start(); t.join()
+    ok(before[1] and (held["key"], held["meta"] is not None, len(held["names"])) == before and CO._load()["meta"] is None,
+       "an index that was read stays as it was read while another edition's is read", (before, held["key"]))
+    (T / "corpus/wanted.json").write_text(json.dumps({"key": "whole-b"}))         # and the fixture goes on from where it was
+    (T / "corpus/next").symlink_to(T / "corpus/editions/whole-b")
+    os.replace(T / "corpus/next", T / "corpus/current")
+    # the same edition under a new revision (34-V22: the refresh names the revision again, same key, same contents): an
+    # answer already warm says the new revision at the next call
+    for tool, args, at in (("inspect_definition", {"name": "Cascade.Pan.Pot"}, lambda v: v["corpus"]["from"]),
+                           ("search_theorems", {"query": "pot lid", "match": "words"}, lambda v: v["population"]),
+                           ("landscape", {}, lambda v: v["from"])):
+        before = at(await call(tool, **args))
+        doc = json.loads((T / "corpus/editions/whole-b/EDITION.json").read_text())
+        (T / "corpus/editions/whole-b/EDITION.json").write_text(json.dumps({**doc, "revision": f"renamed-for-{tool}"}))
+        after = at(await call(tool, **args))
+        ok(before["edition"] == after["edition"] == "whole-b" and after["revision"] == f"renamed-for-{tool}" != before["revision"],
+           f"{tool} says the revision the edition has now", (before, after))
+    # open premises are kept for the edition they were read on, not for whichever is asked next (34-V21)
+    asked, named = C.bank_request, OP._named
+
+    async def no_cases(*a, **k):
+        return 200, {"open": []}
+    C.bank_request, OP._named = no_cases, lambda rows, f: [{"declaration": "X", "premise": f.path.parent.name}]
+    OP._LAST.clear()
+    serve("premise-a", base())
+    first = await OP.current()
+    serve("premise-b", others())
+    second = await OP.current()
+    C.bank_request, OP._named = asked, named
+    OP._LAST.clear()
+    ok((first[0]["premise"], second[0]["premise"]) == ("premise-a", "premise-b"), "open premises read on one edition are not given for another", (first, second))
     serve("again", base(), headers={"CascadeMemory/Pan/Basic.lean": "Kitchenware, after SRC-0001."})
     I.trace_dependencies = real_trace
 

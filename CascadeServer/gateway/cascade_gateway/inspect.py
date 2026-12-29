@@ -1660,14 +1660,26 @@ def compare_result(payload, a, b, depth):
     return out
 
 
+def not_of_build(name, bname):
+    """Why a name cannot be compared in a build: it is the corpus's, which is compared in a workspace; or it is nothing's."""
+    from . import facts as FA
+    f, _ = FA.load()
+    if f and f.get(name):
+        return (f"{name} is a declaration of the current corpus, and this compares declarations of {bname}. Two corpus "
+                "declarations are compared in a workspace: lean_check of a file that imports both, with "
+                "`example : @A = @B := rfl`, decides whether they are definitionally equal; existing(name=…) says what is "
+                "already proved equal or equivalent to one")
+    return (f"{name} is not a declaration of {bname} (try search_theorems; for a declaration in a file of a revision "
+            "your commission's brief names, pass workspace, source and path)")
+
+
 async def compare_unfolded(a, b, depth=2, build=None, release=None):
     """Two declarations of a verified build, compared after bounded unfolding (read from the compiled build)."""
     bname, ident = resolve_build(build, release)
     rows = index_rows({a, b}, ident["build_id"])
     for n in (a, b):
         if n not in rows:
-            raise C.NotFound(f"{n} is not a declaration of {bname} (try search_theorems; for a workspace or "
-                             "experimental declaration pass workspace, source and path)")
+            raise C.NotFound(await asyncio.to_thread(not_of_build, n, bname))
     code = compare_code([rows[a]["module"], rows[b]["module"]], a, b, depth)
     payload, secs, rec = await _probe(ident, code, timeout=900)
     return {**compare_result(payload, a, b, depth), "build": bname, "release": ident.get("release"),

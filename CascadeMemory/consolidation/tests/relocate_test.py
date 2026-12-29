@@ -720,5 +720,22 @@ class NameTextTest(unittest.TestCase):
                          "Mac._aux_C_M___macroRules_Mac_termTwice!__1")
 
 
+
+class UnreadTest(unittest.TestCase):
+    def test_a_module_the_build_never_reached_is_not_said_to_have_failed(self):
+        """A build stopped at its limit leaves modules without a row.  They are unread, and the refusal says the build
+        did not reach them; only a module Lean refused is said not to compile, and a blocked one names what blocked it."""
+        import types
+        rows = {"A.lean": {"state": "failed"}, "B.lean": {"state": "blocked", "blocked_by": ["A.lean"]}, "D.lean": {"state": "ok"}}
+        me = types.SimpleNamespace(
+            state=types.SimpleNamespace(controls_path=None, root_prefix="", g={"A.lean": [], "B.lean": ["A.lean"], "C.lean": [], "D.lean": []}),
+            failed=["A.lean", "B.lean", "C.lean"], build_rows=rows, touched=[], file_moves={}, refusals=[], notes=[])
+        relocate.Planner._unread(me)
+        said = dict(x.split(": ", 1) for x in me.refusals[0]["names"])
+        self.assertEqual(said["A.lean"], "did not compile and is not declared in negative_controls.json")
+        self.assertIn("for A.lean did not compile", said["B.lean"])
+        self.assertEqual(said["C.lean"], "has not been compiled here: the build stopped before it (prepare again)")
+        self.assertNotIn("D.lean", said)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

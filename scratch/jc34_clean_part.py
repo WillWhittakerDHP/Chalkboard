@@ -59,6 +59,9 @@ examples, by_module = [], {}
 for i in range(len(top.name)):
     got = there.get(norm(top.name[i]), [])
     row = by_module.setdefault(top.docs[top.unit[i]]["module"], [0, 0, 0])
+    if len(got) > 1:                              # Lean realizes f.eq_1 wherever f is first unfolded: take the one of this module
+        mine = [x for x in got if ed.docs[ed.unit[x]]["module"] == top.docs[top.unit[i]]["module"] and ed.name[x] == top.name[i]]
+        got = mine if len(mine) == 1 else got
     if len(got) != 1:
         missing += not got
         several += len(got) > 1

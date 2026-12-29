@@ -83,6 +83,19 @@ out["here"] = {"references": digest(new), "pairs": len(b), "new_pairs": len(b.ke
                "examples": [[*k, *v] for k, v in sorted(other.items())[:5]], "new_examples": sorted(map(list, b.keys() - a.keys()))[:5],
                "parts_without_an_owner": unowned2}
 
+# the two rules against each other on this one incidence, whatever is served: the owner of a generated part looked for in
+# its own unit only (main before 31d682b), and wherever it stands
+c = {(n, m): x for n, es in old.items() for m, x in es.items()}
+moved = {k: (c[k], b[k]) for k in c.keys() & b.keys() if c[k] != b[k]}
+out["rule_before_against_rule_now"] = {
+    "pairs": [len(c), len(b)], "new_pairs": len(b.keys() - c.keys()), "lost_pairs": len(c.keys() - b.keys()),
+    "pairs_with_other_layers": len(moved), "of_those_only_gain": sum(1 for x, y in moved.values() if x & y == x),
+    "declarations_that_differ": len({k[0] for k in moved} | {k[0] for k in b.keys() ^ c.keys()}),
+    "asked": {"Cascade.Answer.Setting.askWith -> Cascade.Answer.Out": [c.get(("Cascade.Answer.Setting.askWith", "Cascade.Answer.Out")), b.get(("Cascade.Answer.Setting.askWith", "Cascade.Answer.Out"))]},
+    "bits": dict(I.BIT), "via": I.VIA,
+    "gains_by_tier": dict(collections.Counter(g.tier[g.at[k[0]]] if hasattr(g, "tier") else "?" for k in moved)),
+    "examples": [[*k, *v] for k, v in sorted(moved.items())[:6]], "new_examples": sorted(map(list, b.keys() - c.keys()))[:6]}
+
 # the facts' written references against the incidence's own rows: what the declaration itself names, by its owner
 F = {}
 with (home / "facts" / "facts.jsonl").open(encoding="utf-8") as fh:

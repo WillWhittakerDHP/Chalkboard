@@ -1,6 +1,6 @@
 """Scratch (JC-3.4, inventory #46 revision 5, productive-noise pilot): cases and item pools, by seed, from the served edition.
   cases SEED N           -> the N theorems and the words to search for each (nothing else is printed)
-  build SEED N CONV      -> writes the packets to scratch/pilot/SEED/ and the key to .work/pilot/key-SEED.json; prints codes,
+  build SEED N CONV      -> writes the packets to scratch/pilot/SEED/packets.json and the key to .work/pilot/key-SEED.json; prints codes,
                             sizes and the key's sha256.  CONV: JSON {theorem: [names in the order an ordinary search gave them]}
   more SEED CODE         -> the next five of the same source for a reading that asked (from the key)
 Cases: research theorems, proved, 4-40 source lines, at least 2 statement references, resting on at least 8 declarations,
@@ -133,7 +133,7 @@ def main():
     out_dir = REPO / "scratch" / "pilot" / seed
     out_dir.mkdir(parents=True, exist_ok=True)
     key = {"of": D.identity(g), "seed": seed, "salt": salt, "readings": {}}
-    report = []
+    report, packets = [], {}
     for c in cases:
         home = at_name[c["home"]["name"]]
         inctx = {x["name"] for x in c["context"]}
@@ -161,10 +161,11 @@ def main():
             if items:
                 body += ("\n## Further declarations from the same library (statements only)\n\nFor each it is noted whether the theorem above rests "
                          "on it, directly or through other declarations.\n\n" + "\n".join(item_text(k + 1, it) for k, it in enumerate(items)))
-            (out_dir / f"{code}.md").write_text(body, encoding="utf-8")
+            packets[code] = body
             key["readings"][code] = {"theorem": c["home"]["name"], "arm": arm, "items": [{"n": k + 1, "name": it["name"], "source": src_of[it["name"]]} for k, it in enumerate(items)],
                                      "next": nxt, "characters": len(body)}
             report.append([code, len(body), len(items)])
+    (out_dir / "packets.json").write_text(json.dumps(packets, ensure_ascii=False, sort_keys=True, indent=0), encoding="utf-8")
     kf = keyfile(seed)
     kf.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(key, ensure_ascii=False, sort_keys=True)

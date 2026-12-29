@@ -133,9 +133,11 @@ def unit_record(uid, row, rows, resolve):
             **({"namespaces": spaces} if any(spaces) else {})}
 
 
-def build(dump, out, kept=None, log=print):
-    """Write the incidence of a dump.  Returns what was read anew and what was kept, which no file here records."""
-    dump, out = pathlib.Path(dump), pathlib.Path(out)
+def records(dump, kept=None):
+    """The record of every unit of a dump that was read, and what describes them together: (unit ids in order, {unit: its
+    file's bytes}, {unit: its record}, the manifest, the units read anew).  With `kept`, a unit's file is taken from there
+    under the unit's key when it is there, and put there when it is not."""
+    dump = pathlib.Path(dump)
     index = tree.read_json(dump / "INDEX.json")
     units = index.get("units") or {}
     ids = sorted(u for u, r in units.items() if r["state"] == "ok")
@@ -166,13 +168,17 @@ def build(dump, out, kept=None, log=print):
             return seen[name]
         docs[u] = unit_record(u, units[u], rows.pop(u), resolve)
         raw[u] = packed(docs[u])
-    if kept:
-        kept.mkdir(parents=True, exist_ok=True)
-        for u in todo:
-            (kept / f"{keys[u]}.json").write_bytes(raw[u])
-        for p in kept.glob("*.json"):               # one generation is kept: what this dump does not call for goes
-            if p.stem not in set(keys.values()):
-                p.unlink()
+    try:
+        if kept:
+            kept.mkdir(parents=True, exist_ok=True)
+            for u in todo:
+                (kept / f"{keys[u]}.json").write_bytes(raw[u])
+            wanted = set(keys.values())
+            for p in kept.glob("*.json"):           # one generation is kept: what this dump does not call for goes
+                if p.stem not in wanted:
+                    p.unlink()
+    except OSError:
+        pass                                        # a place that cannot be written: the units are read again next time
     counts = collections.Counter()
     for u in ids:
         d = docs[u]
@@ -183,21 +189,28 @@ def build(dump, out, kept=None, log=print):
             for k, *ts in rs:
                 counts[ROLES[k]] += len(ts)
     left = {u: r["state"] for u, r in sorted(units.items()) if r["state"] != "ok"}
+    man = {"schema": SCHEMA, "roles": list(ROLES), "units": [[u, f"u/{k}.json", len(docs[u]["names"])] for k, u in enumerate(ids)],
+           "counts": {"units": len(ids), **{k: counts[k] for k in ("constants", "generated", *ROLES, "targets_outside")}},
+           "units_left_out": left, "complete": not left,
+           "why_incomplete": [f"{len(left)} units were not read, and what their constants name is unknown"] if left else [],
+           "foundation": index.get("foundation"), "sources": (index.get("build") or {}).get("sources"),
+           "inputs": {"dump": tree.digest_obj(sorted(keys.items()))}, "generator": made}
+    return ids, raw, docs, man, todo
+
+
+def build(dump, out, kept=None, log=print):
+    """Write the incidence of a dump.  Returns what was read anew and what was kept, which no file here records."""
+    out = pathlib.Path(out)
+    ids, raw, docs, man, todo = records(dump, kept)
     files = {f"u/{k}.json": raw[u] for k, u in enumerate(ids)}
-    files["manifest.json"] = packed({
-        "schema": SCHEMA, "roles": list(ROLES), "units": [[u, f"u/{k}.json", len(docs[u]["names"])] for k, u in enumerate(ids)],
-        "counts": {"units": len(ids), **{k: counts[k] for k in ("constants", "generated", *ROLES, "targets_outside")}},
-        "units_left_out": left, "complete": not left,
-        "why_incomplete": [f"{len(left)} units were not read, and what their constants name is unknown"] if left else [],
-        "foundation": index.get("foundation"), "sources": (index.get("build") or {}).get("sources"),
-        "inputs": {"dump": tree.digest_obj(sorted(keys.items()))}, "generator": made})
+    files["manifest.json"] = packed(man)
     files["files.json"] = packed({"files": {n: [len(b), hashlib.sha256(b).hexdigest()] for n, b in sorted(files.items())}})
     if out.exists():
         shutil.rmtree(out)
     for n, b in files.items():
         (out / n).parent.mkdir(parents=True, exist_ok=True)
         (out / n).write_bytes(b)
-    said = {"units": len(ids), "read_anew": len(todo), "kept": len(ids) - len(todo), "constants": counts["constants"],
+    said = {"units": len(ids), "read_anew": len(todo), "kept": len(ids) - len(todo), "constants": man["counts"]["constants"],
             "bytes": sum(map(len, files.values()))}
     log(json.dumps(said))
     return said
@@ -218,21 +231,28 @@ class Incidence:
     constant outside the population, its name.  `parent`: the constant of the same unit it belongs to; `owner`: the one Lean
     says it was generated for, in whatever unit; `top`: somebody wrote it and could delete it."""
 
-    def __init__(self, d=None, verify=True):
-        d = pathlib.Path(d or EDITION)
-        files = listed(d)
-        man = self.about = tree.read_json(d / "manifest.json")
-        if man.get("schema") != SCHEMA or man.get("roles") != list(ROLES):
-            raise Refused(f"{d} is not an incidence in the roles read here")
-        first, docs = {}, []
-        n = 0
-        for u, name, count in man["units"]:
-            b = (d / name).read_bytes()
-            if verify and (name not in files or hashlib.sha256(b).hexdigest() != files[name][1]):
-                raise Refused(f"{d / name} is not the file the edition wrote")
+    def __init__(self, d=None, verify=True, of=None):
+        """From a directory `build` wrote, each file checked against files.json; or `of`, what `records` gave for a dump."""
+        if of is None:
+            d = pathlib.Path(d or EDITION)
+            files = listed(d)
+            man = tree.read_json(d / "manifest.json")
+            if man.get("schema") != SCHEMA or man.get("roles") != list(ROLES):
+                raise Refused(f"{d} is not an incidence in the roles read here")
+            docs = []
+            for u, name, count in man["units"]:
+                b = (d / name).read_bytes()
+                if verify and (name not in files or hashlib.sha256(b).hexdigest() != files[name][1]):
+                    raise Refused(f"{d / name} is not the file the edition wrote")
+                docs.append(json.loads(b))
+        else:
+            d, (ids, _, by_unit, man, _) = "the dump", of
+            docs = [by_unit[u] for u in ids]
+        self.about = man
+        first, n = {}, 0
+        for u, _, count in man["units"]:
             first[u] = n
             n += count
-            docs.append(json.loads(b))
         self.units = [u for u, _, _ in man["units"]]
         self.first = first
         self.name, self.kind, self.unit, self.lines = [], [], [], []
@@ -293,18 +313,19 @@ def project(inc):
     """The reading dependencies.py and the edition's graph give: the written declarations, each with the written
     declarations it refers to, by layer (statement 1, body 2, proof 4; times 8 where only a generated part of it does).
     Returns (the written declarations' numbers, {from: {to: bits}} by place among them, how many constants outside the
-    population each names, the generated parts that belong to no written declaration of their own unit, by tier).
-    Left out, and counted: what such a part names.  Left out: literals and namespaces."""
+    population each names, the generated parts that belong to no written declaration, by tier).  A part belongs to the
+    declaration it was generated for wherever Lean realized it: `f.eq_1` stands in the unit that first unfolds `f`, and
+    what it names is `f`'s.  Left out, and counted: what a part without a written owner names.  Left out: literals and
+    namespaces."""
     tops = [i for i in range(len(inc.name)) if inc.top[i]]
     index = {i: k for k, i in enumerate(tops)}
     out, outside, unowned = [{} for _ in tops], [set() for _ in tops], collections.Counter()
     for i, refs in enumerate(inc.refs):
-        root = inc.root[i]
-        me = index.get(root)
+        me = index.get(inc.written(i))
         if me is None:
             unowned[inc.docs[inc.unit[i]]["tier"]] += 1
             continue
-        own, kind = root == i, inc.kind[root]
+        own, kind = tops[me] == i, inc.kind[tops[me]]
         value = "proof" if kind == "theorem" else "body"
         parts = [("statement", refs.get("type", ())), ("statement", refs.get("constructors", ())), (value, refs.get("value", ()))]
         if not own and inc.kind[i] not in ("constructor", "recursor"):

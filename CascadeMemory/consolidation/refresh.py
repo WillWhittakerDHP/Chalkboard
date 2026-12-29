@@ -12,6 +12,7 @@ DIR then holds one subdirectory per artifact and EDITION.json, which is written 
     facts/       one row per written declaration: digests, references, status, roles, open statements (facts.py)
     resolver/    each declaration by its name and by its digests, for what cites one (resolver.py)
     views/       the landscape and one page per development, rendered from the facts (views.py)
+    incidence/   every compiled constant with the constants it names, by role, nothing folded (incidence.py)
     graph/       every declaration with its references both ways, a file for each module (graph.py; the Atlas and the Explorer read it)
     leads/       what an Architect or a Lexicographer might look at first (leads.py)
     reasoning/   what proofs establish on the way, and what Lean's kernel made of each proposed reuse (reasoning.py)
@@ -56,6 +57,7 @@ STAGES = {
     "adopted": (["compare.py", "families.py", "finder.py", "Dump.lean", "tree.py"], ["settings.json"], []),
     "tree": (["tree.py"], ["settings.json"], []),
     "dump": (["finder.py", "Dump.lean", "tree.py"], ["settings.json"], ["tree"]),
+    "incidence": (["incidence.py", "families.py", "tree.py"], [], ["dump"]),
     "families": (["families.py", "equivalences.py", "finder.py"], ["settings.json"], ["dump"]),
     "index": (["index.py", "families.py", "equivalences.py", "migrate.py", "finder.py", "tree.py"],
               ["settings.json", "withheld.json"], ["families"]),
@@ -63,13 +65,13 @@ STAGES = {
     "facts": (["facts.py", "Status.lean", "families.py", "population.py", "/" + TRACE], list(LISTS), ["dump"]),
     "resolver": (["resolver.py"], [], ["facts"]),
     "views": (["views.py"], ["views.json"], ["facts"]),
-    "graph": (["graph.py", "dependencies.py", "families.py", "finder.py", "tree.py", "views.py"], ["settings.json"], ["dump", "facts"]),
+    "graph": (["graph.py", "dependencies.py", "incidence.py", "families.py", "finder.py", "tree.py", "views.py"], ["settings.json"], ["dump", "facts"]),
     "leads": (["leads.py", "integrity.py", "/CascadeServer/research/commission_labels.py"],
               ["integrity.json", "/ci/commission-labels.json"], ["dump", "index", "facts"]),
     "reasoning": (["reasoning.py", "Reasoning.lean", "finder.py", "population.py", "tree.py"], ["settings.json"], ["tree"]),
     "comparison": (["assess.py", "compare.py", "resolver.py", "families.py"], ["integrity.json", "settings.json"], ["dump"]),
 }
-SPARED = ("adopted", "reasoning", "graph")       # an edition is made without one of these if it fails, and says so
+SPARED = ("adopted", "reasoning", "graph", "incidence")       # an edition is made without one of these if it fails, and says so
 
 
 def path_of(name):
@@ -197,13 +199,14 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     index_tmp, pop_dir = DATA / "refresh" / "index", DATA / "population"
     facts_dir, views_dir = DATA / "facts", DATA / "views"
     graph_dir = DATA / "graph"
+    incidence_dir = DATA / "incidence" / "out"
     resolver = DATA / "resolver" / "resolver.json"
     leads = DATA / "leads" / "leads.json"
     comparison = DATA / "comparison"
     reading, edition = DATA / "adopted" / "reading.json.gz", None
     held = assess.edition_held(REPO) if adopted else None
     reasoning = [DATA / "reasoning" / "out" / n for n in ("leads.json", "more.json", "uses.json")]
-    results = {"tree": [tree.OUT / "BUILD.json"], "dump": [DATA / "dump" / "INDEX.json"],
+    results = {"tree": [tree.OUT / "BUILD.json"], "dump": [DATA / "dump" / "INDEX.json"], "incidence": [incidence_dir],
                "families": [DATA / "families" / "families.json"],
                "index": [index_tmp],
                "population": [pop_dir / "structure.jsonl", pop_dir / "POPULATION.json"],
@@ -224,6 +227,10 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
         run("graph.py", "build", "--facts", facts_dir, "--from", "dump", "--out", graph_dir, log=log)
         run("graph.py", "check", graph_dir, log=log)
 
+    def build_incidence():                              # it keeps each unit's file by the unit's key, and reads only the new ones
+        run("incidence.py", "build", "--dump", DATA / "dump", "--out", incidence_dir, "--kept", DATA / "incidence" / "kept", log=log)
+        run("incidence.py", "check", incidence_dir, log=log)
+
     def compare():
         shutil.rmtree(comparison, ignore_errors=True)
         run("assess.py", "published", "--dump", DATA / "dump", "--out", comparison, "--revision", revision,
@@ -234,6 +241,7 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     # of the refresh; an unfinished build has no complete receipt and the dump refuses it
     todo = {"tree": lambda: run("tree.py", "build", "-j", jobs, "--quiet", ok_codes=(0, 1), log=log),
             "dump": lambda: run("finder.py", "dump", "-j", min(jobs, 3), log=log),
+            "incidence": build_incidence,
             "families": lambda: run("finder.py", "families", log=log),
             "index": build_index,
             "population": lambda: run("population.py", "build", "--no-foundation", log=log),
@@ -295,6 +303,8 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
     shutil.copytree(views_dir, out / "views")
     if "failed" not in stages["graph"]:
         shutil.copytree(graph_dir, out / "graph")
+    if "failed" not in stages["incidence"]:
+        shutil.copytree(incidence_dir, out / "incidence")
     (out / "leads").mkdir()
     shutil.copyfile(leads, out / "leads" / "leads.json")
     shutil.copytree(comparison, out / "comparison")

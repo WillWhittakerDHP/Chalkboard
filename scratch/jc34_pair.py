@@ -50,6 +50,14 @@ def main():
                       "unknown_declarations": sum(map(len, unknown)), "first_position_the_arms_differ": first,
                       "old_first": {"size": len(old[0]), "score": S[old[0][0]]}, "corrected_first": {"size": len(new[0]), "score": S[new[0][0]]},
                       "corrected_scores_at_positions": {str(k): S[new[k][0]] for k in (0, 9, 99, 999, len(new) - 1) if k < len(new)}}))
+    if probes and probes[0] == "open":                        # the first of each arm, as each would show them
+        k = int(probes[1])
+        show = lambda ms: {"size": len(ms), "score": S[ms[0]], "depth": depth[ms[0]], "kinds": sorted({g.rows[m]["kind"] for m in ms}),
+                           "modules": sorted({g.rows[m]["module"] for m in ms})[:3], "members": name(ms)[:5]}
+        for arm, sets_ in (("old", old), ("corrected", new)):
+            for i, ms in enumerate(sets_[:k]):
+                print(json.dumps({"arm": arm, "position": i, **show(ms)}))
+        return
     where_old = {m: k for k, ms in enumerate(old) for m in ms}
     where_new = {m: k for k, ms in enumerate(new) for m in ms}
     lost = {m for ms in unknown for m in ms}

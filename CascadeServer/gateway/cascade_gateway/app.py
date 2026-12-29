@@ -290,7 +290,8 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
         raise C.GatewayError("must_not_use and must_not_import take up to 60 names of modules, namespaces or declarations")
 
     release = (C.get_ws(workspace).get("kind") or "research") == "release"
-    look = None if release else PU.edition()
+    barring = any(limits.values())
+    look = None if release or barring else PU.edition()
 
     async def elaborate(ticket):
         rec, out, err = await C.run_job(workspace, "elab", ["build" if connected else "check",
@@ -302,6 +303,8 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
             notice = PU.after_check(me(), workspace, files, report)
         except Exception as e:  # noqa: BLE001 — a notice never costs anyone their check
             notice = {"not_looked_up": f"{type(e).__name__}: {e}"[:300]}
+        if barring and not release and isinstance(report, dict) and report.get("ok"):
+            notice = PU.BARRED
         return C.stamp_currency(workspace, {"job": rec, "report": report, **({"corpus": notice} if notice else {}),
                                             **(glossed_theorems(workspace, files) if not release else {}), "stderr_tail": err[-2000:]})
 
@@ -940,7 +943,8 @@ async def lean_check(workspace: str, files: list[str], connected: bool = False,
     poll=false waits for the result in one call, however long.
     must_not_use: modules, namespaces or declarations the files may not rest on, directly or through anything else
     (is this really proved without that?); the check fails if they do, and `boundary` gives a path. must_not_import:
-    the same for imports, whether used or not: a separate question, answered separately.
+    the same for imports, whether used or not: a separate question, answered separately. A check that bars names gives
+    no `corpus` matches, which could name what it bars.
     detail: "brief" (default) gives the files you named (and, with connected, those importing them), each message once,
     any import that failed, and a count of the imported modules that passed (`left_out`). "full" gives every module; with
     the check_id of a check already delivered it starts nothing, while that check is kept (15 minutes)."""

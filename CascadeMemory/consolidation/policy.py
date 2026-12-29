@@ -36,11 +36,12 @@ POLICY = ('a policy: --ban NAME (one declaration with everything generated for i
 
 
 class Names:
-    """A set of names given as exact names and `Prefix.*`."""
+    """A set of names given as exact names and `Prefix.*`: the declaration `Prefix`, if there is one, and all under it,
+    as `lean_check must_not_use` reads a name."""
 
     def __init__(self, given):
         self.given = list(given)
-        self.exact = {n for n in self.given if not n.endswith(".*")}
+        self.exact = {n[:-2] if n.endswith(".*") else n for n in self.given}
         self.under = tuple(n[:-1] for n in self.given if n.endswith(".*"))
 
     def __contains__(self, name):
@@ -109,9 +110,12 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
         sets = []
         for n in names:
             m = named(n, "ban")
-            same = {x for b in m.exact for x in content.get((digests or {}).get(b), ()) if x not in m}
-            for x in same:
-                alike[x] = next(b for b in m.exact if (digests or {}).get(b) == digests[x])
+            same = set()
+            for b in sorted(b for b in digests or () if b in m):       # every banned declaration whose content is known
+                for x in content[digests[b]]:
+                    if x not in m:
+                        same.add(x)
+                        alike.setdefault(x, b)
             sets.append(Names([*m.given, *(same if copies else ())]))
         members.append(sets)
     allowed, abroad = Names(permit) if permit else None, Names(outside) if outside else None
@@ -233,6 +237,18 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
                      "and a definition written out again by hand is barred by neither"}
 
 
+def under(directory, build):
+    """An edition's incidence, to read beneath what was compiled here on `build`.  The refresh reads a foundation build by
+    its content and is told the server's name for it; a workspace on that build knows it by the server's name.  The
+    edition says both, so the one build under two names is one, and any other build is another."""
+    inc = Incidence(directory)
+    said = pathlib.Path(directory or EDITION).parent / "EDITION.json"
+    doc = tree.read_json(said) if said.is_file() else {}
+    if build and build == doc.get("foundation_build") and doc.get("foundation") == inc.about.get("foundation"):
+        inc.about = {**inc.about, "foundation": build}
+    return inc
+
+
 def cmd_audit(a):
     apart = []
     if a.file:
@@ -256,7 +272,7 @@ def cmd_audit(a):
             mine = Incidence(of=records(stage / "dump"))
         finally:
             shutil.rmtree(stage, ignore_errors=True)
-        inc = over(mine, Incidence(a.dir))
+        inc = over(mine, under(a.dir, mine.about.get("foundation")))
         facts = pathlib.Path(a.dir or EDITION).parent / "facts" / "facts.jsonl"
         apart = [f"the {len(order)} files compiled now are read as they stand in this checkout, and their declarations are not compared by "
                  "content here: `existing.py file FILE` says which of them is a copy of what"]

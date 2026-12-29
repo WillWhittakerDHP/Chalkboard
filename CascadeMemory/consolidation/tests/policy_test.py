@@ -5,6 +5,9 @@ one dump, and verdicts and routes against enumeration.
     python3 CascadeMemory/consolidation/tests/policy_test.py           (no Lean)
 """
 import collections
+import contextlib
+import io
+import json
 import pathlib
 import random
 import sys
@@ -76,6 +79,10 @@ class Policy(unittest.TestCase):
             two = self.ask(td, self.U, ["copy"], ["rival"], digests=dig, copies=True)["entries"][0]
             self.assertEqual((two["verdict"], two["refused_by"][0]["route"][-1]["has_the_content_of"]), ("refused", "rival"))
             self.assertTrue(any("another name" in x for x in self.ask(td, self.U, ["copy"], ["rival"])["not_checked"]))
+            # `rival.*` is rival and all under it, and a copy of anything under a banned namespace is known by its content
+            got = self.ask(td, self.U, ["proved", "copy", "clean"], ["rival.*"], digests=dig, copies=True)["entries"]
+            self.assertEqual([r["verdict"] for r in got], ["refused", "refused", "admitted"])
+            self.assertEqual(self.ask(td, self.U, ["clean"], permit=["basis.*"], outside=["Classical.*"])["entries"][0]["verdict"], "admitted")
             # a name in a quotation is no dependence, and is said
             q = self.ask(td, self.U, ["quoted"], ["rival"])["entries"][0]
             self.assertEqual((q["verdict"], q["names_something_banned_only_as_a_literal"]), ("admitted", ["rival"]))
@@ -114,6 +121,26 @@ class Policy(unittest.TestCase):
             under.about["foundation"] = "another"
             r = P.audit(I.over(top, under), ["clean", "proved"], [("rival", ["rival"])], [], [])["entries"]
             self.assertEqual([x["verdict"] for x in r], ["unknown", "refused"])
+
+    def test_one_foundation_build_under_its_two_names(self):
+        """The edition's dump names the build by content and its EDITION.json adds the server's name: a file compiled on
+        the build of that name is read over it, and one compiled on any other is not."""
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            top = I.Incidence(of=I.records(write(td / "t" / "dump", *small({"research:B": self.U["research:B"]}))))
+            with contextlib.redirect_stdout(io.StringIO()):
+                I.build(write(td / "dump", *small(self.U)), td / "edition" / "incidence")
+            by_content = I.Incidence(td / "edition" / "incidence").about["foundation"]
+            for doc, name, verdict in (({"foundation": by_content, "foundation_build": "1.1.0-aa"}, "1.1.0-aa", "admitted"),
+                                       ({"foundation": by_content, "foundation_build": "1.1.0-aa"}, "1.1.0-bb", "unknown"),
+                                       ({"foundation": "portable-other", "foundation_build": "1.1.0-aa"}, "1.1.0-aa", "unknown"),
+                                       (None, "1.1.0-aa", "unknown"), (None, by_content, "admitted")):
+                (td / "edition" / "EDITION.json").unlink(missing_ok=True)
+                if doc:
+                    (td / "edition" / "EDITION.json").write_text(json.dumps(doc))
+                top.about["foundation"] = name
+                r = P.audit(I.over(top, P.under(td / "edition" / "incidence", name)), ["clean"], [("rival", ["rival"])], [], [])["entries"][0]
+                self.assertEqual(r["verdict"], verdict, (doc, name))
 
     def test_against_enumeration(self):
         met = collections.Counter()

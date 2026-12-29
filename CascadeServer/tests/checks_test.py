@@ -1,6 +1,6 @@
 """Receipts (checks.py): one execution for one request, whatever happens to the client, over core's real run_job and admission.
 The host is a stand-in that runs what it is given; workspaces are plain directories.  python3 CascadeServer/tests/checks_test.py"""
-import ast, asyncio, json, os, sys, tempfile, time
+import ast, asyncio, hashlib, json, os, sys, tempfile, time
 from pathlib import Path
 
 T = Path(tempfile.mkdtemp())
@@ -25,6 +25,7 @@ if profile == "elab": print(json.dumps({{"ok": True, "modules": [], "args": args
 C.JOB_CMD = [sys.executable, str(host)]
 C.stamp_currency = lambda ws, r: {**r, "build_currency": "said"}
 A.PU.edition = lambda: None
+NOTICED = A.PU.after_check
 A.PU.after_check = lambda *a: None
 ME = C.Principal("t1", "oauth:Claude", ["lean", "experiment", "inspect"], connection="family-1")
 A.PRINCIPAL.set(ME)
@@ -326,23 +327,51 @@ def coverage():
 
 
 async def barring():
-    """A check that bars names looks nothing up in the corpus: a match could name what it bars."""
-    seen, real = [], C.run_job
+    """A check that bars names looks nothing up in the corpus: a match could name what it bars.  So what it answers does not
+    depend on what the corpus holds, nothing is marked as told to its caller, and nothing is kept for a publication; the
+    first check without a bar, by whoever makes it, is told everything once."""
+    seen, real, hidden = [], C.run_job, {"rows": []}
+    row = lambda n, m: {"name": n, "kind": "theorem", "file": "B.lean", "line": 3, "digest": "d-" + n, "nearly": [], "same": [[m, "M.lean"]]}  # noqa: E731
 
     async def fake(ws, profile, argv, **kw):
         seen.append(argv)
-        return {"job": "j", "exit": 0}, json.dumps({"ok": True, "modules": []}), ""
+        sha = hashlib.sha256((T / "workspaces" / ws / "repo" / "B.lean").read_bytes()).hexdigest()
+        looked = {"corpus": {"edition": "corpus--x", "entry_points": {"B.lean": {"rows": hidden["rows"], "changed": [r["name"] for r in hidden["rows"]]}}}}
+        return {"job": "j", "exit": 0}, json.dumps({"ok": True, "modules": [{"entry_point": "B.lean", "rows": [{"path": "B.lean", "sha256": sha}]}],
+                                                    **(looked if "--corpus" in argv else {})}), ""
     reset(2)
-    C.run_job, A.PU.edition = fake, lambda: "corpus--x"
+    workspace("w2")
+    C.run_job, A.PU.edition, A.PU.after_check = fake, lambda: "corpus--x", NOTICED
+    plain = lambda r: json.dumps({k: v for k, v in r.items() if k not in ("check_id", "submitted_at", "job", "calls")}, sort_keys=True)  # noqa: E731
     try:
-        plain = await short("lean_check", files=["B.lean"])
-        barred = await short("lean_check", files=["B.lean"], must_not_use=["X"])
-        import_only = await short("lean_check", files=["B.lean"], must_not_import=["Y"])
+        allowed = [row(f"X.a{i}", f"Allowed.a{i}") for i in range(6)]
+        views = {"without the rival": allowed, "the rival first": [row("X.r", "Rival.r"), *allowed], "the rival last": [*allowed, row("X.r", "Rival.r")]}
+        said = {}
+        for view, rows in views.items():
+            hidden["rows"] = rows
+            said[view] = [plain(await short("lean_check", files=["B.lean"], must_not_use=["Rival"], participant="formalizer-1")),
+                          plain(await short("lean_check", files=["B.lean"], must_not_import=["Rival"], participant="formalizer-1"))]
+        barred = await short("lean_check", files=["B.lean"], must_not_use=["Rival"], participant="formalizer-1")
+        told = A.PU._file("told", "CE-42--formalizer-1")
+        kept = A.PU._file("checked", "w")
+        ok(all("--corpus" not in x and "--limits" in x for x in seen) and barred.get("corpus") == A.PU.BARRED,
+           "a check that bars a use or an import is told no edition to look things up in, and says that it did not look", (seen[:2], barred))
+        ok(len({x for v in said.values() for x in v[:1]}) == 1 and len({x for v in said.values() for x in v[1:]}) == 1 and "Rival.r" not in json.dumps(said),
+           "what it answers is the same whether the corpus holds a match on what is barred, first, last or not at all", said)
+        ok(not told.exists() and not kept.exists(), "nothing is marked as told to its caller, and nothing is kept for a publication")
+        n = await asyncio.to_thread(A.PU.after_publish, ME, "w", ["B.lean"])
+        ok(n and "1 of 1 Lean files" in n["not_looked_up"] and "leads" not in n, "so a publication of the same files has nothing of it to give", n)
+        seen.clear()
+        first = await short("lean_check", files=["B.lean"], participant="formalizer-1")
+        again = await short("lean_check", files=["B.lean"], must_not_use=["Rival"], participant="formalizer-1")
+        ok("--corpus" in seen[0] and "--limits" not in seen[0] and first["corpus"]["leads"] == [f"X.a{i} (B.lean:3) is already in the corpus as Allowed.a{i}" for i in range(5)]
+           and first["corpus"]["more"] == 2, "the first check without a bar looks, and is told the best five and how many more", first.get("corpus"))
+        ok(again.get("corpus") == A.PU.BARRED and plain(again) == said["the rival last"][0], "and a barred check after it answers as before", again)
+        other = await short("lean_check", files=["B.lean"], must_not_use=["Rival"], participant="formalizer-2", workspace="w2")
+        ok(other.get("corpus") == A.PU.BARRED and not A.PU._file("told", "CE-42--formalizer-2").exists() and not A.PU._file("checked", "w2").exists(),
+           "what one participant was told is not another's, in another workspace", other)
     finally:
-        C.run_job, A.PU.edition = real, lambda: None
-    ok("--corpus" in seen[0] and "--limits" not in seen[0] and "corpus" not in plain, "a plain check is told which edition to look things up in", (seen[:1], plain))
-    ok(all("--corpus" not in x and "--limits" in x for x in seen[1:]) and barred.get("corpus") == A.PU.BARRED == import_only.get("corpus"),
-       "a check that bars a use or an import is told none, and says that it did not look", (seen[1:], barred))
+        C.run_job, A.PU.edition, A.PU.after_check = real, lambda: None, lambda *a: None
 
 
 async def main():

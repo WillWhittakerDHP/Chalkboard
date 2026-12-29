@@ -56,6 +56,217 @@ class Policy(unittest.TestCase):
             got = self.ask(td, {**self.U, "research:C": ((), [("x", "definition", [], [], None)])}, ["clean", "proved"], ["rival"], left=["research:C"])["entries"]
             self.assertEqual([(r["verdict"], bool(r.get("unknown_because"))) for r in got], [("unknown", True), ("refused", False)])
 
+    def test_one_edition_is_read_though_another_is_served_meanwhile(self):
+        """34-V21.  In one edition E rests on L, a copy of the banned F; in the other on K, the copy there.  Each refuses E.
+        The served edition changes after the incidence was read and before the facts: the answer is still the first's."""
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            for key, on, plain in (("left", "L", "K"), ("right", "K", "L")):
+                units = {"research:B": ((), [("F", "definition", [], [], None), ("L", "definition", [], [], None), ("K", "definition", [], [], None),
+                                             ("E", "theorem", [], [on], None)])}
+                I.build(write(td / key / "dump", *small(units)), td / key / "incidence", log=lambda *_: None)
+                (td / key / "facts").mkdir()
+                (td / key / "facts/facts.jsonl").write_text("".join(json.dumps(
+                    {"name": n, "module": "B", "digests": {"closure": "same" if n in ("F", on) else "own-" + n}}) + "\n" for n in ("F", "L", "K", "E")))
+            module = I.Incidence(td / "left/incidence").docs[0]["module"]
+            for key in ("left", "right"):
+                f = td / key / "facts/facts.jsonl"
+                f.write_text(f.read_text().replace('"module": "B"', f'"module": {json.dumps(module)}'))
+            real = P.Incidence
+            for first, then in (("left", "right"), ("right", "left")):
+                link = td / "current"
+                link.unlink(missing_ok=True)
+                link.symlink_to(td / first)
+
+                def switching(d=None, *a, **k):
+                    inc = real(d, *a, **k)
+                    link.unlink()
+                    link.symlink_to(td / then)
+                    return inc
+                P.Incidence = switching
+                out = io.StringIO()
+                try:
+                    with contextlib.redirect_stdout(out):
+                        P.main(["E", "--dir", str(link / "incidence"), "--ban", "F", "--copies"])
+                finally:
+                    P.Incidence = real
+                got = json.loads(out.getvalue())["entries"][0]
+                self.assertEqual((got["verdict"], got["refused_by"][0]["route"][-1]["constant"]), ("refused", "L" if first == "left" else "K"), first)
+
+    def test_what_was_compared_is_what_is_read_while_names_move(self):
+        """34-V28, 34-V31.  Two places as in V21: E rests on L, a copy of the banned F, in one, and on K, the copy there,
+        in the other; each refuses E.  The name the caller gave leads to the other place once the dump is loaded, once
+        the incidence is, or once the facts handed over were found to be of its compilation.  The answer is the first's."""
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            for key, on in (("left", "L"), ("right", "K")):
+                units = {"research:B": ((), [("F", "definition", [], [], None), ("L", "definition", [], [], None), ("K", "definition", [], [], None),
+                                             ("E", "theorem", [], [on], None), (key, "definition", [], [], None)])}
+                index, rows = small(units)
+                for r in index.values():
+                    r["key"] = key              # as the reader keys a unit by what was compiled: two compilations, two indexes
+                dump = write(td / key / "dump", index, rows)
+                I.build(dump, td / key / "incidence", log=lambda *_: None)
+                module = I.Incidence(td / key / "incidence").docs[0]["module"]
+                (td / key / "facts").mkdir()
+                f = td / key / "facts/facts.jsonl"
+                f.write_text("".join(json.dumps({"name": n, "module": module, "digests": {"closure": "same" if n in ("F", on) else "own-" + n}}) + "\n"
+                                     for n in ("F", "L", "K", "E")))
+                (td / key / "facts/FACTS.json").write_text(json.dumps({"dump": {"index": P.tree.file_sha(dump / "INDEX.json")},
+                                                                         "files": {"facts.jsonl": P.tree.file_sha(f)}}))
+            link = td / "current"
+
+            def run(first, then, at, *args):
+                link.unlink(missing_ok=True)
+                link.symlink_to(td / first)
+                real = getattr(P, at)
+
+                def moving(*a, **k):
+                    got = real(*a, **k)
+                    link.unlink()
+                    link.symlink_to(td / then)
+                    return got
+                setattr(P, at, moving)
+                out = io.StringIO()
+                try:
+                    with contextlib.redirect_stdout(out):
+                        P.main(["E", "--ban", "F", "--copies", *map(str, args)])
+                finally:
+                    setattr(P, at, real)
+                got = json.loads(out.getvalue())["entries"][0]
+                return got["verdict"], got["refused_by"][0]["route"][-1]["constant"]
+            for first, then, copy in (("left", "right", "L"), ("right", "left", "K")):
+                self.assertEqual(run(first, then, "records", "--dump", link / "dump"), ("refused", copy), first)
+                for at in ("Incidence", "contents_of"):
+                    self.assertEqual(run(first, then, at, "--dir", td / first / "incidence", "--facts", link / "facts/facts.jsonl"), ("refused", copy), (first, at))
+                    self.assertEqual(run(first, then, at, "--dir", link / "incidence"), ("refused", copy), (first, at))
+            # facts that had already become the other place's when the call began are another compilation's
+            link.unlink()
+            link.symlink_to(td / "right")
+            with self.assertRaisesRegex(P.Refused, "another compilation"):
+                P.main(["E", "--ban", "F", "--copies", "--dir", str(td / "left/incidence"), "--facts", str(link / "facts/facts.jsonl")])
+            # and a dump is read by itself
+            for extra in (["--file", "X.lean"], ["--dir", str(td / "left/incidence")]):
+                with self.assertRaisesRegex(P.Refused, "by itself"):
+                    P.main(["E", "--ban", "F", "--dump", str(td / "left/dump"), *extra])
+
+    def test_contents_are_taken_only_from_the_compilation_the_incidence_is_of(self):
+        """34-V21.  L is a copy of the banned F and E rests on it.  Facts say so; whether they are believed depends on
+        whether they say which dump they were written from, and on its being the one the incidence was read from."""
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            units = {"research:B": ((), [("F", "definition", [], [], None), ("L", "definition", [], [], None), ("E", "theorem", [], ["L"], None)])}
+            dump = write(td / "ed/dump", *small(units))
+            I.build(dump, td / "ed/incidence", log=lambda *_: None)
+            module = I.Incidence(td / "ed/incidence").docs[0]["module"]
+
+            def facts(d, of=None):
+                d.mkdir(parents=True, exist_ok=True)
+                (d / "facts.jsonl").write_text("".join(json.dumps(
+                    {"name": n, "module": module, "digests": {"closure": "same" if n in "FL" else "own"}}) + "\n" for n in "FLE"))
+                if of:
+                    (d / "FACTS.json").write_text(json.dumps({"dump": {"index": of}, "files": {"facts.jsonl": P.tree.file_sha(d / "facts.jsonl")}}))
+                return d / "facts.jsonl"
+
+            def run(*args):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    P.main(["E", "--ban", "F", *map(str, args)])
+                return json.loads(out.getvalue())
+            here, other = P.tree.file_sha(dump / "INDEX.json"), "0" * 64
+            ed = ["--dir", td / "ed/incidence"]
+            # handed to it: believed when they name this dump, and only then
+            got = run(*ed, "--copies", "--facts", facts(td / "mine", here))["entries"][0]
+            self.assertEqual((got["verdict"], got["refused_by"][0]["route"][-1]["constant"]), ("refused", "L"))
+            for d, of, why in (("others", other, "another compilation"), ("silent", None, "which compilation")):
+                with self.assertRaisesRegex(P.Refused, why):
+                    run(*ed, "--copies", "--facts", facts(td / d, of))
+                got = run(*ed, "--facts", td / d / "facts.jsonl")          # without --copies: answered on names, and it says so
+                self.assertEqual(got["entries"][0]["verdict"], "admitted")
+                self.assertTrue(any("no content was read" in x and why in x for x in got["not_checked"]), got["not_checked"])
+            # a file changed after FACTS.json described it is not that file
+            f = facts(td / "edited", here)
+            f.write_text(f.read_text().replace("own", "same"))
+            with self.assertRaisesRegex(P.Refused, "is not the file"):
+                run(*ed, "--copies", "--facts", f)
+            # beside a dump: whatever was last built there, so they have to say
+            facts(td / "ed/facts")
+            with self.assertRaisesRegex(P.Refused, "which compilation"):
+                run("--dump", dump, "--copies")
+            # in an edition: its own unless they say otherwise
+            self.assertEqual(run(*ed, "--copies")["entries"][0]["verdict"], "refused")
+            facts(td / "ed/facts", here)
+            self.assertEqual(run(*ed, "--copies")["entries"][0]["verdict"], "refused")
+            self.assertEqual(run("--dump", dump, "--copies")["entries"][0]["verdict"], "refused")
+            facts(td / "ed/facts", other)
+            with self.assertRaisesRegex(P.Refused, "two compilations"):
+                run(*ed, "--copies")
+
+    def test_a_copy_is_known_by_the_content_it_has_in_its_own_unit(self):
+        """34-V12.  F and L of unit B have one content, and E rests on L and K.  A unit that nothing imports and that has
+        an L of its own, with other content, changes nothing about E; nor does one whose L is the copy and B's is not.
+        Where the facts do not say which L has which content, or leave one out, the answer is not an admission."""
+        B = {"research:B": ((), [("F", "definition", [], [], None), ("L", "definition", [], [], None), ("K", "definition", [], [], None),
+                                 ("E", "definition", [], ["L", "K"], None)])}
+        A = {"research:A": ((), [("L", "definition", [], [], None)])}
+        policy = dict(bans=[["F", "K"]], permit=["L", "K"], outside=["Lib.*"], require=["K"], copies=True)
+        dig = {("F", "B"): "one", ("L", "B"): "one", ("K", "B"): "k", ("E", "B"): "e"}
+        with tempfile.TemporaryDirectory() as td:
+            verdict = lambda units, d: self.ask(td, units, ["E"], digests=d, **policy)["entries"][0]  # noqa: E731
+            self.assertEqual(verdict(B, dig)["verdict"], "refused")
+            got = verdict({**A, **B}, {**dig, ("L", "A"): "other"})
+            self.assertEqual((got["verdict"], got["refused_by"][0]["routes"][0][-1]["has_the_content_of"]), ("refused", "F"))
+            self.assertEqual(verdict({**B, **A}, {**dig, ("L", "A"): "other"})["verdict"], "refused")
+            # the other way round: the unrelated L is the copy, and E's own L is clean
+            clean = {**dig, ("L", "B"): "mine", ("L", "A"): "one"}
+            self.assertEqual([verdict(u, clean)["verdict"] for u in ({**A, **B}, {**B, **A})], ["admitted", "admitted"])
+            # facts that give a content by name alone, where two constants have the name, bind neither
+            got = verdict({**A, **B}, {"F": "one", "L": "one", "K": "k", "E": "e"})
+            self.assertEqual(got["verdict"], "unknown")
+            self.assertIn("L", got["unknown_because"][-1])
+            self.assertEqual(verdict(B, {"F": "one", "L": "one", "K": "k", "E": "e"})["verdict"], "refused")
+            # facts that leave out the copy, or the banned declaration itself, do not admit it
+            got = verdict(B, {k: d for k, d in dig.items() if k[0] != "L"})
+            self.assertEqual((got["verdict"], "no content in the facts given (L)" in got["unknown_because"][-1]), ("unknown", True))
+            # 34-V17: so too when the entry is the copy itself
+            self.assertEqual([self.ask(td, B, ["L"], ["F"], digests=d, copies=True)["entries"][0]["verdict"]
+                              for d in (dig, {k: x for k, x in dig.items() if k[0] != "L"}, {k: x for k, x in dig.items() if k[0] != "F"})],
+                             ["refused", "unknown", "unknown"])
+            self.assertEqual(self.ask(td, B, ["K"], require=["K"], digests={}, copies=True)["entries"][0]["verdict"], "refused")
+            got = verdict(B, {k: d for k, d in dig.items() if k[0] != "F"})
+            self.assertEqual((got["verdict"], got["unknown_because"][0].startswith("F: banned")), ("unknown", True))
+            # without --copies nothing of this is asked, and the twin is still named
+            got = self.ask(td, {**A, **B}, ["E"], [["F", "K"]], digests={**dig, ("L", "A"): "other"})["entries"][0]
+            self.assertEqual((got["verdict"], got["rests_on_the_content_of_something_banned_under_another_name"]),
+                             ("admitted", [{"constant": "L", "has_the_content_of": "F"}]))
+
+    def test_what_a_unit_not_read_could_hold_is_not_decided_and_nothing_rests_on_itself(self):
+        """34-V12 (1) and (2).  E rests on M of a unit that was not read, and M on R.  That E does not reach R cannot be
+        shown without the unit; a ban E meets in what was read is shown.  A leaf is not beneath itself."""
+        U = {"research:R": ((), [("R", "definition", [], [], None), ("S", "definition", [], [], None)]),
+             "research:Mid": (["research:R"], [("M", "definition", [], ["R"], None)]),
+             "research:E": (["research:Mid", "research:R"], [("E", "definition", [], ["M"], None), ("E2", "definition", [], ["M", "S"], None)])}
+        with tempfile.TemporaryDirectory() as td:
+            got = self.ask(td, U, ["E"], require=["R"], left=["research:Mid"])["entries"][0]
+            self.assertEqual((got["verdict"], "does_not_rest_on" in got), ("unknown", False))
+            self.assertTrue(any(x.startswith("R: required, and not reached in what was read") for x in got["unknown_because"]))
+            got = self.ask(td, U, ["E"], require=["R"])["entries"][0]
+            self.assertEqual((got["verdict"], [x["constant"] for x in got["rests_on_what_is_required"][0]["route"]]), ("admitted", ["E", "M", "R"]))
+            # what was read shows a violation, whatever the unit holds
+            got = self.ask(td, U, ["E2"], ["S"], require=["R"], left=["research:Mid"])["entries"][0]
+            self.assertEqual((got["verdict"], got["refused_by"][0]["ban"]), ("refused", "S"))
+            # a constant that is not of the units read may be the unit's: outside the population is not shown, unless the basis bars it too
+            got = self.ask(td, U, ["E"], outside=["Lib.*"], left=["research:Mid"])["entries"][0]
+            self.assertEqual((got["verdict"], got["outside_constants_not_permitted"]["count"]), ("unknown", 1))
+            self.assertEqual(self.ask(td, U, ["E"], permit=["R"], outside=["Lib.*"], left=["research:Mid"])["entries"][0]["verdict"], "refused")
+            self.assertEqual(self.ask(td, U, ["E"], permit=["M"], outside=["Lib.*"], left=["research:Mid"])["entries"][0]["verdict"], "unknown")
+            # nothing rests on itself
+            got = self.ask(td, U, ["R", "M"], require=["R"])["entries"]
+            self.assertEqual([(r["verdict"], r.get("is_itself_required"), r.get("does_not_rest_on")) for r in got],
+                             [("refused", ["R"], ["R"]), ("admitted", None, None)])
+            self.assertNotIn("is_itself_banned", json.dumps(got))
+            self.assertEqual(self.ask(td, U, ["R"], ["R"])["entries"][0]["refused_by"][0]["route"], [{"constant": "R", "is_itself_banned": True}])
+
     def test_together_permitted_outside_and_under_another_name(self):
         with tempfile.TemporaryDirectory() as td:
             got = self.ask(td, self.U, ["both", "proved", "clean"], [["rival", "basis"], ["rival", "twin"]])["entries"]
@@ -72,7 +283,7 @@ class Policy(unittest.TestCase):
             self.assertIn("Classical.choice", got[1]["unknown_because"][0])
             self.assertTrue(got[0]["refused_by"][0]["route"][-1]["outside_the_population"])
             # the same content under another name: said, and barred only when asked
-            dig = {"rival": "d1", "twin": "d1", "basis": "d2"}
+            dig = {**{n: "d-" + n for _, rows in self.U.values() for n, *_ in rows}, "rival": "d1", "twin": "d1", "basis": "d2"}
             one = self.ask(td, self.U, ["copy"], ["rival"], digests=dig)
             self.assertEqual(one["entries"][0]["verdict"], "admitted")
             self.assertEqual(one["entries"][0]["rests_on_the_content_of_something_banned_under_another_name"], [{"constant": "twin", "has_the_content_of": "rival"}])

@@ -40,7 +40,8 @@ An edge A -> B says that A refers to B, in one or more layers:
     statement   in what A says: a theorem's or definition's type, a type's constructors and fields
     body        in a definition's value
     proof       in a theorem's proof
-    `via`       only inside parts Lean generated for A (`A._proof_1`, `A.match_1`); these are A's own uses all the same
+    `via`       only inside parts Lean generated for A (`A._proof_1`, `A.match_1`); these are A's own uses all the same,
+                in whichever module Lean realized the part (`A.eq_1` stands in the module that first unfolds A)
 
 Constants outside the population (Mathlib, Lean) are not nodes: they are counted, and not followed.
 
@@ -80,7 +81,7 @@ LAYERS = ("statement", "body", "proof")
 BIT = {"statement": 1, "body": 2, "proof": 4}
 VIA = 8                 # shifted copies of the three bits: the layer is reached only through generated parts
 GRAPH_BITS = {"statement": 1, "definition": 2, "proof": 4, "generated_statement": 8, "generated_definition": 16, "generated_proof": 32}   # graph.py's names for them
-READERS = ("dependencies.py", "families.py", "finder.py", "tree.py", "Dump.lean")          # what decides what a dump's graph is
+READERS = ("dependencies.py", "incidence.py", "families.py", "finder.py", "tree.py", "Dump.lean")          # what decides what a dump's graph is
 
 
 class Refused(SystemExit):
@@ -156,63 +157,32 @@ def from_dump(dump):
 
 
 def read_dump(dump):
+    """The graph of a dump: its incidence (incidence.py: every compiled constant with what it names, by role) projected
+    onto the declarations somebody wrote, and what families.py knows of each of those.  The projection is incidence.py's
+    and is made nowhere else: a generated part's references are its owner's, in whichever unit Lean realized the part."""
     import families
+    import incidence
+    dump = pathlib.Path(dump)
+    inc = incidence.Incidence(of=incidence.records(dump, dump.parent / "incidence" / "kept"))       # where the refresh keeps it: only new units are read
+    tops, out, outside, unowned = incidence.project(inc)
     an = families.Analysis(dump)
-    pop, D = an.pop, an.pop.decls
-    tops = [d["i"] for d in D if an.top(d)]
-    index = {i: k for k, i in enumerate(tops)}
-    names = [D[i]["name"] for i in tops]
-    rows = [{"kind": D[i]["kind"], "module": D[i].get("module"), "file": pop.file[D[i]["unit"]],
-             "tier": pop.tier[D[i]["unit"]], "digest": an.B.dig[i], "private": bool(D[i].get("private")),
-             "size": [D[i]["type"].get("n", 0), (D[i].get("value") or {}).get("n", 0)],
-             "line": (D[i].get("range") or [None])[0], "end": (D[i].get("range") or [None, None])[1]} for i in tops]
-    out = [{} for _ in tops]
-    outside, unowned = [set() for _ in tops], collections.Counter()
-
-    def written(j):
-        """The place of the written declaration that row j belongs to. Lean realizes `f.eq_1` in the module that first unfolds f, so
-        the owner of a generated part can stand in another module than the part."""
-        seen = set()
-        while j is not None and j not in seen:
-            seen.add(j)
-            j = an.root[j]
-            if j in index:
-                return index[j]
-            p = an.owner(D[j])
-            j = pop.resolve(p, D[j]["unit"]) if p else None
-        return None
-    for d in D:
-        root = an.root[d["i"]]
-        me = index.get(root)
-        if me is None:
-            unowned[pop.tier[d["unit"]]] += 1
-            continue
-        own = root == d["i"]
-        kind = D[root]["kind"]
-        value = "proof" if kind == "theorem" else "body"
-        parts = [("statement", d["type"]["c"])] + [("statement", c.get("c", ())) for c in d.get("ctors") or ()] + \
-                [(value, (d.get("value") or {}).get("c", ()))]
-        if not own and d["kind"] not in ("constructor", "recursor"):
-            parts = [(value if kind != "structure" and kind != "inductive" else "statement", c) for _, c in parts]
-        for layer, consts in parts:
-            for c in consts:
-                j = pop.resolve(c, d["unit"])
-                if j is None:
-                    outside[me].add(c)
-                    continue
-                j = written(j)
-                if j is not None and j != me:
-                    out[me][j] = out[me].get(j, 0) | BIT[layer] * (1 if own else VIA)
-    for me, es in enumerate(out):
-        for j, b in es.items():
-            es[j] = b & ~((b & 7) * VIA)           # `via` only where the declaration itself does not refer to it
-        rows[me]["outside"] = len(outside[me])
+    pop = an.pop
+    row = {(d["unit"], d["name"]): d for d in pop.decls}
+    names, rows = [], []
+    for k, i in enumerate(tops):
+        unit = inc.unit[i]                       # both number the units the dump read in the order of their names
+        d = row[unit, inc.name[i]]
+        names.append(inc.name[i])
+        rows.append({"kind": d["kind"], "module": d.get("module"), "file": pop.file[unit], "tier": pop.tier[unit],
+                     "digest": an.B.dig[d["i"]], "private": bool(d.get("private")),
+                     "size": [d["type"].get("n", 0), (d.get("value") or {}).get("n", 0)],
+                     "line": (d.get("range") or [None])[0], "end": (d.get("range") or [None, None])[1], "outside": outside[k]})
     units = pop.index["units"]
     left = {u: r["state"] for u, r in units.items() if r["state"] != "ok"}
     about = {"from": "dump", "layers": "exact", "foundation": pop.index.get("foundation"),
              "sources": (pop.index.get("build") or {}).get("sources"), "checkout": (pop.index.get("build") or {}).get("checkout"),
              "made_by": pop.index.get("tool"), "units": len(units), "units_left_out": left,
-             "generated_parts_without_an_owner": dict(unowned)}
+             "generated_parts_without_an_owner": unowned}
     return Graph(names, rows, out, about)
 
 

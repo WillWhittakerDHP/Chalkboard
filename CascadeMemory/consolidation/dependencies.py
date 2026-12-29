@@ -7,6 +7,8 @@
     dependencies.py [--from WHERE] path A B [--all-in PREFIX …]      one shortest route, and how many there are
     dependencies.py [--from WHERE] cut A B [--keep PREFIX …]         a smallest set of declarations every route passes
     dependencies.py [--from WHERE] joint A B [C …]                   what rests on all of them at once, and whether one declaration stands for that
+    dependencies.py [--from WHERE] gates NAME [--of USER] [--min N] [--max N]   which users reach NAME only through another of its users,
+                                                                     and how many each such gate carries; with --of, what every route of one user passes
     dependencies.py [--from WHERE] word --labels FILE A B A …        is this sequence of labels realized, and how
     dependencies.py [--from WHERE] returns --labels FILE [--label L …]     first and repeated returns to a label
     dependencies.py [--from WHERE] controls --labels FILE (--word "A B A" | --return L) [--shuffle module|level|declaration]
@@ -523,10 +525,21 @@ def passes_all(adj, start, goal):
 def together(adj, adj_users, factors):
     """What rests on every one of `factors`: (members, minimal members, each factor with all that rests on it).
     A factor that rests on the others is a member.  Whatever uses a member is a member, so a member is minimal exactly when
-    nothing it names itself is one; every member is minimal or rests on a minimal one."""
+    every member it rests on rests on it in turn: where no declarations refer to each other, when nothing it names is one.
+    Members that refer to each other are minimal together or not at all.  Every member is minimal or rests on a minimal one."""
     rests = {f: set(reach(adj_users, [f])) for f in factors}
     members = set.intersection(*rests.values())
-    return members, {m for m in members if not any(j in members for j in adj[m])}, rests
+    least = {m for m in members if not any(j in members for j in adj[m])}
+    rest = members - least
+    if rest and order_of([[j for j in adj[i] if j in rest] if i in rest else [] for i in range(len(adj))]) is None:
+        import families                           # some members name each other: take them a block at a time
+        block = {}
+        for k, c in enumerate(families.sccs(len(adj), [[j for j in adj[i] if j in members] if i in members else [] for i in range(len(adj))])):
+            for i in c:
+                block[i] = k
+        low = set(block.values()) - {block[m] for m in members for j in adj[m] if j in members and block[j] != block[m]}
+        least = {m for m in members if block[m] in low}
+    return members, least, rests
 
 
 def around(adj_users, start, without):
@@ -540,6 +553,46 @@ def around(adj_users, start, without):
                 seen.add(j)
                 work.append(j)
     return seen
+
+
+def gates(adj, adj_users, goal):
+    """For everything that rests on `goal`, its gate: the nearest declaration that every one of its routes to `goal`
+    passes, and `goal` itself where no one declaration stands on all of them.  Returns ({user: gate}, the users with `goal`
+    last, each after everything it is the gate of).  The chain of gates from a user is every declaration all of its routes
+    pass, nearest first.  (Immediate dominators, the routes read from the goal outward; cycles are allowed.)"""
+    order, seen, stack = [], {goal}, [(goal, iter(adj_users[goal]))]
+    while stack:
+        i, it = stack[-1]
+        for j in it:
+            if j not in seen:
+                seen.add(j)
+                stack.append((j, iter(adj_users[j])))
+                break
+        else:
+            order.append(i)
+            stack.pop()
+    num = {i: k for k, i in enumerate(order)}
+    gate = {goal: goal}
+    changed = True
+    while changed:
+        changed = False
+        for i in reversed(order[:-1]):
+            new = None
+            for p in adj[i]:
+                if p not in gate:
+                    continue
+                if new is None:
+                    new = p
+                    continue
+                q = p
+                while q != new:
+                    while num[q] < num[new]:
+                        q = gate[q]
+                    while num[new] < num[q]:
+                        new = gate[new]
+            if gate.get(i) != new:
+                gate[i], changed = new, True
+    return gate, order
 
 
 # -- words over labels
@@ -941,6 +994,9 @@ def cmd_joint(g, a):
             if f != m:
                 past[g.names[f]] = len((around(users, f, m) & carried[m]) - {m})
         row["of_those_reach_a_factor_without_it"] = past
+        mates = sorted(g.names[x] for x in least if x != m and x in carried[m] and m in carried[x])
+        if mates:
+            row["rests_on_and_is_rested_on_by"] = mates      # they refer to each other, and are minimal together
         rows.append(row)
     one = order[0] if len(carried[order[0]]) == len(members) else None
     res.update(minimal_members=len(least), minimal=rows,
@@ -951,6 +1007,51 @@ def cmd_joint(g, a):
                      "member that also reach a factor by a route avoiding it, so a new declaration could use the factors together "
                      "without it. Nothing here says what the mathematics needs",
                **page([g.said(m) for m in sorted(members, key=lambda m: g.names[m])], a))
+    return res
+
+
+def cmd_gates(g, a):
+    """Which users of a declaration reach it only through one of its other users."""
+    goal = g.find(a.name)
+    adj, users = g.view(a.layers, a.direct_only), g.view(a.layers, a.direct_only, reverse=True)
+    gate, order = gates(adj, users, goal)
+    ok, why = standing(g)
+    res = {"name": g.names[goal], "complete": ok, "why_not": why, "users": len(order) - 1}
+    if a.of:
+        v = g.find(a.of)
+        if v not in gate or v == goal:
+            return {**res, "of": g.names[v], "rests_on_it": False,
+                    "nothing": f"{g.names[v]} does not rest on {g.names[goal]} in these layers" if ok else "no route was found, and the reading is not complete"}
+        chain, i = [], gate[v]
+        while i != goal:
+            chain.append(i)
+            i = gate[i]
+        return {**res, "of": g.names[v], "rests_on_it": True, "uses_it_directly": goal in adj[v], "every_route_passes": [g.said(i) for i in chain],
+                **({"and_by_no_other_route": [j for j in adj[v] if j in gate] == [goal]} if goal in adj[v] else {}),
+                "means": "every route from the one to the other passes each of these, nearest first, and no other declaration between "
+                         "the two is on all of them. An empty list says only that: where it uses the other directly, the direct use "
+                         "is a route with nothing between, and `and_by_no_other_route` says whether it is the only one; where it does "
+                         "not, it has at least two routes with no declaration between the ends in common"}
+    carried = dict.fromkeys(order, 0)
+    for i in order[:-1]:
+        carried[gate[i]] += carried[i] + 1
+    rows = []
+    for i in order[:-1]:
+        if carried[i] < max(1, a.min) or (a.max is not None and carried[i] > a.max):
+            continue
+        inside = [j for j in adj[i] if j in gate]
+        rows.append({**g.said(i), "carries": carried[i], "its_gate": g.names[gate[i]],
+                     **({"uses_it_directly": g.layers_of(g.out[i][goal]), "and_by_no_other_route": inside == [goal]} if goal in adj[i] else {})})
+    rows.sort(key=lambda r: (-r["carries"], r["name"]))
+    steps = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]
+    sizes = [carried[i] for i in order[:-1] if carried[i]]
+    res.update(with_a_gate=sum(1 for i in order[:-1] if gate[i] != goal), gates=len(sizes),
+               gates_carrying_at_least={str(n): sum(1 for x in sizes if x >= n) for n in steps if any(x >= n for x in sizes)},
+               means="a gate carries the users all of whose routes to the named declaration pass it: without the gate, or without its "
+                     "own route, they no longer rest on the named declaration at all. `and_by_no_other_route`: the gate's one route is "
+                     "its own direct use, in the layers shown, so that use alone carries them. Counts are of today's routes; they do "
+                     "not say what the mathematics needs, nor that a different proof exists. --min and --max choose which gates are listed",
+               **page(rows, a))
     return res
 
 
@@ -1067,7 +1168,7 @@ def cmd_controls(g, a):
 
 
 COMMANDS = {"coverage": cmd_coverage, "uses": cmd_trace, "used-by": cmd_trace, "export": cmd_export, "path": cmd_path, "cut": cmd_cut,
-            "joint": cmd_joint,
+            "joint": cmd_joint, "gates": cmd_gates,
             "word": cmd_word, "returns": cmd_returns, "controls": cmd_controls}
 
 
@@ -1101,6 +1202,11 @@ def main(argv=None):
         if name == "joint":
             p.add_argument("names", nargs="+")
             p.add_argument("--minimal", type=int, default=12, help="how many minimal members to describe, those that carry most first")
+        if name == "gates":
+            p.add_argument("name")
+            p.add_argument("--of", help="one user: the declarations every one of its routes passes")
+            p.add_argument("--min", type=int, default=1, help="list the gates that carry at least this many")
+            p.add_argument("--max", type=int, help="and at most this many")
         if name in ("word", "returns", "controls"):
             p.add_argument("--labels", required=True)
         if name == "word":

@@ -90,7 +90,7 @@ def changes(area="all", offset=0, limit=50):
     head, (f, why) = prospective(), F.load()
     if not head or f is None:
         return {"absent": why or NOT_COMPARED, "changes": []}
-    d, _ = ED.served()
+    d = (f.of or ED.served())[0]             # the edition the facts are, though another be served by now
     against = (ED._read(d / "comparison/edition.json") if d else None) or {}
     new = set(against["added"]) if "added" in against else None
     added = [r for n, r in sorted(f.rows.items()) if (r["tier"] != "foundation" if new is None else n in new)]
@@ -105,7 +105,7 @@ def changes(area="all", offset=0, limit=50):
             "offset": offset, **({"next_offset": offset + limit} if offset + limit < len(rows) else {}),
             "changes": [{"name": r["name"], "class": "added", "kind": r["kind"], "home": f"{r['file']}:{r['line']}",
                          "statement": r["digests"]["statement"], "closure": r["digests"]["closure"]} for r in rows[offset:offset + limit]],
-            "from": ED.stamp()}
+            "from": ED.stamp(of=f.of)}
 
 
 def pin(ws):

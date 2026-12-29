@@ -31,10 +31,10 @@ LIST_MAX = 30
 _CACHE: dict = {"key": None, "meta": None, "names": {}}
 
 
-def root_dir():
+def root_dir(of=None):
     """The served edition's index, or the committed one while no edition is served. A commission that works on one
-    corpus revision (trials.py) gets that revision's or none."""
-    d, _ = ED.served()
+    corpus revision (trials.py) gets that revision's or none. `of`: what ED.served() gave, where it was asked already."""
+    d, _ = of or ED.served()
     if ED.PIN.get():
         return (d or ED.home() / "absent") / "index"
     return d / "index" if d and (d / "index/META.json").is_file() else C.REPO_SNAPSHOT / DIR
@@ -133,7 +133,8 @@ QUESTIONS = ("name", "family", "residuals", "coverage", "organization")
 async def ask(question, args):
     """existing.py's own answer, from the deployed copy of the script over the served edition's index: one reader, so
     the tool and the script never differ."""
-    script, ix = C.REPO_SNAPSHOT / SCRIPT, root_dir()
+    of = ED.served()                           # resolved once: the script answers later, and is signed with what it read
+    script, ix = C.REPO_SNAPSHOT / SCRIPT, root_dir(of)
     if not (ix / "META.json").is_file():
         raise C.GatewayError("no consolidation index is served: " + (ED.stamp().get("why") or "no corpus edition holds one"))
     for a in args:
@@ -151,4 +152,4 @@ async def ask(question, args):
         doc = json.loads(out)
     except ValueError:
         raise C.GatewayError("existing.py: " + (err.decode("utf-8", "replace").strip().splitlines() or ["no answer"])[-1][:400])
-    return {**doc, "population": ED.stamp()}
+    return {**doc, "population": ED.stamp(of=of)}

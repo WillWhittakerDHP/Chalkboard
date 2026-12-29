@@ -320,6 +320,32 @@ async def main():
            and r["complete"] is (graph is not None), "and the next call is the new edition's, with what it can say", r)
         v = (await call("inspect_definition", name="Cascade.Pan.Pot"))["corpus"]
         ok(v["used_in_statements_of"] == ["Cascade.Lid.covers", "Cascade.Pan.full"], "as is the declaration's view", v)
+    # another edition is served while the facts of this one are read for the first time (34-V13): every answer read from
+    # them is this edition's, and says so; the next is the new one's
+    I.trace_dependencies = absent_trace
+    read = F._read
+    for n, graph in enumerate(((), None)):
+        serve(f"cold-{n}", base(), graph=compiled)
+
+        def switching(d):
+            got = read(d)
+            if d.parent.name.startswith("cold-"):
+                serve(d.parent.name.replace("cold", "warm"), others(), graph=graph)
+            return got
+        F._read = switching
+        v = (await call("inspect_definition", name="Cascade.Pan.Pot"))["corpus"]
+        ok(v["from"]["edition"] == f"cold-{n}" and v["used_in_statements_of"] == ["Cascade.Pan.full", "Cascade.Stove.heats"]
+           and "users_not_complete" not in v, "a declaration's view read while another edition was published is the first one's", v)
+        v = (await call("inspect_definition", name="Cascade.Pan.Pot"))["corpus"]
+        ok(v["from"]["edition"] == f"warm-{n}" and v["used_in_statements_of"] == ["Cascade.Lid.covers", "Cascade.Pan.full"]
+           and ("users_not_complete" in v) is (graph is None), "and the next view is the new edition's, with what it cannot say", v)
+        serve(f"cold-words-{n}", base(), graph=compiled)
+        r = await call("search_theorems", query="pot stove heats", match="words")
+        ok(r["population"]["edition"] == f"cold-words-{n}" and "Cascade.Stove.heats" in [x["name"] for x in r["results"]],
+           "so is a search by words", r)
+        r = await call("search_theorems", query="pot stove heats", match="words")
+        ok(r["population"]["edition"] == f"warm-words-{n}" and "Cascade.Stove.heats" not in [x["name"] for x in r["results"]], "and the next", r)
+    F._read = read
     serve("again", base(), headers={"CascadeMemory/Pan/Basic.lean": "Kitchenware, after SRC-0001."})
     I.trace_dependencies = real_trace
 

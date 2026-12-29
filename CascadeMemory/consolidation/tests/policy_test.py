@@ -56,6 +56,66 @@ class Policy(unittest.TestCase):
             got = self.ask(td, {**self.U, "research:C": ((), [("x", "definition", [], [], None)])}, ["clean", "proved"], ["rival"], left=["research:C"])["entries"]
             self.assertEqual([(r["verdict"], bool(r.get("unknown_because"))) for r in got], [("unknown", True), ("refused", False)])
 
+    def test_a_copy_is_known_by_the_content_it_has_in_its_own_unit(self):
+        """34-V12.  F and L of unit B have one content, and E rests on L and K.  A unit that nothing imports and that has
+        an L of its own, with other content, changes nothing about E; nor does one whose L is the copy and B's is not.
+        Where the facts do not say which L has which content, or leave one out, the answer is not an admission."""
+        B = {"research:B": ((), [("F", "definition", [], [], None), ("L", "definition", [], [], None), ("K", "definition", [], [], None),
+                                 ("E", "definition", [], ["L", "K"], None)])}
+        A = {"research:A": ((), [("L", "definition", [], [], None)])}
+        policy = dict(bans=[["F", "K"]], permit=["L", "K"], outside=["Lib.*"], require=["K"], copies=True)
+        dig = {("F", "B"): "one", ("L", "B"): "one", ("K", "B"): "k", ("E", "B"): "e"}
+        with tempfile.TemporaryDirectory() as td:
+            verdict = lambda units, d: self.ask(td, units, ["E"], digests=d, **policy)["entries"][0]  # noqa: E731
+            self.assertEqual(verdict(B, dig)["verdict"], "refused")
+            got = verdict({**A, **B}, {**dig, ("L", "A"): "other"})
+            self.assertEqual((got["verdict"], got["refused_by"][0]["routes"][0][-1]["has_the_content_of"]), ("refused", "F"))
+            self.assertEqual(verdict({**B, **A}, {**dig, ("L", "A"): "other"})["verdict"], "refused")
+            # the other way round: the unrelated L is the copy, and E's own L is clean
+            clean = {**dig, ("L", "B"): "mine", ("L", "A"): "one"}
+            self.assertEqual([verdict(u, clean)["verdict"] for u in ({**A, **B}, {**B, **A})], ["admitted", "admitted"])
+            # facts that give a content by name alone, where two constants have the name, bind neither
+            got = verdict({**A, **B}, {"F": "one", "L": "one", "K": "k", "E": "e"})
+            self.assertEqual(got["verdict"], "unknown")
+            self.assertIn("L", got["unknown_because"][-1])
+            self.assertEqual(verdict(B, {"F": "one", "L": "one", "K": "k", "E": "e"})["verdict"], "refused")
+            # facts that leave out the copy, or the banned declaration itself, do not admit it
+            got = verdict(B, {k: d for k, d in dig.items() if k[0] != "L"})
+            self.assertEqual((got["verdict"], "no content in the facts given (L)" in got["unknown_because"][-1]), ("unknown", True))
+            got = verdict(B, {k: d for k, d in dig.items() if k[0] != "F"})
+            self.assertEqual((got["verdict"], got["unknown_because"][0].startswith("F: banned")), ("unknown", True))
+            # without --copies nothing of this is asked, and the twin is still named
+            got = self.ask(td, {**A, **B}, ["E"], [["F", "K"]], digests={**dig, ("L", "A"): "other"})["entries"][0]
+            self.assertEqual((got["verdict"], got["rests_on_the_content_of_something_banned_under_another_name"]),
+                             ("admitted", [{"constant": "L", "has_the_content_of": "F"}]))
+
+    def test_what_a_unit_not_read_could_hold_is_not_decided_and_nothing_rests_on_itself(self):
+        """34-V12 (1) and (2).  E rests on M of a unit that was not read, and M on R.  That E does not reach R cannot be
+        shown without the unit; a ban E meets in what was read is shown.  A leaf is not beneath itself."""
+        U = {"research:R": ((), [("R", "definition", [], [], None), ("S", "definition", [], [], None)]),
+             "research:Mid": (["research:R"], [("M", "definition", [], ["R"], None)]),
+             "research:E": (["research:Mid", "research:R"], [("E", "definition", [], ["M"], None), ("E2", "definition", [], ["M", "S"], None)])}
+        with tempfile.TemporaryDirectory() as td:
+            got = self.ask(td, U, ["E"], require=["R"], left=["research:Mid"])["entries"][0]
+            self.assertEqual((got["verdict"], "does_not_rest_on" in got), ("unknown", False))
+            self.assertTrue(any(x.startswith("R: required, and not reached in what was read") for x in got["unknown_because"]))
+            got = self.ask(td, U, ["E"], require=["R"])["entries"][0]
+            self.assertEqual((got["verdict"], [x["constant"] for x in got["rests_on_what_is_required"][0]["route"]]), ("admitted", ["E", "M", "R"]))
+            # what was read shows a violation, whatever the unit holds
+            got = self.ask(td, U, ["E2"], ["S"], require=["R"], left=["research:Mid"])["entries"][0]
+            self.assertEqual((got["verdict"], got["refused_by"][0]["ban"]), ("refused", "S"))
+            # a constant that is not of the units read may be the unit's: outside the population is not shown, unless the basis bars it too
+            got = self.ask(td, U, ["E"], outside=["Lib.*"], left=["research:Mid"])["entries"][0]
+            self.assertEqual((got["verdict"], got["outside_constants_not_permitted"]["count"]), ("unknown", 1))
+            self.assertEqual(self.ask(td, U, ["E"], permit=["R"], outside=["Lib.*"], left=["research:Mid"])["entries"][0]["verdict"], "refused")
+            self.assertEqual(self.ask(td, U, ["E"], permit=["M"], outside=["Lib.*"], left=["research:Mid"])["entries"][0]["verdict"], "unknown")
+            # nothing rests on itself
+            got = self.ask(td, U, ["R", "M"], require=["R"])["entries"]
+            self.assertEqual([(r["verdict"], r.get("is_itself_required"), r.get("does_not_rest_on")) for r in got],
+                             [("refused", ["R"], ["R"]), ("admitted", None, None)])
+            self.assertNotIn("is_itself_banned", json.dumps(got))
+            self.assertEqual(self.ask(td, U, ["R"], ["R"])["entries"][0]["refused_by"][0]["route"], [{"constant": "R", "is_itself_banned": True}])
+
     def test_together_permitted_outside_and_under_another_name(self):
         with tempfile.TemporaryDirectory() as td:
             got = self.ask(td, self.U, ["both", "proved", "clean"], [["rival", "basis"], ["rival", "twin"]])["entries"]

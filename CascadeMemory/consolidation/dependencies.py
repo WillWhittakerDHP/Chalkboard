@@ -1381,9 +1381,9 @@ EVERY = {
                 "other. Pairs where one rests on the other, or that one declaration stands for, are counted and not listed",
     "address": "every namespace none of whose declarations is in a module of its own place: the first --depth parts of the "
                "namespace, after the root, are compared with the same parts of each module's path after its package. Only the highest such "
-               "namespace is listed, with where its declarations are. A namespace named for something no directory is named for "
-               "(a type, say) has no place and is counted, not listed; so is a declaration named above that depth. A namespace "
-               "that another place's module adds to is not listed while any of it is at home",
+               "namespace is listed, with where its declarations are. What is named under a declaration (a type's own lemmas) is "
+               "proved where it is needed, and is counted, not listed; so is what is named under something no directory is named for, "
+               "and a declaration named above that depth. A namespace that another place's module adds to is not listed while any of it is at home",
 }
 EVERY_MEANS = (". This is every case in the population and layers shown, by enumeration: `considered` is how many were looked at, and "
                "the counts beside it are the ones left out, each with its reason. It is a list of where to look, not of what to do: "
@@ -1472,41 +1472,44 @@ def written_name(name):
 def every_address(g, a, pop, adj, users):
     if a.depth < 1:
         raise Refused("--depth is 1 or more")
-    d, inside = a.depth, set(pop)
-    root = collections.Counter(g.names[i].split(".")[0] for i in range(len(adj))).most_common(1)[0][0]
-    places, under, short, bare, nowhere = set(), {}, 0, 0, 0
-    for i in range(len(adj)):
-        module = tuple((g.rows[i]["module"] or "").split(".")[1:])
-        if len(module) >= d:
-            places.add(module[:d])
-    for i in range(len(adj)):
-        module = tuple((g.rows[i]["module"] or "").split(".")[1:])
-        parts = written_name(g.names[i]).split(".")
-        space = tuple(parts[1:-1] if parts[0] == root else parts[:-1])
-        if not module or len(space) < d:
-            short += i in inside and bool(module)
-            bare += i in inside and not module
+    d, inside, n = a.depth, set(pop), len(adj)
+    written = [written_name(g.names[i]).split(".") for i in range(n)]
+    declared = {".".join(w) for w in written}
+    heads = collections.Counter(w[0] for w in written)
+    root = heads.most_common(1)[0][0]
+
+    def place(module):                           # a package that is no namespace (CascadeMemory) is not part of the place
+        parts = module.split(".")
+        return tuple(parts if parts[0] in heads and parts[0] != root else parts[1:])
+    homes = [place(g.rows[i]["module"]) if g.rows[i]["module"] else () for i in range(n)]
+    places = {h[:d] for h in homes if len(h) >= d}
+    under, short, bare, nowhere, typed = {}, 0, 0, 0, 0
+    for i in range(n):
+        off = written[i][0] == root
+        space = tuple(written[i][off:-1])
+        if not homes[i] or len(space) < d:
+            short += i in inside and bool(homes[i])
+            bare += i in inside and not homes[i]
             continue
         if space[:d] not in places:
             nowhere += i in inside
             continue
-        home = module[:d] == space[:d]
-        for k in range(d, len(space) + 1):
-            at = under.setdefault(space[:k], [0, []])
-            at[0] += home
+        last = next((k - 1 for k in range(1, len(space) + 1) if ".".join(written[i][:off + k]) in declared), len(space))
+        typed += i in inside and last < len(space)       # what is named under a declaration goes where it is proved
+        for k in range(d, last + 1):
+            at = under.setdefault((off, space[:k]), [0, []])
+            at[0] += homes[i][:d] == space[:d]
             at[1].append(i)
     rows = []
-    for space, (home, ms) in under.items():
-        if home or len(space) > d and not under[space[:-1]][0] or not inside.intersection(ms):
+    for (off, space), (home, ms) in under.items():
+        if home or len(space) > d and not under[off, space[:-1]][0] or not inside.intersection(ms):
             continue                             # some of it is at home; or the namespace above it is away already
         modules = sorted({g.rows[i]["module"] for i in ms})
-        one = min((g.names[i] for i in ms), key=lambda n: (written_name(n).count("."), n))
-        lead = written_name(one).split(".")
-        rows.append({"namespace": ".".join(lead[:len(space) + (lead[0] == root)]), "declarations": len(ms), "in_modules": modules[:a.show],
-                     "modules": len(modules), "one": one})
+        rows.append({"namespace": ".".join(([root] if off else []) + list(space)), "declarations": len(ms), "in_modules": modules[:a.show],
+                     "modules": len(modules), "one": min((g.names[i] for i in ms), key=lambda x: (written_name(x).count("."), x))})
     rows.sort(key=lambda r: r["namespace"])
     return {"considered": len(pop), "depth": d, "named_above_that_depth": short, "without_a_module": bare,
-            "under_a_name_no_directory_has": nowhere, "namespaces_compared": len(under),
+            "under_a_name_no_directory_has": nowhere, "under_a_declaration's_name": typed, "namespaces_compared": len(under),
             "declarations_listed": sum(r["declarations"] for r in rows)}, rows
 
 

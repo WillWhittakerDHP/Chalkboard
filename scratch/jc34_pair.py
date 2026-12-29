@@ -1,0 +1,71 @@
+"""Scratch (JC-3.4, inventory #46 revision 3): one disclosure rule over the `alike` sets, on the index as it was
+(membership) and as corrected (exact rows).  Rule, fixed before any row was opened:
+  old arm       every set of declarations that rest on the same declarations, largest first, then by name; no stop but the end.
+  corrected arm the groups whose members have the same exact row, by score (most inherited first), then size, then name;
+                a member whose row is its own is not shown; a set whose routes are not defined is shown last, as unknown.
+args: PLANE-LAYERS [name or module substrings of cases already opened ...]"""
+import collections
+import json
+import pathlib
+import sys
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "CascadeMemory" / "consolidation"))
+import dependencies as D  # noqa: E402
+
+
+def main():
+    layers = D.layers(sys.argv[1])
+    probes = sys.argv[2:]
+    g = D.load(str(D.EDITION.resolve()))
+    n = len(g.names)
+    adj = g.view(layers, False)
+    par = [[j for j in adj[i] if j != i] for i in range(n)]
+    S, depth, sets = D.scores(par)
+    bits, pos, at = D.ancestry(adj)
+    by = collections.defaultdict(list)
+    for i in range(n):
+        by[bits[i]].append(i)
+    old = sorted((ms for b, ms in by.items() if b and len(ms) > 1), key=lambda ms: (-len(ms), sorted(g.names[m] for m in ms)))
+    new, unknown, alone = [], [], 0
+    for ms in old:
+        rows = collections.defaultdict(list)
+        for m in ms:
+            e, u = D.route_counts(par, m)
+            rows[None if u else frozenset(e.items())].append(m)
+        if None in rows:
+            unknown.append(ms)
+            continue
+        for grp in rows.values():
+            if len(grp) > 1:
+                new.append(grp)
+            else:
+                alone += 1
+    new.sort(key=lambda ms: (-S[ms[0]], -len(ms), sorted(g.names[m] for m in ms)))
+    name = lambda ms: sorted(g.names[m] for m in ms)
+    first = next((k for k, (a, b) in enumerate(zip(old, new)) if name(a) != name(b)), None)
+    print(json.dumps({"of": D.identity(g), "layers": layers, "old_arm_sets": len(old), "old_arm_declarations": sum(map(len, old)),
+                      "corrected_arm_groups": len(new), "corrected_arm_declarations": sum(map(len, new)),
+                      "not_shown_a_row_of_their_own": alone, "shown_as_unknown_sets": len(unknown),
+                      "unknown_declarations": sum(map(len, unknown)), "first_position_the_arms_differ": first,
+                      "old_first": {"size": len(old[0]), "score": S[old[0][0]]}, "corrected_first": {"size": len(new[0]), "score": S[new[0][0]]},
+                      "corrected_scores_at_positions": {str(k): S[new[k][0]] for k in (0, 9, 99, 999, len(new) - 1) if k < len(new)}}))
+    where_old = {m: k for k, ms in enumerate(old) for m in ms}
+    where_new = {m: k for k, ms in enumerate(new) for m in ms}
+    lost = {m for ms in unknown for m in ms}
+    for p in probes:
+        hit = [i for i in range(n) if p in g.names[i] or p in (g.rows[i]["module"] or "")]
+        inside = [i for i in hit if i in where_old]
+        seen = {}
+        for i in inside:
+            seen.setdefault(where_old[i], []).append(i)
+        print(json.dumps({"probe": p, "declarations": len(hit), "in_an_old_set": len(inside), "old_sets": len(seen),
+                          "cases": [{"old_position": k, "old_set_size": len(old[k]), "of_the_probe": len(ms),
+                                     "corrected_positions": sorted({where_new[m] for m in old[k] if m in where_new}),
+                                     "not_shown": sum(1 for m in old[k] if m not in where_new and m not in lost),
+                                     "unknown": sum(1 for m in old[k] if m in lost), "score": S[old[k][0]],
+                                     "members": name(old[k])[:6]} for k, ms in sorted(seen.items())[:8]]}))
+
+
+if __name__ == "__main__":
+    main()

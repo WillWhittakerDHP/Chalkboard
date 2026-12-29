@@ -15,7 +15,7 @@ namespace Cascade.MinimalFailure
 
 variable {ι P X : Type*} [TopologicalSpace X] {C : P → ι → Set X} {R : Set ι}
 
-theorem finite_fail_of_isClosed {p : P} (hcl : ∀ i ∈ R, IsClosed (C p i)) (hcpt : ∀ i ∈ R, IsCompact (C p i))
+theorem finite_fail_of_isClosed_isCompact {p : P} (hcl : ∀ i ∈ R, IsClosed (C p i)) (hcpt : ∀ i ∈ R, IsCompact (C p i))
     (hfail : ¬ SetPFits C p R) : ∃ S : Finset ι, (S : Set ι) ⊆ R ∧ ¬ PFits C p S := by
   classical
   obtain rfl | ⟨i₀, h₀⟩ := R.eq_empty_or_nonempty
@@ -25,11 +25,11 @@ theorem finite_fail_of_isClosed {p : P} (hcl : ∀ i ∈ R, IsClosed (C p i)) (h
   refine ⟨insert i₀ (u.image (↑)), by simp [Set.insert_subset_iff, h₀], fun ⟨x, hx⟩ => ?_⟩
   exact Set.disjoint_left.1 hu (hx i₀ (by simp)) (Set.mem_iInter₂.2 fun i hi => hx i (by simp [hi]))
 
-theorem finite_failure_of_isClosed [Fintype P] (hcl : ∀ p, ∀ i ∈ R, IsClosed (C p i))
+theorem finite_failure_of_isClosed_isCompact [Fintype P] (hcl : ∀ p, ∀ i ∈ R, IsClosed (C p i))
     (hcpt : ∀ p, ∀ i ∈ R, IsCompact (C p i)) (hfail : ∀ p, ¬ SetPFits C p R) :
     ∃ S : Finset ι, (S : Set ι) ⊆ R ∧ ¬ Fits C S := by
   classical
-  choose S hSR hS using fun p => finite_fail_of_isClosed (hcl p) (hcpt p) (hfail p)
+  choose S hSR hS using fun p => finite_fail_of_isClosed_isCompact (hcl p) (hcpt p) (hfail p)
   exact ⟨Finset.univ.biUnion S, by simpa using hSR,
     fun ⟨p, hp⟩ => hS p (hp.mono (Finset.subset_biUnion_of_mem S (Finset.mem_univ p)))⟩
 

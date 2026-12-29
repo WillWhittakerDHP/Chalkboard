@@ -11,7 +11,7 @@ carrier of all pairs (`mem_marginalProduct_iff`).
 set_option autoImplicit false
 
 namespace Cascade.Agreement.Rejoining.Reconstruction
-open Cascade.Assembly.Reconstruction
+open Fibre
 
 theorem mem_marginalProduct_iff {α β : Type} (W : List (α × β)) (p : α × β) :
     p ∈ Decomposition.marginalProduct W ↔ p ∈ R Set.univ proj (E proj {w | w ∈ W}) := by

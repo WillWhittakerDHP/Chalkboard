@@ -31,8 +31,14 @@ C.git = lambda *a, **k: "f" * 40 + "\n"
 RAN, SAYS = [], [0, "VERDICT clean"]
 
 
+LIMITS = []
+
+
 async def job(w, profile, args, timeout=0):
     RAN.append(args)
+    LIMITS.append(timeout)
+    if SAYS[0] == "stopped":
+        raise C.GatewayError(f"job j ({profile}) was stopped at its {timeout:g} s limit; nothing is concluded from it")
     return {"job": "j", "exit": SAYS[0]}, SAYS[1], SAYS[2] if len(SAYS) > 2 else ""
 
 
@@ -76,6 +82,21 @@ async def main():
     for what, kw in (("rename", {"modules": {"a": "b"}}), ("move", {"names": {"a": "b"}}), ("rename", {}), ("consolidate", {}), ("consolidate", {"targets": ["--whole-tree"]}),
                      ("rename", {"names": {"a": "--x"}}), ("rename", {"names": {"a b": "c"}}), ("erase", {})):
         ok((await call(what, **kw))[1] is None, f"refused: {what} {kw}")
+    await call("prepare")
+    await call("rename", names={"a": "b"})
+    ok(LIMITS[-2:] == [M.PREPARE_LIMIT, 3600] and M.PREPARE_LIMIT >= 3 * 3600, "a first compile has three hours, a plan one", LIMITS[-2:])
+    SAYS[:] = ["stopped", ""]
+
+    async def stopped(*a, **k):
+        try:
+            await M.run("w", *a, b=lead, **k)
+        except C.GatewayError as e:
+            return str(e)
+    said = await stopped("prepare")
+    ok("stopped at its" in said and "goes on from them" in said, "a compile stopped at its limit says that the same call goes on", said)
+    said = await stopped("rename", names={"a": "b"})
+    ok("stopped at its" in said and "goes on" not in said, "and a plan that was stopped does not say so", said)
+    SAYS[:] = [0, "VERDICT clean"]
     SAYS[:] = [14, "no complete build in x: run the build first (relocate.py dump)"]
     ok("prepare" in (await call("rename", names={"a": "b"}))[0]["next"], "without a reading it says how to make one")
     SAYS[:] = [1, "", "the build directory is in use: /work/.work/consolidation/build\n"]
@@ -98,6 +119,12 @@ async def main():
     critic = {"commission": "CE-90", "participant_id": "critic-1", "role": "critic"}
     ok("may publish only" in (await call("rename", names={"a": "b"}, apply=True, b=critic))[0], "a specialist changes only a workspace it made")
     ok((await call("rename", names={"a": "b"}, apply=True, b=dict(critic, participant_id="formalizer-1")))[1], "which this one did")
+    ok(M.barred("w", "prepare", False, lead) is None and M.barred("w", "rename", False, dict(critic, participant_id="formalizer-1")) is None,
+       "nothing is said to the lead or to the workspace's maker")
+    why = M.barred("w", "prepare", False, critic)
+    ok(why and "will be refused" in why and "created by" in why and "workspace_create" in why,
+       "a participant in another's workspace is told at the compile that a change will be refused there", why)
+    ok(M.barred("w", "rename", True, critic) is None and M.barred("w", "status", False, critic) is None, "and only where it bears")
     ws["kind"] = "release"
     ok("release workspace" in (await call("status"))[0], "never a release workspace")
 
@@ -112,6 +139,15 @@ async def main():
     poll = lambda **kw: I.poll_workspace("p", "w", work, **{"action": "assess", **kw})  # noqa: E731
     first, again = await poll(), await poll()
     ok(first["state"] == again["state"] == "running" and len(starts) == 1, "repeating a call that runs starts nothing", (first, starts))
+    ok("jobs" not in first, "with no job of the gateway's in the workspace it names none", first)
+    mine = C.Ticket("w", "python", "research", "oauth:x", "CE-90", "migrate", 3)
+    mine.state, mine.started_at = "running", mine.queued_at - 1800
+    C.ADMISSION.running[mine.id] = mine
+    C.ADMISSION.running["elsewhere"] = C.Ticket("v", "python", "research", "oauth:x", "CE-90", "migrate", 4)
+    third = await poll()
+    ok([j["job"] for j in third["jobs"]] == [mine.id] and third["jobs"][0]["running_secs"] >= 1800 and third["jobs"][0]["tool"] == "migrate"
+       and len(starts) == 1, "while it runs it names the workspace's job and how long that has run", third)
+    C.ADMISSION.running.clear()
     ok((await poll(action="status"))["state"] == "running" and len(starts) == 2, "another question is other work", starts)
     go.set()
     ok(await poll() == {"said": 2}, "then the result")

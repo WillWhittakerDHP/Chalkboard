@@ -971,12 +971,17 @@ def key_fits(m, key):
     return hmac.compare_digest(m.get("key_sha256") or "", hashlib.sha256(key.encode()).hexdigest()) if key else False
 
 
+def jobs_in(ws):
+    """The jobs running or waiting in a workspace now: each with `job` (what job_cancel takes), its tool, and how long it has run."""
+    return [{k: t.public()[k] for k in ("job", "tool", "state", "running_secs") if k in t.public()}
+            for t in (*ADMISSION.running.values(), *ADMISSION.waiting) if t.ws == ws]
+
+
 def resumed_note(ws, m, participant):
     """What a caller who asked for a workspace and was given one that stood already has to be told: whose it is, and
     what is running in it. Nothing was made for the call, and a reader who misses `reused` works in another's files."""
     maker = m.get("created_by_participant")
-    jobs = [{k: t.public()[k] for k in ("job", "tool", "state", "running_secs") if k in t.public()}
-            for t in (*ADMISSION.running.values(), *ADMISSION.waiting) if t.ws == ws]
+    jobs = jobs_in(ws)
     said = f"{ws} already existed and is resumed as it stands: nothing was made for this call. It was made {m.get('created_at')}"
     said += f" for {maker}" if maker else ""
     said += f" and last used {m.get('last_used_at')}." if m.get("last_used_at") else "."

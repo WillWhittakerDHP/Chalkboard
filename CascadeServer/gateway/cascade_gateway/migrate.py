@@ -39,6 +39,22 @@ def command(action, targets, names, namespaces, modules, apply, b, label, ws=Non
     return "relocate.py", ["apply" if apply else "plan", *given, "--kind", action, "-j", "3", *who] if apply else ["plan", *given]
 
 
+PREPARE_LIMIT = 3 * 3600
+
+
+def barred(ws, action, apply, b):
+    """Why a change in this workspace would be refused to this caller, said at a plan or a compile, before the hour it
+    takes: a participant who was given another's workspace may read plans there and change nothing."""
+    if apply or action not in ("prepare", "consolidate", "rename", "move"):
+        return None
+    try:
+        C.may_publish(C.get_ws(ws), b)
+    except C.Forbidden as e:
+        return (f"A change here (apply=true) will be refused: {e} What this call does is read-only and goes on; "
+                "to change mathematics, work in a workspace you created (workspace_create with a name of your own), which compiles for itself.")
+    return None
+
+
 async def run(ws, action, targets=None, names=None, namespaces=None, modules=None, apply=False, label=None, b=None):
     if action not in ACTIONS:
         raise C.GatewayError("action: " + ", ".join(ACTIONS))
@@ -64,7 +80,12 @@ async def run(ws, action, targets=None, names=None, namespaces=None, modules=Non
         raise C.GatewayError(f"this workspace's revision has no {script}: open one on the present corpus")
     if apply:
         C.may_publish(m, b)              # whoever may publish the workspace may have it changed, and nobody else
-    rec, out, err = await C.run_job(ws, "python", [HOME + script, *args], timeout=3600)
+    try:        # a first compile is most of an hour alone on the server, and more beside landings, refreshes and other compiles
+        rec, out, err = await C.run_job(ws, "python", [HOME + script, *args], timeout=PREPARE_LIMIT if action == "prepare" else 3600)
+    except C.GatewayError as e:
+        if action == "prepare" and "was stopped at its" in str(e):
+            raise C.GatewayError(f"{e}. The files it compiled are kept: the same call goes on from them") from None
+        raise
     said = out if len(out) <= SHOWN else out[:SHOWN // 3] + "\n…\n" + out[-2 * SHOWN // 3:]
     doc = {"job": rec, "action": action, "changed_files": bool(apply), "said": said, **({"stderr_tail": err[-1500:]} if err.strip() else {})}
     if rec["exit"] and "the build directory is in use" in out + err:

@@ -27,6 +27,16 @@ theorem claim_c5179 :
   refine ⟨(updatedCause_iff_mem_minimalDefeatingEdit _ _ _).2 ⟨![2, 1], ?_, ?_⟩, ?_⟩
   · simp only [MinimalDefeatingEdit, f, a]; decide +kernel
   · simp only [diff, a]; decide +kernel
-  · simp only [minimal_iff_forall_lt, ExactCertifies, f, a]; decide +kernel
+  · rintro ⟨S, hS, h1⟩
+    have h0 : ExactCertifies (α := fun _ => Fin 3) f a {0} := by
+      simp only [ExactCertifies, f, a]; decide +kernel
+    have hmem : (0 : Fin 2) ∈ S := by
+      by_contra h0S
+      refine hS.1 ![1, 0] (fun j hj => ?_) (Or.inl ⟨rfl, rfl⟩)
+      fin_cases j
+      · exact absurd hj h0S
+      · rfl
+    have hle : S ≤ {0} := hS.2 h0 (Finset.singleton_subset_iff.2 hmem)
+    exact absurd (Finset.mem_singleton.1 (hle h1)) (by decide)
 
 end Cascade.Causation.Actual.MinimalEdits

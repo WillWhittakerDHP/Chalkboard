@@ -37,7 +37,7 @@ def root_dir():
     d, _ = ED.served()
     if ED.PIN.get():
         return (d or ED.home() / "absent") / "index"
-    return d / "index" if d and (d / "index/META.json").is_file() else C.REPO_SNAPSHOT / DIR
+    return d / "index" if d else C.REPO_SNAPSHOT / DIR      # an edition without one has none: the commit's is of another corpus
 
 
 def _load() -> dict:

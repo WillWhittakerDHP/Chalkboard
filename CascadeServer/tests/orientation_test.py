@@ -72,9 +72,10 @@ def publish_graph(d, rows, more=(), whole=True, facts=True):
                                     for r in sorted(rows, key=lambda r: r["module"])], "view-" + d.name, about))
 
 
-def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None, graph=(), stages=None):
+def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None, graph=(), stages=None, index=True):
     """Publish an edition of these rows and point `current` at it, as the refresh does. `graph`: the compiled references
-    its rows do not carry, or None for an edition that publishes no graph."""
+    its rows do not carry, or None for an edition that publishes no graph. `index`: the consolidation index it holds, which
+    this fixture takes from the commit; False for an edition published without one."""
     d = T / "corpus/editions" / key
     (d / "facts").mkdir(parents=True)
     raw = {"facts.jsonl": "".join(json.dumps(r) + "\n" for r in rows), "wanted.json": json.dumps(wanted or {}),
@@ -92,6 +93,8 @@ def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None, graph=(
         (d / "comparison/edition.json").write_text(json.dumps(dict(since, key=since["key"] + "e", questions=[], edition="1.0.0", revision=f"rev-{key}")))
     if graph is not None:
         publish_graph(d, rows, graph)
+    if index:
+        (d / "index").symlink_to(REPO / CO.DIR)
     (d / "EDITION.json").write_text(json.dumps({"schema": ED.SCHEMA, "revision": f"rev-{key}", "foundation_build": "B",
                                                 "built_at": "2026-12-22T00:00:00Z", **({"stages": stages} if stages else {})}))
     (T / "corpus/wanted.json").write_text(json.dumps({"key": key}))
@@ -187,7 +190,7 @@ async def main():
     r = await call("search_theorems", query="holding heat", match="words")
     ok(r["parts"][:1] in (["Pan/Basic"], ["Stove/Basic"]), "the answer names the parts too, headers or none", r)
 
-    # existing: the script's own answer (over the committed index here; no edition index in this fixture)
+    # existing: the script's own answer (the fixture's edition holds the commit's index)
     r = await call("existing", residuals=True, limit=2)
     ok(len(r["families"]) == 2 and r["next_offset"] == 2, "existing: what is unsettled, a page at a time", r)
     ok("not in the index" in (await call("existing", name="--help"))["note"], "a name is never read as an option")
@@ -354,14 +357,17 @@ async def main():
 
     def then_published(query, limit):
         res = search(query, limit)
-        serve("whole-b", others())
-        inside.append((ED.served()[0].name, ED.stamp()["edition"], F.load()[0].path.parent.name, CO.root_dir() == REPO / CO.DIR))
+        serve("whole-b", others(), index=False)
+        inside.append((ED.served()[0].name, ED.stamp()["edition"], F.load()[0].path.parent.name, CO.root_dir().parent.name))
         return res
     W.search = then_published
     r = await call("search_theorems", query="pot stove heats", match="words")
     W.search = search
-    ok(inside == [("whole-a", "whole-a", "whole-a", True)] and r["population"]["edition"] == "whole-a"
+    ok(inside == [("whole-a", "whole-a", "whole-a", "whole-a")] and r["population"]["edition"] == "whole-a"
        and ED.served()[0].name == "whole-b", "every look inside one call is at the edition it began with", (inside, r["population"]))
+    # an edition without an index has none (34-V32): the commit's index is of another corpus and is read only while no edition is served
+    ok(CO.root_dir() == ED.served()[0] / "index" and CO.root_dir() != REPO / CO.DIR and not (CO.root_dir() / "META.json").exists()
+       and CO._load()["meta"] is None, "an edition without an index is not answered from the commit's", (CO.root_dir(), CO._load()["meta"]))
     r = await call("search_theorems", query="pot stove heats", match="words")
     ok(r["population"]["edition"] == "whole-b", "and the next call is at the next", r["population"])
     # the same edition under a new revision (34-V22: the refresh names the revision again, same key, same contents): an

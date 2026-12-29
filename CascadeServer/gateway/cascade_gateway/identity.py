@@ -66,11 +66,11 @@ def identity(deployed):
 NOT_COMPARED = "the served edition was not compared with the adopted release, so the mathematics in development has no number"
 
 
-def prospective():
+def prospective(against=...):
     """The edition that today's served mathematics would make, compared with the last adopted one; None when no comparison was
     made, or only with an earlier release than the one adopted now (until the refresh has read the corpus again). It has a number only when every declaration of the adopted release is classified. Otherwise its label keeps the adopted
-    number and `at_least` is the lower bound. Nothing here adopts it."""
-    since = Q.last_edition()
+    number and `at_least` is the lower bound. Nothing here adopts it. `against`: the comparison, when the caller has read it."""
+    since = Q.last_edition(against)
     if not since or since["edition"] != C.versions()["cascade"]["active_release"]:
         return None
     version, rev, over = since.get("version") or {}, str(since.get("revision") or ""), since["edition"]
@@ -78,7 +78,7 @@ def prospective():
     whole = version.get("status") == "proposed"
     return {"label": f"{least}-dev.{rev[:12]}" if whole else f"{over}+dev.{rev[:12]}", "over": over,
             **({"number": least} if whole else {"at_least": least, "no_number_because": version.get("no_number_because")}),
-            "revision": rev, "classes": since.get("classes"), "additions": since.get("additions"), "unresolved": since.get("unresolved"),
+            "revision": rev, **({"compared_at": since["compared_at"]} if since.get("compared_at") else {}), "classes": since.get("classes"), "additions": since.get("additions"), "unresolved": since.get("unresolved"),
             "because": version.get("because"), "standing": "developing: not an edition, and adopted by nobody",
             "table": "get_active_foundation(changes=\"all\", or the name of a development)"}
 
@@ -87,11 +87,10 @@ def changes(area="all", offset=0, limit=50):
     """The prospective edition's table against the adopted release: what was changed there, then every declaration somebody wrote
     that it adds, by name with its digests: the whole corpus, or what came after the corpus that release holds.
     `area`: a development, or part of one."""
-    head, (f, why) = prospective(), F.load()
+    against = Q.comparison()                    # read once: the heading and the table are of one comparison
+    head, (f, why) = prospective(against), F.load()
     if not head or f is None:
         return {"absent": why or NOT_COMPARED, "changes": []}
-    d, _ = ED.served()
-    against = (ED._read(d / "comparison/edition.json") if d else None) or {}
     new = set(against["added"]) if "added" in against else None
     added = [r for n, r in sorted(f.rows.items()) if (r["tier"] != "foundation" if new is None else n in new)]
     place = lambda r: r["file"].split("/")[1:-1] or [r["file"].split("/")[-1].removesuffix(".lean")]  # noqa: E731

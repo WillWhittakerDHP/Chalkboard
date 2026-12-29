@@ -264,14 +264,24 @@ def answer(commission, participant, key, response, disposition, refer=None):
                 **({"asks": q["asks"]} if q["state"] == "open" else {"disposition": q.get("disposition")})}
 
 
-def last_edition():
-    """The served corpus against the last adopted edition, compactly; None when no comparison was made of it."""
-    d, doc = ED.served()
-    got = _read(d / "comparison/edition.json") if d else None
+def comparison():
+    """The served edition's comparison with the last adopted edition as it was written, or None.  One answer reads it once."""
+    d, _ = ED.served()
+    return (_read(d / "comparison/edition.json") if d else None) or None
+
+
+def last_edition(got=...):
+    """The served corpus against the last adopted edition, compactly; None when no comparison was made of it.  `got`: the
+    comparison when the caller has read it.  The revision is the one the served edition names: an edition can come to name a
+    later commit whose corpus is the same (the refresh does that when its own is no longer on the branch), and the
+    comparison then says which one it was made at."""
+    got = comparison() if got is ... else got
     if not got:
         return None
     cov, version = got.get("coverage") or {}, got.get("version") or {}
-    return {"edition": got.get("edition"), "revision": got.get("revision"), "current": ED.stamp().get("current"),
+    at, served = got.get("revision"), ED.stamp().get("revision")
+    return {"edition": got.get("edition"), "revision": served or at, **({"compared_at": at} if served and at and served != at else {}),
+            "current": ED.stamp().get("current"),
             "ran": (got.get("execution") or {}).get("status"), "classes": got.get("classes"), "additions": got.get("additions"),
             "unresolved": cov.get("unresolved"), "coverage": {k: cov.get(k) for k in ("declarations_a", "classified", "exclusions")},
             "migration": {k: (got.get("sigma") or {}).get(k) for k in ("entries", "reused", "removals")},

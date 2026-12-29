@@ -16,19 +16,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import incidence as I  # noqa: E402
 import policy as P  # noqa: E402
-from incidence_test import fabricate, write  # noqa: E402
-
-
-def small(units, left=()):
-    """A dump of {unit: (imports, [row])}; a row is (name, kind, what its type names, what its value names, generated for)."""
-    index, rows = {}, {}
-    for u, (imports, decls) in units.items():
-        index[u] = {"file": u.split(":")[1] + ".lean", "tier": u.split(":")[0], "module": u.split(":")[1], "imports": list(imports),
-                    "state": "failed" if u in left else "ok", "dump": u.split(":")[1] + ".jsonl"}
-        rows[u] = [{"name": n, "kind": k, "type": {"d": "t" + n, "c": list(t), **({"nl": list(lit)} if lit else {})},
-                    "value": {"d": "v" + n, "c": list(v)}, "own": {"kind": "generated", "parent": par} if par else {"kind": "authored"}}
-                   for n, k, t, v, par, *lit in decls]
-    return index, rows
+from incidence_test import fabricate, small, write  # noqa: E402
 
 
 class Policy(unittest.TestCase):

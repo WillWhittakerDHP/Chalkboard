@@ -238,6 +238,38 @@ Measured on 26,484 written declarations in 83 developments: the compact landscap
 tokens) and the extended one 109,000. A development's page is at most 27,500; the full page of the largest is over
 500,000, which is why the budgeted page is the default.
 
+### Every compiled constant (`incidence.py`)
+
+The dump has a row for every constant Lean compiled: the declarations somebody wrote, and the constructors, recursors, projections,
+equation lemmas, matchers and instance fields Lean generated for them. `incidence.py build` writes that as a relation, one file for each unit: for every
+constant, the constants its type, its value and its constructors name, those it names only as a literal, the namespaces it names, the
+constant it was generated for, and the constants outside the population (Mathlib, Lean) by name. Each role is kept apart and nothing is folded.
+A reading that folds generated parts into the declaration they belong to, or follows only some roles, is a projection of it. `incidence.project` is the
+one `dependencies.py` gives: it reads a dump through the incidence and holds no rule of its own, so the edition's `graph/` is that projection of the
+edition's `incidence/`. `tests/incidence_test.py` holds the projection to the rule read straight off the dump's rows. A generated part belongs to the
+declaration it was generated for in whichever unit Lean realized it (`f.eq_1` stands in the unit that first unfolds `f`), so what a declaration is said
+to refer to does not depend on which module happened to unfold it first.
+
+A unit's file depends on that unit's rows and on the names the units it imports declare, which is what the dump's key of the unit covers. The refresh keeps
+each file under that key and reads only the units whose key is new; what it writes is what a build from nothing writes, byte for byte.
+`incidence.py show NAME` gives one constant, written or generated: what it names in each role with the outside constants by name, what names it, and the written
+declaration it belongs to. `incidence.py about` gives the counts and what is left out, and `incidence.py check DIR` compares the files with `files.json`.
+An edition made before this, or one whose making of it failed, has none, and the reader says so.
+
+`incidence.py audit ENTRY … --ban NAME` asks of one compiled constant whether it keeps to a policy, on everything it rests on: the constants its
+type, its value and its constructors name, and theirs, generated parts as Lean made them. That is what Lean checked, so a statement that names
+a banned definition is refused by its type however harmless its proof, and a proof that reaches one through a matcher or an equation lemma is refused
+by that route. The answer for each entry is `admitted`, `refused` with a shortest route (each constant with the part of the one before it that names
+it), or `unknown` when nothing refuses it and units were not read. A ban is a name with everything generated for it, `Prefix.*` for a namespace, or
+`{"all": […]}` for resting on all of them together; `--permit` gives a basis, and then anything else of the population is named with its route;
+`--outside` does the same for Mathlib and Lean constants; `--policy FILE` holds all three. A ban on a Mathlib or Lean constant refuses what names
+it and leaves the rest `unknown`, since what those constants rest on themselves is not in the dump. `checked` and `not_checked` say what the verdict covers:
+no basis given means that what is not banned was not thereby chosen. A ban that names nothing is refused, since it would admit everything.
+A ban is on names. With the edition's facts beside it (or `--facts`), a constant with the content of something banned under another name is listed,
+and `--copies` bars it; a definition written out again in other terms is barred by neither, and a banned name met only as a literal is listed
+apart. `--file FILE.lean` is for an entry that is not in the edition: the file is compiled now with what it imports, as `existing.py file` does it, and
+read over the edition, so what a new witness rests on in the foundation is followed there. `dependencies.py respond` asks the other question, what a whole population answers to bans, on the folded graph.
+
 ### Linked declarations (`graph.py`)
 
 `graph.py build` writes the corpus for the two pages that read it, the Atlas and the Explorer: every written declaration with
@@ -450,6 +482,7 @@ tree build and one dump, in this order.
 |---|---|---|
 | adopted, where the adopted release holds a corpus | `assess.py read` of that corpus's sources (`--adopted`) | |
 | tree, dump | `tree.py build`, `finder.py dump` | |
+| incidence | `incidence.py build` and `check`; an edition is made without it if it fails, and says so | `incidence/` |
 | families | `finder.py families` | |
 | index | `index.py build` and `check` | `index/` |
 | population | `population.py build --no-foundation` | `population/` |
@@ -542,9 +575,16 @@ investigator's. Each program's opening text defines its terms and its limits; `-
 | Question | Call |
 |---|---|
 | What does this rest on, or who uses it: all of it, by layer? | `dependencies.py` `["used-by", NAME, "--transitive", "--limit", "200"]`, `["uses", NAME, "--layers", "proof"]`, `["export", "--out", FILE]` |
+| What does this constant itself name, a generated part included, and which Mathlib or Lean constants? | `incidence.py` `["show", NAME]` |
+| Does this one theorem or definition keep to a policy (bans, a permitted basis, outside constants), and by which route does it not? | `incidence.py` `["audit", ENTRY, "--ban", NAME, …]` |
 | Is an empty or short answer the whole answer? | `complete`, `why_not` and `nothing` in it; `["coverage"]` |
 | Does a route run through my labels in this order, and come back? | `["word", "--labels", FILE, "A B A"]`, `["returns", "--labels", FILE]`, and the same question with the labels dealt again: `["controls", …]` |
 | Where must these dependencies pass? | `["cut", A, B]`, `["path", A, B]` |
+| What rests on all of these at once, where do they first meet, and does one declaration stand between them and that? | `["joint", A, B]`: the members, the minimal ones with what each carries, and how many of its users reach a factor without it; for each factor, what rests on it and on no other. Equal users are not an interception |
+| Which users reach this only through one other declaration, and how many does that one carry? Do all routes from X to this pass Y? | `["gates", NAME, "--min", "100"]`: each gate with what it carries and whether its own direct use is its one route; `["gates", NAME, "--of", X]`: what every route of X passes, nearest first |
+| Three declarations look like three corners of a square: is there a fourth, could there be, and what is nearest? Where else is the step from A to B made, and where is it missing? | `["corner", A, B, C]` (with `"--check", D`): B + C − A on what each rests on, refused where that is not a set; `["exchange", A, B]` and `"--vacant"`, which gives for each empty place the nearest members of what would be rested on, how many there are and whether they give all of it. It nominates; the mathematics decides |
+| How many routes lead from this to each thing it rests on, and how do two declarations compare coordinate by coordinate? | `["counts", NAME]`, `["counts", NAME, "--with", OTHER]`: exact counts, their sums, squares and inner product, and how many are reached by at least 1, 2, 3, 5 … routes (`"--min", N` lists those); no count where a route passes declarations that refer to each other. `"--layers", "statement"` keeps routes whose every step is in the statement; `"--first", "statement"` keeps routes whose first step is, with any later steps: two questions |
+| Which declarations would a ban bar, which answer every ban alike, and what would tell two of them apart? | `["respond", "--ban", A, "--ban", B]`, `["respond", "--bans", FILE]` (`{"any": […]}`, `{"all": […]}`, `{"to": NAME, "routes": 2, "first": "statement"}` for resting on it by at least that many routes), `["respond", "--draw", "40", "--seed", "1", "--class-of", NAME]`: exact for the bans given; a draw is a sample of bans; a number of routes that is not defined is its own answer, never "not barred" |
 | What happens without this, with a weaker law, or with another construction? | `intervene.py` `["plan", SPEC]`, `["run", SPEC]`, then `["show", ID]`. `["control", SPEC]` rebuilds the same files unchanged |
 | Is a finished run still about what is here, and does it come out the same? | `["show", ID]` says `current` or `stale` and what changed; `["replay", ID]` does it again in a new copy |
 | Which other premises reach this conclusion? Do the premises contradict each other, which are not needed, and which converses hold? | `premises.py` `["sets", NAME]`, `["vary", NAME]` |
@@ -637,6 +677,7 @@ checkout without it has the tools and the read-only part above.
 | `consolidate.py` | [The routine](#the-consolidation-routine): one call over the tools above and below, read-only by default, with a verdict. |
 | `negative_controls.json` | Optional. Tree files that are meant to fail, each with the error it must fail with; the routine counts them apart. |
 | `facts.py`, `Status.lean`, `views.py` | [Facts](#status-over-the-whole-corpus-factspy) about every written declaration, and the [views](#generated-views-viewspy) made from them. |
+| `incidence.py` | [Every compiled constant](#every-compiled-constant-incidencepy) with the constants it names, by role, before anything is folded together. |
 | `graph.py` | [Linked declarations](#linked-declarations-graphpy): the files that the Atlas and the Explorer read. |
 | `resolver.py` | [The shared resolver](#the-shared-resolver-resolverpy): which present declaration a citation means. The bank, the research service and the gateway read its table. |
 | `sync.py` | [Bringing a workspace up to date with `main`](#bringing-a-workspace-up-to-date-syncpy) by name, with a plan first. |

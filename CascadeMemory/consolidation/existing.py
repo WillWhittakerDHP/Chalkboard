@@ -389,8 +389,37 @@ def look_up(ix, units, env, exe, tool_key, foundation, dump, show_all=False):
     return found, read, quiet
 
 
-def cmd_file(a, ix):
+def elaborated(order, entries, stage, env, paths, project):
+    """The files of `closure`, compiled under `stage` as they stand in this checkout: (the units as `finder.read_units`
+    takes them, None), or (those before it, the file that does not elaborate with its errors)."""
     import subprocess
+    env["LEAN_PATH"] = os.pathsep.join([str(stage / "olean"), *paths])
+    units = []
+    for name, rel in order:
+        mod = pathlib.PurePosixPath(*tree.name_parts(name)).as_posix()
+        src = stage / "src" / (mod + ".lean")
+        src.parent.mkdir(parents=True, exist_ok=True)
+        src.write_text((tree.REPO / rel).read_text(encoding="utf-8"), encoding="utf-8")
+        olean = stage / "olean" / (mod + ".olean")
+        olean.parent.mkdir(parents=True, exist_ok=True)
+        p = subprocess.run(["lean", "--json", f"--root={stage / 'src'}", "-o", str(olean), str(src)],
+                           env=env, capture_output=True, text=True, cwd=project)
+        errors = []
+        for line in (p.stdout + p.stderr).splitlines():
+            try:
+                msg = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(msg, dict) and msg.get("severity") == "error":
+                errors.append({"line": (msg.get("pos") or {}).get("line"), "text": str(msg.get("data", ""))[:400]})
+        if p.returncode or errors or not olean.is_file():
+            return units, {"file": rel, "module": name, "errors": errors[:5] or [{"text": (p.stderr or p.stdout)[-600:]}]}
+        units.append({"id": "inquiry:" + mod, "tier": "research", "modpath": mod, "module": name,
+                      "olean": str(olean), "file": rel, "state": "ok", "entry": name in entries})
+    return units, None
+
+
+def cmd_file(a, ix):
     import time
     import finder
     bad = ix.stale()
@@ -408,30 +437,7 @@ def cmd_file(a, ix):
     work.mkdir(parents=True, exist_ok=True)
     stage = pathlib.Path(tempfile.mkdtemp(prefix="run-", dir=work))
     try:
-        env["LEAN_PATH"] = os.pathsep.join([str(stage / "olean"), *paths])
-        units, failed = [], None
-        for name, rel in order:
-            mod = pathlib.PurePosixPath(*tree.name_parts(name)).as_posix()
-            src = stage / "src" / (mod + ".lean")
-            src.parent.mkdir(parents=True, exist_ok=True)
-            src.write_text((tree.REPO / rel).read_text(encoding="utf-8"), encoding="utf-8")
-            olean = stage / "olean" / (mod + ".olean")
-            olean.parent.mkdir(parents=True, exist_ok=True)
-            p = subprocess.run(["lean", "--json", f"--root={stage / 'src'}", "-o", str(olean), str(src)],
-                               env=env, capture_output=True, text=True, cwd=project)
-            errors = []
-            for line in (p.stdout + p.stderr).splitlines():
-                try:
-                    msg = json.loads(line)
-                except ValueError:
-                    continue
-                if isinstance(msg, dict) and msg.get("severity") == "error":
-                    errors.append({"line": (msg.get("pos") or {}).get("line"), "text": str(msg.get("data", ""))[:400]})
-            if p.returncode or errors or not olean.is_file():
-                failed = {"file": rel, "module": name, "errors": errors[:5] or [{"text": (p.stderr or p.stdout)[-600:]}]}
-                break
-            units.append({"id": "inquiry:" + mod, "tier": "research", "modpath": mod, "module": name,
-                          "olean": str(olean), "file": rel, "state": "ok", "entry": name in entries})
+        units, failed = elaborated(order, entries, stage, env, paths, project)
         if failed:
             print(json.dumps({"index": ix.header(), "refused": "a file does not elaborate, so it has no declarations "
                               "to compare (check it with lean_check first)", "failed": failed}, indent=1, ensure_ascii=False))

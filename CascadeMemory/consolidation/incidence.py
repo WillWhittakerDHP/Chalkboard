@@ -7,6 +7,12 @@
     incidence.py show NAME [--dir DIR] [--limit N]           one constant, written or generated: what it names in each role,
                                                              the constants outside the population among them by name, what
                                                              names it, and the written declaration it belongs to
+    incidence.py audit ENTRY … [--ban NAME | '{"all": […]}'] [--permit NAME] [--outside NAME] [--policy FILE]
+                       [--copies] [--facts FILE] [--dir DIR | --dump DIR] [--file FILE.lean …]
+                                                             one compiled constant against a whole policy, on everything it
+                                                             rests on: admitted, refused with the route, or unknown.  --file:
+                                                             the entry stands in a file of this checkout, which is compiled
+                                                             now with what it imports and read over the edition
 
 The dump (finder.py, Dump.lean) has one row for every constant Lean compiled: the declarations somebody wrote and the
 parts Lean generated for them (constructors, recursors, projections, equation lemmas, matchers, instances' fields).
@@ -232,6 +238,7 @@ class Incidence:
     """Every constant by one number, in the order of the dump.  `refs[i]`: {role: [target]}, a target a number or, for a
     constant outside the population, its name.  `parent`: the constant of the same unit it belongs to; `owner`: the one Lean
     says it was generated for, in whatever unit; `top`: somebody wrote it and could delete it."""
+    twice = frozenset()                         # names `over` could not take from beneath: two constants there have them
 
     def __init__(self, d=None, verify=True, of=None):
         """From a directory `build` wrote, each file checked against files.json; or `of`, what `records` gave for a dump."""
@@ -305,6 +312,41 @@ class Incidence:
         d = self.docs[self.unit[i]]
         return {"name": self.name[i], "kind": self.kind[i], "module": d["module"], "file": d["file"], "tier": d["tier"],
                 "line": self.lines[i][0], **({"generated": True} if self.generated[i] else {})}
+
+
+def over(top, under):
+    """One reading of two: `top`, with every constant it names outside itself taken from `under` where exactly one constant
+    there has the name.  `top` is a file's closure compiled now and `under` an edition: what the file rests on in the
+    foundation is followed there, and a name of `top` is `top`'s, whatever the edition holds under it."""
+    n, m, twice = len(top.name), len(top.docs), set()
+
+    def to(t):
+        if not isinstance(t, str) or t in top.at:
+            return t
+        got = under.at.get(t, ())
+        if len(got) > 1:
+            twice.add(t)
+        return n + got[0] if len(got) == 1 else t
+    lift = lambda t: n + t if isinstance(t, int) else t
+    j = object.__new__(Incidence)
+    j.name, j.kind, j.lines = top.name + under.name, top.kind + under.kind, top.lines + under.lines
+    j.unit, j.docs = top.unit + [m + u for u in under.unit], top.docs + under.docs
+    j.parent = top.parent + [None if x is None else n + x for x in under.parent]
+    j.owner = [to(o) for o in top.owner] + [lift(o) for o in under.owner]
+    j.refs = ([{r: [to(t) for t in ts] for r, ts in rs.items()} for rs in top.refs]
+              + [{r: [lift(t) for t in ts] for r, ts in rs.items()} for rs in under.refs])
+    j.generated = top.generated + under.generated
+    j.spaces = {**top.spaces, **{n + i: x for i, x in under.spaces.items()}}
+    j.root, j.top = top.root + [n + r for r in under.root], top.top + under.top
+    j.at = {**{k: [n + i for i in v] for k, v in under.at.items()}, **top.at}
+    j.twice = frozenset(twice)
+    why = [*top.about["why_incomplete"], *under.about["why_incomplete"]]
+    if top.about.get("foundation") != under.about.get("foundation"):
+        why.append(f"compiled on foundation {top.about.get('foundation')} and read beneath that on {under.about.get('foundation')}: "
+                   "what it rests on there may not be what was read")
+    j.about = {"complete": not why, "why_incomplete": why, "foundation": top.about.get("foundation"),
+               "inputs": {"dump": [(x.about.get("inputs") or {}).get("dump") for x in (top, under)]}}
+    return j
 
 
 BIT = {"statement": 1, "body": 2, "proof": 4}
@@ -404,6 +446,236 @@ def cmd_show(a):
                                        "declarations it rests on or is used by, `dependencies.py uses | used-by`"}
 
 
+KERNEL = ("type", "value", "constructors")              # the roles a checked constant depends on; a name literal is not one
+POLICY = ('a policy: --ban NAME (one declaration with everything generated for it; `Prefix.*` for all under a namespace), --ban \'{"all": '
+          '[NAME, …]}\' (resting on all of them together), --permit NAME | Prefix.* (then nothing else of the population may be rested on), '
+          '--outside NAME | Prefix.* (then no other constant of Mathlib or Lean may be), or --policy FILE with {"ban": […], "permit": […], '
+          '"outside": […]}')
+
+
+class Names:
+    """A set of names given as exact names and `Prefix.*`."""
+
+    def __init__(self, given):
+        self.given = list(given)
+        self.exact = {n for n in self.given if not n.endswith(".*")}
+        self.under = tuple(n[:-1] for n in self.given if n.endswith(".*"))
+
+    def __contains__(self, name):
+        return name in self.exact or bool(self.under) and name.startswith(self.under)
+
+
+def read_policy(a):
+    doc = {"ban": [], "permit": [], "outside": []}
+    if a.policy:
+        got = json.loads(pathlib.Path(a.policy).read_text(encoding="utf-8"))
+        if not isinstance(got, dict) or set(got) - set(doc) or not all(isinstance(v, list) for v in got.values()):
+            raise Refused(POLICY)
+        doc.update(got)
+    doc["ban"] += [json.loads(b) if b.lstrip().startswith("{") else b for b in a.ban or ()]
+    doc["permit"] += a.permit or []
+    doc["outside"] += a.outside or []
+    bans = []
+    for b in doc["ban"]:
+        if isinstance(b, str) and b:
+            bans.append((b, [b]))
+        elif isinstance(b, dict) and set(b) == {"all"} and isinstance(b["all"], list) and len(b["all"]) > 1 and all(isinstance(n, str) and n for n in b["all"]):
+            bans.append(("all: " + ", ".join(b["all"]), b["all"]))
+        else:
+            raise Refused(POLICY)               # a ban that is not read is not passed over
+    if not all(isinstance(n, str) and n for n in doc["permit"] + doc["outside"]) or not (bans or doc["permit"] or doc["outside"]):
+        raise Refused(POLICY)
+    return bans, doc["permit"], doc["outside"]
+
+
+def audit(inc, entries, bans, permit, outside, digests=None, copies=False, show=12, apart=()):
+    """Each entry against the whole policy, on what its checked constant depends on: the constants its type, value and
+    constructors name, and theirs, generated parts as they are and nothing folded.  `digests`: {written name: content}."""
+    name, owned = inc.name, {}
+
+    def owner(i):                               # the written declaration's name where it has one: a ban on f bars f.match_1
+        if i not in owned:
+            w = inc.written(i)
+            owned[i] = name[i] if w is None else name[w]
+        return owned[i]
+    abroad_all = {t for rs in inc.refs for role, ts in rs.items() if role in KERNEL for t in ts if isinstance(t, str)}
+    content = collections.defaultdict(set)      # what has the content of something a ban names, under another name
+    for n, d in (digests or {}).items():
+        content[d].add(n)
+    members, alike, beyond = [], {}, []
+    for label, names in bans:
+        sets = []
+        for n in names:
+            m = Names([n])
+            if any(x in m for x in abroad_all):
+                beyond.append(n)                # it names a constant whose own references nothing here holds
+            elif not any(x in m for x in inc.at):
+                short = [] if n.endswith(".*") else sorted({x for x in inc.at if x.endswith("." + n)})
+                if len(short) != 1:             # a ban on a name nothing has would admit everything, and say it had checked
+                    raise Refused(json.dumps({"schema": SCHEMA, "ban": n, "found": False,
+                                              "why": f"{len(short)} constants of the population end in it" if short else
+                                                     "no constant has this name or stands under it, in the population or among those it names outside",
+                                              "they": short[:20]}))
+                m = Names([short[0]])
+            same = {x for b in m.exact for x in content.get((digests or {}).get(b), ()) if x not in m}
+            for x in same:
+                alike[x] = next(b for b in m.exact if (digests or {}).get(b) == digests[x])
+            sets.append(Names([*m.given, *(same if copies else ())]))
+        members.append(sets)
+    allowed, abroad = Names(permit) if permit else None, Names(outside) if outside else None
+    out = []
+    for e in entries:
+        hits = inc.at.get(e) or [i for n, ids in inc.at.items() if n.endswith("." + e) for i in ids]
+        if len({name[i] for i in hits}) != 1:
+            raise Refused(json.dumps({"schema": SCHEMA, "entry": e, "found": False,
+                                      "why": f"{len({name[i] for i in hits})} constants of the population end in it" if hits else
+                                             "no compiled constant of the population has this name", "they": sorted({name[i] for i in hits})[:20]}))
+        for v in hits:
+            pred, order, away, literal = {v: None}, [v], {}, {}
+            for i in order:                     # breadth first: the route kept to each constant is a shortest one
+                for role, ts in inc.refs[i].items():
+                    for t in ts:
+                        if role not in KERNEL:
+                            literal.setdefault(t if isinstance(t, str) else owner(t), i)
+                        elif isinstance(t, str):
+                            away.setdefault(t, (i, role))
+                        elif t not in pred:
+                            pred[t] = (i, role)
+                            order.append(t)
+
+            def route(t, last=None):
+                """From the entry to t, each constant with the part of the one before it that names it."""
+                steps = [] if last is None else [{"constant": t, "outside_the_population": True, "named_in_the": last[1]}]
+                i = last[0] if last else t
+                while i is not None:
+                    step = {"constant": name[i], **({"belongs_to": owner(i)} if owner(i) != name[i] else {})}
+                    if pred[i]:
+                        step["named_in_the"] = pred[i][1]
+                    if owner(i) in alike and copies:
+                        step["has_the_content_of"] = alike[owner(i)]
+                    steps.append(step)
+                    i = pred[i][0] if pred[i] else None
+                return steps[::-1]
+
+            def first(m):                       # the nearest constant a set of names bars, inside or outside the population
+                if name[v] in m or owner(v) in m:
+                    return [{"constant": name[v], "is_itself_banned": True}]
+                for i in order[1:]:
+                    if owner(i) in m or name[i] in m:
+                        return route(i)
+                for t, last in away.items():
+                    if t in m:
+                        return route(t, last)
+                return None
+            refused = []
+            for (label, names), sets in zip(bans, members):
+                routes = [first(m) for m in sets]
+                if all(routes):
+                    refused.append({"ban": label, "by_the_entry's": sorted({r[1]["named_in_the"] if len(r) > 1 else "name" for r in routes}),
+                                    **({"routes": routes} if len(routes) > 1 else {"route": routes[0]})})
+            row = {"entry": name[v], **{k: x for k, x in inc.said(v).items() if k in ("kind", "module", "file", "line")},
+                   "rests_on": {"constants": len(order) - 1, "of_them_generated": sum(1 for i in order[1:] if not inc.top[i]),
+                                "written_declarations": len({inc.written(i) for i in order[1:]} - {None, v}), "outside_the_population": len(away)}}
+            if allowed is not None:
+                off = [i for i in order[1:] if owner(i) not in allowed and name[i] not in allowed and inc.written(i) != v]
+                row["outside_the_permitted"] = {"count": len({owner(i) for i in off}), "nearest": [route(i) for i in off[:show]],
+                                                **({"not_all_listed": True} if len(off) > show else {})}
+            if abroad is not None:
+                off = sorted(t for t in away if t not in abroad)
+                row["outside_constants_not_permitted"] = {"count": len(off), "nearest": [route(t, away[t]) for t in off[:show]],
+                                                          **({"not_all_listed": True} if len(off) > show else {})}
+            barred = [n for sets in members for m in sets for n in literal if n in m]
+            if barred:                          # a name in a quotation or a list of names: no dependence, and not nothing
+                row["names_something_banned_only_as_a_literal"] = sorted(set(barred))[:show]
+            twins = sorted({(owner(i), alike[owner(i)]) for i in order[1:] if owner(i) in alike})
+            if twins and not copies:
+                row["rests_on_the_content_of_something_banned_under_another_name"] = [{"constant": x, "has_the_content_of": b} for x, b in twins[:show]]
+            bad = bool(refused or row.get("outside_the_permitted", {}).get("count") or row.get("outside_constants_not_permitted", {}).get("count"))
+            if refused:
+                row["refused_by"] = refused
+            why = [*inc.about["why_incomplete"]]
+            if inc.twice & away.keys():
+                why.append(f"{', '.join(sorted(inc.twice & away.keys())[:show])}: two constants of the edition have the name, and neither was followed")
+            if beyond and away:                 # Mathlib and Lean are named here, and not read: a route through them is not seen
+                why.append(f"{', '.join(beyond)}: outside the population, where only being named by a constant of the population is seen; "
+                           f"what the {len(away)} outside constants this rests on rest on themselves is not read")
+            row["verdict"] = "refused" if bad else "unknown" if why else "admitted"
+            if not bad and why:
+                row["unknown_because"] = why
+            out.append(row)
+    checked = [f"{len(bans)} ban{'s' if len(bans) != 1 else ''}", *(["the permitted basis"] if permit else []), *(["outside constants"] if outside else [])]
+    return {"schema": SCHEMA, "complete": inc.about["complete"], "why_not": inc.about["why_incomplete"], "foundation": inc.about.get("foundation"),
+            "of": (inc.about.get("inputs") or {}).get("dump"),
+            "policy": {"bans": [label for label, _ in bans], "permit": permit, "outside": outside, "copies": bool(copies)},
+            "checked": checked,
+            "not_checked": [*([] if permit else ["no permitted basis was given: what is not banned is not thereby chosen"]),
+                            *([] if outside else ["no permission for constants outside the population was given: Mathlib and Lean are rested on freely"]),
+                            *([] if digests else ["no content digests were read: a banned declaration under another name is not looked for"]),
+                            *apart],
+            "entries": out,
+            "means": "an entry is one compiled constant. It rests on the constants its type, its value and its constructors name, and on what "
+                     "those rest on: generated parts as Lean made them, nothing folded into the declaration they belong to, name literals apart. "
+                     "A ban bars the declaration named, everything generated for it, and with `Prefix.*` all under the namespace; `all` bars "
+                     "resting on every one of them together. `refused` gives a shortest route, constant by constant, each with the part of the one "
+                     "before it that names it (`named_in_the`): a route that leaves by the entry's type bars the statement whatever its proof. `admitted` "
+                     "is admitted under what `checked` lists, and `not_checked` is not covered by it. `unknown`: nothing refuses it, and "
+                     "units were not read or a ban names a Mathlib or Lean constant, which other such constants may rest on unseen (a ban on a "
+                     "constant of the population is decided whole: nothing outside rests on the population). A ban is on names: with --copies what has the same content under another name is barred too, "
+                     "and a definition written out again by hand is barred by neither"}
+
+
+def cmd_audit(a):
+    apart = []
+    if a.file:
+        import tempfile
+        import existing
+        import finder
+        env, paths, foundation, project = finder.lean_setup()
+        order, entries = existing.closure(a.file)
+        exe, tool_key = finder.build_tool(env, foundation)
+        work = tree.DATA / "inquiry"
+        work.mkdir(parents=True, exist_ok=True)
+        stage = pathlib.Path(tempfile.mkdtemp(prefix="audit-", dir=work))
+        try:
+            units, failed = existing.elaborated(order, entries, stage, env, paths, project)
+            if failed:
+                raise Refused(json.dumps({"schema": SCHEMA, "refused": "a file does not elaborate, so nothing of it was checked", "failed": failed},
+                                         ensure_ascii=False))
+            finder.read_units(units, env, exe, tool_key, {"lean": foundation["lean"], "foundation": foundation["build_id"],
+                                                          "foundation_kind": foundation["kind"], "build": None, "maintained_sources": None},
+                              dump=stage / "dump", jobs=1, say=lambda m: None)
+            mine = Incidence(of=records(stage / "dump"))
+        finally:
+            shutil.rmtree(stage, ignore_errors=True)
+        inc = over(mine, Incidence(a.dir))
+        facts = pathlib.Path(a.dir or EDITION).parent / "facts" / "facts.jsonl"
+        apart = [f"the {len(order)} files compiled now are read as they stand in this checkout, and their declarations are not compared by "
+                 "content here: `existing.py file FILE` says which of them is a copy of what"]
+    elif a.dump:
+        d = pathlib.Path(a.dump)
+        inc = Incidence(of=records(d, d.parent / "incidence" / "kept"))
+        facts = d.parent / "facts" / "facts.jsonl"
+    else:
+        inc = Incidence(a.dir)
+        facts = pathlib.Path(a.dir or EDITION).parent / "facts" / "facts.jsonl"       # an edition's, beside its incidence
+    digests = None
+    if a.facts and not pathlib.Path(a.facts).is_file():
+        raise Refused(f"{a.facts} is not there: --facts names the facts written from the same compilation")
+    facts = pathlib.Path(a.facts) if a.facts else facts if facts.is_file() else None
+    if facts is not None:
+        digests = {}
+        with facts.open(encoding="utf-8") as fh:
+            for line in fh:
+                r = json.loads(line)
+                if (r.get("digests") or {}).get("closure"):
+                    digests.setdefault(r["name"], r["digests"]["closure"])
+    if a.file and digests:
+        digests = {n: d for n, d in digests.items() if n not in mine.at}       # the edition's digest of a name is not this checkout's
+    if a.copies and not digests:
+        raise Refused("--copies needs the content digests: --facts FILE, the facts written from the same compilation")
+    return audit(inc, a.entry, *read_policy(a), digests=digests, copies=a.copies, show=a.show, apart=apart)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -419,7 +691,22 @@ def main(argv=None):
         if name == "show":
             s.add_argument("name")
             s.add_argument("--limit", type=int, default=40)
+    s = sub.add_parser("audit")
+    s.add_argument("entry", nargs="+")
+    s.add_argument("--dir")
+    s.add_argument("--dump")
+    s.add_argument("--file", action="append")
+    s.add_argument("--ban", action="append")
+    s.add_argument("--permit", action="append")
+    s.add_argument("--outside", action="append")
+    s.add_argument("--policy")
+    s.add_argument("--facts")
+    s.add_argument("--copies", action="store_true")
+    s.add_argument("--show", type=int, default=12)
     a = ap.parse_args(argv)
+    if a.cmd == "audit":
+        print(json.dumps(cmd_audit(a), ensure_ascii=False, indent=1))
+        return 0
     if a.cmd == "build":
         import finder
         build(a.dump or finder.DUMP, a.out, a.kept)

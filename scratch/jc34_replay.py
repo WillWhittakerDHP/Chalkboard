@@ -1,7 +1,7 @@
 """The verification lead's witnesses (IV/ at ecc7504) under policy.py, and one made to break the reading.  Reads the edition;
 compiles into a temporary place.  Scratch for JC-3.4; not for main.
 
-    jc34_replay.py [switches] [routes] [rival]
+    jc34_replay.py [switches] [together] [routes] [rival]
 """
 import json, pathlib, subprocess, sys, time
 
@@ -26,6 +26,8 @@ def ask(entries, files, *policy):
         row = {"verdict": r["verdict"]}
         if r.get("refused_by"):
             row["refused_by"] = [[b["ban"], b["by_the_entry's"], [s["constant"] for s in (b.get("route") or b["routes"][0])]] for b in r["refused_by"]]
+        if (r.get("outside_the_permitted") or {}).get("count"):
+            row["outside_the_permitted"] = [r["outside_the_permitted"]["count"], [[s["constant"] for s in x] for x in r["outside_the_permitted"]["nearest"][:3]]]
         for k in ("does_not_rest_on", "unknown_because"):
             if r.get(k):
                 row[k] = r[k]
@@ -35,7 +37,7 @@ def ask(entries, files, *policy):
         rows[r["entry"].rsplit(".", 2)[-2] + "." + r["entry"].rsplit(".", 1)[-1]] = row
     return {"seconds": round(time.time() - t, 1), "complete": d["complete"], "not_checked": len(d["not_checked"]), "entries": rows}
 
-want = set(sys.argv[1:]) or {"switches", "routes", "rival"}
+want = set(sys.argv[1:]) or {"switches", "together", "routes", "rival"}
 out = {}
 if "switches" in want:
     e = ["Cascade.State.Observation.JointRecovery.joint_iff", "Cascade.State.Observation.AdaptiveDetermination.adaptive_iff",
@@ -45,6 +47,13 @@ if "switches" in want:
     out["deny_C"] = ask(e, f, "--ban", C)
     out["deny_each"] = ask(e, f, "--ban", K, "--ban", C)
     out["deny_only_together"] = ask(e, f, "--ban", json.dumps({"all": [K, C]}))
+if "together" in want:
+    P = "Cascade.State.Observation.PairedChecks."
+    e = [P + "bothRoutes", P + "viaKernel", R + "replacesViaCells", R + "replacesViaKernel"]
+    f = ["IV/BothRoutes.lean", "IV/SameCriterion.lean"]
+    out["only_together"] = ask(e, f, "--ban", json.dumps({"all": [K, C]}))
+    out["each"] = ask(e, f, "--ban", K, "--ban", C)
+    out["each_and_the_rival"] = ask(e, f, "--ban", K, "--ban", C, "--ban", RIVAL, "--permit", "Cascade.State.*", "--permit", "Cascade.Observation.*", "--permit", "Cascade.Inquiry.Schema.OutcomeCells.*")
 if "routes" in want:
     e = [R + "byCells", R + "byEquality", R + "byMention"]
     f = ["IV/CellRoute.lean", "IV/EqualityRoute.lean", "scratch/witness/Mention.lean"]

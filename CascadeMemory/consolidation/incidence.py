@@ -202,7 +202,7 @@ def records(dump, kept=None):
            "units_left_out": left, "complete": not left,
            "why_incomplete": [f"{len(left)} units were not read, and what their constants name is unknown"] if left else [],
            "foundation": index.get("foundation"), "sources": (index.get("build") or {}).get("sources"),
-           "inputs": {"dump": tree.digest_obj(sorted(keys.items()))}, "generator": made}
+           "inputs": {"dump": tree.digest_obj(sorted(keys.items())), "index": tree.file_sha(dump / "INDEX.json")}, "generator": made}
     return ids, raw, docs, man, todo
 
 

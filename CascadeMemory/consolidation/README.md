@@ -268,7 +268,9 @@ read); `--policy FILE` holds all four. A ban on a Mathlib or Lean constant refus
 it and leaves the rest `unknown`, since what those constants rest on themselves is not in the dump. `checked` and `not_checked` say what the verdict covers:
 no basis given means that what is not banned was not thereby chosen. A ban that names nothing is refused, since it would admit everything.
 A ban is on names. With the edition's facts beside it (or `--facts`), a constant with the content of something banned under another name is listed,
-and `--copies` bars it; a definition written out again in other terms is barred by neither, and a banned name met only as a literal is listed
+and `--copies` bars it. A content is read only from facts of the compilation the incidence is of: an edition is found once and its own facts are
+read; facts beside a dump, or handed over with `--facts`, are read when their `FACTS.json` names the dump the incidence was read from, and
+otherwise `--copies` is refused and the answer says no content was read. A copy is known by content, so a definition written out again in other terms is barred by neither, and a banned name met only as a literal is listed
 apart. `--file FILE.lean` is for an entry that is not in the edition: the file is compiled now with what it imports, as `existing.py file` does it, and
 read over the edition, so what a new witness rests on in the foundation is followed there. The Lab's `lean_check must_not_use` asks Lean itself the
 single-ban question of a whole file, through Mathlib to Lean's core, and is the one to use for a ban on a Mathlib or Lean constant; the two follow the same

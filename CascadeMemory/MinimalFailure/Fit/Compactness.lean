@@ -6,8 +6,8 @@ import CascadeMemory.MinimalFailure.Fit.Basic
 The family `Ioc 0 (1/(n+1))`, `n : ℕ`, is bounded but not closed: every finite sub-record fits and the whole record does
 not.  When the constraints on a record are closed and compact, a hypothesis that does not fit a record of any size
 already fails on a finite sub-record, and if there are finitely many hypotheses and none fits, some finite sub-record
-fits none (`finite_fail_of_isClosed_isCompact`, `finite_failure_of_isClosed_isCompact` in `ClosedConstraints.lean`); in `ℝ` this covers
-closed and bounded constraints.
+fits none (`finite_fail_of_isClosed_isCompact`, `finite_failure_of_isClosed_isCompact` in `ClosedConstraints.lean`);
+in `ℝ` this covers closed and bounded constraints.
 -/
 
 namespace Cascade.MinimalFailure

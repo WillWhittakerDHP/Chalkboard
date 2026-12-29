@@ -15,8 +15,8 @@ namespace Cascade.MinimalFailure
 
 variable {ι P X : Type*} [TopologicalSpace X] {C : P → ι → Set X} {R : Set ι}
 
-theorem finite_fail_of_isClosed_isCompact {p : P} (hcl : ∀ i ∈ R, IsClosed (C p i)) (hcpt : ∀ i ∈ R, IsCompact (C p i))
-    (hfail : ¬ SetPFits C p R) : ∃ S : Finset ι, (S : Set ι) ⊆ R ∧ ¬ PFits C p S := by
+theorem finite_fail_of_isClosed_isCompact {p : P} (hcl : ∀ i ∈ R, IsClosed (C p i))
+    (hcpt : ∀ i ∈ R, IsCompact (C p i)) (hfail : ¬ SetPFits C p R) : ∃ S : Finset ι, (S : Set ι) ⊆ R ∧ ¬ PFits C p S := by
   classical
   obtain rfl | ⟨i₀, h₀⟩ := R.eq_empty_or_nonempty
   · exact ⟨∅, by simp, fun ⟨x, _⟩ => hfail ⟨x, by simp⟩⟩

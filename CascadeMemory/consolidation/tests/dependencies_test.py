@@ -174,6 +174,54 @@ class AgainstEnumeration(unittest.TestCase):
             same = [g.names[m] for m in least if rests[m] == members]
             self.assertEqual(got["one_declaration_with_exactly_these_users"], same[0] if same else None, seed)
 
+    def test_gates(self):
+        for seed, (adj, _, routes, rng) in enumerate(self.cases):
+            g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
+            for goal in rng.sample(range(len(adj)), 3):
+                ways = {}
+                for p in routes:
+                    if p[-1] == goal and len(p) > 1:
+                        ways.setdefault(p[0], []).append(set(p[1:-1]))
+                on_all = {v: set.intersection(*ps) for v, ps in ways.items()}       # what every route of v passes
+                got = run(g, "gates", g.names[goal], "--limit", "1000")
+                self.assertEqual(got["users"], len(ways), seed)
+                carried = {c: sum(1 for v in on_all if c in on_all[v]) for c in range(len(adj))}
+                self.assertEqual({x["name"]: x["carries"] for x in got["items"]}, {g.names[c]: n for c, n in carried.items() if n}, seed)
+                self.assertEqual(got["with_a_gate"], sum(1 for v in on_all if on_all[v]), seed)
+                for x in got["items"]:
+                    c = g.at[x["name"]]
+                    if "and_by_no_other_route" in x:
+                        self.assertEqual(x["and_by_no_other_route"], ways[c] == [set()], seed)
+                for v in rng.sample(sorted(ways), min(4, len(ways))):
+                    one = run(g, "gates", g.names[goal], "--of", g.names[v])
+                    chain = [g.at[x["name"]] for x in one["every_route_passes"]]
+                    self.assertEqual(set(chain), on_all[v], seed)
+                    for near, far in zip(chain, chain[1:]):                          # nearest first: the next is on every route of this one
+                        self.assertIn(far, on_all[near], seed)
+                    self.assertEqual(one["uses_it_directly"], set() in ways[v], seed)
+                rest = sorted(set(range(len(adj))) - set(ways) - {goal})
+                if rest:
+                    self.assertFalse(run(g, "gates", g.names[goal], "--of", g.names[rest[0]])["rests_on_it"])
+
+    def test_gates_where_declarations_refer_to_each_other(self):
+        rng = random.Random(7)
+        for seed in range(40):
+            n = rng.randint(4, 9)
+            edges = {(i, j) for i in range(n) for j in range(n) if i != j and rng.random() < .28}
+            g = graph(n, sorted(edges))
+            adj, users = g.view(), g.view(reverse=True)
+            goal = rng.randrange(n)
+            gate, order = D.gates(adj, users, goal)
+            cone = set(D.reach(users, [goal])) - {goal}
+            self.assertEqual(set(order), cone | {goal}, seed)
+            for v in cone:
+                want = {c for c in cone if c != v and v not in D.around(users, goal, c)}
+                chain, i = set(), gate[v]
+                while i != goal:
+                    chain.add(i)
+                    i = gate[i]
+                self.assertEqual(chain, want, (seed, v))
+
     def test_dealt_labels_keep_their_sizes_and_overlaps(self):
         for adj, sets, _, r in self.cases[:20]:
             g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
@@ -283,6 +331,24 @@ class Dump(unittest.TestCase):
             families.Analysis = was
         said = {n: {g.names[j]: b for j, b in g.out[g.at[n]].items()} for n in g.names}
         self.assertEqual(said, {"f": {}, "g": {"f": D.BIT["proof"]}, "h": {}})
+
+
+class Gates(unittest.TestCase):
+    def test_a_gate_carries_what_reaches_only_through_it(self):
+        # 0 is the goal; 1 uses it in its proof and by no other route; 2 and 3 reach it only through 1; 4 has two routes
+        g = graph(6, [(1, 0, 4), (2, 1, 1), (3, 2, 4), (4, 1, 4), (4, 0, 1), (5, 4, 4)])
+        got = run(g, "gates", "N.d00")
+        self.assertEqual((got["users"], got["with_a_gate"], got["gates_carrying_at_least"]), (5, 3, {"1": 3, "2": 1}))
+        first = got["items"][0]
+        self.assertEqual((first["name"], first["carries"], first["uses_it_directly"], first["and_by_no_other_route"]),
+                         ("N.d01", 2, {"layers": ["proof"]}, True))
+        self.assertEqual([x["name"] for x in run(g, "gates", "N.d00", "--of", "N.d03")["every_route_passes"]], ["N.d02", "N.d01"])
+        self.assertEqual(run(g, "gates", "N.d00", "--of", "N.d05")["every_route_passes"], [{"name": "N.d04", "kind": "theorem", "module": "M", "tier": "research"}])
+        self.assertEqual(run(g, "gates", "N.d00", "--of", "N.d04")["every_route_passes"], [])
+        self.assertEqual([x["name"] for x in run(g, "gates", "N.d00", "--min", "2")["items"]], ["N.d01"])
+        self.assertEqual([x["name"] for x in run(g, "gates", "N.d00", "--max", "1")["items"]], ["N.d02", "N.d04"])
+        # in the statement layer alone 1 does not use the goal: only 4 does
+        self.assertEqual(run(g, "gates", "N.d00", "--layers", "statement")["users"], 1)
 
 
 class Joint(unittest.TestCase):

@@ -546,6 +546,7 @@ investigator's. Each program's opening text defines its terms and its limits; `-
 | Does a route run through my labels in this order, and come back? | `["word", "--labels", FILE, "A B A"]`, `["returns", "--labels", FILE]`, and the same question with the labels dealt again: `["controls", …]` |
 | Where must these dependencies pass? | `["cut", A, B]`, `["path", A, B]` |
 | What rests on all of these at once, where do they first meet, and does one declaration stand between them and that? | `["joint", A, B]`: the members, the minimal ones with what each carries, and how many of its users reach a factor without it. Equal users are not an interception |
+| Which users reach this only through one other declaration, and how many does that one carry? Do all routes from X to this pass Y? | `["gates", NAME, "--min", "100"]`: each gate with what it carries and whether its own direct use is its one route; `["gates", NAME, "--of", X]`: what every route of X passes, nearest first |
 | What happens without this, with a weaker law, or with another construction? | `intervene.py` `["plan", SPEC]`, `["run", SPEC]`, then `["show", ID]`. `["control", SPEC]` rebuilds the same files unchanged |
 | Is a finished run still about what is here, and does it come out the same? | `["show", ID]` says `current` or `stale` and what changed; `["replay", ID]` does it again in a new copy |
 | Which other premises reach this conclusion? Do the premises contradict each other, which are not needed, and which converses hold? | `premises.py` `["sets", NAME]`, `["vary", NAME]` |

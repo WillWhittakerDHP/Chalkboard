@@ -1,0 +1,133 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "scratch/witness/SmallParts.lean",
+ "foundation_build": "1.1.0+lean4.36.0-4606f100212386d3",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-29T17:51:27Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "CascadeMemory/MinimalFailure/Fit/Basic.lean",
+   "module": "CascadeMemory.MinimalFailure.Fit.Basic",
+   "sha256": "39c3637c5b82cc64966d15d8b4ad0331bd8272a41701b6e28f3cf38ad0c2c3f8",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 22,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 23.8
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/MinimalFailure/Fit/Compactness.lean",
+   "module": "CascadeMemory.MinimalFailure.Fit.Compactness",
+   "sha256": "be455a70000c7c185b1f3e0edd666cadd22e0ff82d6acdd396741f3ed5462aef",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 6,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 14.1
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/MinimalFailure/Fit/ClosedConstraints.lean",
+   "module": "CascadeMemory.MinimalFailure.Fit.ClosedConstraints",
+   "sha256": "436b6fada0ed2cb219e5caea6812523bcb71330b07d12145df79c91e69af0959",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 6,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 15.0
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/MinimalFailure/Fit/ConvexConstraints.lean",
+   "module": "CascadeMemory.MinimalFailure.Fit.ConvexConstraints",
+   "sha256": "94ed49f4b400802bc09fc4cd2bb7236eaf90e2cbf0e62b1fa048cdbd0ff27c3b",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 9,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 13.3
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/MinimalFailure/Fit/Occurrences.lean",
+   "module": "CascadeMemory.MinimalFailure.Fit.Occurrences",
+   "sha256": "4f0383d744dba17f3b855d47ee879b2f81a823230fb025f2a02cd40d1e1b772c",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 15,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 13.2
+    }
+   }
+  },
+  {
+   "path": "CascadeMemory/MinimalFailure/Fit/SeparatedOccurrences.lean",
+   "module": "CascadeMemory.MinimalFailure.Fit.SeparatedOccurrences",
+   "sha256": "e35882bab8ed037a6769ab3c50353d3e05b4a90e521c88f084456f8269863219",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 11,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 13.6
+    }
+   }
+  },
+  {
+   "path": "scratch/witness/SmallParts.lean",
+   "module": "SmallParts",
+   "sha256": "d3877b371a5635513411ae7956d9de9d81978bf329f7cb89810cc84d805db067",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 2,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 13.2
+    }
+   }
+  }
+ ]
+}

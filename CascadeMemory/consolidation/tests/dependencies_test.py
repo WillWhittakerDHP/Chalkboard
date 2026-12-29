@@ -264,8 +264,8 @@ class Dump(unittest.TestCase):
         import families
         row = lambda i, name, unit, kind="theorem", uses=(), parent=None: {  # noqa: E731
             "i": i, "name": name, "unit": unit, "kind": kind, "module": unit, "type": {"c": []}, "value": {"c": list(uses)}, "parent": parent}
-        rows = [row(0, "f", "A", "definition"), row(1, "f.eq_1", "B", uses=["f"], parent="f"), row(2, "g", "B", uses=["f.eq_1", "Nat.add"]),
-                row(3, "lost.eq_1", "B", parent="lost"), row(4, "h", "B", uses=["lost.eq_1"])]
+        rows = [row(0, "f", "A", "definition"), row(1, "f.eq_1", "B", uses=["f", "k"], parent="f"), row(2, "g", "B", uses=["f.eq_1", "Nat.add"]),
+                row(3, "lost.eq_1", "B", parent="lost", uses=["k"]), row(4, "h", "B", uses=["lost.eq_1"]), row(5, "k", "A", "definition")]
         at = {d["name"]: d["i"] for d in rows}
 
         class Analysis(families.Analysis):
@@ -282,7 +282,10 @@ class Dump(unittest.TestCase):
         finally:
             families.Analysis = was
         said = {n: {g.names[j]: b for j, b in g.out[g.at[n]].items()} for n in g.names}
-        self.assertEqual(said, {"f": {}, "g": {"f": D.BIT["proof"]}, "h": {}})
+        # what `f.eq_1` names is `f`'s, in the layer of f's body and through a generated part, though it stands in B;
+        # what `lost.eq_1` names is nobody's, and it is counted
+        self.assertEqual(said, {"f": {"k": D.BIT["body"] * D.VIA}, "g": {"f": D.BIT["proof"]}, "h": {}, "k": {}})
+        self.assertEqual(g.about["generated_parts_without_an_owner"], {"research": 1})
 
 
 class Joint(unittest.TestCase):

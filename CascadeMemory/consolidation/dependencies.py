@@ -24,7 +24,8 @@ An edge A -> B says that A refers to B, in one or more layers:
     statement   in what A says: a theorem's or definition's type, a type's constructors and fields
     body        in a definition's value
     proof       in a theorem's proof
-    `via`       only inside parts Lean generated for A (`A._proof_1`, `A.match_1`); these are A's own uses all the same
+    `via`       only inside parts Lean generated for A (`A._proof_1`, `A.match_1`); these are A's own uses all the same,
+                in whichever module Lean realized the part (`A.eq_1` stands in the module that first unfolds A)
 
 Constants outside the population (Mathlib, Lean) are not nodes: they are counted, and not followed.
 
@@ -166,13 +167,14 @@ def read_dump(dump):
             j = pop.resolve(p, D[j]["unit"]) if p else None
         return None
     for d in D:
-        root = an.root[d["i"]]
-        me = index.get(root)
+        me = index.get(an.root[d["i"]])
+        if me is None:
+            me = written(d["i"])                 # a part realized in another unit than its owner is its owner's all the same
         if me is None:
             unowned[pop.tier[d["unit"]]] += 1
             continue
-        own = root == d["i"]
-        kind = D[root]["kind"]
+        own = tops[me] == d["i"]
+        kind = D[tops[me]]["kind"]
         value = "proof" if kind == "theorem" else "body"
         parts = [("statement", d["type"]["c"])] + [("statement", c.get("c", ())) for c in d.get("ctors") or ()] + \
                 [(value, (d.get("value") or {}).get("c", ()))]

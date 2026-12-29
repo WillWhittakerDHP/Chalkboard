@@ -157,7 +157,7 @@ class Projection(unittest.TestCase):
             self.assertEqual((inc.written(eq), inc.root[eq], inc.top[eq]), (f, eq, False), "its owner stands in another unit")
             self.assertEqual(inc.refs[eq], {"type": [f, "Eq"], "value": ["Nat.succ", g]})
             tops, out, outside, unowned = I.project(inc)
-            self.assertEqual((out, unowned), ([{}, {0: 1}], {"research": 1}), "the graph leaves out what the part realized elsewhere names")
+            self.assertEqual((out, unowned), ([{1: 16}, {0: 1}], {}), "what the part realized elsewhere names is its owner's, through a generated part")
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 I.main(["show", "f.eq_1", "--dir", str(root / "inc")])

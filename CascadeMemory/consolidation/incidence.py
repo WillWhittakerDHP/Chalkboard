@@ -294,18 +294,19 @@ def project(inc):
     """The reading dependencies.py and the edition's graph give: the written declarations, each with the written
     declarations it refers to, by layer (statement 1, body 2, proof 4; times 8 where only a generated part of it does).
     Returns (the written declarations' numbers, {from: {to: bits}} by place among them, how many constants outside the
-    population each names, the generated parts that belong to no written declaration of their own unit, by tier).
-    Left out, and counted: what such a part names.  Left out: literals and namespaces."""
+    population each names, the generated parts that belong to no written declaration, by tier).  A part belongs to the
+    declaration it was generated for wherever Lean realized it: `f.eq_1` stands in the unit that first unfolds `f`, and
+    what it names is `f`'s.  Left out, and counted: what a part without a written owner names.  Left out: literals and
+    namespaces."""
     tops = [i for i in range(len(inc.name)) if inc.top[i]]
     index = {i: k for k, i in enumerate(tops)}
     out, outside, unowned = [{} for _ in tops], [set() for _ in tops], collections.Counter()
     for i, refs in enumerate(inc.refs):
-        root = inc.root[i]
-        me = index.get(root)
+        me = index.get(inc.written(i))
         if me is None:
             unowned[inc.docs[inc.unit[i]]["tier"]] += 1
             continue
-        own, kind = root == i, inc.kind[root]
+        own, kind = tops[me] == i, inc.kind[tops[me]]
         value = "proof" if kind == "theorem" else "body"
         parts = [("statement", refs.get("type", ())), ("statement", refs.get("constructors", ())), (value, refs.get("value", ()))]
         if not own and inc.kind[i] not in ("constructor", "recursor"):

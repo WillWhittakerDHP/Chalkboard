@@ -245,7 +245,9 @@ equation lemmas, matchers and instance fields Lean generated for them. `incidenc
 constant, the constants its type, its value and its constructors name, those it names only as a literal, the namespaces it names, the
 constant it was generated for, and the constants outside the population (Mathlib, Lean) by name. Each role is kept apart and nothing is folded.
 A reading that folds generated parts into the declaration they belong to, or follows only some roles, is a projection of it: `incidence.project` is the one
-`dependencies.py` and `graph/` give, and `tests/incidence_test.py` holds it to `dependencies.py`'s own reading of the same dump.
+`dependencies.py` and `graph/` give, and `tests/incidence_test.py` holds it to `dependencies.py`'s own reading of the same dump. A generated part
+belongs to the declaration it was generated for in whichever unit Lean realized it (`f.eq_1` stands in the unit that first unfolds `f`), so what a
+declaration is said to refer to does not depend on which module happened to unfold it first.
 
 A unit's file depends on that unit's rows and on the names the units it imports declare, which is what the dump's key of the unit covers. The refresh keeps
 each file under that key and reads only the units whose key is new; what it writes is what a build from nothing writes, byte for byte.

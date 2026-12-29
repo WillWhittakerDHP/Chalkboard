@@ -1,0 +1,19 @@
+[land] base: running
+[land] base: passed after 0 s
+lost False advance True moved True record landed on main main has checked commit True
+.[land] base: running
+[land] base: passed after 0 s
+lost True advance False moved True record refused main was not moved: GitHub answered 502 to PATCH /repos/o/r/git/refs/heads/main: Bad gateway main has checked commit True
+retry landed main already holds this change
+.[land] base: running
+[land] base: passed after 0 s
+lost True advance True moved True record refused main was not moved: GitHub answered 502 to PATCH /repos/o/r/git/refs/heads/main: Bad gateway main has checked commit True
+retry landed main already holds this change
+.[land] base: running
+[land] base: passed after 0 s
+lost False advance False moved False record refused main is at a1ed84abf66595d4149730a3b6790849110595a6 after the move, not 553dbdcd2cdaf3f19888d761c7ee666c5ef83760 main has checked commit False
+.
+----------------------------------------------------------------------
+Ran 4 tests in 5.657s
+
+OK

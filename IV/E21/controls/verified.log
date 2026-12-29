@@ -1,0 +1,48 @@
+L dir stationary refused switch after successful compilation check refused
+L dump stationary refused switch after successful compilation check refused
+L explicit stationary refused switch after successful compilation check refused
+K dir stationary refused switch after successful compilation check refused
+K dump stationary refused switch after successful compilation check refused
+K explicit stationary refused switch after successful compilation check refused
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.673s
+
+OK
+[land] base: running
+[land] base: passed after 0 s
+lost False advance True moved True record landed on main main has checked commit True
+.[land] base: running
+[land] base: passed after 0 s
+lost True advance False moved True record landed on main main has checked commit True
+.[land] base: running
+[land] base: passed after 0 s
+lost True advance True moved True record landed on main main has checked commit True
+.[land] base: running
+[land] base: passed after 0 s
+lost False advance False moved False record refused main is at ce0c40d3d08e06126160bd0bfe1c7df4180e7f32 after the move, not 90a2100b31a0c214424cf57a0e52cb2d3beabb97 main has checked commit False
+.
+----------------------------------------------------------------------
+Ran 4 tests in 4.471s
+
+OK
+[land] base: running
+[land] base: passed after 0 s
+.[land] base: running
+[land] base: passed after 0 s
+.[land] base: running
+[land] base: passed after 0 s
+.[land] base: running
+[land] base: passed after 0 s
+.[land] base: running
+[land] base: passed after 0 s
+[land] main moved from 256bc4620cb56bd09e762bc2990dd51b711dc3b3 to 3910435569929ddcf322a04e1d061ba72996b9d7; the change is checked again on it
+[land] base: running
+[land] base: passed after 0 s
+..[land] base: running
+[land] base: passed after 0 s
+.
+----------------------------------------------------------------------
+Ran 7 tests in 9.261s
+
+OK

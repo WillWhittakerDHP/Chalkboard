@@ -1,0 +1,42 @@
+--- a/CascadeMemory/consolidation/policy.py
++++ b/CascadeMemory/consolidation/policy.py
+@@ -312,7 +312,7 @@
+ 
+ def cmd_audit(a):
+     apart = []
+-    if not a.dump:                              # one edition, found once: its incidence, what it says of itself and its
++    if a.file or not a.dump:                              # one edition, found once: its incidence, what it says of itself and its
+         a.dir = pathlib.Path(a.dir or EDITION).resolve()     # facts are then read from one place, whatever is served meanwhile
+     if a.file:
+         import tempfile
+@@ -341,7 +341,7 @@
+         apart = [f"the {len(order)} files compiled now are read as they stand in this checkout, and their declarations are not compared by "
+                  "content here: `existing.py file FILE` says which of them is a copy of what"]
+     elif a.dump:
+-        d = pathlib.Path(a.dump)
++        d = pathlib.Path(a.dump).resolve()
+         inc = Incidence(of=records(d, d.parent / "incidence" / "kept"))
+         about, published = inc.about, False     # facts beside a dump are whatever was last built there
+         facts = d.parent / "facts" / "facts.jsonl"
+@@ -353,7 +353,7 @@
+     if a.facts and not pathlib.Path(a.facts).is_file():
+         raise Refused(f"{a.facts} is not there: --facts names the facts written from the same compilation")
+     published = published and not a.facts
+-    facts = pathlib.Path(a.facts) if a.facts else facts if facts.is_file() else None
++    facts = pathlib.Path(a.facts).resolve() if a.facts else facts if facts.is_file() else None
+     if facts is not None:
+         # A content says something of a constant only in the compilation it was computed in.  An edition is published
+         # whole, so facts found in its directory are its own unless they say otherwise; any other facts have to say.
+--- a/CascadeServer/sbin/cascade-land
++++ b/CascadeServer/sbin/cascade-land
+@@ -167,6 +167,10 @@
+                 hub.call("PATCH", f"/repos/{self.slug}/git/refs/heads/{self.r['main']}", token, {"sha": commit, "force": False})
+             except hub.Refused as e:                 # refused, or answered into a broken connection: main itself says which
+                 now = self.now(commit)
++                if now != commit:
++                    now = self.fetch(repo)
++                    if is_ancestor(repo, commit, now):
++                        return
+                 if now not in (commit, base):
+                     raise Moved
+                 if now == base:

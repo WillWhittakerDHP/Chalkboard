@@ -1,0 +1,113 @@
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.750s
+
+OK
+
+repro
+case                             expected             observed            
+copy in B                        admitted refused     admitted refused     OK
+copy in A                        refused admitted     refused admitted     OK
+gap require R                    unknown              unknown              OK
+gap outside Nat                  unknown              unknown              OK
+gap ban M                        refused              refused              OK
+via_R require R                  admitted             admitted             OK
+via_R outside Nat                admitted             admitted             OK
+via_R ban M                      refused              refused              OK
+bypass require R                 refused              refused              OK
+bypass outside Nat               admitted             admitted             OK
+bypass ban M                     refused              refused              OK
+leaf requires itself             refused              refused              OK
+joint A and Lib.Y                admitted             unknown              DIFF
+joint B and Lib.Y                unknown              unknown              OK
+outside Lib.X (transitive)       unknown              admitted             DIFF
+prefix verdict                   refused              refused              OK
+Shortest route expected E.type -> N.Out. Observed: [{'ban': 'N.*', "by_the_entry's": ['value'], 'route': [{'constant': 'E'}, {'constant': 'H', 'named_in_the': 'value'}, {'constant': 'N.In', 'named_in_the': 'value'}]}]
+
+coverage
+omitted digest None | expected refused | got refused
+omitted digest L | expected unknown or input refusal | got unknown
+omitted digest F | expected unknown or input refusal | got unknown
+ambiguous ban control | expected unknown | got unknown
+ambiguous require R | expected unknown | got refused
+ambiguous outside Nat | expected unknown | got refused
+
+boundary
+case                                 expected  observed 
+duplicate F, B red, joint True       refused   refused   OK
+duplicate F, B red, joint False      admitted  admitted  OK
+duplicate F, B blue, joint True      refused   refused   OK
+duplicate F, B blue, joint False     admitted  admitted  OK
+duplicate L, B red, joint True       refused   refused   OK
+duplicate L, B red, joint False      admitted  admitted  OK
+duplicate L, B blue, joint True      admitted  admitted  OK
+duplicate L, B blue, joint False     admitted  admitted  OK
+copy owner and K                     refused   refused   OK
+copy owner without --copies          admitted  admitted  OK
+literal without actual use           admitted  admitted  OK
+permission excludes copy owner       refused   refused   OK
+require exact generated part         admitted  admitted  OK
+require written L (strict names)     refused   admitted  DIFF
+require owner through literal only   refused   refused   OK
+require wildcard matches root        refused   refused   OK
+entry content with copies enabled    refused   refused   OK
+entry content with copies disabled   admitted  admitted  OK
+allows observed X only (transitive)  unknown   admitted  DIFF
+also explicitly ban Y                unknown   unknown   OK
+observed X forbidden                 refused   refused   OK
+requires Y behind X                  unknown   unknown   OK
+requires observed X                  admitted  admitted  OK
+impossible joint with Y              admitted  unknown   DIFF
+unresolved joint with Y              unknown   unknown   OK
+definite joint with X                refused   refused   OK
+population failure despite unknown   refused   refused   OK
+missing whole policy                 unknown   unknown   OK
+missing with ban K                   refused   refused   OK
+restored whole policy                admitted  admitted  OK
+restored with ban K                  refused   refused   OK
+
+near
+full L(Base.lean)=refused L.eq_1(More.lean)=refused E(More.lean)=refused F(Base.lean)=refused
+identical L(Base.lean)=refused L.eq_1(More.lean)=refused E(More.lean)=refused F(Base.lean)=refused
+missing_L L(Base.lean)=unknown L.eq_1(More.lean)=unknown E(More.lean)=unknown F(Base.lean)=refused
+conflict_L L(Base.lean)=unknown L.eq_1(More.lean)=unknown E(More.lean)=unknown F(Base.lean)=refused
+conflict_L_reversed L(Base.lean)=unknown L.eq_1(More.lean)=unknown E(More.lean)=unknown F(Base.lean)=refused
+missing_F L(Base.lean)=unknown L.eq_1(More.lean)=unknown E(More.lean)=unknown F(Base.lean)=refused
+conflict_F L(Base.lean)=unknown L.eq_1(More.lean)=unknown E(More.lean)=unknown F(Base.lean)=refused
+same_full EA(foundation/Shared.lean)=unknown EB(research/Shared.lean)=unknown L(foundation/Shared.lean)=unknown L(research/Shared.lean)=unknown
+same_full_reversed EA(foundation/Shared.lean)=unknown EB(research/Shared.lean)=unknown L(foundation/Shared.lean)=unknown L(research/Shared.lean)=unknown
+only_clean_fact EA(foundation/Shared.lean)=admitted EB(research/Shared.lean)=admitted L(foundation/Shared.lean)=admitted L(research/Shared.lean)=admitted
+only_copy_fact EA(foundation/Shared.lean)=refused EB(research/Shared.lean)=refused L(foundation/Shared.lean)=refused L(research/Shared.lean)=refused
+clean_twice EA(foundation/Shared.lean)=admitted EB(research/Shared.lean)=admitted L(foundation/Shared.lean)=admitted L(research/Shared.lean)=admitted
+
+mini
+Unrelated duplicate None | expected refused | got refused
+Unrelated duplicate L | expected refused | got refused
+Unrelated duplicate F | expected refused | got refused
+
+matrix
+36864 complete closed DAG cases matched, {'admitted': 4228, 'refused': 32636}
+
+compare
+Original suite output matches across revisions. Full facts verified by name, file and module.
+known owner ['refused', 'refused', 'refused', 'refused', 'refused', 'refused'] -> ['refused', 'refused', 'refused', 'refused', 'refused', 'refused']
+missing owner ['admitted', 'admitted', 'admitted', 'unknown', 'unknown', 'refused'] -> ['unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'refused']
+missing permit only ['unknown', 'unknown'] -> ['admitted', 'admitted']
+missing require only ['unknown'] -> ['admitted']
+missing forbid by basis ['refused'] -> ['refused']
+missing positive require with no copies ['admitted'] -> ['admitted']
+conflicting owner ['admitted', 'admitted', 'admitted', 'unknown', 'unknown', 'refused'] -> ['unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'refused']
+conflicting permit only ['unknown', 'unknown'] -> ['admitted', 'admitted']
+conflicting require only ['unknown'] -> ['admitted']
+conflicting forbid by basis ['refused'] -> ['refused']
+conflicting positive require with no copies ['admitted'] -> ['admitted']
+no usable facts, no ban input refusal -> input refusal
+no usable facts, with ban input refusal -> input refusal
+no copies, no facts ['admitted'] -> ['admitted']
+unread unit, no ban ['unknown'] -> ['unknown']
+
+reports 16 saved entry sets identical
+coverage 6 saved entry sets identical
+boundaries 31 saved entry sets identical
+near 12 saved entry sets identical
+All paired decisions and regression assertions passed.

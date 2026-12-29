@@ -1,0 +1,6 @@
+switches unchanged
+rotations unchanged
+release_hit unchanged
+controls unchanged
+rename and pins differ only in prospective revision or label
+retired changes now matches entire original body, retains original noncurrent stamp

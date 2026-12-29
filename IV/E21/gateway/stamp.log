@@ -1,0 +1,8 @@
+facts.py da76ea19ffa2b58b98689d0060368c1875e474e4b2cae6223c7635e6b1ac2990
+changes: from 11111111 prospective 11111111 r+dev.111111111111 current True
+before direct=11111111 declaration=11111111 words=11111111 changes=11111111 current=true
+changes: from 22222222 prospective 11111111 r+dev.111111111111 current True
+warm   direct=22222222 declaration=22222222 words=22222222 changes=22222222 current=true
+changes: from 22222222 prospective 11111111 r+dev.111111111111 current True
+cold   direct=22222222 declaration=22222222 words=22222222 changes=22222222 current=true
+disagreements []

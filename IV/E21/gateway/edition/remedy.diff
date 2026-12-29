@@ -1,0 +1,56 @@
+--- CascadeServer/gateway/cascade_gateway/questions.py
++++ remedy/CascadeServer/gateway/cascade_gateway/questions.py
+@@ -264,14 +264,22 @@
+                 **({"asks": q["asks"]} if q["state"] == "open" else {"disposition": q.get("disposition")})}
+ 
+ 
++def edition_comparison():
++    d, _ = ED.served()
++    return _read(d / "comparison/edition.json") if d else None
++
++
+ def last_edition():
+     """The served corpus against the last adopted edition, compactly; None when no comparison was made of it."""
+-    d, doc = ED.served()
+-    got = _read(d / "comparison/edition.json") if d else None
++    return edition_summary(edition_comparison())
++
++
++def edition_summary(got):
+     if not got:
+         return None
+     cov, version = got.get("coverage") or {}, got.get("version") or {}
+-    return {"edition": got.get("edition"), "revision": got.get("revision"), "current": ED.stamp().get("current"),
++    stamp = ED.stamp()
++    return {"edition": got.get("edition"), "revision": stamp.get("revision") or got.get("revision"), "current": stamp.get("current"),
+             "ran": (got.get("execution") or {}).get("status"), "classes": got.get("classes"), "additions": got.get("additions"),
+             "unresolved": cov.get("unresolved"), "coverage": {k: cov.get(k) for k in ("declarations_a", "classified", "exclusions")},
+             "migration": {k: (got.get("sigma") or {}).get(k) for k in ("entries", "reused", "removals")},
+--- CascadeServer/gateway/cascade_gateway/identity.py
++++ remedy/CascadeServer/gateway/cascade_gateway/identity.py
+@@ -70,7 +70,10 @@
+     """The edition that today's served mathematics would make, compared with the last adopted one; None when no comparison was
+     made, or only with an earlier release than the one adopted now (until the refresh has read the corpus again). It has a number only when every declaration of the adopted release is classified. Otherwise its label keeps the adopted
+     number and `at_least` is the lower bound. Nothing here adopts it."""
+-    since = Q.last_edition()
++    return _prospective(Q.last_edition())
++
++
++def _prospective(since):
+     if not since or since["edition"] != C.versions()["cascade"]["active_release"]:
+         return None
+     version, rev, over = since.get("version") or {}, str(since.get("revision") or ""), since["edition"]
+@@ -87,11 +90,10 @@
+     """The prospective edition's table against the adopted release: what was changed there, then every declaration somebody wrote
+     that it adds, by name with its digests: the whole corpus, or what came after the corpus that release holds.
+     `area`: a development, or part of one."""
+-    head, (f, why) = prospective(), F.load()
++    against = Q.edition_comparison()
++    head, (f, why) = _prospective(Q.edition_summary(against)), F.load()
+     if not head or f is None:
+         return {"absent": why or NOT_COMPARED, "changes": []}
+-    d, _ = ED.served()
+-    against = (ED._read(d / "comparison/edition.json") if d else None) or {}
+     new = set(against["added"]) if "added" in against else None
+     added = [r for n, r in sorted(f.rows.items()) if (r["tier"] != "foundation" if new is None else n in new)]
+     place = lambda r: r["file"].split("/")[1:-1] or [r["file"].split("/")[-1].removesuffix(".lean")]  # noqa: E731

@@ -1,0 +1,31 @@
+INDEX SHA256 ed2776db16a730c5ead26f2240e8d58535ea8e45f08feea8b9548916e7e3d643 ed2776db16a730c5ead26f2240e8d58535ea8e45f08feea8b9548916e7e3d643
+plain-left -> plain-right edition switch refused, dump switch admitted explicit crossed admitted implicit edition crossed admitted
+plain-right -> plain-left edition switch refused, dump switch admitted explicit crossed admitted implicit edition crossed admitted
+INDEX SHA256 657fb9b1180bd4214061beb6793cf3dc84ab78b40d9719a764aeccc6790ad923 1e09052738f1c3a1aecee134cfe3ccf5e41dbe13393befcf58ad5d97d5c1cd3d
+key-left -> key-right edition switch refused, dump switch input/cross explicit crossed input/cross implicit edition crossed input/edition
+key-right -> key-left edition switch refused, dump switch input/cross explicit crossed input/cross implicit edition crossed input/edition
+Attested omitted L/F for both readers: L,E unknown. Unrelated duplicate L/F: refused.
+Distinct indexes, switch after successful check key-left dir implicit refused
+Distinct indexes, switch after successful check key-left default implicit refused
+Distinct indexes, switch after successful check key-left dump implicit admitted
+Distinct indexes, switch after successful check key-left dir explicit admitted
+Distinct indexes, switch after successful check key-right dir implicit refused
+Distinct indexes, switch after successful check key-right default implicit refused
+Distinct indexes, switch after successful check key-right dump implicit admitted
+Distinct indexes, switch after successful check key-right dir explicit admitted
+Columns: implicit edition | explicit edition | implicit dump | explicit dump. Each pair: copies on then off.
+matching | refused | admitted/twin | refused | admitted/twin | refused | admitted/twin | refused | admitted/twin
+missing | input/no-digests | admitted | input/absent | input/absent | input/no-digests | admitted | input/absent | input/absent
+legacy | refused | admitted/twin | input/unstamped | admitted/ignored | input/unstamped | admitted/ignored | input/unstamped | admitted/ignored
+crossed | input/edition | input/edition | input/cross | admitted/ignored | input/cross | admitted/ignored | input/cross | admitted/ignored
+altered | input/edition | input/edition | input/changed | admitted/ignored | input/changed | admitted/ignored | input/changed | admitted/ignored
+missing F | unknown | admitted | unknown | admitted | unknown | admitted | unknown | admitted
+old incidence | refused | admitted/twin | input/legacy-inc | admitted/ignored | refused | admitted/twin | refused | admitted/twin
+old incidence crossed | admitted | admitted | input/legacy-inc | admitted/ignored | input/cross | admitted/ignored | input/cross | admitted/ignored
+legacy swapped | admitted | admitted | input/unstamped | admitted/ignored | input/unstamped | admitted/ignored | input/unstamped | admitted/ignored
+legacy stale hash | admitted | admitted | input/unstamped | admitted/ignored | input/unstamped | admitted/ignored | input/unstamped | admitted/ignored
+empty | input/no-digests | admitted | input/no-digests | admitted | input/no-digests | admitted | input/no-digests | admitted
+--file matching X,E refused; crossed explicit input/cross; without copies both admitted/ignored
+--file --dump dir AttributeError 'str' object has no attribute 'parent'
+--file --dump default AttributeError 'NoneType' object has no attribute 'parent'
+All observations reproduced.

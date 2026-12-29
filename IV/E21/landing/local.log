@@ -1,0 +1,28 @@
+test_an_answer_behind_the_move_it_follows (__main__.Landing.test_an_answer_behind_the_move_it_follows)
+GitHub takes the move, and its next answer still names the main before it.  The repository says where main is. ... [land] base: running
+[land] base: passed after 0 s
+ok
+test_lands_exactly_the_checked_commit (__main__.Landing.test_lands_exactly_the_checked_commit) ... [land] base: running
+[land] base: passed after 0 s
+ok
+test_a_lost_answer_is_settled_by_looking (__main__.Landing.test_a_lost_answer_is_settled_by_looking) ... [land] base: running
+[land] base: passed after 0 s
+ok
+test_github_falling_silent_after_the_move (__main__.Landing.test_github_falling_silent_after_the_move) ... [land] base: running
+[land] base: passed after 0 s
+ok
+test_main_moving_between_the_look_and_the_move (__main__.Landing.test_main_moving_between_the_look_and_the_move) ... [land] base: running
+[land] base: passed after 0 s
+[land] main moved from c3dcb8d3c31d2b8164a229fee3bff8e8364ef83d to e5a1ce19677fa378fe0f35652295e1fae2382520; the change is checked again on it
+[land] base: running
+[land] base: passed after 0 s
+ok
+test_a_stale_main_is_refused (__main__.Landing.test_a_stale_main_is_refused) ... ok
+test_a_repeated_call_after_success_is_harmless (__main__.Landing.test_a_repeated_call_after_success_is_harmless) ... [land] base: running
+[land] base: passed after 0 s
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 8.820s
+
+OK

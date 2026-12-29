@@ -1,0 +1,1 @@
+receipt schedules 4 comparison controls 12 gated calls {'ordinary': 17, 'mcp': 26, 'pinned': 19, 'rest': 10}

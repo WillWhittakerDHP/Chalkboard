@@ -1,0 +1,7 @@
+1 1 {'all': 1, 'global': 1, 'minimal': 1}
+2 7 {'all': 49, 'sum equality': 9, 'global': 49, 'minimal': 21, 'extremal': 2, 'sharp positive slack': 12}
+3 45 {'all': 2025, 'global': 1764, 'sum equality': 340, 'minimal': 173, 'extremal': 6, 'sharp positive slack': 74, 'unsupported converse': 12}
+4 534 {'all': 285156, 'global': 209764, 'sum equality': 39990, 'minimal': 1937, 'extremal': 14, 'sharp positive slack': 398, 'unsupported converse': 538}
+outside-record example and failed converse checked
+sharp unit-tolerance example (-2, 2, 2) and (0,-2,2) (1, 0)
+sharp unit-tolerance example (-2, 2, 0) and (0,-2,2) (0, 1)

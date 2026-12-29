@@ -1,0 +1,16 @@
+switches 108 Counter({('mcp', 'release'): 36, ('rest', 'release'): 36, ('mcp', 'load'): 18, ('rest', 'load'): 18})
+inspection probe + later consolidation 4
+gated additional rotations 16 including changes 4
+same-key rename stamps 9 warm + 9 cold; changes prospective vs from 222222222222 222222222222
+rename inside call 10 old then re-named stamp
+pin isolation {'concurrent': 81, 'rotate': 9, 'missing': 36, 'shared': 72, 'rebind': 9}
+shared-key changes with different prospective revision initial []
+shared-key changes with different prospective revision renamed []
+before from 111111111111 current True prospective 111111111111 r+dev.111111111111
+shared_pin from 222222222222 current True prospective 222222222222 r+dev.222222222222
+warm from 222222222222 current True prospective 222222222222 r+dev.222222222222
+cold from 222222222222 current True prospective 222222222222 r+dev.222222222222
+before prospective.additions 1 shown ['old'] rows ['Cascade.Pan.Yarrow1']
+retired prospective.additions 1 shown ['old'] rows ['Cascade.Pan.Yarrow1']
+same-key prospective mismatch: [] ; retirement body difference: []
+all gated {'ordinary': 569, 'mcp': 559, 'rest': 184, 'pinned': 174}

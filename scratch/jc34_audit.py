@@ -31,40 +31,11 @@ out["edition"] = ask("Cascade.Correspondence.Incomplete.determined_iff_certVal",
 out["edition_basis"] = ask("Cascade.Answer.Field.Determined", "--permit", "Cascade.Answer.*", "--outside", "Set.*")
 out["no_such_ban"] = ask("Cascade.Answer.Field.Determined", "--ban", "Cascade.PriorArt.Incomplete.certValue")
 if "--witness" in sys.argv:
-    rel = "scratch/Jc34Witness.lean"
-    (REPO / rel).write_text('''import Cascade.Correspondence.Incomplete
-
-namespace Jc34Witness
-open Cascade.PriorArt.Incomplete
-
-variable {M A : Type}
-
-/-- Proved by `rfl`, and its statement names the rival. -/
-theorem harmless (Γ : Set M) (q : M → A) : certVal Γ q = certVal Γ q := rfl
-
-/-- The same thought with the rival out of the statement and out of the proof. -/
-theorem neutral (Γ : Set M) (q : M → A) (a : A) (h : Cascade.Answer.Field.Determined Γ q a) : Cascade.Answer.Field.Determined Γ q a := h
-
-/-- The statement is neutral; the proof goes through the rival. -/
-theorem by_the_rival [Nontrivial A] (Γ : Set M) (q : M → A) (a : A) (h : Cascade.Answer.Field.Determined Γ q a) :
-    Cascade.Answer.Field.Determined Γ q a :=
-  (Cascade.Correspondence.Incomplete.determined_iff_certVal Γ q a).mpr ((Cascade.Correspondence.Incomplete.determined_iff_certVal Γ q a).mp h)
-
-/-- The rival under another name. -/
-def alias (Γ : Set M) (q : M → A) : Set A := certVal Γ q
-
-/-- The rival written out again. -/
-def again (Γ : Set M) (q : M → A) : Set A := certInter Γ (fun m => {q m})
-
-theorem on_the_alias (Γ : Set M) (q : M → A) : alias Γ q = alias Γ q := rfl
-theorem on_the_copy (Γ : Set M) (q : M → A) : again Γ q = again Γ q := rfl
-
-end Jc34Witness
-''')
-    names = ["Jc34Witness." + n for n in ("harmless", "neutral", "by_the_rival", "on_the_alias", "on_the_copy")]
-    out["witness"] = ask(*names, "--file", rel, "--ban", RIVAL)
-    out["witness_copies"] = ask("Jc34Witness.on_the_copy", "--file", rel, "--ban", RIVAL, "--copies")
-    out["witness_basis"] = ask(*names, "--file", rel, "--ban", RIVAL, "--require", "Cascade.Answer.Field.Determined", "--permit", "Cascade.Answer.*", "--permit", "Jc34Witness.*")
-    out["witness_joint"] = ask(*names, "--file", rel, "--ban", json.dumps({"all": [RIVAL, "Cascade.Answer.Field.Determined"]}))
-    (REPO / rel).unlink()
+    files = {"harmless": "Harmless", "neutral": "Neutral", "by_the_rival": "ByTheRival", "on_the_alias": "OnTheAlias", "on_the_copy": "OnTheCopy", "bypass": "Bypass"}
+    names = ["Jc34Witness." + n for n in files]
+    where = [x for f in files.values() for x in ("--file", f"scratch/witness/{f}.lean")]
+    out["witness"] = ask(*names, *where, "--ban", RIVAL)
+    out["witness_copies"] = ask("Jc34Witness.on_the_copy", "--file", "scratch/witness/OnTheCopy.lean", "--ban", RIVAL, "--copies")
+    out["witness_basis"] = ask(*names, *where, "--ban", RIVAL, "--require", "Cascade.Answer.Field.Determined", "--permit", "Cascade.Answer.*", "--permit", "Jc34Witness.*")
+    out["witness_joint"] = ask(*names, *where, "--ban", json.dumps({"all": [RIVAL, "Cascade.Answer.Field.Determined"]}))
 print(json.dumps(out, indent=1, ensure_ascii=False))

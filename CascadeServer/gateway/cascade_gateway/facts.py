@@ -181,15 +181,16 @@ def _read(d):
         wanted, headers = json.loads(raw["wanted.json"]), json.loads(raw.get("headers.json", "{}"))
     except (OSError, ValueError, KeyError) as e:
         return None, f"the edition's facts cannot be read: {e}"
-    f = Facts(d, meta, rows, wanted, headers, _references(d.parent, strings))
+    f = Facts(d, meta, rows, wanted, headers, _references(d.parent, strings, meta["files"].get("facts.jsonl")))
     while len(_CACHE) > 1:                      # the served edition, and a pinned revision's while a trial reads it
         _CACHE.pop(next(iter(_CACHE)))
     _CACHE[str(d)] = f
     return f, None
 
 
-def _references(home, strings):
-    """The graph of references the edition at `home` publishes, each file the one the edition wrote; or why there is none."""
+def _references(home, strings, facts=None):
+    """The graph of references the edition at `home` publishes, each file the one the edition wrote and the graph written
+    beside the facts read here (`facts`, their digest); or why there is none."""
     there = home / "graph"
     try:
         listed = json.loads((there / "files.json").read_bytes())["files"]
@@ -204,6 +205,8 @@ def _references(home, strings):
         man, named, used = (json.loads(raw[n]) for n in ("manifest.json", "names.json", "uses.json"))
         if not man["view"] == named["view"] == used["view"] or man["bits"] != BITS or len(named["names"]) != len(used["uses"]):
             return "this edition's graph of references is not one graph in the layers read here"
+        if (man.get("inputs") or {}).get("facts.jsonl") != facts:      # which tier and module a name has would be other facts'
+            return "this edition's graph of references was not written beside the facts it serves"
         names = [strings.setdefault(n, n) for n in named["names"]]
         uses = []
         for es in used["uses"]:

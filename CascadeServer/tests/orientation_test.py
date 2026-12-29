@@ -56,7 +56,7 @@ LEADS = [lead("import", "Pan imports Stove", [], "i1"), lead("family", "pot = ke
          lead("names", "pot, kettle", ["Cascade.Pan.Pot"], "n1"), lead("family", "heats = warms", ["Cascade.Stove.heats"], "f2", area="Stove")]
 
 
-def publish_graph(d, rows, more=(), whole=True):
+def publish_graph(d, rows, more=(), whole=True, facts=True):
     """The edition's `graph/` as graph.py writes one from a dump: these rows' written references, and `more`, the compiled
     ones the rows do not carry, as (who refers, to what, bits)."""
     uses = {r["name"]: {**{x: 4 for x in r["refs"]["proof"]}, **{x: 2 if r["kind"] == "definition" else 1 for x in r["refs"]["statement"]}} for r in rows}
@@ -64,7 +64,8 @@ def publish_graph(d, rows, more=(), whole=True):
         uses[a][b] = uses[a].get(b, 0) | bits
     about = {"population": {"units_read": 2, "units_left_out": {} if whole else {"CascadeMemory/Lid/Basic.lean": "not compiled"}},
              "layers": {"exact": True, "read_from": "dump", "limits": []}, "complete": whole,
-             "why_incomplete": [] if whole else ["1 units were not read, and their references are unknown"], "inputs": {}}
+             "why_incomplete": [] if whole else ["1 units were not read, and their references are unknown"],
+             "inputs": {"facts.jsonl": hashlib.sha256((d / "facts/facts.jsonl").read_bytes()).hexdigest() if facts else "0" * 64}}
     G.write(d / "graph", G.compose([{"name": r["name"], "kind": r["kind"], "module": r["module"], "file": r["file"], "standing": None,
                                      "uses": uses[r["name"]], "outside": {"count": len(r["outside"])}}
                                     for r in sorted(rows, key=lambda r: r["module"])], "view-" + d.name, about))
@@ -277,6 +278,27 @@ async def main():
     v = (await call("inspect_definition", name="Cascade.Pan.Pot"))["corpus"]
     ok("publishes no graph" in v["users_not_complete"][0] and v["used_in_statements_of"] == ["Cascade.Pan.full", "Cascade.Stove.heats"],
        "and so does a declaration's view", v)
+    d = T / "corpus/editions/other-facts"
+    serve("other-facts", base(), graph=None)
+    publish_graph(d, base(), compiled, facts=False)
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok(r["complete"] is False and "was not written beside the facts it serves" in r["why_not"][0]
+       and [x["name"] for x in r["used_by"]] == ["Cascade.Pan.full", "Cascade.Stove.heats"], "a graph written beside other facts is not read", r)
+
+    # an adopted declaration: the release answers for its foundation users, and where it cannot, the corpus gives them all
+    adopted = [dict(r, tier="foundation") if r["name"] in ("Cascade.Pan.Pot", "Cascade.Pan.holds", "Cascade.Pan.full") else r for r in base()]
+    serve("adopted", adopted, graph=compiled)
+    I.trace_dependencies = release_only
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok([x["name"] for x in r["corpus"]["used_by"]] == ["Cascade.Stove.heats"] and r["corpus"]["count"] == 1 and "research users" in r["corpus"]["scope"],
+       "beside the release's answer, the corpus gives an adopted declaration's research users and says that is all it gives", r)
+    I.trace_dependencies = absent_trace
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok(r["answered_from"] == "corpus" and [x["name"] for x in r["used_by"]] == ["Cascade.Pan.full", "Cascade.Pan.holds", "Cascade.Stove.heats"]
+       and r["count"] == 3 and r["complete"] is True and "scope" not in r,
+       "where the release does not answer, its foundation users are not left out: one of them uses it only in a generated part", r)
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by", limit=1)
+    ok(r["count"] == 3 and r["truncated"] is True and len(r["used_by"]) == 1, "and the count and the truncation are of that answer", r)
     serve("again", base(), headers={"CascadeMemory/Pan/Basic.lean": "Kitchenware, after SRC-0001."})
     I.trace_dependencies = real_trace
 

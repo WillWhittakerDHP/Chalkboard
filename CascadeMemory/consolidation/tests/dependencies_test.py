@@ -3,10 +3,12 @@
 
     python3 CascadeMemory/consolidation/tests/dependencies_test.py           (no Lean)
 """
+import collections
 import contextlib
 import io
 import itertools
 import json
+import math
 import pathlib
 import random
 import sys
@@ -296,6 +298,64 @@ class AgainstEnumeration(unittest.TestCase):
                         want.add(j)
                         work += adj[j]
                 self.assertEqual(set(D.members(bits[i], at)), want, (seed, i))
+
+    def test_counts(self):
+        for seed, (adj, _, routes, rng) in enumerate(self.cases):
+            g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
+            v, w = rng.sample(range(len(adj)), 2)
+            e = collections.Counter(p[-1] for p in routes if p[0] == v and len(p) > 1)
+            f = collections.Counter(p[-1] for p in routes if p[0] == w and len(p) > 1)
+            got = run(g, "counts", g.names[v], "--with", g.names[w], "--limit", "1000")
+            self.assertEqual({r["name"]: (r["routes"], r["there"]) for r in got["items"]}, {g.names[i]: (n, f.get(i, 0)) for i, n in e.items()}, seed)
+            self.assertEqual((got["rests_on"], got["counted"], got["not_defined"], got["routes"], got["squares"]),
+                             (len(e), len(e), 0, sum(e.values()), sum(n * n for n in e.values())), seed)
+            x = got["with"]
+            self.assertEqual((x["inner_product"], x["smaller_counts"], x["larger_counts"], x["more_here"], x["more_there"], x["both_rest_on"]),
+                             (sum(e[i] * f[i] for i in e), sum((e & f).values()), sum((e | f).values()), sum((e - f).values()),
+                              sum((f - e).values()), len(e.keys() & f.keys())), seed)
+            self.assertEqual(sum(got["by_count"].values()), len(e), seed)
+            self.assertEqual(run(g, "counts", g.names[v], "--inclusive")["routes"], sum(e.values()) + 1, seed)
+
+    def test_counts_do_not_count_through_declarations_that_refer_to_each_other(self):
+        # 0 -> 1 -> 2 -> 1 (1 and 2 refer to each other), 2 -> 3, 0 -> 4, 4 -> 5, 0 -> 5
+        g = graph(6, [(0, 1), (1, 2), (2, 1), (2, 3), (0, 4), (4, 5), (0, 5)])
+        got = run(g, "counts", "N.d00")
+        self.assertEqual({r["name"]: r["routes"] for r in got["items"]}, {"N.d04": 1, "N.d05": 2})
+        self.assertEqual((got["rests_on"], got["counted"], got["not_defined_names"]), (5, 2, ["N.d01", "N.d02", "N.d03"]))
+        self.assertEqual(run(g, "counts", "N.d01")["not_defined"], 3)                # itself, 2 and 3
+
+    def test_respond(self):
+        for seed, (adj, _, routes, rng) in enumerate(self.cases):
+            g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
+            n = len(adj)
+            on = [{p[-1] for p in routes if p[0] == i} | {i} for i in range(n)]            # with itself
+            singles = rng.sample(range(n), min(3, n))
+            pair, both = rng.sample(range(n), 2), rng.sample(range(n), 2)
+            spec = [g.names[i] for i in singles] + [{"any": [g.names[i] for i in pair]}, {"all": [g.names[i] for i in both]}]
+            with tempfile.TemporaryDirectory() as d:
+                path = pathlib.Path(d) / "bans.json"
+                path.write_text(json.dumps(spec))
+                v = rng.randrange(n)
+                got = run(g, "respond", "--bans", str(path), "--class-of", g.names[v], "--limit", "1000", "--show", "1000", "--candidates", "1000")
+            answer = lambda i: (tuple(b in on[i] for b in singles), bool(on[i] & set(pair)), set(both) <= on[i])
+            classes = collections.defaultdict(set)
+            for i in range(n):
+                classes[answer(i)].add(i)
+            self.assertEqual([b["bars"] for b in got["bans"]],
+                             [sum(1 for i in range(n) if b in on[i]) for b in singles] +
+                             [sum(1 for i in range(n) if on[i] & set(pair)), sum(1 for i in range(n) if set(both) <= on[i])], seed)
+            self.assertEqual((got["classes"], sorted(r["size"] for r in got["items"])), (len(classes), sorted(map(len, classes.values()))), seed)
+            mine = classes[answer(v)]
+            c = got["class_of"]
+            self.assertEqual(set(c["members"]), {g.names[i] for i in mine}, seed)
+            splits = {b: sum(1 for i in mine if b in on[i]) for b in range(n)}
+            self.assertEqual({x["ban"]: (x["bars"], x["leaves"]) for x in c["best"]},
+                             {g.names[b]: (k, len(mine) - k) for b, k in splits.items() if 0 < k < len(mine)}, seed)
+            self.assertEqual([x["bits"] for x in c["best"]], sorted((x["bits"] for x in c["best"]), reverse=True), seed)
+            self.assertAlmostEqual(got["bits_told"], math.log2(n) - sum(len(x) * math.log2(len(x)) for x in classes.values()) / n, places=3)
+            drawn = run(g, "respond", "--draw", "4", "--seed", "3")
+            again = run(g, "respond", "--draw", "4", "--seed", "3")
+            self.assertEqual((drawn["bans"], drawn["classes"]), (again["bans"], again["classes"]), seed)
 
     def test_dealt_labels_keep_their_sizes_and_overlaps(self):
         for adj, sets, _, r in self.cases[:20]:

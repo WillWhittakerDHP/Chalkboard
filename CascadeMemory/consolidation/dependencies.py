@@ -14,6 +14,11 @@
                                                                      does, and what is nearest
     dependencies.py [--from WHERE] exchange A B [--vacant]           every C that the difference between A and B applies to, with the
                                                                      D at its fourth corner, or the places where there is none
+    dependencies.py [--from WHERE] counts NAME [--with OTHER] [--inclusive]   how many routes lead to each thing it rests on, exactly,
+                                                                     with their sums; two declarations coordinate by coordinate
+    dependencies.py [--from WHERE] respond (--ban NAME … | --bans FILE | --draw N --seed S) [--in PREFIX …] [--class-of NAME]
+                                                                     which declarations each ban bars, the classes that answer alike,
+                                                                     and which single bans would split one class
     dependencies.py [--from WHERE] word --labels FILE A B A …        is this sequence of labels realized, and how
     dependencies.py [--from WHERE] returns --labels FILE [--label L …]     first and repeated returns to a label
     dependencies.py [--from WHERE] controls --labels FILE (--word "A B A" | --return L) [--shuffle module|level|declaration]
@@ -1220,6 +1225,162 @@ def cmd_exchange(g, a):
     return res
 
 
+def route_counts(adj, v):
+    """How many routes lead from `v` to each thing it rests on: ({node: count}, the nodes whose count is not defined
+    because a route to them passes declarations that refer to each other)."""
+    seen = set(reach(adj, [v]))
+    sub = {i: [j for j in adj[i]] for i in seen}
+    deg = dict.fromkeys(seen, 0)
+    for i in seen:
+        for j in sub[i]:
+            deg[j] += 1
+    ways, ready, done = {v: 1}, collections.deque(i for i in seen if not deg[i]), set()
+    while ready:                                  # v is the only source unless v is itself on a cycle
+        i = ready.popleft()
+        done.add(i)
+        for j in sub[i]:
+            ways[j] = ways.get(j, 0) + ways.get(i, 0)
+            deg[j] -= 1
+            if not deg[j]:
+                ready.append(j)
+    unknown = seen - done                         # on a cycle, or below one
+    return {i: n for i, n in ways.items() if i in done and i != v}, unknown - {v} | ({v} & unknown)
+
+
+def num(n):
+    return n if n < 1 << 53 else str(n)
+
+
+def strata(counts):
+    """How many coordinates have a count of 1, of 2, of 3 or 4, of 5 to 8, …"""
+    out = collections.Counter()
+    for n in counts:
+        k = (n - 1).bit_length()
+        out["1" if n == 1 else "2" if n == 2 else f"{(1 << k - 1) + 1}-{1 << k}"] += 1
+    return dict(sorted(out.items(), key=lambda kv: int(kv[0].split("-")[0])))
+
+
+def cmd_counts(g, a):
+    """The routes from a declaration to each thing it rests on, as exact counts."""
+    v = g.find(a.name)
+    adj = g.view(a.layers, a.direct_only)
+    ok, why = standing(g)
+    e, unknown = route_counts(adj, v)
+    rests_on = len(e) + len(unknown - {v})
+    if a.inclusive and v not in unknown:
+        e[v] = 1
+    res = {"name": g.names[v], "complete": ok, "why_not": why, "with_itself": a.inclusive, "rests_on": rests_on,
+           "counted": len(e), "not_defined": len(unknown), "not_defined_names": sorted(g.names[i] for i in unknown)[:a.show],
+           "routes": num(sum(e.values())), "squares": num(sum(n * n for n in e.values())), "largest": num(max(e.values(), default=0)),
+           "by_count": strata(e.values())}
+    if a.other:
+        w = g.find(a.other)
+        f, unknown2 = route_counts(adj, w)
+        if a.inclusive and w not in unknown2:
+            f[w] = 1
+        both, either = e.keys() & f.keys(), e.keys() | f.keys()
+        res["with"] = {"name": g.names[w], "counted": len(f), "not_defined": len(unknown2), "routes": num(sum(f.values())),
+                       "squares": num(sum(n * n for n in f.values())), "both_rest_on": len(both), "either_rests_on": len(either),
+                       "inner_product": num(sum(e[i] * f[i] for i in both)), "smaller_counts": num(sum(min(e[i], f[i]) for i in both)),
+                       "larger_counts": num(sum(max(e.get(i, 0), f.get(i, 0)) for i in either)),
+                       "more_here": num(sum(max(0, e[i] - f.get(i, 0)) for i in e)), "more_there": num(sum(max(0, f[i] - e.get(i, 0)) for i in f)),
+                       "same_count": sum(1 for i in both if e[i] == f[i])}
+    rows = sorted(({**g.said(i), "routes": num(n), **({"there": num(f.get(i, 0))} if a.other else {})} for i, n in e.items()),
+                  key=lambda r: (-int(r["routes"]), r["name"]))
+    res.update(means="`routes` to a declaration is the number of different chains of references that lead to it, in the layers shown; "
+                     "written with one prime to a declaration it is that prime's exponent. A count says how many ways the text refers, "
+                     "not how much the mathematics depends. `not_defined`: a chain there passes declarations that refer to each other, "
+                     "and no count is given; sums and products leave those coordinates out", **page(rows, a))
+    return res
+
+
+def read_bans(g, a):
+    """[(label, kind, nodes)]: a single name, {"any": [...]} (all of them are removed) or {"all": [...]} (using all of them
+    together is barred)."""
+    spec = list(a.ban or [])
+    if a.bans:
+        got = json.loads(pathlib.Path(a.bans).read_text(encoding="utf-8"))
+        if not isinstance(got, list):
+            raise Refused('bans are a list: "Name", {"any": ["A", "B"]} or {"all": ["A", "B"]}')
+        spec += got
+    bans = []
+    for b in spec:
+        if isinstance(b, str):
+            bans.append((b, "any", [g.find(b)]))
+        elif isinstance(b, dict) and len(b) == 1 and next(iter(b)) in ("any", "all") and isinstance(next(iter(b.values())), list) and next(iter(b.values())):
+            kind, names = next(iter(b.items()))
+            bans.append((f"{kind}: " + ", ".join(names), kind, [g.find(n) for n in names]))
+        else:
+            raise Refused('a ban is "Name", {"any": ["A", "B"]} or {"all": ["A", "B"]}')
+    return bans
+
+
+def cmd_respond(g, a):
+    """Which declarations each ban bars, the classes of declarations that answer alike, and what would split a class."""
+    adj = g.view(a.layers, a.direct_only)
+    bits, pos, at = ancestry(adj)
+    ok, why = standing(g)
+    keep = matcher(a.inside) if a.inside else None
+    pop = [i for i in range(len(bits)) if keep is None or keep(g, i)]
+    if not pop:
+        raise Refused("no declaration is under " + ", ".join(a.inside))
+    bans = read_bans(g, a)
+    if a.draw:
+        users = g.view(a.layers, a.direct_only, reverse=True)
+        used = [i for i in range(len(bits)) if users[i]]
+        rng = random.Random(a.seed)
+        bans += [(g.names[i], "any", [i]) for i in rng.sample(used, min(a.draw, len(used)))]
+    if not bans and not a.class_of:
+        raise Refused("respond takes --ban NAME, --bans FILE or --draw N, or --class-of NAME to ask what would split a class with no ban yet")
+    masks = [(kind, sum(1 << pos[x] for x in set(nodes))) for _, kind, nodes in bans]
+    sig = {}
+    barred = [0] * len(bans)
+    for i in pop:
+        own = bits[i] | 1 << pos[i]
+        s = 0
+        for k, (kind, m) in enumerate(masks):
+            if (own & m == m) if kind == "all" else own & m:
+                s |= 1 << k
+                barred[k] += 1
+        sig.setdefault(s, []).append(i)
+    import math
+    n = len(pop)
+    sizes = sorted((len(c) for c in sig.values()), reverse=True)
+    res = {"complete": ok, "why_not": why, "population": n, "bans": [{"ban": label, "bars": barred[k]} for k, (label, _, _) in enumerate(bans)][:a.show],
+           "bans_count": len(bans), **({"drawn": a.draw, "seed": a.seed} if a.draw else {}),
+           "classes": len(sig), "alone_in_their_class": sum(1 for x in sizes if x == 1), "largest_classes": sizes[:8],
+           "bits_told": round(math.log2(n) - sum(x * math.log2(x) for x in sizes) / n, 4), "bits_to_tell_all_apart": round(math.log2(n), 4)}
+    means = ("a declaration is barred by a ban when it is one of the banned or rests on them: on any of them for a name or `any`, on all of "
+             "them for `all`. Declarations in one class answer every ban alike. This is exact for the bans given; drawn bans are a sample "
+             "of bans, and classes they leave together may still differ")
+    if a.class_of:
+        v = g.find(a.class_of)
+        if keep is not None and not keep(g, v):
+            raise Refused(f"{g.names[v]} is not in the population asked for")
+        cls = next(c for c in sig.values() if v in c)
+        seen = collections.Counter()
+        for i in cls:
+            for x in members(bits[i] | 1 << pos[i], at):
+                seen[x] += 1
+        m = len(cls)
+        gain = lambda k: (m * math.log2(m) - k * math.log2(k) - (m - k) * math.log2(m - k)) / m
+        cand = sorted(((round(gain(k), 4), g.names[x], k) for x, k in seen.items() if 0 < k < m), key=lambda t: (-t[0], t[1]))
+        supports = len({bits[i] for i in cls})
+        res["class_of"] = {"name": g.names[v], "size": m, "members": sorted(g.names[i] for i in cls)[:a.show],
+                           "single_bans_that_split_it": len(cand),
+                           "best": [{"ban": name, "bars": k, "leaves": m - k, "bits": b} for b, name, k in cand[:a.candidates]],
+                           "different_supports_in_it": supports,
+                           **({"no_ban_splits": "its members rest on the same declarations in these layers or differ only in themselves: "
+                                                "no ban here separates more than a member from the rest; other layers or route counts may"}
+                              if supports == 1 and m > 1 else {})}
+        means += (". `best` lists single bans by how evenly they split the class (`bits`); a rare split is at the end of the whole list, "
+                  "which --candidates lengthens")
+    rows = sorted(({"size": len(c), "barred_by": [bans[k][0] for k in range(len(bans)) if s >> k & 1][:a.show], "barred_by_count": bin(s).count("1"),
+                    "first": sorted(g.names[i] for i in c)[:3]} for s, c in sig.items()), key=lambda r: (-r["size"], r["first"]))
+    res.update(means=means, **page(rows, a))
+    return res
+
+
 def read_labels(g, a):
     sets, about = labels_of(g, json.loads(pathlib.Path(a.labels).read_text(encoding="utf-8")))
     return sets, about
@@ -1333,7 +1494,7 @@ def cmd_controls(g, a):
 
 
 COMMANDS = {"coverage": cmd_coverage, "uses": cmd_trace, "used-by": cmd_trace, "export": cmd_export, "path": cmd_path, "cut": cmd_cut,
-            "joint": cmd_joint, "gates": cmd_gates, "corner": cmd_corner, "exchange": cmd_exchange,
+            "joint": cmd_joint, "gates": cmd_gates, "corner": cmd_corner, "exchange": cmd_exchange, "counts": cmd_counts, "respond": cmd_respond,
             "word": cmd_word, "returns": cmd_returns, "controls": cmd_controls}
 
 
@@ -1383,6 +1544,20 @@ def main(argv=None):
             p.add_argument("--near", type=int, default=8, help="how many nearest declarations to give")
         if name == "exchange":
             p.add_argument("--vacant", action="store_true", help="list the places without a fourth corner")
+        if name == "counts":
+            p.add_argument("name")
+            p.add_argument("--with", dest="other", metavar="OTHER", help="a second declaration to compare coordinate by coordinate")
+            p.add_argument("--inclusive", action="store_true", help="count the declaration itself, once")
+            p.add_argument("--show", type=int, default=12)
+        if name == "respond":
+            p.add_argument("--ban", action="append", metavar="NAME", help="one declaration removed; may be repeated")
+            p.add_argument("--bans", metavar="FILE", help='a JSON list of "Name", {"any": [...]} and {"all": [...]}')
+            p.add_argument("--draw", type=int, default=0, help="as many single bans drawn from the declarations something uses")
+            p.add_argument("--seed", type=int, default=0)
+            p.add_argument("--in", dest="inside", nargs="+", help="the population whose answers are compared")
+            p.add_argument("--class-of", metavar="NAME", help="what would split the class this declaration is in")
+            p.add_argument("--candidates", type=int, default=10)
+            p.add_argument("--show", type=int, default=12)
         if name in ("word", "returns", "controls"):
             p.add_argument("--labels", required=True)
         if name == "word":

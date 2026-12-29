@@ -9,6 +9,7 @@ import io
 import itertools
 import json
 import math
+import os
 import pathlib
 import random
 import sys
@@ -801,11 +802,23 @@ class Edition(unittest.TestCase):
         (home / "EDITION.json").write_text(json.dumps({"revision": "f" * 40, "foundation_build": "b", "stages": {
             "graph": {"secs": 1, "output": refresh.output_digest("graph", [home / "graph"])}}}))
 
+    def bound(self, modules=None, **about):
+        """Published beside facts that give every declaration a module."""
+        sha = self.facts({3: "M2", 4: "M2", 5: "M2"} if modules is None else modules)
+        self.publish(inputs={"references": D.identity(self.g)["digest"], "facts.jsonl": sha}, **about)
+        return sha
+
     def test_the_published_graph_is_the_graph(self):
+        sha = self.bound()
+        got = D.from_edition(self.home)
+        self.assertEqual((got.about["layers"], D.standing(got), D.identity(got)["facts"]), ("exact", (True, []), sha))
         self.publish()
         got = D.from_edition(self.home)
         self.assertEqual((got.names, got.out, got.into), (self.g.names, self.g.out, self.g.into))
-        self.assertEqual((got.about["layers"], D.standing(got)), ("exact", (True, [])))
+        ok, why = D.standing(got)                             # no facts: nothing says where a declaration is (34-V42)
+        self.assertEqual((got.about["layers"], ok, len(why)), ("exact", False, 1))
+        self.assertIn("6 of 6 declarations have no module", why[0])
+        self.assertFalse(run(got, "used-by", "N.d00", "--in", "M2")["complete"])
         self.assertEqual([r["outside"] for r in got.rows], [0, 1, 2, 3, 4, 5])
         self.assertEqual([r["tier"] for r in got.rows][:2], ["foundation", None])            # no facts here: only what the graph says
         self.assertEqual(D.identity(got)["digest"], D.identity(self.g)["digest"])
@@ -817,7 +830,7 @@ class Edition(unittest.TestCase):
         self.assertIsNone(D.cmd_coverage(got, None)["references_outside_not_followed"])
 
     def test_what_the_graph_leaves_out_is_said(self):
-        self.publish(population={"units_read": 1, "units_left_out": {"U": "failed"}}, layers={"exact": False, "limits": ["a selection"]})
+        self.bound(population={"units_read": 1, "units_left_out": {"U": "failed"}}, layers={"exact": False, "limits": ["a selection"]})
         got = D.from_edition(self.home)
         self.assertEqual(D.standing(got), (False, ["1 units were not read, and their references are unknown", "a selection"]))
 
@@ -892,11 +905,66 @@ class Edition(unittest.TestCase):
         self.assertEqual((got["complete"], len(got["why_not"])), (False, 1))        # the reader counts them where the writer did not say
 
     def test_an_edition_that_does_not_name_its_graph_is_not_whole(self):
-        self.publish()
+        self.bound()
         (self.home / "EDITION.json").write_text(json.dumps({"revision": "f" * 40, "foundation_build": "b", "stages": {"graph": {"secs": 1}}}))
         ok, why = D.standing(D.from_edition(self.home))
         self.assertEqual((ok, len(why)), (False, 1))
         self.assertIn("does not name the graph it wrote", why[0])
+
+    def test_a_module_that_is_not_known_is_not_a_place_nothing_is_in(self):
+        """34-V42(2).  Facts that are bound and empty, a row without a module, two rows that disagree: none gives a whole answer."""
+        d = self.home / "facts"
+        d.mkdir()
+        row = lambda n, m: json.dumps({"name": n, **({} if m is ... else {"module": m}), "tier": "research"}) + "\n"
+        names = self.g.names
+        cases = {"empty": "", "a module left out": "".join(row(n, ... if i == 4 else "M2") for i, n in enumerate(names)),
+                 "null": "".join(row(n, None if i == 4 else "M2") for i, n in enumerate(names)),
+                 "blank": "".join(row(n, " " if i == 4 else "M2") for i, n in enumerate(names)),
+                 "two rows that disagree": "".join(row(n, "M2") for n in names) + row(names[4], "M"),
+                 "the same two the other way": row(names[4], "M") + "".join(row(n, "M2") for n in names)}
+        seen = {}
+        for case, text in cases.items():
+            (d / "facts.jsonl").write_text(text)
+            self.publish(inputs={"references": D.identity(self.g)["digest"], "facts.jsonl": D.tree.file_sha(d / "facts.jsonl")})
+            g = D.from_edition(self.home)
+            got = run(g, "used-by", "N.d00", "--in", "M2", "--transitive")
+            self.assertFalse(got["complete"], case)
+            self.assertIn("have no module in this edition's facts", got["why_not"][0], case)
+            self.assertIsNone(g.rows[4]["module"], case)
+            seen[case] = (got["count"], [r["module"] for r in g.rows])
+        self.assertEqual(seen["two rows that disagree"], seen["the same two the other way"])       # not for the order to say
+        (d / "facts.jsonl").write_text("".join(row(n, "M2") for n in names) + row(names[4], "M2"))   # twice and the same: one row
+        self.publish(inputs={"references": D.identity(self.g)["digest"], "facts.jsonl": D.tree.file_sha(d / "facts.jsonl")})
+        self.assertTrue(run(D.from_edition(self.home), "used-by", "N.d00", "--in", "M2")["complete"])
+
+    def test_one_edition_is_read_though_its_name_is_given_to_another(self):
+        """34-V42(1).  `current` is given to another edition after the first file is read: the answer is the first's alone."""
+        top = pathlib.Path(self.td.name)
+        a, b = top / "a", top / "b"
+        for home, edges, modules in ((a, [(1, 0, 1), (5, 0, 1)], {5: "Focus"}), (b, [(1, 0, 1), (2, 0, 1)], {1: "Focus"})):
+            home.mkdir()
+            self.home, self.g = home, graph(6, edges)
+            self.bound(modules)
+        (top / "current").symlink_to(a)
+        was, calls = D.tree.read_json, []
+
+        def switching(path):
+            got = was(path)
+            if not calls:
+                calls.append(path)
+                os.symlink(b, top / "next")
+                os.replace(top / "next", top / "current")
+            return got
+        D.tree.read_json = switching
+        try:
+            g = D.load(str(top / "current"))
+        finally:
+            D.tree.read_json = was
+        self.assertTrue(calls and (top / "current").resolve() == b.resolve())
+        self.assertEqual(D.identity(g)["digest"], D.identity(D.from_edition(a))["digest"])
+        self.assertEqual([x["name"] for x in run(g, "used-by", "N.d00", "--in", "Focus")["items"]], ["N.d05"])
+        self.assertEqual([x["name"] for x in run(D.from_edition(b), "used-by", "N.d00", "--in", "Focus")["items"]], ["N.d01"])
+        self.home = top
 
     def test_facts_the_graph_does_not_name_are_not_read(self):
         self.facts({3: "M2"})
@@ -1024,6 +1092,44 @@ class Every(unittest.TestCase):
                          ([], 3, 2, 1))                      # 0 with 4 and 1 with 4 are pairs too, and 4 rests on both
         with self.assertRaises(D.Refused):
             run(graph(2, [(0, 1)]), "every", "together", "--at-least", "0")
+        with self.assertRaises(D.Refused):                   # nothing at all, and no selection to name (34-V42)
+            run(graph(0, []), "every", "together")
+
+    def test_together_counts_every_pair_once_whatever_order_it_was_read_in(self):
+        """34-V42, 34-V43.  From one common user up, each count exactly, before and after what is left out; all the pairs
+        add up; and the list is the same when the declarations are read in another order."""
+        for n, edges, adj, _ in self.cases[:40]:
+            g = graph(n, edges)
+            users = [[i for i in range(n) if x in adj[i]] for x in range(n)]
+            got = run(g, "every", "together", "--at-least", "1", "--rows-from", "2", "--limit", "100000")
+            two = run(g, "every", "together", "--limit", "100000")
+            hist = {int(c): v for c, v in got["by_how_many_refer_to_both"].items() if c != "columns"}
+            direct = [set(u for u in users[i] if u != i) for i in range(n)]
+            by = collections.Counter(len(direct[x] & direct[y]) for x in range(n) for y in range(x + 1, n))
+            self.assertEqual({c: v[0] for c, v in hist.items()}, {c: k for c, k in by.items() if c})
+            self.assertTrue(all(v[0] == v[1] + v[2] + v[3] for v in hist.values()))
+            self.assertEqual((got["pairs_of_those_considered"], got["referred_to_together_by_fewer"]), (n * (n - 1) // 2, by[0]))
+            self.assertEqual(got["left"], sum(v[3] for v in hist.values()))
+            self.assertEqual((got["items"], got["rows_from"], got["direct_only"]), (two["items"], 2, False))
+            self.assertEqual(two["pairs_referred_to_together"], sum(v[0] for c, v in hist.items() if c >= 2))
+            order = list(range(n))
+            random.Random(n).shuffle(order)                  # the same graph by name, its declarations numbered otherwise
+            names = [f"N.d{order[i]:02d}" for i in range(n)]
+            rows = [{"kind": "theorem", "module": "M", "file": "M.lean", "tier": "research", "outside": 0} for _ in range(n)]
+            out = [{} for _ in range(n)]
+            at = {order[i]: i for i in range(n)}
+            for e in edges:
+                out[at[e[0]]][at[e[1]]] = e[2] if len(e) > 2 else 4
+            other = D.Graph(names, rows, out, {"from": "test", "layers": "exact", "units_left_out": {}, "units": 1})
+            with tempfile.TemporaryDirectory() as d:
+                shas = [run(x, "every", "together", "--out", str(pathlib.Path(d) / "rows"))["sha256"] for x in (g, other)]
+            self.assertEqual((shas[0], D.identity(g)["digest"]), (shas[1], D.identity(other)["digest"]))
+
+    def test_a_user_in_a_module_not_known_is_not_in_the_same_module(self):
+        g = graph(3, [(1, 0), (2, 1)], modules={0: None, 1: None})
+        got = run(g, "every", "single-use")
+        self.assertEqual([(r["name"], r["user_in_the_same_module"]) for r in got["items"]], [("N.d00", None), ("N.d01", None)])
+        self.assertEqual((got["in_the_same_module_as_the_user"], got["module_not_known"]), (0, 2))
 
     def test_address(self):
         """A namespace is away when none of its declarations is in a module of its own place; only the highest is listed."""
@@ -1046,20 +1152,52 @@ class Every(unittest.TestCase):
         rows = [{"kind": "theorem", "module": m, "file": "M.lean", "tier": "research", "outside": 0} for _, m in decls]
         g = D.Graph([n for n, _ in decls], rows, [{} for _ in decls], {"from": "test", "layers": "exact", "units_left_out": {}, "units": 1})
         got = run(g, "every", "address")
+        away = ["Cascade.Agreement.Rejoining.Examples.Away.Deep.e", "Cascade.Agreement.Rejoining.Examples.Away.d",
+                "_private.Root.Form.Glue.Windows.0.Cascade.Agreement.Rejoining.Examples.Away.f"]
         self.assertEqual(got["items"], [
-            {"namespace": "Cascade.Agreement.Rejoining.Examples", "declarations": 3, "in_modules": ["Root.Form.Glue.Windows"], "modules": 1,
-             "one": "Cascade.Agreement.Rejoining.Examples.Away.d"},
-            {"namespace": "Cascade.Answer.Presupposition", "declarations": 1, "in_modules": ["Root.Language.Presupposition.Q"], "modules": 1,
-             "one": "Cascade.Answer.Presupposition.j"}])
-        self.assertEqual((got["considered"], got["named_above_that_depth"], got["without_a_module"], got["under_a_name_no_directory_has"],
-                          got["under_a_declaration's_name"], got["declarations_listed"]), (16, 1, 1, 1, 2, 4))
+            {"namespace": "Cascade.Agreement.Rejoining.Examples", "declarations": 3, "of_those_considered": 3, "in_modules": ["Root.Form.Glue.Windows"],
+             "modules": 1, "members": away},
+            {"namespace": "Cascade.Answer.Presupposition", "declarations": 1, "of_those_considered": 1, "in_modules": ["Root.Language.Presupposition.Q"],
+             "modules": 1, "members": ["Cascade.Answer.Presupposition.j"]}])
+        self.assertEqual((got["considered"], got["root"], got["named_above_that_depth"], got["without_a_module"], got["under_a_name_no_directory_has"],
+                          got["under_a_declaration's_name"], got["declarations_listed"], got["of_those_considered_listed"]),
+                         (16, "Cascade", 1, 1, 1, 2, 4, 4))
         deep = run(g, "every", "address", "--depth", "2")
         self.assertEqual([(r["namespace"], r["declarations"]) for r in deep["items"]],
                          [("Cascade.Agreement.Rejoining.Examples", 3), ("Form.Joint.Inner", 1)])   # no directory is Answer.Presupposition
         self.assertEqual(deep["under_a_name_no_directory_has"], 3)                 # Answer.Presupposition and the two under Answer.Verdict
         self.assertEqual(run(g, "every", "address", "--in", "Root.Language")["count"], 1)
+        one = run(g, "every", "address", "--in", "Cascade.Agreement.Rejoining.Examples.Away.d")    # one of three is looked at (34-V44)
+        self.assertEqual((one["considered"], one["declarations_listed"], one["of_those_considered_listed"], one["items"][0]["of_those_considered"]),
+                         (1, 3, 1, 1))
         with self.assertRaises(D.Refused):
             run(g, "every", "address", "--depth", "0")
+        with self.assertRaises(D.Refused):
+            run(g, "every", "address", "--root", "Nothing")
+
+    def placed(self, decls):
+        rows = [{"kind": "theorem", "module": m, "file": "M.lean", "tier": "research", "outside": 0} for _, m in decls]
+        return D.Graph([n for n, _ in decls], rows, [{} for _ in decls], {"from": "test", "layers": "exact", "units_left_out": {}, "units": 1})
+
+    def test_what_is_named_under_a_declaration_is_in_no_namespace(self):
+        """34-V45.  A type away from home is listed alone, wherever its own lemma is proved: the lemma neither joins it nor brings it home."""
+        for law in ("Lib.B.Laws", "Lib.A.Home"):
+            got = run(self.placed([("Cascade.A.T", "Lib.B.Types"), ("Cascade.A.T.eq", law), ("Cascade.C.x", "Lib.A.Home")]), "every", "address")
+            self.assertEqual([(r["namespace"], r["members"]) for r in got["items"]], [("Cascade.A", ["Cascade.A.T"])], law)
+            self.assertEqual((got["considered"], got["under_a_declaration's_name"], got["under_a_name_no_directory_has"], got["declarations_listed"]),
+                             (3, 1, 1, 1), law)
+
+    def test_the_root_is_said_and_is_not_for_the_order_to_choose(self):
+        """34-V44.  Two first parts as common as each other: the same answer whichever is read first, and --root asks for the other."""
+        decls = [("Cascade.A.x", "Lib.B.Misc"), ("Other.B.y", "Lib.A.Home")]
+        got, back = (run(self.placed(d), "every", "address") for d in (decls, decls[::-1]))
+        self.assertEqual((got["root"], got["items"]), (back["root"], back["items"]))
+        self.assertEqual((got["root"], [r["namespace"] for r in got["items"]]), ("Other", ["Other.B"]))
+        asked = run(self.placed(decls), "every", "address", "--root", "Cascade")
+        self.assertEqual((asked["root"], [r["namespace"] for r in asked["items"]]), ("Cascade", ["Cascade.A"]))
+        private = [("_private.Lib.B.Misc.0.Cascade.A.p", "Lib.B.Misc"), ("_private.Lib.B.Misc.0.Cascade.A.q", "Lib.B.Misc"), ("Cascade.C.x", "Lib.A.Home")]
+        got = run(self.placed(private), "every", "address")                         # a private name is read as it was written
+        self.assertEqual((got["root"], [(r["namespace"], r["declarations"]) for r in got["items"]]), ("Cascade", [("Cascade.A", 2)]))
 
     def test_the_whole_list_has_one_digest_and_says_what_it_is_of(self):
         n, edges, adj, _ = self.cases[0]

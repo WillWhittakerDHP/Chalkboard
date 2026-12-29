@@ -193,50 +193,66 @@ def read_dump(dump):
 def from_edition(home):
     """The graph an edition publishes (`graph/`, graph.py): the dump's own edges, read back and checked against what the
     edition says it wrote.  Nothing is reconstructed: an edition that publishes none is refused, and says why."""
-    home = pathlib.Path(home)
+    home = pathlib.Path(home).resolve()         # one edition, though the name it was asked by is given to another meanwhile
     doc = tree.read_json(home / "EDITION.json")
     there = home / "graph"
-    listed = tree.read_json(there / "files.json").get("files") or {}
+
+    def held(path):                             # read once: what is checked is what is parsed
+        try:
+            return path.read_bytes()
+        except OSError:
+            return None
+    sha = lambda b: hashlib.sha256(b).hexdigest()
+    raw = {n: held(there / n) for n in ("files.json", "manifest.json", "names.json", "uses.json")}
+    try:
+        listed = (json.loads(raw["files.json"]) if raw["files.json"] else {}).get("files") or {}
+    except ValueError:
+        listed = {}
     if not listed:
         why = ((doc.get("stages") or {}).get("graph") or {}).get("failed")
         raise Refused(f"{home} publishes no graph of references" + (f" (making it failed: {why[-300:]})" if why else "") +
                       ": what its declarations use is not known from it.  A dump answers (`tree.py build`, `finder.py dump`, `--from dump`)")
     for n in ("manifest.json", "names.json", "uses.json"):
-        if n not in listed or not (there / n).is_file() or tree.file_sha(there / n) != listed[n][1]:
+        if n not in listed or raw[n] is None or sha(raw[n]) != listed[n][1]:
             raise Refused(f"{there / n} is not the file the edition wrote")
-    man, named, used = (tree.read_json(there / n) for n in ("manifest.json", "names.json", "uses.json"))
+    man, named, used = (json.loads(raw[n]) for n in ("manifest.json", "names.json", "uses.json"))
     if not man["view"] == named["view"] == used["view"] or man["bits"] != GRAPH_BITS:
         raise Refused(f"{there} is not one graph in the layers read here")
     gaps = []                                   # what makes an answer from here less than whole, beside units and layers
     wrote = ((doc.get("stages") or {}).get("graph") or {}).get("output")
     if wrote is None:
         gaps.append("the edition's record does not name the graph it wrote: that this graph is this edition's was not checked")
-    else:
-        import refresh
-        if refresh.output_digest("graph", [there]) != wrote:
+    else:                                       # refresh.output_digest of the directory, over the bytes held here
+        files = sorted(q for q in there.rglob("*") if q.is_file() and "__pycache__" not in q.parts)
+        here = tree.digest_obj([[there.name, tree.digest_obj([[q.relative_to(there).as_posix(), sha(raw[q.name]) if q.parent == there and raw.get(q.name)
+                                                               is not None else tree.file_sha(q)] for q in files])]])
+        if here != wrote:
             raise Refused(f"{there} is not the graph that {home / 'EDITION.json'} says this edition wrote: its references would be "
                           "another edition's under this one's name")
     if man.get("complete") is False:            # what the writer itself found missing
         gaps += [str(w) for w in man.get("why_incomplete") or ["the graph says it is not complete, and not why"]]
     names = named["names"]
     facts = home / "facts" / "facts.jsonl"
-    F, beside = {}, (man.get("inputs") or {}).get("facts.jsonl")
-    if beside is not None and not facts.is_file():
+    F, twice, beside, body = {}, set(), (man.get("inputs") or {}).get("facts.jsonl"), held(home / "facts" / "facts.jsonl")
+    if beside is not None and body is None:
         raise Refused(f"{facts} is not there, and this graph was written beside it: which module, file and tier a declaration has "
                       "is not known, and a selection by module would find nothing and call that nothing")
-    if facts.is_file() and beside is not None and tree.file_sha(facts) != beside:
+    if body is not None and beside is not None and sha(body) != beside:
         raise Refused(f"{facts} is not the file this graph was written beside: which module, file and tier a declaration has "
                       "would be read from other facts than its references")
-    if facts.is_file() and beside is not None:  # facts the graph does not name are not read
-        with facts.open(encoding="utf-8") as fh:
-            for line in fh:
+    if body is not None and beside is not None:  # facts the graph does not name are not read
+        for line in body.split(b"\n"):
+            if line.strip():
                 r = json.loads(line)
-                F.setdefault(r["name"], r)
+                was = F.setdefault(r["name"], r)
+                if was is not r and any(was.get(k) != r.get(k) for k in ("module", "file", "tier", "kind")):
+                    twice.add(r["name"])         # which of two rows is the declaration's is not for the order to say
     outside = named.get("outside")              # an edition written before the graph carried it does not say
     rows = []
     for i, n in enumerate(names):
-        r, kind, standing_ = F.get(n) or {}, named["kind"][i], named["standing"][i]
-        rows.append({"kind": r.get("kind") or (None if kind is None else named["kinds"][kind]), "module": r.get("module"), "file": r.get("file"),
+        r, kind, standing_ = {} if n in twice else F.get(n) or {}, named["kind"][i], named["standing"][i]
+        module = r.get("module") if isinstance(r.get("module"), str) and r["module"].strip() else None
+        rows.append({"kind": r.get("kind") or (None if kind is None else named["kinds"][kind]), "module": module, "file": r.get("file"),
                      "tier": r.get("tier") or ("foundation" if standing_ is not None and named["standings"][standing_] == "adopted" else None),
                      "line": r.get("line"), "end": r.get("end"), "digest": (r.get("digests") or {}).get("closure"),
                      "private": bool(r.get("private")), "size": r.get("size"), "outside": outside[i] if outside else None})
@@ -252,10 +268,14 @@ def from_edition(home):
     pop, lay = man.get("population") or {}, man.get("layers") or {}
     cov = doc.get("coverage") or {}
     without = [n for n in names if n not in F]
-    if without and F and not any("have no facts" in w for w in gaps):
-        gaps.append(f"{len(without)} declarations have no facts in this edition: a selection by module does not see them")
+    unplaced = sum(1 for r in rows if r["module"] is None)
+    if unplaced:                                # a selection by module would leave them out and call the rest everything
+        gaps.append(f"{unplaced} of {len(names)} declarations have no module in this edition's facts"
+                    + (f" ({len(twice)} have two rows that disagree)" if twice else "") + (", which this graph does not name" if beside is None else "")
+                    + ": a selection by module does not see them, and nothing here says where they are")
     about = {"from": "edition", "revision": doc.get("revision"), "foundation": doc.get("foundation_build"),
              "sources": doc.get("sources"), "built_at": doc.get("built_at"), "outputs": doc.get("outputs"), "view": man["view"],
+             "facts": beside,
              "units": (pop.get("units_read") or 0) + len(pop.get("units_left_out") or {}) if "units_read" in pop else cov.get("files"),
              "units_left_out": pop.get("units_left_out") or {u: "not compiled" for u in cov.get("not_compiled") or ()},
              "generated_parts_without_an_owner": pop.get("generated_parts_without_an_owner") or {},
@@ -283,7 +303,7 @@ def load(where=None):
         if not EDITION.is_dir():
             raise Refused("no whole dump here and no edition is served here")
         return from_edition(EDITION.resolve())
-    home = pathlib.Path(where)
+    home = pathlib.Path(where).resolve()        # resolved once, before it is asked what it is
     return from_dump(home) if (home / "INDEX.json").is_file() else from_edition(home)
 
 
@@ -295,7 +315,7 @@ def identity(g):
             es = g.out[g.at[n]]
             h.update(json.dumps([n, sorted((g.names[j], b) for j, b in es.items())]).encode())
         g.about["digest"] = h.hexdigest()[:32]
-    keys = ("from", "revision", "checkout", "sources", "foundation", "built_at", "digest", "layers")
+    keys = ("from", "revision", "checkout", "sources", "foundation", "built_at", "digest", "facts", "layers")
     return {k: g.about[k] for k in keys if g.about.get(k)}
 
 
@@ -1378,16 +1398,23 @@ EVERY = {
     "together": "every pair of declarations that at least --at-least declarations refer to directly, both at once, and that no one "
                 "declaration stands for: `rest_on_both` counts what rests on both by any route, and no declaration has exactly those "
                 "as itself and its users (`joint X Y` gives the rest). `never_apart`: whatever refers to one directly refers to the "
-                "other. Pairs where one rests on the other, or that one declaration stands for, are counted and not listed",
+                "other. Pairs where one rests on the other, or that one declaration stands for, are counted and not listed. "
+                "`by_how_many_refer_to_both` is the exact count for each number from --at-least, before and after those two; "
+                "with --at-least 1 every pair some declaration refers to together is in it, and `referred_to_together_by_fewer` are the pairs none does",
     "address": "every namespace none of whose declarations is in a module of its own place: the first --depth parts of the "
                "namespace, after the root, are compared with the same parts of each module's path after its package. Only the highest such "
-               "namespace is listed, with where its declarations are. What is named under a declaration (a type's own lemmas) is "
-               "proved where it is needed, and is counted, not listed; so is what is named under something no directory is named for, "
-               "and a declaration named above that depth. A namespace that another place's module adds to is not listed while any of it is at home",
+               "namespace is listed, with every declaration of it and where they are. What is named under a declaration (a type's own "
+               "lemmas) is proved where it is needed: it is counted, and is a member of no namespace here, at home or away. Also counted "
+               "and not listed: what is named under something no directory is named for, and a declaration named above that depth. A "
+               "namespace that another place's module adds to is not listed while any of it is at home. `root` is the first part of a "
+               "name that is no part of its place",
 }
 EVERY_MEANS = (". This is every case in the population and layers shown, by enumeration: `considered` is how many were looked at, and "
                "the counts beside it are the ones left out, each with its reason. It is a list of where to look, not of what to do: "
-               "a row says nothing about whether the mathematics is the same, redundant or missing")
+               "a row says nothing about whether the mathematics is the same, redundant or missing. A declaration's reference to "
+               "itself is not a user of it. Declarations that refer to each other rest on the same declarations, themselves included. "
+               "`direct_only` leaves out what only a generated part of a declaration refers to. Where a module is not known nothing is "
+               "said of it, and the answer is not complete")
 
 
 def every_single_use(g, a, pop, adj, users):
@@ -1396,13 +1423,16 @@ def every_single_use(g, a, pop, adj, users):
         us = [u for u in users[i] if u != i]
         by[len(us)] += 1
         if len(us) == 1:
-            rows.append({**g.said(i), "user": g.names[us[0]], "user_in_the_same_module": g.rows[us[0]]["module"] == g.rows[i]["module"]})
+            mine, its = g.rows[i]["module"], g.rows[us[0]]["module"]
+            rows.append({**g.said(i), "user": g.names[us[0]],
+                         "user_in_the_same_module": None if mine is None or its is None else mine == its})    # two unknowns are not one module
     rows.sort(key=lambda r: r["name"])
     cut = (0, 1, 2, 3, 5, 10, 20, 50, 100)
     strata = {(str(lo) if hi == lo + 1 else f"{lo}-{hi - 1}" if hi else f"{lo}+"): sum(k for d, k in by.items() if d >= lo and (not hi or d < hi))
               for lo, hi in zip(cut, cut[1:] + (0,))}
     return {"considered": len(pop), "by_users": {k: v for k, v in strata.items() if v},
-            "in_the_same_module_as_the_user": sum(1 for r in rows if r["user_in_the_same_module"])}, rows
+            "in_the_same_module_as_the_user": sum(1 for r in rows if r["user_in_the_same_module"]),
+            "module_not_known": sum(1 for r in rows if r["user_in_the_same_module"] is None)}, rows
 
 
 def every_alike(g, a, pop, adj, users):
@@ -1426,7 +1456,7 @@ def every_alike(g, a, pop, adj, users):
 def every_together(g, a, pop, adj, users):
     if a.at_least < 1:
         raise Refused("--at-least is 1 or more")
-    n, inside = len(adj), set(pop)
+    n, inside, show = len(adj), set(pop), max(a.at_least, a.rows_from or 0)
     direct = [frozenset(u for u in users[i] if u != i) for i in range(n)]
     able = {i for i in pop if len(direct[i]) >= a.at_least}
     co = collections.Counter()
@@ -1438,26 +1468,36 @@ def every_together(g, a, pop, adj, users):
     ub, upos, _ = ancestry(users)                            # everything that rests on each declaration
     whole = [ub[i] | 1 << upos[i] for i in range(n)]
     stands = {w: i for i, w in enumerate(whole)}
-    rows, by, nested, carried, pairs = [], collections.Counter(), 0, 0, 0
+    rows, hist, nested, carried, pairs = [], {}, 0, 0, 0
     for key, c in co.items():
         if c < a.at_least:
             continue
         x, y = divmod(key, n)
         pairs += 1
+        h = hist.setdefault(c, [0, 0, 0, 0])                 # pairs, one rests on the other, one stands for both, left
+        h[0] += 1
         if ub[x] >> upos[y] & 1 or ub[y] >> upos[x] & 1:
             nested += 1
+            h[1] += 1
             continue
         both = whole[x] & whole[y]
         if both in stands:
             carried += 1
+            h[2] += 1
             continue
-        by[c] += 1
-        rows.append({"x": g.names[x], "y": g.names[y], "referred_to_together_by": c, "rest_on_both": both.bit_count(),
-                     **({"never_apart": True} if direct[x] == direct[y] else {})})
+        h[3] += 1
+        if c >= show:
+            x, y = sorted((g.names[x], g.names[y]))          # by name: the order the graph happened to be read in is not in the list
+            rows.append({"x": x, "y": y, "referred_to_together_by": c, "rest_on_both": both.bit_count(),
+                         **({"never_apart": True} if direct[g.at[x]] == direct[g.at[y]] else {})})
     rows.sort(key=lambda r: (-r["referred_to_together_by"], r["x"], r["y"]))
-    return {"considered": len(pop), "at_least": a.at_least, "declarations_with_that_many_users": len(able),
+    of_all = len(pop) * (len(pop) - 1) // 2
+    return {"considered": len(pop), "at_least": a.at_least, "rows_from": show, "declarations_with_that_many_users": len(able),
+            "pairs_of_those_considered": of_all, "referred_to_together_by_fewer": of_all - pairs,
             "pairs_referred_to_together": pairs, "one_rests_on_the_other": nested, "one_declaration_stands_for_the_pair": carried,
-            "never_apart": sum(1 for r in rows if r.get("never_apart")), "by_how_many_refer_to_both": strata(by.elements())}, rows
+            "left": pairs - nested - carried, "never_apart": sum(1 for r in rows if r.get("never_apart")),
+            "by_how_many_refer_to_both": {"columns": ["pairs", "one_rests_on_the_other", "one_declaration_stands_for_the_pair", "left"],
+                                          **{str(c): hist[c] for c in sorted(hist)}}}, rows
 
 
 def written_name(name):
@@ -1476,27 +1516,31 @@ def every_address(g, a, pop, adj, users):
     written = [written_name(g.names[i]).split(".") for i in range(n)]
     declared = {".".join(w) for w in written}
     heads = collections.Counter(w[0] for w in written)
-    root = heads.most_common(1)[0][0]
+    root = a.root or max(heads, key=lambda h: (heads[h], h))          # the most common first part; of two as common, the later by name
+    if root not in heads:
+        raise Refused(f"no declaration's name begins with {root}")
 
     def place(module):                           # a package that is no namespace (CascadeMemory) is not part of the place
         parts = module.split(".")
         return tuple(parts if parts[0] in heads and parts[0] != root else parts[1:])
     homes = [place(g.rows[i]["module"]) if g.rows[i]["module"] else () for i in range(n)]
     places = {h[:d] for h in homes if len(h) >= d}
-    under, short, bare, nowhere, typed = {}, 0, 0, 0, 0
+    under, short, bare, flat, nowhere, typed = {}, 0, 0, 0, 0, 0
     for i in range(n):
         off = written[i][0] == root
         space = tuple(written[i][off:-1])
         if not homes[i] or len(space) < d:
             short += i in inside and bool(homes[i])
-            bare += i in inside and not homes[i]
+            bare += i in inside and not g.rows[i]["module"]
+            flat += i in inside and bool(g.rows[i]["module"]) and not homes[i]
             continue
         if space[:d] not in places:
             nowhere += i in inside
             continue
-        last = next((k - 1 for k in range(1, len(space) + 1) if ".".join(written[i][:off + k]) in declared), len(space))
-        typed += i in inside and last < len(space)       # what is named under a declaration goes where it is proved
-        for k in range(d, last + 1):
+        if any(".".join(written[i][:off + k]) in declared for k in range(1, len(space) + 1)):
+            typed += i in inside                 # named under a declaration: proved where it is needed, and a member of no namespace here
+            continue
+        for k in range(d, len(space) + 1):
             at = under.setdefault((off, space[:k]), [0, []])
             at[0] += homes[i][:d] == space[:d]
             at[1].append(i)
@@ -1505,12 +1549,14 @@ def every_address(g, a, pop, adj, users):
         if home or len(space) > d and not under[off, space[:-1]][0] or not inside.intersection(ms):
             continue                             # some of it is at home; or the namespace above it is away already
         modules = sorted({g.rows[i]["module"] for i in ms})
-        rows.append({"namespace": ".".join(([root] if off else []) + list(space)), "declarations": len(ms), "in_modules": modules[:a.show],
-                     "modules": len(modules), "one": min((g.names[i] for i in ms), key=lambda x: (written_name(x).count("."), x))})
+        rows.append({"namespace": ".".join(([root] if off else []) + list(space)), "declarations": len(ms),
+                     "of_those_considered": len(inside.intersection(ms)), "in_modules": modules[:a.show], "modules": len(modules),
+                     "members": sorted(g.names[i] for i in ms)})
     rows.sort(key=lambda r: r["namespace"])
-    return {"considered": len(pop), "depth": d, "named_above_that_depth": short, "without_a_module": bare,
-            "under_a_name_no_directory_has": nowhere, "under_a_declaration's_name": typed, "namespaces_compared": len(under),
-            "declarations_listed": sum(r["declarations"] for r in rows)}, rows
+    return {"considered": len(pop), "depth": d, "root": root, "named_above_that_depth": short, "without_a_module": bare,
+            "in_a_module_that_is_no_place": flat, "under_a_name_no_directory_has": nowhere, "under_a_declaration's_name": typed,
+            "namespaces_compared": len(under), "declarations_listed": sum(r["declarations"] for r in rows),
+            "of_those_considered_listed": sum(r["of_those_considered"] for r in rows)}, rows
 
 
 def cmd_every(g, a):
@@ -1519,11 +1565,11 @@ def cmd_every(g, a):
     keep = matcher(a.inside) if a.inside else None
     pop = [i for i in range(len(adj)) if keep is None or keep(g, i)]
     if not pop:
-        raise Refused("no declaration is under " + ", ".join(a.inside))
+        raise Refused("no declaration is under " + ", ".join(a.inside) if a.inside else "there is no declaration here")
     ok, why = standing(g)
     head, rows = {"single-use": every_single_use, "alike": every_alike, "together": every_together, "address": every_address}[a.family](g, a, pop, adj, users)
     return {"family": a.family, "complete": ok, "why_not": why, "population": len(adj), **({"inside": a.inside} if a.inside else {}),
-            "layers": list(a.layers), **head, "means": EVERY[a.family] + EVERY_MEANS, **page(rows, a)}
+            "layers": list(a.layers), "direct_only": bool(a.direct_only), **head, "means": EVERY[a.family] + EVERY_MEANS, **page(rows, a)}
 
 
 BAN = ('a ban is "Name", {"any": ["A", "B"]}, {"all": ["A", "B"]} or {"to": "Name", "routes": 2} with, if wanted, '
@@ -1847,6 +1893,9 @@ def main(argv=None):
             p.add_argument("--in", dest="inside", nargs="+", help="the declarations looked at; what refers to them is still the whole population")
             p.add_argument("--at-least", type=int, default=2, help="together: how many declarations refer to both directly")
             p.add_argument("--depth", type=int, default=1, help="address: how many parts of the path and the name are compared")
+            p.add_argument("--root", help="address: the first part of a name that is no part of its place (default: the most common)")
+            p.add_argument("--rows-from", type=int, help="together: list the pairs that at least this many refer to (default: --at-least); "
+                                                         "the counts are of all from --at-least")
             p.add_argument("--show", type=int, default=12)
         if name in ("word", "returns", "controls"):
             p.add_argument("--labels", required=True)

@@ -1379,8 +1379,11 @@ EVERY = {
                 "declaration stands for: `rest_on_both` counts what rests on both by any route, and no declaration has exactly those "
                 "as itself and its users (`joint X Y` gives the rest). `never_apart`: whatever refers to one directly refers to the "
                 "other. Pairs where one rests on the other, or that one declaration stands for, are counted and not listed",
-    "address": "every module whose declarations are named under another place than the module's own: the module's path and the "
-               "declaration's name are compared after the first part of each, to --depth parts. One row for each module and place",
+    "address": "every namespace none of whose declarations is in a module of its own place: the first --depth parts of the "
+               "namespace, after the root, are compared with the same parts of each module's path after its package. Only the highest such "
+               "namespace is listed, with where its declarations are. A namespace named for something no directory is named for "
+               "(a type, say) has no place and is counted, not listed; so is a declaration named above that depth. A namespace "
+               "that another place's module adds to is not listed while any of it is at home",
 }
 EVERY_MEANS = (". This is every case in the population and layers shown, by enumeration: `considered` is how many were looked at, and "
                "the counts beside it are the ones left out, each with its reason. It is a list of where to look, not of what to do: "
@@ -1457,20 +1460,53 @@ def every_together(g, a, pop, adj, users):
             "never_apart": sum(1 for r in rows if r.get("never_apart")), "by_how_many_refer_to_both": strata(by.elements())}, rows
 
 
+def written_name(name):
+    """A private declaration's name as it was written: Lean keeps it as `_private.Module.0.Name`."""
+    if name.startswith("_private."):
+        _, found, tail = name.partition(".0.")
+        if found:
+            return tail
+    return name
+
+
 def every_address(g, a, pop, adj, users):
     if a.depth < 1:
         raise Refused("--depth is 1 or more")
-    by, short = collections.defaultdict(list), 0
-    for i in pop:
-        module, name = (g.rows[i]["module"] or "").split(".")[1:], g.names[i].split(".")[1:-1]
-        if not module:
-            short += 1
+    d, inside = a.depth, set(pop)
+    root = collections.Counter(g.names[i].split(".")[0] for i in range(len(adj))).most_common(1)[0][0]
+    places, under, short, bare, nowhere = set(), {}, 0, 0, 0
+    for i in range(len(adj)):
+        module = tuple((g.rows[i]["module"] or "").split(".")[1:])
+        if len(module) >= d:
+            places.add(module[:d])
+    for i in range(len(adj)):
+        module = tuple((g.rows[i]["module"] or "").split(".")[1:])
+        parts = written_name(g.names[i]).split(".")
+        space = tuple(parts[1:-1] if parts[0] == root else parts[:-1])
+        if not module or len(space) < d:
+            short += i in inside and bool(module)
+            bare += i in inside and not module
             continue
-        if module[:a.depth] != name[:a.depth]:
-            by[g.rows[i]["module"], ".".join(g.names[i].split(".")[:1] + name[:a.depth])].append(i)
-    rows = [{"module": m, "names_under": place, "declarations": len(ms), "one": min(g.names[i] for i in ms)} for (m, place), ms in by.items()]
-    rows.sort(key=lambda r: (r["module"], r["names_under"]))
-    return {"considered": len(pop), "depth": a.depth, "without_a_module": short, "modules": len({r["module"] for r in rows}),
+        if space[:d] not in places:
+            nowhere += i in inside
+            continue
+        home = module[:d] == space[:d]
+        for k in range(d, len(space) + 1):
+            at = under.setdefault(space[:k], [0, []])
+            at[0] += home
+            at[1].append(i)
+    rows = []
+    for space, (home, ms) in under.items():
+        if home or len(space) > d and not under[space[:-1]][0] or not inside.intersection(ms):
+            continue                             # some of it is at home; or the namespace above it is away already
+        modules = sorted({g.rows[i]["module"] for i in ms})
+        one = min((g.names[i] for i in ms), key=lambda n: (written_name(n).count("."), n))
+        lead = written_name(one).split(".")
+        rows.append({"namespace": ".".join(lead[:len(space) + (lead[0] == root)]), "declarations": len(ms), "in_modules": modules[:a.show],
+                     "modules": len(modules), "one": one})
+    rows.sort(key=lambda r: r["namespace"])
+    return {"considered": len(pop), "depth": d, "named_above_that_depth": short, "without_a_module": bare,
+            "under_a_name_no_directory_has": nowhere, "namespaces_compared": len(under),
             "declarations_listed": sum(r["declarations"] for r in rows)}, rows
 
 
@@ -1808,6 +1844,7 @@ def main(argv=None):
             p.add_argument("--in", dest="inside", nargs="+", help="the declarations looked at; what refers to them is still the whole population")
             p.add_argument("--at-least", type=int, default=2, help="together: how many declarations refer to both directly")
             p.add_argument("--depth", type=int, default=1, help="address: how many parts of the path and the name are compared")
+            p.add_argument("--show", type=int, default=12)
         if name in ("word", "returns", "controls"):
             p.add_argument("--labels", required=True)
         if name == "word":

@@ -16,7 +16,7 @@ import refresh  # noqa: E402
 OUT = REPO / ".work" / "jc34-every"
 RUNS = [("single-use", []), ("alike", []), ("alike", ["--layers", "statement"]), ("alike", ["--layers", "statement,body"]),
         ("together", ["--at-least", "2"]), ("together", ["--at-least", "3"]), ("together", ["--at-least", "5"]),
-        ("together", ["--at-least", "2", "--layers", "statement"]), ("address", ["--depth", "1"]), ("address", ["--depth", "2"])]
+        ("together", ["--at-least", "2", "--layers", "statement"]), ("address", ["--depth", "1", "--show", "4"]), ("address", ["--depth", "2", "--show", "4"])]
 
 
 def main():
@@ -26,7 +26,10 @@ def main():
     print(json.dumps({"edition": home.name, "revision": doc.get("revision"), "record_names_graph": said,
                       "graph_here": refresh.output_digest("graph", [home / "graph"])}))
     show = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+    only = sys.argv[2] if len(sys.argv) > 2 else ""
     for family, extra in RUNS:
+        if only and family != only:
+            continue
         tag = "-".join([family, *[x.strip("-").replace(",", "+") for x in extra]])
         path = OUT / f"{tag}.jsonl"
         t, buf = time.time(), io.StringIO()

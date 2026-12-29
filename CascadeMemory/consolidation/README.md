@@ -238,6 +238,21 @@ Measured on 26,484 written declarations in 83 developments: the compact landscap
 tokens) and the extended one 109,000. A development's page is at most 27,500; the full page of the largest is over
 500,000, which is why the budgeted page is the default.
 
+### Every compiled constant (`incidence.py`)
+
+The dump has a row for every constant Lean compiled: the declarations somebody wrote, and the constructors, recursors, projections,
+equation lemmas, matchers and instance fields Lean generated for them. `incidence.py build` writes that as a relation, one file for each unit: for every
+constant, the constants its type, its value and its constructors name, those it names only as a literal, the namespaces it names, the
+constant it was generated for, and the constants outside the population (Mathlib, Lean) by name. Each role is kept apart and nothing is folded.
+A reading that folds generated parts into the declaration they belong to, or follows only some roles, is a projection of it: `incidence.project` is the one
+`dependencies.py` and `graph/` give, and `tests/incidence_test.py` holds it to `dependencies.py`'s own reading of the same dump.
+
+A unit's file depends on that unit's rows and on the names the units it imports declare, which is what the dump's key of the unit covers. The refresh keeps
+each file under that key and reads only the units whose key is new; what it writes is what a build from nothing writes, byte for byte.
+`incidence.py show NAME` gives one constant, written or generated: what it names in each role with the outside constants by name, what names it, and the written
+declaration it belongs to. `incidence.py about` gives the counts and what is left out, and `incidence.py check DIR` compares the files with `files.json`.
+An edition made before this, or one whose making of it failed, has none, and the reader says so.
+
 ### Linked declarations (`graph.py`)
 
 `graph.py build` writes the corpus for the two pages that read it, the Atlas and the Explorer: every written declaration with
@@ -450,6 +465,7 @@ tree build and one dump, in this order.
 |---|---|---|
 | adopted, where the adopted release holds a corpus | `assess.py read` of that corpus's sources (`--adopted`) | |
 | tree, dump | `tree.py build`, `finder.py dump` | |
+| incidence | `incidence.py build` and `check`; an edition is made without it if it fails, and says so | `incidence/` |
 | families | `finder.py families` | |
 | index | `index.py build` and `check` | `index/` |
 | population | `population.py build --no-foundation` | `population/` |
@@ -542,6 +558,7 @@ investigator's. Each program's opening text defines its terms and its limits; `-
 | Question | Call |
 |---|---|
 | What does this rest on, or who uses it: all of it, by layer? | `dependencies.py` `["used-by", NAME, "--transitive", "--limit", "200"]`, `["uses", NAME, "--layers", "proof"]`, `["export", "--out", FILE]` |
+| What does this constant itself name, a generated part included, and which Mathlib or Lean constants? | `incidence.py` `["show", NAME]` |
 | Is an empty or short answer the whole answer? | `complete`, `why_not` and `nothing` in it; `["coverage"]` |
 | Does a route run through my labels in this order, and come back? | `["word", "--labels", FILE, "A B A"]`, `["returns", "--labels", FILE]`, and the same question with the labels dealt again: `["controls", …]` |
 | Where must these dependencies pass? | `["cut", A, B]`, `["path", A, B]` |
@@ -638,6 +655,7 @@ checkout without it has the tools and the read-only part above.
 | `consolidate.py` | [The routine](#the-consolidation-routine): one call over the tools above and below, read-only by default, with a verdict. |
 | `negative_controls.json` | Optional. Tree files that are meant to fail, each with the error it must fail with; the routine counts them apart. |
 | `facts.py`, `Status.lean`, `views.py` | [Facts](#status-over-the-whole-corpus-factspy) about every written declaration, and the [views](#generated-views-viewspy) made from them. |
+| `incidence.py` | [Every compiled constant](#every-compiled-constant-incidencepy) with the constants it names, by role, before anything is folded together. |
 | `graph.py` | [Linked declarations](#linked-declarations-graphpy): the files that the Atlas and the Explorer read. |
 | `resolver.py` | [The shared resolver](#the-shared-resolver-resolverpy): which present declaration a citation means. The bank, the research service and the gateway read its table. |
 | `sync.py` | [Bringing a workspace up to date with `main`](#bringing-a-workspace-up-to-date-syncpy) by name, with a plan first. |

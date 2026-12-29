@@ -31,8 +31,14 @@ C.git = lambda *a, **k: "f" * 40 + "\n"
 RAN, SAYS = [], [0, "VERDICT clean"]
 
 
+LIMITS = []
+
+
 async def job(w, profile, args, timeout=0):
     RAN.append(args)
+    LIMITS.append(timeout)
+    if SAYS[0] == "stopped":
+        raise C.GatewayError(f"job j ({profile}) was stopped at its {timeout:g} s limit; nothing is concluded from it")
     return {"job": "j", "exit": SAYS[0]}, SAYS[1], SAYS[2] if len(SAYS) > 2 else ""
 
 
@@ -76,6 +82,21 @@ async def main():
     for what, kw in (("rename", {"modules": {"a": "b"}}), ("move", {"names": {"a": "b"}}), ("rename", {}), ("consolidate", {}), ("consolidate", {"targets": ["--whole-tree"]}),
                      ("rename", {"names": {"a": "--x"}}), ("rename", {"names": {"a b": "c"}}), ("erase", {})):
         ok((await call(what, **kw))[1] is None, f"refused: {what} {kw}")
+    await call("prepare")
+    await call("rename", names={"a": "b"})
+    ok(LIMITS[-2:] == [M.PREPARE_LIMIT, 3600] and M.PREPARE_LIMIT >= 3 * 3600, "a first compile has three hours, a plan one", LIMITS[-2:])
+    SAYS[:] = ["stopped", ""]
+
+    async def stopped(*a, **k):
+        try:
+            await M.run("w", *a, b=lead, **k)
+        except C.GatewayError as e:
+            return str(e)
+    said = await stopped("prepare")
+    ok("stopped at its" in said and "goes on from them" in said, "a compile stopped at its limit says that the same call goes on", said)
+    said = await stopped("rename", names={"a": "b"})
+    ok("stopped at its" in said and "goes on" not in said, "and a plan that was stopped does not say so", said)
+    SAYS[:] = [0, "VERDICT clean"]
     SAYS[:] = [14, "no complete build in x: run the build first (relocate.py dump)"]
     ok("prepare" in (await call("rename", names={"a": "b"}))[0]["next"], "without a reading it says how to make one")
     SAYS[:] = [1, "", "the build directory is in use: /work/.work/consolidation/build\n"]

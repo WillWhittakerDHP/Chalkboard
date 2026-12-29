@@ -1176,7 +1176,8 @@ async def migrate(workspace: str, action: str, commission: str, participant_id: 
     nothing else changed. A call plans and changes nothing; apply=true does the same thing, in this workspace alone.
     consolidate: `targets` (files, modules, declarations): merge what is equal and proved equivalent, one survivor for
     each; apply needs a `label` for the run. rename: `names` or `namespaces`, {old: new}. move: `modules`, {old: new}.
-    prepare: compile and read the corpus here, which a first rename or move needs (most of an hour). status: what is
+    prepare: compile and read the corpus here, which a first rename or move needs (most of an hour, more on a busy
+    server; stopped at three, and a repeat goes on from what was compiled). status: what is
     running and the last results. assess: compare actual workspace edits with the pinned corpus. To explore a
     removal before editing, use trace_dependencies(direction="used_by"). A declaration may go without a successor.
     Preserve independent results and explain losses. Where something outside the corpus cites a removed name,

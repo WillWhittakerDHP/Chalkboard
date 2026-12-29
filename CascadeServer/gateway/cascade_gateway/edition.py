@@ -99,9 +99,11 @@ def generator(doc):
     return hashlib.sha256(json.dumps(made, sort_keys=True).encode()).hexdigest()[:16] if made else None
 
 
-def stamp(build_id=None):
-    """Revision, build, generation time and currency of the served edition. `build_id`: the active foundation build."""
-    d, doc = served()
+def stamp(build_id=None, of=None):
+    """Revision, build, generation time and currency of the served edition. `build_id`: the active foundation build.
+    `of`: what served() gave when an answer was read, for an answer that is given later: the stamp is then of the
+    edition the answer came from, whatever is served by now."""
+    d, doc = of or served()
     if PIN.get():
         row = (_read(home() / "pinned.json") or {}).get(PIN.get()) or {}
         if d is None:

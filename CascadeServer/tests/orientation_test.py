@@ -299,6 +299,27 @@ async def main():
        "where the release does not answer, its foundation users are not left out: one of them uses it only in a generated part", r)
     r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by", limit=1)
     ok(r["count"] == 3 and r["truncated"] is True and len(r["used_by"]) == 1, "and the count and the truncation are of that answer", r)
+    # another edition is served while the release is asked: the answer is of one edition, and says which
+    def others():                                         # the lid uses the pot, and the stove no longer does
+        rows = [r for r in base() if r["name"] != "Cascade.Stove.heats"]
+        return rows + [row("Cascade.Lid.covers", refs=["Cascade.Pan.Pot"], closure="6")]
+    for n, graph in enumerate(((), None)):
+        serve(f"before-{n}", base(), graph=compiled)
+
+        async def switching(name, *a, **k):
+            serve(f"after-{n}", others(), graph=graph)
+            raise C.NotFound(f"{name} is not a declaration of the active build")
+        I.trace_dependencies = switching
+        r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+        ok(r["from"]["edition"] == f"before-{n}" and r["from"]["revision"] == f"rev-before-{n}" and r["from"]["current"] is True
+           and [x["name"] for x in r["used_by"]] == ["Cascade.Pan.full", "Cascade.Pan.holds", "Cascade.Stove.heats"] and r["complete"] is True,
+           "an edition served meanwhile " + ("with" if graph is not None else "without") + " a graph does not sign the answer read before it", r)
+        I.trace_dependencies = absent_trace
+        r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+        ok(r["from"]["edition"] == f"after-{n}" and [x["name"] for x in r["used_by"]] == ["Cascade.Lid.covers", "Cascade.Pan.full"]
+           and r["complete"] is (graph is not None), "and the next call is the new edition's, with what it can say", r)
+        v = (await call("inspect_definition", name="Cascade.Pan.Pot"))["corpus"]
+        ok(v["used_in_statements_of"] == ["Cascade.Lid.covers", "Cascade.Pan.full"], "as is the declaration's view", v)
     serve("again", base(), headers={"CascadeMemory/Pan/Basic.lean": "Kitchenware, after SRC-0001."})
     I.trace_dependencies = real_trace
 

@@ -36,7 +36,7 @@ theorem separated_setPFits {D : P → ι → Finset ℝ} {p : P} {k : ℕ} {g : 
       PFits (fun p i => ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1)) p T) :
     SetPFits (fun p i => ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1)) p R :=
   setPFits_of_small_parts (separated_helly hg hk hD)
-    (fun i _ => Finset.isClosed_biUnion _ fun _ _ => isClosed_Icc)
+    (fun i _ => ((D p i).isCompact_biUnion fun _ _ => isCompact_Icc).isClosed)
     (fun i _ => (D p i).isCompact_biUnion fun _ _ => isCompact_Icc) hsmall
 
 end

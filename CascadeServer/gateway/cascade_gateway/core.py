@@ -971,6 +971,23 @@ def key_fits(m, key):
     return hmac.compare_digest(m.get("key_sha256") or "", hashlib.sha256(key.encode()).hexdigest()) if key else False
 
 
+def resumed_note(ws, m, participant):
+    """What a caller who asked for a workspace and was given one that stood already has to be told: whose it is, and
+    what is running in it. Nothing was made for the call, and a reader who misses `reused` works in another's files."""
+    maker = m.get("created_by_participant")
+    jobs = [{k: t.public()[k] for k in ("job", "tool", "state", "running_secs") if k in t.public()}
+            for t in (*ADMISSION.running.values(), *ADMISSION.waiting) if t.ws == ws]
+    said = f"{ws} already existed and is resumed as it stands: nothing was made for this call. It was made {m.get('created_at')}"
+    said += f" for {maker}" if maker else ""
+    said += f" and last used {m.get('last_used_at')}." if m.get("last_used_at") else "."
+    if maker and participant and maker != participant:
+        said += (f" You are {participant}: its files, its build and its jobs are {maker}'s and yours together. "
+                 f"For a workspace of your own, take another of {', '.join(research_slots())}.")
+    if jobs:
+        said += f" {len(jobs)} job{'s are' if len(jobs) > 1 else ' is'} running or waiting in it."
+    return {"resumed": said, **({"jobs_in_it": jobs} if jobs else {})}
+
+
 def create_ws(principal: Principal, ws: str, base: str = "main", branch: str | None = None,
               release: str | None = None, build: str | None = None, bound: dict | None = None, ended: str | None = None,
               missing: str | None = None):
@@ -1023,6 +1040,7 @@ def create_ws(principal: Principal, ws: str, base: str = "main", branch: str | N
             cut_if_owed(ws)
             dropped = 0 if ENGINEERING.get() else drop_prose(ws)
             return {**{k: v for k, v in get_ws(ws).items() if k != "key_sha256"}, "reused": True, **({"ws": f"{ws}:{key}"} if key and not cid else {}),
+                    **resumed_note(ws, current, (bound or {}).get("participant_id")),
                     **({"unpublishable_files_dropped": dropped} if dropped else {})}
         hand_on(ws, current, free, immediate=immediate)
     if slot and not cid and not asked:

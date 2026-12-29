@@ -6,6 +6,10 @@ namespace Cascade.Withdrawal.Ledgers.EntryLedger
 
 variable {P D : Type*} [DecidableEq P] [DecidableEq D]
 
+theorem claim_c2944 (S : State P D) {w w' : List (Op P D)} (h : ∀ o, o ∈ w ↔ o ∈ w') (p : P) (d : D) :
+    status (runOps act S w) p d = status (runOps act S w') p d := by
+  simp only [status_runOps_closed, h]
+
 theorem claim_c9331 (S : State P D) {w w' : List (Op P D)} (h : ∀ o, o ∈ w ↔ o ∈ w') :
     inForce (runOps act S w) = inForce (runOps act S w') := by
   ext p
@@ -43,6 +47,17 @@ theorem claim_c162e (S : State P D) {w w' : List (Op P D)} (h : ∀ o, o ∈ w �
     runOps act S w = runOps act S w' := by
   rw [runOps_act_closed, runOps_act_closed]
   simp only [h]
+
+theorem claim_c38ff (S : State P D) (w : List (Op P D)) (p : P) :
+    p ∈ inForce (runOps act S w) ↔ reach S p {d | Op.withdraw d ∈ w} {d | Op.accept p d ∈ w} := by
+  rw [mem_inForce_iff_status, reach]
+  apply exists_congr
+  intro d
+  rw [status_runOps_closed]
+  simp only [Set.mem_ofPred_eq]
+  by_cases h1 : Op.withdraw d ∈ w
+  · simp [h1]
+  · cases hs : status S p d <;> by_cases h2 : Op.accept p d ∈ w <;> simp [h1, h2]
 
 theorem claim_c5af2 (S : State P D) (w : List (Op P D)) (p : P) (d : D) (b : Bool) :
     ({ content := p, doc := d, accepted := b } : Entry P D) ∈ runOps act S w ↔

@@ -13,6 +13,10 @@ theorem claim_cbc2c (h : ∀ (i : ι) (x y : α i), x ≠ a i → y ≠ a i → 
     ∀ i, UpdatedCause f a i → ∃ S, Minimal (ExactCertifies f a) S ∧ i ∈ S :=
   (exactForm_forall_iff a).2 (Or.inr h) f
 
+theorem claim_cd513 (h : ∀ (i : ι) (x y : α i), x ≠ a i → y ≠ a i → x = y) (i : ι) :
+    UpdatedCause f a i ↔ ∃ S, Minimal (ExactCertifies f a) S ∧ i ∈ S :=
+  ⟨(exactForm_forall_iff a).2 (Or.inr h) f i, mem_minimal_exactCertificate_imp_updatedCause⟩
+
 theorem claim_c66bc {i : ι} (h : ∃ S, Minimal (ExactCertifies f a) S ∧ i ∈ S) : UpdatedCause f a i :=
   mem_minimal_exactCertificate_imp_updatedCause h
 

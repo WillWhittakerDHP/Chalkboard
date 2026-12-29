@@ -24,6 +24,9 @@ theorem claim_c7a1f {G : SimpleGraph V} {f : V → β} {u v : V}
   obtain ⟨rfl, rfl⟩ := huniq x y hxy hx hy
   exact ⟨hxy, isBridge_of_coarse_isBridge hb huniq⟩
 
+theorem claim_ca86c (R : V → V → Prop) (f : V → β) :
+    Coarse R f = CoarseO R (fun v b => f v = b) := rfl
+
 def wR3 (a b : Fin 3) : Prop := a = 0 ∧ (b = 1 ∨ b = 2)
 
 def wF3 (i : Fin 3) : Fin 2 := if i = 0 then 0 else 1

@@ -525,10 +525,21 @@ def passes_all(adj, start, goal):
 def together(adj, adj_users, factors):
     """What rests on every one of `factors`: (members, minimal members, each factor with all that rests on it).
     A factor that rests on the others is a member.  Whatever uses a member is a member, so a member is minimal exactly when
-    nothing it names itself is one; every member is minimal or rests on a minimal one."""
+    every member it rests on rests on it in turn: where no declarations refer to each other, when nothing it names is one.
+    Members that refer to each other are minimal together or not at all.  Every member is minimal or rests on a minimal one."""
     rests = {f: set(reach(adj_users, [f])) for f in factors}
     members = set.intersection(*rests.values())
-    return members, {m for m in members if not any(j in members for j in adj[m])}, rests
+    least = {m for m in members if not any(j in members for j in adj[m])}
+    rest = members - least
+    if rest and order_of([[j for j in adj[i] if j in rest] if i in rest else [] for i in range(len(adj))]) is None:
+        import families                           # some members name each other: take them a block at a time
+        block = {}
+        for k, c in enumerate(families.sccs(len(adj), [[j for j in adj[i] if j in members] if i in members else [] for i in range(len(adj))])):
+            for i in c:
+                block[i] = k
+        low = set(block.values()) - {block[m] for m in members for j in adj[m] if j in members and block[j] != block[m]}
+        least = {m for m in members if block[m] in low}
+    return members, least, rests
 
 
 def around(adj_users, start, without):
@@ -983,6 +994,9 @@ def cmd_joint(g, a):
             if f != m:
                 past[g.names[f]] = len((around(users, f, m) & carried[m]) - {m})
         row["of_those_reach_a_factor_without_it"] = past
+        mates = sorted(g.names[x] for x in least if x != m and x in carried[m] and m in carried[x])
+        if mates:
+            row["rests_on_and_is_rested_on_by"] = mates      # they refer to each other, and are minimal together
         rows.append(row)
     one = order[0] if len(carried[order[0]]) == len(members) else None
     res.update(minimal_members=len(least), minimal=rows,
@@ -1013,8 +1027,11 @@ def cmd_gates(g, a):
             chain.append(i)
             i = gate[i]
         return {**res, "of": g.names[v], "rests_on_it": True, "uses_it_directly": goal in adj[v], "every_route_passes": [g.said(i) for i in chain],
-                "means": "every route from the one to the other passes each of these, nearest first, and no other declaration is on all "
-                         "of them; an empty list says that it has two routes with nothing in common"}
+                **({"and_by_no_other_route": [j for j in adj[v] if j in gate] == [goal]} if goal in adj[v] else {}),
+                "means": "every route from the one to the other passes each of these, nearest first, and no other declaration between "
+                         "the two is on all of them. An empty list says only that: where it uses the other directly, the direct use "
+                         "is a route with nothing between, and `and_by_no_other_route` says whether it is the only one; where it does "
+                         "not, it has at least two routes with no declaration between the ends in common"}
     carried = dict.fromkeys(order, 0)
     for i in order[:-1]:
         carried[gate[i]] += carried[i] + 1

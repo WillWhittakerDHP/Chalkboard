@@ -344,11 +344,51 @@ class Gates(unittest.TestCase):
                          ("N.d01", 2, {"layers": ["proof"]}, True))
         self.assertEqual([x["name"] for x in run(g, "gates", "N.d00", "--of", "N.d03")["every_route_passes"]], ["N.d02", "N.d01"])
         self.assertEqual(run(g, "gates", "N.d00", "--of", "N.d05")["every_route_passes"], [{"name": "N.d04", "kind": "theorem", "module": "M", "tier": "research"}])
-        self.assertEqual(run(g, "gates", "N.d00", "--of", "N.d04")["every_route_passes"], [])
+        two = run(g, "gates", "N.d00", "--of", "N.d04")                 # it uses the goal directly and also through 1
+        self.assertEqual((two["every_route_passes"], two["uses_it_directly"], two["and_by_no_other_route"]), ([], True, False))
+        one = run(g, "gates", "N.d00", "--of", "N.d01")                 # one direct use and nothing else: no two routes
+        self.assertEqual((one["every_route_passes"], one["uses_it_directly"], one["and_by_no_other_route"]), ([], True, True))
+        self.assertNotIn("and_by_no_other_route", run(g, "gates", "N.d00", "--of", "N.d03"))
         self.assertEqual([x["name"] for x in run(g, "gates", "N.d00", "--min", "2")["items"]], ["N.d01"])
         self.assertEqual([x["name"] for x in run(g, "gates", "N.d00", "--max", "1")["items"]], ["N.d02", "N.d04"])
         # in the statement layer alone 1 does not use the goal: only 4 does
         self.assertEqual(run(g, "gates", "N.d00", "--layers", "statement")["users"], 1)
+
+
+class JointWhereDeclarationsReferToEachOther(unittest.TestCase):
+    def test_two_that_prove_each_other(self):
+        # 0 and 1 use each other in their proofs; 2 uses both
+        g = graph(4, [(0, 1, 4), (1, 0, 4), (2, 0), (2, 1), (3, 2)])
+        got = run(g, "joint", "N.d00", "N.d01")
+        self.assertEqual((got["together"], got["minimal_members"]), (4, 2))
+        self.assertEqual({x["name"]: x["rests_on_and_is_rested_on_by"] for x in got["minimal"]}, {"N.d00": ["N.d01"], "N.d01": ["N.d00"]})
+        self.assertEqual({x["carries"] for x in got["minimal"]}, {4})
+        self.assertIn(got["one_declaration_with_exactly_these_users"], ("N.d00", "N.d01"))
+
+    def test_minimal_members_by_their_definition(self):
+        rng = random.Random(5)
+        blocks = 0
+        for seed in range(60):
+            n = rng.randint(4, 9)
+            edges = sorted({(i, j) for i in range(n) for j in range(n) if i != j and rng.random() < .3})
+            g = graph(n, edges)
+            adj, users = g.view(), g.view(reverse=True)
+            on = [set(D.reach(adj, [i])) for i in range(n)]                                  # with itself
+            factors = rng.sample(range(n), 2)
+            members = {v for v in range(n) if all(f in on[v] for f in factors)}
+            least = {m for m in members if all(m in on[j] for j in members if j in on[m])}
+            got = run(g, "joint", *(g.names[f] for f in factors), "--minimal", "1000", "--limit", "1000")
+            self.assertEqual(got["together"], len(members), seed)
+            if not members:
+                continue
+            self.assertTrue(least, seed)
+            self.assertEqual({x["name"] for x in got["minimal"]}, {g.names[m] for m in least}, seed)
+            for x in got["minimal"]:
+                m = g.at[x["name"]]
+                self.assertEqual(x["carries"], sum(1 for v in range(n) if m in on[v]), seed)
+                self.assertEqual(set(x.get("rests_on_and_is_rested_on_by", ())), {g.names[j] for j in least if j != m and j in on[m] and m in on[j]}, seed)
+                blocks += "rests_on_and_is_rested_on_by" in x
+        self.assertTrue(blocks)
 
 
 class Joint(unittest.TestCase):

@@ -176,7 +176,16 @@ with tempfile.TemporaryDirectory() as tmp:
         assert not C.git("cascade-research-2", "status", "--porcelain").strip()
         refused(lambda: make("cascade-research-3", one, branch="lab/b002-other"), "branch:")
         refused(lambda: make("cascade-research-3", one, base="lab/b002-other"), "base:")
-        assert make("cascade-research-2", one)["reused"]
+        again = make("cascade-research-2", one)
+        assert again["reused"] and "already existed" in again["resumed"] and "nothing was made for this call" in again["resumed"], again
+        assert "together" not in again["resumed"] and "jobs_in_it" not in again, "its own maker is not told it is another's"
+        # A second participant of the commission is given the first one's workspace, and is told so and what runs in it.
+        waiting = C.Ticket("cascade-research-2", "python", "engineering", "oauth:x", "B001", "migrate", 1)
+        C.ADMISSION.running[waiting.id] = waiting
+        shared = make("cascade-research-2", {"commission": "B001", "participant_id": "critic-1"})
+        C.ADMISSION.running.clear()
+        assert shared["reused"] and "made" in shared["resumed"] and "for lead" in shared["resumed"] and "You are critic-1" in shared["resumed"] \
+            and "take another of" in shared["resumed"] and [j["tool"] for j in shared["jobs_in_it"]] == ["migrate"], shared
         # Another commission takes it only once it is idle and its work is published, and gets a fresh tree.
         refused(lambda: make("cascade-research-2", two), "used by other work")
         with patch.object(C, "HAND_ON_IDLE_SECS", 0):

@@ -33,7 +33,7 @@ RAN, SAYS = [], [0, "VERDICT clean"]
 
 async def job(w, profile, args, timeout=0):
     RAN.append(args)
-    return {"job": "j", "exit": SAYS[0]}, SAYS[1], ""
+    return {"job": "j", "exit": SAYS[0]}, SAYS[1], SAYS[2] if len(SAYS) > 2 else ""
 
 
 C.run_job = job
@@ -78,6 +78,22 @@ async def main():
         ok((await call(what, **kw))[1] is None, f"refused: {what} {kw}")
     SAYS[:] = [14, "no complete build in x: run the build first (relocate.py dump)"]
     ok("prepare" in (await call("rename", names={"a": "b"}))[0]["next"], "without a reading it says how to make one")
+    SAYS[:] = [1, "", "the build directory is in use: /work/.work/consolidation/build\n"]
+    other = C.Ticket("w", "python", "engineering", "oauth:x", "CE-90", "migrate", 1)
+    other.state, other.started_at = "running", other.queued_at - 600
+    C.ADMISSION.running[other.id] = other
+    elsewhere = C.Ticket("v", "python", "engineering", "oauth:x", "CE-90", "migrate", 2)
+    C.ADMISSION.running[elsewhere.id] = elsewhere
+    r, _ = await call("prepare")
+    ok(r["state"] == "in use" and [h["job"] for h in r["held_by"]] == [other.id] and r["held_by"][0]["tool"] == "migrate"
+       and r["held_by"][0]["running_secs"] >= 600 and "another job is compiling" in r["next"] and "Repeat" in r["next"],
+       "a build another job holds: which job, that nothing was done, and what to do", r)
+    r, _ = await call("rename", names={"a": "b"})
+    ok(r["state"] == "in use" and "prepare" not in r["next"], "the same for a plan, which is not sent to prepare again", r)
+    C.ADMISSION.running.clear()
+    r, _ = await call("prepare")
+    ok(r["held_by"] == [] and "no job the gateway is running" in r["next"] and "by hand" in r["next"], "and when nothing the gateway runs holds it", r)
+    SAYS[:] = [0, "VERDICT clean"]
     SAYS[:] = [0, "x"]
     critic = {"commission": "CE-90", "participant_id": "critic-1", "role": "critic"}
     ok("may publish only" in (await call("rename", names={"a": "b"}, apply=True, b=critic))[0], "a specialist changes only a workspace it made")

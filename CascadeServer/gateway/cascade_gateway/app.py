@@ -854,7 +854,8 @@ async def workspace_create(workspace: str, commission: str | None = None, partic
                            branch: str | None = None, release: str | None = None, build: str | None = None) -> dict:
     """A research workspace for your commission: cascade-research, or cascade-research-2 and on while others are at
     work. Your commission's own one is resumed with its working tree (see workspace_status before editing), without
-    files of the kinds a workspace does not publish; a stopped or closed commission's slot can be reused as soon
+    files of the kinds a workspace does not publish: the answer then has `resumed`, which says who made it and what is
+    running in it, and a participant who wants one to itself takes another name; a stopped or closed commission's slot can be reused as soon
     as its running and queued jobs finish. Its checkout is archived on reuse. Other slots require an idle interval
     and an open commission must also have published its work. It is the current tree of main on your commission's branch (`branch`, default
     lab/<commission>), on the adopted release's ordinary build; a branch that stands on an earlier tree comes forward, its
@@ -1180,7 +1181,8 @@ async def migrate(workspace: str, action: str, commission: str, participant_id: 
     removal before editing, use trace_dependencies(direction="used_by"). A declaration may go without a successor.
     Preserve independent results and explain losses. Where something outside the corpus cites a removed name,
     the integrating commit's message says `Removed: NAME` on a line of its own. Integration checks downstream builds and external citations separately.
-    While it runs the answer is state=running: repeat the same call for the result."""
+    While it runs the answer is state=running: repeat the same call for the result. state="in use": another job holds
+    this workspace's build (`held_by`); nothing was done, and the same call is repeated when that job has ended."""
     b = await bound(commission, participant_id, "workspace_publish" if apply else "file_write")
     C.require(me(), "experiment")
     return await I.poll_workspace(me().name, workspace, lambda: MG.run(workspace, action, targets, names, namespaces, modules, apply, label, b),
@@ -1482,7 +1484,8 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
     `consolidation`, when present, names the families of equal or proved-equivalent declarations it belongs to in
     the consolidation index (class, standing, survivor).
     `corpus` is the declaration's view in the current corpus, the research mathematics included: statement, home, what
-    it is stated with and used by, open statements it assumes, `open_premises` (its hypotheses that evidence about a case has
+    it is stated with and used by (from the edition's graph of compiled references; `users_not_complete` when that may
+    miss some), open statements it assumes, `open_premises` (its hypotheses that evidence about a case has
     still to supply), roles, limits, digests, `file_opens` (the opening
     comment of its file, with the publications it cites: library_read opens one by its id) and `reviews` (each with
     whether it still speaks of today's statement). A research declaration has only that view."""
@@ -1636,8 +1639,14 @@ def _corpus_trace(name, direction, limit, transitive):
     rows = f.trace(name, direction, transitive)
     if direction == "used_by" and f.rows[name]["tier"] == "foundation":
         rows = [r for r in rows if r.get("tier") != "foundation"]            # the release's own answer has the others
-    return {direction: rows[:limit], "count": len(rows), "truncated": len(rows) > limit, "from": ED.stamp(),
-            "note": "Written declarations only, in the foundation and the corpus; Mathlib is not listed."}
+    whole, why = f.complete
+    g = f.references or {}
+    outside = g["outside"][g["at"][name]] if g.get("outside") and name in g["at"] and direction == "uses" and not transitive else None
+    return {direction: rows[:limit], "count": len(rows), "truncated": len(rows) > limit, "complete": whole,
+            **({} if whole else {"why_not": why}), **({} if outside is None else {"outside_the_population": outside}), "from": ED.stamp(),
+            "note": "Written declarations only, in the foundation and the corpus; Mathlib is not listed. `in`: the layers in which "
+                    "one refers to the other (statement, definition, proof); `through_generated_parts`: those of them made only "
+                    "inside parts Lean generated for the declaration that refers."}
 
 
 @mcp.tool(annotations=RO)
@@ -1653,7 +1662,10 @@ async def trace_dependencies(name: str, direction: str = "uses", build: str | No
     references, not imports. Use it before changing an inherited declaration.
     A research declaration is traced in the current corpus and the foundation together (`answered_from`: "corpus").
     For an adopted one the release cannot say who uses it in the corpus, so without build or release "used_by" adds
-    `corpus`: its research users, with how many there are."""
+    `corpus`: its research users, with how many there are. The corpus answer is read from the graph of compiled
+    references the served edition publishes: each result's `in` gives the layers (statement, definition, proof) and
+    `through_generated_parts` those reached only inside parts Lean generated for the declaration; `complete` says
+    whether anything may be missing, and `why_not` what."""
     C.require(me(), "inspect")
     corpus = None if build or release else await asyncio.to_thread(_corpus_trace, name, direction, limit, transitive)
     try:

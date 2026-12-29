@@ -67,7 +67,18 @@ async def run(ws, action, targets=None, names=None, namespaces=None, modules=Non
     rec, out, err = await C.run_job(ws, "python", [HOME + script, *args], timeout=3600)
     said = out if len(out) <= SHOWN else out[:SHOWN // 3] + "\n…\n" + out[-2 * SHOWN // 3:]
     doc = {"job": rec, "action": action, "changed_files": bool(apply), "said": said, **({"stderr_tail": err[-1500:]} if err.strip() else {})}
-    if script == "relocate.py" and action != "prepare" and rec["exit"] and "relocate.py dump" in out + err:
+    if rec["exit"] and "the build directory is in use" in out + err:
+        held = [{k: t.public()[k] for k in ("job", "tool", "commission", "running_secs") if k in t.public()}
+                for t in C.ADMISSION.running.values() if t.ws == ws and t.id != rec.get("job")]
+        doc["state"] = "in use"
+        doc["held_by"] = held
+        doc["next"] = ("This call did nothing: another job is compiling in this workspace and holds its build. It is not a failure of "
+                       "yours and nothing is stale. Repeat this call when that job has ended (a first compile takes most of an hour); "
+                       "a second participant in one workspace waits for the first, or takes a workspace of its own"
+                       if held else
+                       "This call did nothing: the build of this workspace is held, and no job the gateway is running holds it. "
+                       "Repeat the call once; if it says the same, report it, and do not remove anything by hand")
+    elif script == "relocate.py" and action != "prepare" and rec["exit"] and "relocate.py dump" in out + err:
         doc["next"] = 'migrate(action="prepare") compiles and reads the corpus in this workspace first; most of an hour the first time'
     elif apply and not rec["exit"]:
         doc["next"] = 'migrate(action="assess") says what the check before a merge would say; workspace_publish sends it'

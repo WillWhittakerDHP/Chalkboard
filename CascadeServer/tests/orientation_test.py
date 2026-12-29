@@ -28,6 +28,7 @@ os.environ.update(CASCADE_ROOT=str(T), CASCADE_GW_STATE=str(T / "state/gateway")
 (T / "state/gateway").mkdir(parents=True)
 sys.path[:0] = [str(HERE.parent / "gateway"), str(REPO / "CascadeMemory/consolidation")]
 from cascade_gateway import app as A, core as C, edition as ED, facts as F, inspect as I, orientation as OR, research as R, reviews as RV  # noqa: E402
+import graph as G  # noqa: E402
 import views  # noqa: E402
 
 passed = failed = 0
@@ -55,8 +56,23 @@ LEADS = [lead("import", "Pan imports Stove", [], "i1"), lead("family", "pot = ke
          lead("names", "pot, kettle", ["Cascade.Pan.Pot"], "n1"), lead("family", "heats = warms", ["Cascade.Stove.heats"], "f2", area="Stove")]
 
 
-def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None):
-    """Publish an edition of these rows and point `current` at it, as the refresh does."""
+def publish_graph(d, rows, more=(), whole=True):
+    """The edition's `graph/` as graph.py writes one from a dump: these rows' written references, and `more`, the compiled
+    ones the rows do not carry, as (who refers, to what, bits)."""
+    uses = {r["name"]: {**{x: 4 for x in r["refs"]["proof"]}, **{x: 2 if r["kind"] == "definition" else 1 for x in r["refs"]["statement"]}} for r in rows}
+    for a, b, bits in more:
+        uses[a][b] = uses[a].get(b, 0) | bits
+    about = {"population": {"units_read": 2, "units_left_out": {} if whole else {"CascadeMemory/Lid/Basic.lean": "not compiled"}},
+             "layers": {"exact": True, "read_from": "dump", "limits": []}, "complete": whole,
+             "why_incomplete": [] if whole else ["1 units were not read, and their references are unknown"], "inputs": {}}
+    G.write(d / "graph", G.compose([{"name": r["name"], "kind": r["kind"], "module": r["module"], "file": r["file"], "standing": None,
+                                     "uses": uses[r["name"]], "outside": {"count": len(r["outside"])}}
+                                    for r in sorted(rows, key=lambda r: r["module"])], "view-" + d.name, about))
+
+
+def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None, graph=(), stages=None):
+    """Publish an edition of these rows and point `current` at it, as the refresh does. `graph`: the compiled references
+    its rows do not carry, or None for an edition that publishes no graph."""
     d = T / "corpus/editions" / key
     (d / "facts").mkdir(parents=True)
     raw = {"facts.jsonl": "".join(json.dumps(r) + "\n" for r in rows), "wanted.json": json.dumps(wanted or {}),
@@ -72,8 +88,10 @@ def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None):
         (d / "comparison").mkdir()
         (d / "comparison/since.json").write_text(json.dumps(since))
         (d / "comparison/edition.json").write_text(json.dumps(dict(since, key=since["key"] + "e", questions=[], edition="1.0.0", revision=f"rev-{key}")))
+    if graph is not None:
+        publish_graph(d, rows, graph)
     (d / "EDITION.json").write_text(json.dumps({"schema": ED.SCHEMA, "revision": f"rev-{key}", "foundation_build": "B",
-                                                "built_at": "2026-12-22T00:00:00Z"}))
+                                                "built_at": "2026-12-22T00:00:00Z", **({"stages": stages} if stages else {})}))
     (T / "corpus/wanted.json").write_text(json.dumps({"key": key}))
     tmp = T / "corpus/next"
     tmp.symlink_to(d)
@@ -212,6 +230,54 @@ async def main():
     r = await call("trace_dependencies", name="Cascade.Pan.full", direction="used_by")
     ok(r["count"] == 0 and r["corpus"]["count"] == 2, "nothing in the release is not nothing in the corpus", r)
     ok("corpus" not in await call("trace_dependencies", name="Cascade.Pan.full", direction="used_by", build="b"), "a named build answers for itself")
+
+    # who refers to whom is the edition's published graph: every compiled reference, by layer, and it says it is whole
+    I.trace_dependencies = absent_trace
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok(r["complete"] is True and "why_not" not in r, "an answer from the edition's graph says that it is complete", r)
+    ok({x["name"]: x["in"] for x in r["used_by"]} == {"Cascade.Pan.full": ["definition"], "Cascade.Stove.heats": ["statement"]},
+       "and in which layer each one refers: a definition's body is not its statement", r)
+    r = await call("trace_dependencies", name="Cascade.Stove.heats")
+    ok(r["outside_the_population"] == 0, "with how many constants outside the corpus it names", r)
+    compiled = [("Cascade.Pan.holds", "Cascade.Pan.Pot", 32), ("Cascade.Stove.heats", "Cascade.Pan.Pot", 4), ("Cascade.Pan.not_all_full", "Cascade.Pan.holds", 8 | 4)]
+    serve("graphed", base(), graph=compiled)
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    got = {x["name"]: (x["in"], x.get("through_generated_parts")) for x in r["used_by"]}
+    ok(got.get("Cascade.Pan.holds") == (["proof"], ["proof"]), "a use made only inside a generated part is a use, and is said to be one", r)
+    ok(got.get("Cascade.Stove.heats") == (["statement", "proof"], None), "a proof's use of what the statement also names is not dropped", r)
+    r = await call("trace_dependencies", name="Cascade.Pan.not_all_full")
+    ok({x["name"]: (x["in"], x.get("through_generated_parts")) for x in r["uses"]}
+       == {"Cascade.Pan.full": (["statement"], None), "Cascade.Pan.holds": (["statement", "proof"], ["statement"])}, "layers of both kinds stand together", r)
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by", transitive=True)
+    ok({x["name"]: (x["distance"], x["through"]) for x in r["used_by"]}
+       == {"Cascade.Pan.full": (1, "Cascade.Pan.Pot"), "Cascade.Pan.holds": (1, "Cascade.Pan.Pot"), "Cascade.Stove.heats": (1, "Cascade.Pan.Pot"),
+           "Cascade.Pan.not_all_full": (2, "Cascade.Pan.full")} and r["complete"], "all the way, through the same references", r)
+    v = (await call("inspect_definition", name="Cascade.Pan.Pot"))["corpus"]
+    ok(v["used_in_statements_of"] == ["Cascade.Pan.full", "Cascade.Stove.heats"] and v["used_only_in_generated_parts_of"] == ["Cascade.Pan.holds"]
+       and "users_not_complete" not in v, "a declaration's view names its users from the same graph", v)
+    v = (await call("inspect_definition", name="Cascade.Pan.holds"))["corpus"]
+    ok(v["limits_involving_it"] == ["Cascade.Pan.not_all_full"], "a limit that names it only in the graph is a limit involving it", v)
+
+    # an edition whose graph is not whole, is not the one it wrote, or is not there, answers and says what it cannot
+    d = T / "corpus/editions/partial"
+    serve("partial", base())
+    publish_graph(d, base(), whole=False)
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok(r["complete"] is False and "1 units were not read" in r["why_not"][0] and r["count"] == 2, "a graph that left units out is not complete", r)
+    serve("touched", base(), graph=compiled)
+    uses = T / "corpus/editions/touched/graph/uses.json"
+    uses.write_text(uses.read_text().replace("32", "4", 1))
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok(r["complete"] is False and "graph/uses.json is not the file this edition wrote" in r["why_not"][0]
+       and [x["name"] for x in r["used_by"]] == ["Cascade.Pan.full", "Cascade.Stove.heats"], "a changed graph is not read: the written references answer, incomplete", r)
+    serve("bare", base(), graph=None, stages={"graph": {"failed": "the dump was unreadable"}})
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok(r["complete"] is False and "publishes no graph of references (making it failed: the dump was unreadable)" in r["why_not"][0]
+       and "generated" in r["why_not"][0], "an edition without a graph says so, why, and what its answer leaves out", r)
+    v = (await call("inspect_definition", name="Cascade.Pan.Pot"))["corpus"]
+    ok("publishes no graph" in v["users_not_complete"][0] and v["used_in_statements_of"] == ["Cascade.Pan.full", "Cascade.Stove.heats"],
+       "and so does a declaration's view", v)
+    serve("again", base(), headers={"CascadeMemory/Pan/Basic.lean": "Kitchenware, after SRC-0001."})
     I.trace_dependencies = real_trace
 
     # first reading

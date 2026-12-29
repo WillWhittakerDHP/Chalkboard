@@ -14,7 +14,8 @@ law about three.
   meets one of the two others and go on along that one.
 * **No further law** (`exists_org_carriesBoth_iff`). On finitely many bearers, a relation is that of reaching some
   whole of some well-formed organization at once, all of them reaching it, exactly when it is symmetric and obeys the
-  exchange.
+  exchange. Both hold in every organization (`carriesBoth_laws`), so well-formedness does not restrict these relations
+  (`exists_wellFormed_same_joint`).
 * **A conflict of three** (`Examples.minimal_conflict`). Three joint readings of three bearers that reach a whole can
   be such that some organization gives any two of them and none gives all three.
 -/
@@ -25,7 +26,7 @@ namespace Cascade.State.Present.JointReach
 
 open Relation (ReflTransGen)
 open Cascade.Reference Cascade.FinHigraph Cascade.Organization.Supplier.Modes
-open Cascade.Organization.Supplier.Realization (constituentOf_iff organizational_atoms reaches_mono)
+open Cascade.Organization.Supplier.Realization (constituentOf_iff atoms_reaches_mono)
 open Cascade.Organization.Supplier.ModesNotFromAtoms (flat)
 open OrganizationModes OrganizationModes.Examples.SharedLoad
 
@@ -65,7 +66,13 @@ theorem reaches_iff {O : Org} {E : List (Fin O.n × Fin O.n)} {b X : ℕ} (hX : 
     fun u v => iff_of_eq (congrFun (congrFun e u) v)]
   exact ⟨fun ⟨_, a, h, h'⟩ => ⟨a, h, e ▸ h'⟩, fun ⟨a, h, h'⟩ => ⟨hX, a, h, e.symm ▸ h'⟩⟩
 
-theorem exists_carriesBoth_iff {O : Org} (w : O.wellFormed = true) {E : List (Fin O.n × Fin O.n)} {b b' X : ℕ}
+theorem carriesBoth_max {O : Org} {E E₁ E₂ : List (Fin O.n × Fin O.n)} {b c X ℓ ℓ' : ℕ}
+    (h1 : E₁ ⊆ E) (h2 : E₂ ⊆ E) (hd : ∀ e ∈ E₁, e ∉ E₂)
+    (r1 : (inMode O E₁).atoms.reaches b X ℓ) (r2 : (inMode O E₂).atoms.reaches c X ℓ') :
+    CarriesBoth O E b c X (max ℓ ℓ') :=
+  ⟨E₁, E₂, h1, h2, hd, atoms_reaches_mono (le_max_left ℓ ℓ') r1, atoms_reaches_mono (le_max_right ℓ ℓ') r2⟩
+
+theorem exists_carriesBoth_iff {O : Org} {E : List (Fin O.n × Fin O.n)} {b b' X : ℕ}
     (hX : X < O.n) : (∃ ℓ, CarriesBoth O E b b' X ℓ) ↔
       ∃ a a', ConstituentOf O.H O.μ a b ∧ ConstituentOf O.H O.μ a' b' ∧ ∃ F G : Fin O.n → Fin O.n → Prop,
         (∀ u v, F u v → (u, v) ∈ E) ∧ (∀ u v, G u v → (u, v) ∈ E) ∧ (∀ u v, F u v → ¬ G u v) ∧
@@ -83,27 +90,26 @@ theorem exists_carriesBoth_iff {O : Org} (w : O.wellFormed = true) {E : List (Fi
       ⟨a, ha, by simpa only [mem F hF] using r1⟩
     obtain ⟨ℓ', r2⟩ := (reaches_iff (E := E.filter fun e => G e.1 e.2) hX).2
       ⟨a', ha', by simpa only [mem G hG] using r2⟩
-    exact ⟨max ℓ ℓ', E.filter fun e => F e.1 e.2, E.filter fun e => G e.1 e.2,
-      fun _ h => (List.mem_filter.1 h).1, fun _ h => (List.mem_filter.1 h).1,
-      fun ⟨u, v⟩ h h' => hd u v ((mem F hF u v).1 h) ((mem G hG u v).1 h'),
-      reaches_mono (organizational_atoms (inMode_wellFormed w _)) (le_max_left _ _) r1,
-      reaches_mono (organizational_atoms (inMode_wellFormed w _)) (le_max_right _ _) r2⟩
+    exact ⟨max ℓ ℓ', carriesBoth_max (O := O) (E := E)
+      (E₁ := E.filter fun e => F e.1 e.2) (E₂ := E.filter fun e => G e.1 e.2)
+      (fun _ h => (List.mem_filter.1 h).1) (fun _ h => (List.mem_filter.1 h).1)
+      (fun ⟨u, v⟩ h h' => hd u v ((mem F hF u v).1 h) ((mem G hG u v).1 h')) r1 r2⟩
 
 theorem carriesBoth_symm {O : Org} {E : List (Fin O.n × Fin O.n)} {b b' X ℓ : ℕ} (h : CarriesBoth O E b b' X ℓ) :
     CarriesBoth O E b' b X ℓ :=
   let ⟨E₁, E₂, h1, h2, hd, r1, r2⟩ := h
   ⟨E₂, E₁, h2, h1, fun e h h' => hd e h' h, r2, r1⟩
 
-theorem carriesBoth_exchange {O : Org} (w : O.wellFormed = true) {E : List (Fin O.n × Fin O.n)} {b c d X : ℕ}
+theorem carriesBoth_exchange {O : Org} {E : List (Fin O.n × Fin O.n)} {b c d X : ℕ}
     (h : ∃ ℓ, CarriesBoth O E b d X ℓ) (hc : ∃ ℓ, (inMode O E).atoms.reaches c X ℓ) :
     (∃ ℓ, CarriesBoth O E c d X ℓ) ∨ ∃ ℓ, CarriesBoth O E c b X ℓ := by
   have hX : X < O.n := hc.elim fun _ h => h.1
-  obtain ⟨a, a', ha, ha', F, G, hF, hG, hd, r1, r2⟩ := (exists_carriesBoth_iff w hX).1 h
+  obtain ⟨a, a', ha, ha', F, G, hF, hG, hd, r1, r2⟩ := (exists_carriesBoth_iff (O := O) (E := E) hX).1 h
   obtain ⟨m, hm, r⟩ := (reaches_iff hX).1 hc
   obtain ⟨H, hH, h1, ⟨G', h2, h3, h4⟩ | ⟨F', h2, h3, h4⟩⟩ := exists_disjoint_exchange hF hG hd r1 r2 r
-  · exact .inl ((exists_carriesBoth_iff w hX).2
+  · exact .inl ((exists_carriesBoth_iff (O := O) (E := E) hX).2
       ⟨m, a', hm, ha', H, G', hH, fun u v h => hG u v (h2 u v h), h3, h1, h4⟩)
-  · exact .inr ((exists_carriesBoth_iff w hX).2
+  · exact .inr ((exists_carriesBoth_iff (O := O) (E := E) hX).2
       ⟨m, a, hm, ha, H, F', hH, fun u v h => hF u v (h2 u v h), h3, h1, h4⟩)
 
 /-! ## No further law -/
@@ -183,7 +189,8 @@ theorem exists_org_carriesBoth {B : Finset ℕ} {J : ℕ → ℕ → Prop} (sym 
     refine (reaches_iff (O := flat (n + 1) μ E) (E := E) (Nat.succ_pos n)).2 ⟨x, flat_constituent.2 hx, ?_⟩
     refine (to_zero (F := fun u v => (u, v) ∈ E) fun u v => (memE u v).1).2 ?_
     exact or_iff_not_imp_left.2 fun h => (memE x 0).2 ⟨h, rfl⟩
-  · refine (exists_carriesBoth_iff w (Nat.succ_pos n)).trans ⟨?_, fun hj => ?_⟩
+  · refine (exists_carriesBoth_iff (O := flat (n + 1) μ E) (E := E) (Nat.succ_pos n)).trans
+      ⟨?_, fun hj => ?_⟩
     · rintro ⟨a, a', ha, ha', F, G, hF, hG, hd, r1, r2⟩
       have ha := (memμ.1 (flat_constituent.1 ha)).2
       have ha' := (memμ.1 (flat_constituent.1 ha')).2
@@ -210,14 +217,24 @@ theorem exists_org_carriesBoth {B : Finset ℕ} {J : ℕ → ℕ → Prop} (sym 
       · exact (to_zero (F := fun u v => (u, v) ∈ E ∧ u = y) fun u v h => (memE u v).1 h.1).2
           (or_iff_not_imp_left.2 fun h => ⟨(memE y 0).2 ⟨h, rfl⟩, rfl⟩)
 
+theorem carriesBoth_laws {O : Org} {X : ℕ} {B : Finset ℕ} {J : ℕ → ℕ → Prop}
+    (h : ∀ b ∈ B, (∃ ℓ, O.atoms.reaches b X ℓ) ∧ ∀ c ∈ B, ((∃ ℓ, CarriesBoth O O.H.edge b c X ℓ) ↔ J b c)) :
+    (∀ b ∈ B, ∀ c ∈ B, J b c → J c b) ∧ ∀ b ∈ B, ∀ c ∈ B, ∀ d ∈ B, J b d → J c d ∨ J c b :=
+  ⟨fun b hb c hc hj => ((h c hc).2 b hb).1 ((((h b hb).2 c hc).2 hj).imp fun _ => carriesBoth_symm),
+    fun b hb c hc d hd hj => (carriesBoth_exchange (O := O) (E := O.H.edge) (((h b hb).2 d hd).2 hj) (h c hc).1).imp
+      ((h c hc).2 d hd).1 ((h c hc).2 b hb).1⟩
+
 theorem exists_org_carriesBoth_iff {B : Finset ℕ} {J : ℕ → ℕ → Prop} :
     (∃ (O : Org) (X : ℕ), O.wellFormed = true ∧ ∀ b ∈ B, (∃ ℓ, O.atoms.reaches b X ℓ) ∧
       ∀ c ∈ B, ((∃ ℓ, CarriesBoth O O.H.edge b c X ℓ) ↔ J b c)) ↔
-      (∀ b ∈ B, ∀ c ∈ B, J b c → J c b) ∧ ∀ b ∈ B, ∀ c ∈ B, ∀ d ∈ B, J b d → J c d ∨ J c b := by
-  refine ⟨fun ⟨O, X, w, h⟩ => ⟨fun b hb c hc hj => ?_, fun b hb c hc d hd hj => ?_⟩, fun ⟨sym, law⟩ =>
-    (exists_org_carriesBoth sym law).imp fun _ h => ⟨0, h⟩⟩
-  · exact ((h c hc).2 b hb).1 ((((h b hb).2 c hc).2 hj).imp fun _ => carriesBoth_symm)
-  · exact (carriesBoth_exchange w (((h b hb).2 d hd).2 hj) (h c hc).1).imp ((h c hc).2 d hd).1 ((h c hc).2 b hb).1
+      (∀ b ∈ B, ∀ c ∈ B, J b c → J c b) ∧ ∀ b ∈ B, ∀ c ∈ B, ∀ d ∈ B, J b d → J c d ∨ J c b :=
+  ⟨fun ⟨_, _, _, h⟩ => carriesBoth_laws h, fun ⟨sym, law⟩ => (exists_org_carriesBoth sym law).imp fun _ h => ⟨0, h⟩⟩
+
+theorem exists_wellFormed_same_joint {O : Org} {X : ℕ} {B : Finset ℕ} (h : ∀ b ∈ B, ∃ ℓ, O.atoms.reaches b X ℓ) :
+    ∃ (O' : Org) (X' : ℕ), O'.wellFormed = true ∧ ∀ b ∈ B, (∃ ℓ, O'.atoms.reaches b X' ℓ) ∧
+      ∀ c ∈ B, ((∃ ℓ, CarriesBoth O' O'.H.edge b c X' ℓ) ↔ ∃ ℓ, CarriesBoth O O.H.edge b c X ℓ) :=
+  exists_org_carriesBoth_iff.2 (carriesBoth_laws (J := fun b c => ∃ ℓ, CarriesBoth O O.H.edge b c X ℓ)
+    fun b hb => ⟨h b hb, fun _ _ => Iff.rfl⟩)
 
 namespace Examples
 
@@ -235,12 +252,13 @@ theorem minimal_conflict :
     refine ⟨O, w, fun b hb => (h b (by simpa using hb)).1, fun e he => ?_⟩
     have hr : ∀ e ∈ r, e.1.1 ∈ ({0, 1, 2} : Finset ℕ) ∧ e.1.2 ∈ ({0, 1, 2} : Finset ℕ) := by decide
     exact ((h _ (hr e (hs e he).1).1).2 _ (hr e (hs e he).1).2).trans (hs e he).2
-  refine ⟨?_, fun ⟨O, w, hO, h⟩ => ?_⟩
+  refine ⟨?_, fun ⟨O, _, hO, h⟩ => ?_⟩
   · simp only [r, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
     exact ⟨ex (fun _ => 0) _ (by decide), ex (fun b => if b = 0 then 0 else 1) _ (by decide),
       ex (fun b => if b = 1 then 1 else 0) _ (by decide)⟩
   · simp only [r, List.forall_mem_cons, iff_true, Bool.false_eq_true, iff_false] at h
-    exact (carriesBoth_exchange w h.1 (hO 2 (by simp))).elim (fun k => h.2.2.1 (k.imp fun _ => carriesBoth_symm))
+    exact (carriesBoth_exchange (O := O) (E := O.H.edge) h.1 (hO 2 (by simp))).elim
+      (fun k => h.2.2.1 (k.imp fun _ => carriesBoth_symm))
       fun k => h.2.1 (k.imp fun _ => carriesBoth_symm)
 
 end Examples

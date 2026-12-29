@@ -115,6 +115,10 @@ theorem subPlus_iff (x a : Fin n) :
 
 theorem walk_zero {x y : Fin n} (h : H.Walk 0 x y) : x = y := by cases h; rfl
 
+theorem atoms_reaches_mono {O : Org} {X b j k : ℕ} (hjk : j ≤ k) (hr : O.atoms.reaches b X j) : O.atoms.reaches b X k := by
+  obtain ⟨hX, y, a, hy, hb, hs, i, hi, hw⟩ := hr
+  exact ⟨hX, y, a, hy, hb, hs, i, hi.trans hjk, hw⟩
+
 theorem organizational_atoms {O : Org} (h : O.wellFormed = true) : Organizational O.atoms where
   reaches_zero X b := by
     constructor
@@ -124,9 +128,7 @@ theorem organizational_atoms {O : Org} (h : O.wellFormed = true) : Organizationa
       exact ⟨hX, y, hs, hy, hb⟩
     · rintro ⟨hX, y, hs, hy, hb⟩
       exact ⟨hX, y, _, hy, hb, hs, 0, le_rfl, .nil _⟩
-  reaches_succ X b ℓ := by
-    rintro ⟨hX, y, a, hy, hb, hs, k, hk, hw⟩
-    exact ⟨hX, y, a, hy, hb, hs, k, by omega, hw⟩
+  reaches_succ X b ℓ := atoms_reaches_mono (Nat.le_succ ℓ)
   constituent_of_member X b := by
     rintro ⟨hX, hm⟩
     refine ⟨hX, ?_⟩

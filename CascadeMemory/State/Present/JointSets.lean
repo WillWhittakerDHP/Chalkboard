@@ -24,7 +24,6 @@ namespace Cascade.State.Present.JointSets
 open Relation (ReflTransGen)
 open Finset
 open Cascade.Reference Cascade.FinHigraph Cascade.Organization.Supplier.Modes
-open Cascade.Organization.Supplier.Realization (organizational_atoms reaches_mono)
 open OrganizationModes OrganizationModes.Examples.SharedLoad
 
 /-! ## Walks in a finite set of arcs -/
@@ -271,15 +270,14 @@ private theorem carriesAll_iff_linked {O : Org} {s : Finset ℕ} {X : ℕ} (hX :
       exact (JointReach.reaches_iff hX).2 ⟨a, by simpa [holders] using ha, by simpa only [mem_toList] using r⟩
     · exact disjoint_left.1 (hd b hb c hc hne) (mem_toList.1 he) (mem_toList.1 he')
 
-theorem carriesAll_pair_iff {O : Org} (w : O.wellFormed = true) {b c X : ℕ} (hne : b ≠ c) :
+theorem carriesAll_pair_iff {O : Org} {b c X : ℕ} (hne : b ≠ c) :
     CarriesAll O {b, c} X ↔ ∃ ℓ, CarriesBoth O O.H.edge b c X ℓ := by
   constructor
   · rintro ⟨E, h, hd⟩
     obtain ⟨h1, ℓ, r1⟩ := h b (by simp)
     obtain ⟨h2, ℓ', r2⟩ := h c (by simp)
-    exact ⟨max ℓ ℓ', E b, E c, h1, h2, hd b (by simp) c (by simp) hne,
-      reaches_mono (organizational_atoms (inMode_wellFormed w _)) (le_max_left _ _) r1,
-      reaches_mono (organizational_atoms (inMode_wellFormed w _)) (le_max_right _ _) r2⟩
+    exact ⟨max ℓ ℓ', JointReach.carriesBoth_max (O := O) (E := O.H.edge) (E₁ := E b) (E₂ := E c)
+      h1 h2 (hd b (by simp) c (by simp) hne) r1 r2⟩
   · rintro ⟨ℓ, E₁, E₂, h1, h2, hd, r1, r2⟩
     refine ⟨fun d => if d = b then E₁ else E₂, ?_, ?_⟩
     · simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq, ite_true, hne.symm, ite_false]

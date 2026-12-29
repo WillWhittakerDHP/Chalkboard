@@ -1,7 +1,7 @@
 """Scratch (JC-3.4, inventory #46 revision 5, productive-noise pilot): cases and item pools, by seed, from the served edition.
   cases SEED N           -> the N theorems and the words to search for each (nothing else is printed)
   build SEED N CONV      -> writes the packets to .work/pilot/SEED/ and the key to .work/pilot/key-SEED.json (neither is published); prints codes,
-                            sizes and the key's sha256.  CONV: JSON {theorem: [names in the order an ordinary search gave them]}
+                            sizes and the key's sha256.  CONV: JSON {theorem: [names in the order an ordinary search gave them]}, or @ for .work/pilot/search.json
 Each reading is one file CODE.json of three parts: 1 (the theorem and what it refers to; first judgment), 2 (the further declarations of
 its arm; final answer) and 3 (five more of the same source, served only on request). Statements are shown to 600 characters.
 Cases: research theorems, proved, 4-40 source lines, at least 2 statement references, resting on at least 8 declarations,
@@ -120,7 +120,7 @@ def main():
                           "cases": [{"theorem": c["home"]["name"], "search": words(c["home"]["name"]), "refers_to": len(c["context"]),
                                      "rests_on": c["rests_on"], "statement_support": c["statement_support"], "lines": c["end"] - c["line"] + 1} for c in cases]}))
         return
-    conv = json.loads(sys.argv[4])
+    conv = json.loads((REPO / ".work" / "pilot" / "search.json").read_text())["results"] if sys.argv[4] == "@" else json.loads(sys.argv[4])
     salt = os.urandom(16).hex()
     out_dir = REPO / ".work" / "pilot" / seed
     out_dir.mkdir(parents=True, exist_ok=True)

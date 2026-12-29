@@ -424,7 +424,15 @@ def smallest_cut(adj, start, goal, keep=()):
     if start & goal:
         i = min(start & goal)
         return None, [[i]]
-    n, INF = len(adj), 1 << 30
+    fixed = start | goal | keep
+    within = reach([[j for j in es if j in fixed] if i in fixed else [] for i, es in enumerate(adj)], start)
+    if goal & set(within):                      # a route through nothing that may be removed: no set separates, and it shows it
+        path = [min(goal & set(within), key=lambda i: (within[i][0], i))]
+        while within[path[-1]][1] is not None:
+            path.append(within[path[-1]][1])
+        return None, [path[::-1]]
+    n = len(adj)
+    INF = n + 1                                 # every route now passes a node of capacity 1, so no flow reaches it
     near = reach(adj, start)
     rev = [[] for _ in range(n)]
     for i in near:
@@ -468,8 +476,6 @@ def smallest_cut(adj, start, goal, keep=()):
             path.append(seen[path[-1]])
         path.reverse()
         push = min(cap[a][b] for a, b in zip(path, path[1:]))
-        if push >= INF:
-            return None, [[x // 2 for x in path[1:-1] if x % 2 == 0]]
         for a, b in zip(path, path[1:]):
             cap[a][b] -= push
             cap[b][a] += push
@@ -478,6 +484,8 @@ def smallest_cut(adj, start, goal, keep=()):
             else:
                 flow[(a, b)] += push - flow.pop((b, a), 0)
         total += push
+        if total > n:
+            raise SystemExit("more routes than nodes that may be removed: a defect of this program")
     cut = sorted(i for i in nodes if 2 * i in seen and 2 * i + 1 not in seen)
     routes = []
     for _ in range(total):

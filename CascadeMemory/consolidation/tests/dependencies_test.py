@@ -27,6 +27,18 @@ def graph(n, edges, modules=None, about=None):
     return D.Graph(names, rows, out, about or {"from": "test", "layers": "exact", "units_left_out": {}, "units": 1})
 
 
+def run(g, *argv):
+    """dependencies.py's own answer over a graph made here."""
+    was, D.load = D.load, lambda where: g
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            D.main(list(argv))
+    finally:
+        D.load = was
+    return json.loads(out.getvalue())
+
+
 def every_route(adj):
     routes, work = [], [[i] for i in range(len(adj))]
     while work:
@@ -137,6 +149,31 @@ class AgainstEnumeration(unittest.TestCase):
             self.assertEqual(set(D.passes_all(adj, {a}, {b})), set.intersection(*between) if between else set())
             self.assertEqual(D.count_routes(adj, {a}, {b}), len(between))
 
+    def test_joint(self):
+        for seed, (adj, _, routes, rng) in enumerate(self.cases):
+            g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
+            rests = {i: {p[0] for p in routes if p[-1] == i} for i in range(len(adj))}           # with itself
+            factors = rng.sample(range(len(adj)), rng.choice((2, 2, 3)))
+            members = set.intersection(*(rests[f] for f in factors))
+            least = {m for m in members if not any(p[0] == m and p[-1] in members and len(p) > 1 for p in routes)}
+            got = run(g, "joint", *(g.names[f] for f in factors), "--limit", "1000", "--minimal", "1000")
+            self.assertEqual(got["together"], len(members), seed)
+            self.assertEqual(got["alone"], {g.names[f]: len(rests[f] - members) for f in factors}, seed)
+            if not members:
+                self.assertIn("nothing", got)
+                continue
+            self.assertEqual({x["name"] for x in got["items"]}, {g.names[m] for m in members}, seed)
+            self.assertEqual({x["name"] for x in got["minimal"]}, {g.names[m] for m in least}, seed)
+            for x in got["minimal"]:
+                m = g.at[x["name"]]
+                self.assertEqual(x["carries"], len(rests[m]), seed)
+                for f in factors:
+                    if f != m:
+                        past = {p[0] for p in routes if p[-1] == f and m not in p} & rests[m] - {m}
+                        self.assertEqual(x["of_those_reach_a_factor_without_it"][g.names[f]], len(past), seed)
+            same = [g.names[m] for m in least if rests[m] == members]
+            self.assertEqual(got["one_declaration_with_exactly_these_users"], same[0] if same else None, seed)
+
     def test_dealt_labels_keep_their_sizes_and_overlaps(self):
         for adj, sets, _, r in self.cases[:20]:
             g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
@@ -246,6 +283,26 @@ class Dump(unittest.TestCase):
             families.Analysis = was
         said = {n: {g.names[j]: b for j, b in g.out[g.at[n]].items()} for n in g.names}
         self.assertEqual(said, {"f": {}, "g": {"f": D.BIT["proof"]}, "h": {}})
+
+
+class Joint(unittest.TestCase):
+    def test_equal_users_are_not_an_interception(self):
+        # 2 names both 0 and 1, and everything that rests on both rests on 2: barring 2 bars what barring the pair bars.
+        # But 3 also names 0 itself, so the pair can be used together on a route that does not pass 2.
+        g = graph(5, [(2, 0), (2, 1), (3, 2), (3, 0), (4, 3)])
+        got = run(g, "joint", "N.d00", "N.d01")
+        self.assertEqual((got["together"], got["one_declaration_with_exactly_these_users"]), (3, "N.d02"))
+        self.assertEqual(got["minimal"][0]["of_those_reach_a_factor_without_it"], {"N.d00": 2, "N.d01": 0})
+
+    def test_a_second_way_to_join_them_is_a_second_minimal_member(self):
+        g = graph(6, [(2, 0), (2, 1), (3, 2), (4, 0), (4, 1), (5, 3)])
+        got = run(g, "joint", "N.d00", "N.d01")
+        self.assertEqual((got["together"], got["minimal_members"], got["one_declaration_with_exactly_these_users"]), (4, 2, None))
+        self.assertEqual([(x["name"], x["carries"]) for x in got["minimal"]], [("N.d02", 3), ("N.d04", 1)])
+
+    def test_one_name_twice_is_refused(self):
+        with self.assertRaises(D.Refused):
+            run(graph(2, [(1, 0)]), "joint", "N.d00", "N.d00")
 
 
 class Edition(unittest.TestCase):

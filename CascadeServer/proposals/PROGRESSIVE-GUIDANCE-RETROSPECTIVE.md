@@ -160,3 +160,289 @@ Assess actual first-operation fidelity; correction latency and additional owner 
 General methodological guidance is not evidence about a mathematical claim and must not circumvent the current rules on fresh context, protected examination, or inherited deliberations. Distinguish cue retrieval from mathematical solution retrieval. A push from a colleague during an independent lock is not a substitute for independence.
 
 No operational amendment, implementation, or launch is proposed as part of this record.
+
+
+---
+
+## Appendix: original retrospective supplied by Will (verbatim)
+
+The original answer was subsequently supplied by Will. The text below is reproduced exactly as pasted, including its original citation placeholders. It supersedes the earlier reconstruction as the authoritative wording of the retrospective; the subsequent progressive-disclosure investigation above remains distinct.
+
+What we’ve learned about commissioning intelligent investigators
+
+The independent reviews agree on one important point already: our most productive advances did not come simply from giving the models more detailed instructions. They came from changing what the models understood to constitute good intellectual work.
+
+There is a less flattering lesson too. Several of your most important corrections had to be repeated because we incorporated your terminology without adequately changing the problem we were investigating.
+
+I think both deserve equal attention.
+
+1. Your pushback: what worked and what didn’t
+
+JC-2 — You challenged the substance of the mathematics
+
+Your intervention was unusually direct:
+
+do we understand things about attribution yet?
+
+You had commissioned foundational mathematics about Inquiry. Our conversation had drifted toward home-inspection applications and the analysis of answering questions, rather than the mathematics that makes asking a question possible.
+
+The resulting JC-2 addendum⁠￼ restored distinction, observation, reference, attribution, assertion, supposition and question formation as mathematical subjects.
+
+You also said the investigators did not need to stop everything immediately. They could pick up the correction at a natural opening.
+
+What worked: the teams developed substantive mathematics distinguishing the sufficiency of a record for answering a question from its sufficiency for attributing an error or determining a warranted action.
+
+What didn’t: the larger foundational reconstruction remained incomplete.
+
+Lesson: Correct the intellectual direction without unnecessarily destroying the productive work already underway.
+
+JC-3 — You challenged our conception of usefulness
+
+You pushed back against making demonstrated routine usefulness the sole standard for retaining an instrument.
+
+Your original phrase was:
+
+One thread can keep the knot from untying.
+
+This became a substantive commissioning rule⁠￼: an instrument that is generally unhelpful can nevertheless be enormously important in a particular combination.
+
+That changed the research question from Does this usually work? to When does this work, and how could we recognize or create those circumstances?
+
+What worked: it preserved promising minority results, weak signals, conditional successes and instruments that were initially dismissed.
+
+What didn’t: finding an exceptional case does not automatically tell us how to recognize another occasion for its use.
+
+Lesson: Discovery, preservation, discoverability and adoption are four different achievements.
+
+JC-3.2 — You challenged the architecture of the question
+
+This was probably the most consequential correction of all, and the one we were least responsive to initially.
+
+DON’T TRY TO FIGURE OUT WHY. Just DRAW THE QUESTION BACK IN.
+
+OUR DIFFICULTY IS THE FIRST OPERATION.
+
+The index exists independently of the inquiry.
+
+We repeatedly treated the mechanical properties of proofs as if they were relevance judgments produced in response to an inquiry. We also kept returning to proof-retrieval experiments when you were asking about intellectual focus and selective exposure.
+
+Your correction eventually produced three distinct investigations:
+
+* Construct the mathematical index independently.
+* Determine the effects of a specified restriction.
+* Investigate how someone arrives at that restriction and works with it.
+
+What worked: the teams actually froze and constructed the indexes before releasing the scored inquiries.
+
+What didn’t: the difficulty of choosing the first restriction remains unresolved. Nor have the trials established improved sustained focus.
+
+The teams have now investigated the correct distinction, but that is not equivalent to having solved your problem.
+
+Lesson: A correction has not been incorporated merely because the revised document contains the owner’s words. It must change what the investigator actually does, measures or returns.
+
+Other interventions worth preserving
+
+Your intervention	What it taught us
+“I need progress. Not replication, duplication, and expansion.”	Measure intellectual advancement, not the volume of output.
+Suggesting more than one mathematical foundation	Preserve competing perspectives instead of forcing premature synthesis.
+Encouraging speculative combinations of weak signals	An instrument’s independent performance is not necessarily its compositional value.
+Tempering Claude’s skepticism by offering tools	Give a critic constructive alternatives rather than merely asking for optimism.
+Dispensing with the Brigadoon pretext	Retire a productive analogy once it has delivered its mathematical contribution.
+Insisting that we amend in place, not append	Integrate corrections into the governing conception rather than accumulating contradictory instructions.
+Insisting on short launch prompts	Maintain one authoritative commission; avoid introducing competing interpretations at launch.
+
+The speculative combination work remains incomplete. Your recent observation about standard deviation and ancestral factorizations is a particularly good example of an idea that survived in conversation but did not receive its intended experimental treatment.
+
+This suggests that our review of a commission should account for the survival of its intellectual ambitions, not merely the presence of its requirements.
+
+2. Our emerging vocabulary
+
+The investigators recovered a surprisingly rich collection of phrases from the commissions and exchanges.
+
+Encouraging invention
+
+Phrase	Intellectual behavior encouraged
+“Choose your own ambition.”	Give investigators ownership of an intellectual question.
+“Give a successor a year of mathematics.”	Discover a fertile problem rather than merely completing an immediate assignment.
+“Do not require a prior failure to justify invention.”	Allow speculative development without demanding a pre-existing deficiency.
+Extravagant curiosity	Encourage unlikely connections, neglected possibilities and unexpected discoveries.
+“Find it another job.”	Recover the value of an apparently unsuccessful instrument.
+
+The first two appeared in JC-2⁠￼. The third became part of JC-3.1⁠￼.
+
+I particularly like give a successor a year of mathematics. It invites an investigator to think on a much longer intellectual horizon than the immediate session.
+
+Making skepticism constructive
+
+Phrase	Intellectual behavior encouraged
+“Make skepticism productive.”	Treat an objection as a starting point for discovery.
+“The objector leads the rescue.”	Give the critic responsibility for finding the strongest surviving version.
+“Break, repair, strengthen or extend.”	Reward substantive improvement rather than commentary.
+“One thread can lock the knot.”	Recognize rare but decisive contributions.
+“Pick it again.”	Discover how to recognize the occasion for a successful intervention prospectively.
+“No eligible sample means untested.”	Prevent insufficient evidence from becoming a negative conclusion.
+
+The reviewers strongly supported these phrases, but warned about one possible danger: productive skepticism must not become compulsory optimism.
+
+A critic should attempt a meaningful rescue, not manufacture an affirmative result. Sometimes the most valuable discovery is an exact impossibility or a precise boundary.
+
+That distinction matters enormously.
+
+Protecting the question
+
+Phrase	Intellectual behavior encouraged
+“Draw the question back in.”	Recover the original question when the investigation drifts.
+“Our difficulty is the first operation.”	Do not substitute downstream performance for an unresolved prerequisite.
+“Never manufacture success by weakening the objective.”	Preserve the intended ambition when designing an experiment.
+“Score surprising discoveries separately from answering Will.”	Reward curiosity without confusing incidental brilliance with completing the assignment.
+
+These last two are among the most important instructions incorporated into JC-3.2⁠￼.
+
+They allow us to reward extravagant curiosity and maintain fidelity to the question simultaneously.
+
+3. Our biggest discovery about collaboration
+
+Reciprocal invention is more valuable than reciprocal approval.
+
+The reviewers independently identified several compelling examples.
+
+Actual intellectual exchanges
+
+* JC-2: improve the other investigator’s result.
+    Claude proved two results proposed by Codex, generalized one, withdrew its own competing proposal when it became redundant, and explicitly requested credit for the originating investigator.
+    Exchange II⁠￼
+* JC-2: refute part of your own program.
+    Claude identified a counterexample to the joint program, developed a repair and invited Codex to attack it. Codex subsequently overturned one of Claude’s expectations, producing further mathematical development.
+    Refutation and repair⁠￼
+* JC-3.1: challenge unfavorable results.
+    Fresh criticism recovered promising capabilities from apparent negatives. Separately, Codex discovered an exposure defect that invalidated part of a comparison, prompting correction rather than concealment.
+    Exchange III challenge⁠￼
+* JC-3.2: reproduce, then improve.
+    Codex independently reproduced Claude’s occupied-extrema results and developed a better-performing representation for the targeted workload. Claude verified the improvement and withdrew its earlier recommendation while preserving the circumstances in which its original insight mattered.
+    Exchange III⁠￼
+
+I think we stumbled upon an excellent principle:
+
+Make investigators intellectually responsible for one another’s success, without making them responsible for one another’s agreement.
+
+That is quite different from simply asking two LLMs to review each other.
+
+4. What kinds of behavior should we reward?
+
+We have progressively expanded our notion of an intellectual contribution.
+
+An investigator deserves credit for:
+
+* Making an original discovery.
+* Enabling another investigator to make a discovery.
+* Identifying a fruitful question.
+* Discovering a counterexample.
+* Recovering an abandoned idea.
+* Finding a decisive exception to an unfavorable average.
+* Identifying a more economical operation.
+* Recognizing that work is unnecessary.
+* Establishing a precise limitation.
+* Correcting their own earlier conclusion.
+* Discovering that they have been answering the wrong question.
+
+The knot metaphor is especially powerful here. Not every investigator needs to discover a major theorem or invent a major instrument. Someone may discover the small distinction that allows several other investigators’ contributions to come together.
+
+We should recognize that contribution explicitly.
+
+5. What the reviewers challenged in each other’s conclusions
+
+The reciprocal review produced several important qualifications.
+
+Initial conclusion	Revised conclusion after challenge
+Memorable phrases improved research.	We observed behaviors consistent with the phrases, but did not isolate the causal effect of wording from experimental design.
+Constructive skepticism requires finding a rescue.	Require a meaningful rescue attempt where promising; accept a demonstrated impossibility.
+Rigorous exchange procedures are needed for collaboration.	Match evidentiary rigor to the kind of claim. Ordinary collaborative invention should remain lightweight.
+Fresh investigators can replace returning investigators.	Portable questions and evidence help fresh investigators, but continuity may still have substantial value.
+The revised JC-3.2 answered the correct question.	It investigated important distinctions correctly, but economical first selection and improved focus remain unresolved.
+Restricting an investigator’s view improves research.	A small trial established that a large restriction could be tolerated without poorer answers. Improvement has not been established.
+
+All three reviewers agreed that we should not turn these lessons into another enormous procedural burden.
+
+6. Lessons for talking to LLMs generally
+
+I think these are transferable well beyond mathematical research.
+
+When an LLM misunderstands you
+
+Rather than repeatedly elaborating the same request, ask it to distinguish:
+
+* The question you actually asked.
+* The neighboring question it has been answering instead.
+* An example or observation that would distinguish satisfying the two questions.
+* The first operation that must change.
+
+This is a practical interpretation of draw the question back in.
+
+It is particularly important because an LLM can appear to accept a correction while continuing to answer the same substituted question using your new vocabulary.
+
+When an LLM dismisses an idea
+
+Ask it:
+
+* Under what circumstances would the idea work?
+* What survives the strongest objection?
+* What could we combine it with?
+* Can we create the conditions it requires?
+* What would change your mind?
+* Is the limitation mathematical, computational or merely a limitation of the attempted approach?
+
+This preserves skepticism while making it generative.
+
+When an LLM is successful
+
+Don’t stop at the success itself.
+
+Ask whether another investigator could reproduce it, recognize the appropriate occasion without hindsight, transfer it to an unfamiliar problem, simplify it, or find another job for it.
+
+This turns an isolated success into a reusable capability.
+
+When an LLM discovers something unexpected
+
+Let it pursue the discovery where appropriate. Reward it. Preserve it.
+
+But do not let that discovery silently replace the original assignment.
+
+When working with several LLMs
+
+We should continue to favor:
+
+* Independent invention before exposure.
+* Problem-first exchanges where useful.
+* Reciprocal development after independent returns.
+* Rotating advocacy and skepticism.
+* Fresh investigation before inherited interpretations.
+* Explicit credit for enabling and corrective contributions.
+
+The CE-589 collaboration investigation⁠￼ also revealed that some apparent failures of collaboration were actually failures of communication delivery. We should not try to solve technical coordination problems by writing increasingly emphatic intellectual instructions.
+
+7. Where I would eventually preserve these lessons
+
+I would consider three places, without amending anything yet.
+
+Destination	Purpose
+General commissioning guidance	A compact philosophy of intellectual investigation
+Investigator and specialist guidance	Productive skepticism, curiosity, intellectual responsibility and productive exchange
+Agent instructions for ordinary collaboration with you	Question fidelity, responding to correction, recognizing progress and preserving speculative possibilities
+
+I would avoid putting every lesson into every individual commission. That risks recreating the attention problem we’re trying to solve with our indexing machinery.
+
+In fact, our proposed operational index and progressive exposure of investigative guidance might eventually be a particularly appropriate home for some of these lessons. An investigator facing a negative result could encounter make skepticism productive. An investigator pursuing a successful but isolated example could encounter pick it again.
+
+The guidance itself could become situational.
+
+My overall conclusion
+
+I think the quality we are attempting to cultivate is intellectual initiative without intellectual infidelity.
+
+We want investigators with enormous freedom to invent, dissent, combine, speculate and surprise us, while retaining a faithful understanding of the question that brought them there.
+
+Your pushback has consistently defended both sides of that balance.
+
+The three fresh investigators completed their independent reviews and challenged one another’s conclusions. The principal limitation of this retrospective is that private conversations were recovered selectively, whereas the published commissions and exchanges could be inspected directly. We should therefore distinguish verified commission language and observed research behavior from conclusions about exactly what caused those behaviors.
+
+No amendments have been made.

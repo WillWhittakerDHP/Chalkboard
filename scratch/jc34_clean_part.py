@@ -36,34 +36,46 @@ out["files_compiled"] = len(order)
 out["foundation"] = [top.about.get("foundation"), ed.about.get("foundation")]
 
 
+import re
+import policy as P
+
+PRIVATE = re.compile(r"^_private\.[\w.]+?\.0\.")
+norm = lambda x: PRIVATE.sub("_private.0.", x)                     # an entry file is compiled under its own module name
+both = I.over(top, P.under(None, top.about.get("foundation")))    # what the files name outside themselves, found in the edition
+out["joined_complete"] = [both.about["complete"], both.about["why_incomplete"], sorted(both.twice)[:5]]
+
+
 def said(inc, i):
     """One constant as names: its kind, whether generated, what it belongs to, and what it names in each role."""
     w = inc.written(i)
-    return (inc.kind[i], inc.generated[i], None if w is None else inc.name[w],
-            tuple((role, tuple(sorted(t if isinstance(t, str) else inc.name[t] for t in ts))) for role, ts in sorted(inc.refs[i].items())))
+    return (inc.kind[i], inc.generated[i], None if w is None else norm(inc.name[w]),
+            tuple((role, tuple(sorted(norm(t if isinstance(t, str) else inc.name[t]) for t in ts))) for role, ts in sorted(inc.refs[i].items())))
 
-by_module = {}
-for i in range(len(ed.name)):
-    by_module.setdefault(ed.docs[ed.unit[i]]["module"], {})[ed.name[i]] = i
-same = differ = missing = extra = 0
-examples = []
-for k, d in enumerate(top.docs):
-    there = by_module.get(d["module"], {})
-    mine = {top.name[i]: i for i in range(len(top.name)) if top.unit[i] == k}
-    missing += len(mine.keys() - there.keys())
-    extra += len(there.keys() - mine.keys())
-    for n in mine.keys() & there.keys():
-        a, b = said(top, mine[n]), said(ed, there[n])
-        if a == b:
-            same += 1
-        else:
-            differ += 1
-            if len(examples) < 5:
-                examples.append({"constant": n, "module": d["module"], "clean": a, "edition": b})
-    for n in sorted(mine.keys() ^ there.keys())[:3]:
-        examples.append({"module": d["module"], "only_in": "clean" if n in mine else "edition", "constant": n})
-out["constants"] = {"the_same": same, "differ": differ, "only_in_the_clean_reading": missing, "only_in_the_edition": extra}
-out["examples"] = examples[:8]
+there = {}
+for i, x in enumerate(ed.name):
+    there.setdefault(norm(x), []).append(i)
+same = differ = missing = several = 0
+examples, by_module = [], {}
+for i in range(len(top.name)):
+    got = there.get(norm(top.name[i]), [])
+    row = by_module.setdefault(top.docs[top.unit[i]]["module"], [0, 0, 0])
+    if len(got) != 1:
+        missing += not got
+        several += len(got) > 1
+        row[2] += 1
+        if len(examples) < 8:
+            examples.append({"constant": top.name[i], "in_the_edition": len(got)})
+        continue
+    a, b = said(both, i), said(ed, got[0])
+    same += a == b
+    differ += a != b
+    row[a != b] += 1
+    if a != b and len(examples) < 8:
+        examples.append({"constant": top.name[i], "clean": a, "edition": b})
+out["constants"] = {"the_same": same, "differ": differ, "not_in_the_edition": missing, "several_in_the_edition": several}
+out["modules_with_a_difference"] = {m: r for m, r in by_module.items() if r[1] or r[2]}
+out["modules_compared"] = len(by_module)
+out["examples"] = examples
 name = "Cascade.State.Present.JointSets.tight_union"
 hits = [i for n, ids in ed.at.items() if n.endswith("tight_union") for i in ids]
 users = sorted({ed.name[ed.written(i)] for i, rs in enumerate(ed.refs) for ts in rs.values() for t in ts if t in hits and ed.written(i) is not None and ed.written(i) not in hits})

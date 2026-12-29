@@ -69,6 +69,15 @@ private theorem confined_mono (A : β → Finset V) (s : Finset β) {U W : Finse
     confined A s U ≤ confined A s W :=
   card_le_card (monotone_filter_right _ fun _ _ k => k.trans h)
 
+omit [DecidableEq β] in
+private theorem tight_union {D : Finset (V × V)} {A : β → Finset V} {s : Finset β} {U W : Finset V}
+    (hU : leaving D U ≤ confined A s U) (hW : leaving D W ≤ confined A s W)
+    (hi : confined A s (U ∩ W) ≤ leaving D (U ∩ W)) :
+    leaving D (U ∪ W) ≤ confined A s (U ∪ W) := by
+  have := leaving_union_add_inter D U W
+  have := confined_add A s U W
+  omega
+
 private theorem exists_first_arc [Fintype V] {D : Finset (V × V)} {A : β → Finset V} {x : V} {s : Finset β}
     (h : ∀ U, x ∉ U → confined A s U ≤ leaving D U) {b : β} (hb : b ∈ s) (hx : x ∉ A b) :
     ∃ u ∈ A b, ∃ v, (u, v) ∈ D ∧ ∀ U, x ∉ U →
@@ -84,19 +93,16 @@ private theorem exists_first_arc [Fintype V] {D : Finset (V × V)} {A : β → F
     have hx' : x ∉ U ∩ W := fun k => hU.1 (mem_inter.1 k).1
     have h1 := h _ hx
     have h2 := h _ hx'
-    have h3 := leaving_union_add_inter D U W
-    have h4 := confined_add A (s.erase b) U W
     have hU' := hU.2.1
     have hW' := hW.2.1
     have hi : ¬ A b ⊆ U ∩ W := fun k => hU.2.2 (k.trans inter_subset_left)
-    rw [confined_erase A hb] at h1 h2 hU' hW'
-    rw [ite_eq_right hU.2.2] at hU'
-    rw [ite_eq_right hW.2.2] at hW'
-    rw [ite_eq_right hi] at h2
-    by_cases k : A b ⊆ U ∪ W
-    · rw [ite_eq_left k] at h1; omega
-    · refine ⟨hx, ?_, k⟩
-      rw [confined_erase A hb, ite_eq_right k]; omega
+    rw [confined_erase A hb, ite_eq_right hU.2.2, add_zero] at hU'
+    rw [confined_erase A hb, ite_eq_right hW.2.2, add_zero] at hW'
+    rw [confined_erase A hb, ite_eq_right hi, add_zero] at h2
+    have bound := tight_union hU' hW' h2
+    rw [confined_erase A hb] at h1
+    have miss : ¬ A b ⊆ U ∪ W := fun k => by rw [ite_eq_left k] at h1; omega
+    exact ⟨hx, by rwa [confined_erase A hb, ite_eq_right miss, add_zero], miss⟩
   obtain ⟨T, hT, max⟩ : ∃ T, P T ∧ ∀ U, P U → U ⊆ T := by
     classical
     obtain ⟨T, hT, max⟩ := exists_max_image (univ.filter P) card
@@ -215,10 +221,7 @@ private theorem linked_augment [Fintype V] {D : Finset (V × V)} {A : β → Fin
       obtain ⟨U, hU, h1, h2⟩ := ih ((subset_insert _ _).trans hr)
       obtain ⟨W, hW, h3, h4⟩ := tight b (hr (mem_insert_self _ _))
       refine ⟨U ∪ W, by simp [hU, hW], ?_, fun c hc => ?_⟩
-      · have := leaving_union_add_inter D U W
-        have := confined_add A s U W
-        have := hs (U ∩ W) fun k => hU (mem_inter.1 k).1
-        omega
+      · exact tight_union h1 h3 (hs _ fun k => hU (mem_inter.1 k).1)
       · rcases mem_insert.1 hc with rfl | hc
         exacts [h4.trans subset_union_right, (h2 c hc).trans subset_union_left]
   obtain ⟨U, hx, h1, h2⟩ := all _ subset_rfl

@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""policy.py on fabricated dumps: named cases of every verdict, a file read over an edition against the same file inside
+one dump, and verdicts and routes against enumeration.
+
+    python3 CascadeMemory/consolidation/tests/policy_test.py           (no Lean)
+"""
+import collections
+import pathlib
+import random
+import sys
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+import incidence as I  # noqa: E402
+import policy as P  # noqa: E402
+from incidence_test import fabricate, write  # noqa: E402
+
+
+def small(units, left=()):
+    """A dump of {unit: (imports, [row])}; a row is (name, kind, what its type names, what its value names, generated for)."""
+    index, rows = {}, {}
+    for u, (imports, decls) in units.items():
+        index[u] = {"file": u.split(":")[1] + ".lean", "tier": u.split(":")[0], "module": u.split(":")[1], "imports": list(imports),
+                    "state": "failed" if u in left else "ok", "dump": u.split(":")[1] + ".jsonl"}
+        rows[u] = [{"name": n, "kind": k, "type": {"d": "t" + n, "c": list(t), **({"nl": list(lit)} if lit else {})},
+                    "value": {"d": "v" + n, "c": list(v)}, "own": {"kind": "generated", "parent": par} if par else {"kind": "authored"}}
+                   for n, k, t, v, par, *lit in decls]
+    return index, rows
+
+
+class Policy(unittest.TestCase):
+    def ask(self, td, units, entries, bans=(), permit=(), outside=(), digests=None, copies=False, left=(), require=()):
+        dump = write(pathlib.Path(td) / str(len(list(pathlib.Path(td).iterdir()))) / "dump", *small(units, left))
+        inc = I.Incidence(of=I.records(dump))
+        return P.audit(inc, entries, [(str(b), b if isinstance(b, list) else [b]) for b in bans], list(permit), list(outside), digests, copies, require=require)
+
+    U = {"research:A": ((), [("rival", "definition", [], ["Nat.add"], None), ("basis", "definition", [], [], None),
+                             ("rival.match_1", "definition", ["rival"], [], "rival"), ("twin", "definition", [], ["Nat.add"], None)]),
+         "research:B": (["research:A"], [("stated", "theorem", ["rival"], [], None),                 # harmless proof, banned statement
+                                         ("proved", "theorem", ["basis"], ["rival"], None),
+                                         ("through", "theorem", ["basis"], ["proved"], None),          # two steps away
+                                         ("by_part", "theorem", [], ["rival.match_1"], None),
+                                         ("clean", "theorem", ["basis"], ["Classical.choice"], None),
+                                         ("copy", "theorem", [], ["twin"], None),
+                                         ("quoted", "definition", [], ["basis"], None, "rival"),
+                                         ("both", "theorem", ["basis"], ["rival"], None)])}
+
+    def test_admitted_refused_with_the_route_or_unknown(self):
+        with tempfile.TemporaryDirectory() as td:
+            got = {r["entry"]: r for r in self.ask(td, self.U, ["stated", "proved", "through", "by_part", "clean", "rival"], ["rival"])["entries"]}
+            self.assertEqual({n: r["verdict"] for n, r in got.items()},
+                             {"stated": "refused", "proved": "refused", "through": "refused", "by_part": "refused", "clean": "admitted", "rival": "refused"})
+            # a statement that names it is refused by its type, whatever the proof
+            self.assertEqual(got["stated"]["refused_by"][0]["by_the_entry's"], ["type"])
+            self.assertEqual(got["proved"]["refused_by"][0]["by_the_entry's"], ["value"])
+            self.assertEqual([s["constant"] for s in got["through"]["refused_by"][0]["route"]], ["through", "proved", "rival"])
+            # a part Lean generated for it is the banned declaration's
+            self.assertEqual(got["by_part"]["refused_by"][0]["route"][-1], {"constant": "rival.match_1", "belongs_to": "rival", "named_in_the": "value"})
+            self.assertEqual(got["rival"]["refused_by"][0]["by_the_entry's"], ["name"])
+            self.assertEqual(got["clean"]["rests_on"], {"constants": 1, "of_them_generated": 0, "written_declarations": 1, "outside_the_population": 1})
+            # units that were not read: nothing refuses it, and that is not admission
+            got = self.ask(td, {**self.U, "research:C": ((), [("x", "definition", [], [], None)])}, ["clean", "proved"], ["rival"], left=["research:C"])["entries"]
+            self.assertEqual([(r["verdict"], bool(r.get("unknown_because"))) for r in got], [("unknown", True), ("refused", False)])
+
+    def test_together_permitted_outside_and_under_another_name(self):
+        with tempfile.TemporaryDirectory() as td:
+            got = self.ask(td, self.U, ["both", "proved", "clean"], [["rival", "basis"], ["rival", "twin"]])["entries"]
+            self.assertEqual([[b["ban"] for b in r.get("refused_by", ())] for r in got], [["['rival', 'basis']"], ["['rival', 'basis']"], []])
+            self.assertEqual(len(got[0]["refused_by"][0]["routes"]), 2)
+            # a basis that is given: what is not in it is named, with the route
+            got = self.ask(td, self.U, ["clean", "proved", "by_part"], permit=["basis"])["entries"]
+            self.assertEqual([(r["verdict"], r["outside_the_permitted"]["count"]) for r in got], [("admitted", 0), ("refused", 1), ("refused", 1)])
+            got = self.ask(td, self.U, ["clean", "proved"], outside=["Nat.*"])["entries"]
+            self.assertEqual([(r["verdict"], r["outside_constants_not_permitted"]["count"]) for r in got], [("refused", 1), ("admitted", 0)])
+            # a ban on a Mathlib or Lean constant: naming it is seen, a route through other such constants is not
+            got = self.ask(td, self.U, ["clean", "stated", "basis"], ["Classical.choice"])["entries"]
+            self.assertEqual([r["verdict"] for r in got], ["refused", "unknown", "admitted"])
+            self.assertIn("Classical.choice", got[1]["unknown_because"][0])
+            self.assertTrue(got[0]["refused_by"][0]["route"][-1]["outside_the_population"])
+            # the same content under another name: said, and barred only when asked
+            dig = {"rival": "d1", "twin": "d1", "basis": "d2"}
+            one = self.ask(td, self.U, ["copy"], ["rival"], digests=dig)
+            self.assertEqual(one["entries"][0]["verdict"], "admitted")
+            self.assertEqual(one["entries"][0]["rests_on_the_content_of_something_banned_under_another_name"], [{"constant": "twin", "has_the_content_of": "rival"}])
+            two = self.ask(td, self.U, ["copy"], ["rival"], digests=dig, copies=True)["entries"][0]
+            self.assertEqual((two["verdict"], two["refused_by"][0]["route"][-1]["has_the_content_of"]), ("refused", "rival"))
+            self.assertTrue(any("another name" in x for x in self.ask(td, self.U, ["copy"], ["rival"])["not_checked"]))
+            # a name in a quotation is no dependence, and is said
+            q = self.ask(td, self.U, ["quoted"], ["rival"])["entries"][0]
+            self.assertEqual((q["verdict"], q["names_something_banned_only_as_a_literal"]), ("admitted", ["rival"]))
+            # what must be rested on: a proof that goes round it keeps every ban, and is refused for that
+            got = self.ask(td, self.U, ["proved", "clean", "through"], ["twin"], require=["rival"])["entries"]
+            self.assertEqual([(r["verdict"], r.get("does_not_rest_on")) for r in got], [("admitted", None), ("refused", ["rival"]), ("admitted", None)])
+            self.assertEqual([s["constant"] for s in got[2]["rests_on_what_is_required"][0]["route"]], ["through", "proved", "rival"])
+            got = self.ask(td, self.U, ["clean", "stated", "basis"], require=["Classical.choice"])["entries"]
+            self.assertEqual([r["verdict"] for r in got], ["admitted", "unknown", "refused"])
+            with self.assertRaises(I.Refused):
+                self.ask(td, self.U, ["clean"], require=["nothing_has_this"])
+            # a ban nothing answers to would admit everything
+            for bad in (["nothing_has_this"], ["Nowhere.*"]):
+                with self.assertRaises(I.Refused):
+                    self.ask(td, self.U, ["clean"], bad)
+
+    def test_a_file_compiled_now_over_an_edition(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            whole = I.Incidence(of=I.records(write(td / "w" / "dump", *small(self.U))))
+            # the edition holds A and an older B; the file's closure is B alone, and names A's constants from outside itself
+            old = {**self.U, "research:B": (["research:A"], [("clean", "theorem", ["rival"], [], None)])}
+            under = I.Incidence(of=I.records(write(td / "u" / "dump", *small(old))))
+            top = I.Incidence(of=I.records(write(td / "t" / "dump", *small({"research:B": self.U["research:B"]}))))
+            self.assertIn("rival", [t for rs in top.refs for ts in rs.values() for t in ts])
+            both = I.over(top, under)
+            names = [n for n, *_ in self.U["research:B"][1]]
+            for bans, permit in (([("rival", ["rival"])], []), ([("all", ["rival", "basis"])], []), ([], ["basis"])):
+                want = P.audit(whole, names, bans, permit, [])["entries"]
+                got = P.audit(both, names, bans, permit, [])["entries"]
+                self.assertEqual(len(got), len(names))                      # the file's own, not the edition's of the same name
+                self.assertEqual([(r["entry"], r["verdict"], r["rests_on"], r.get("refused_by")) for r in got],
+                                 [(r["entry"], r["verdict"], r["rests_on"], r.get("refused_by")) for r in want])
+            self.assertEqual(P.audit(both, ["clean"], [("rival", ["rival"])], [], [])["entries"][0]["verdict"], "admitted")
+            # another foundation beneath: nothing refuses it, and it is not admitted
+            under.about["foundation"] = "another"
+            r = P.audit(I.over(top, under), ["clean", "proved"], [("rival", ["rival"])], [], [])["entries"]
+            self.assertEqual([x["verdict"] for x in r], ["unknown", "refused"])
+
+    def test_against_enumeration(self):
+        met = collections.Counter()
+        with tempfile.TemporaryDirectory() as td:
+            for seed in range(40):
+                rng = random.Random(seed)
+                dump = write(pathlib.Path(td) / str(seed) / "dump", *fabricate(seed))
+                inc = I.Incidence(of=I.records(dump))
+                n = len(inc.name)
+                step = [{t for role in P.KERNEL for t in inc.refs[i].get(role, ())} for i in range(n)]
+                tops = [i for i in range(n) if inc.top[i]]
+                for _ in range(6):
+                    v, b = rng.choice(tops), rng.choice(tops)
+                    if inc.name[v] == inc.name[b] or len(inc.at[inc.name[v]]) > 1:
+                        continue
+                    reach, layer, dist, level = {v}, {v}, {v: 0}, 0        # by sets, a level at a time
+                    while layer:
+                        layer, level = {t for i in layer for t in step[i] if isinstance(t, int)} - reach, level + 1
+                        dist.update(dict.fromkeys(layer, level))
+                        reach |= layer
+                    banned = {i for i in reach - {v} if inc.written(i) is not None and inc.name[inc.written(i)] == inc.name[b] or inc.name[i] == inc.name[b]}
+                    unread = any(t == inc.name[b] for i in reach for t in step[i])      # the name, where the unit does not see the constant
+                    r = P.audit(inc, [inc.name[v]], [(inc.name[b], [inc.name[b]])], [], [])["entries"][0]
+                    self.assertEqual(r["verdict"] == "refused", bool(banned) or unread, (seed, inc.name[v], inc.name[b]))
+                    self.assertEqual(r["rests_on"]["constants"], len(reach) - 1)
+                    self.assertEqual(r["rests_on"]["outside_the_population"], len({t for i in reach for t in step[i] if isinstance(t, str)}))
+                    met["refused" if banned else "by the name alone" if unread else "admitted"] += 1
+                    if not banned and unread:
+                        self.assertTrue(r["refused_by"][0]["route"][-1]["outside_the_population"])
+                    if banned:
+                        route = r["refused_by"][0]["route"]
+                        ids = [v]
+                        for s in route[1:]:                                # each step is named where the route says, by the one before
+                            nxt = [t for t in inc.refs[ids[-1]].get(s["named_in_the"], ()) if isinstance(t, int) and inc.name[t] == s["constant"]]
+                            self.assertTrue(nxt, (seed, route))
+                            ids.append(nxt[0])
+                        self.assertIn(ids[-1], banned)
+                        self.assertEqual(len(route) - 1, min(dist[i] for i in banned), (seed, route))
+                        met["longer than one step"] += len(route) > 2
+        self.assertTrue(all(met[k] for k in ("refused", "admitted", "by the name alone", "longer than one step")), met)
+
+
+if __name__ == "__main__":
+    unittest.main()

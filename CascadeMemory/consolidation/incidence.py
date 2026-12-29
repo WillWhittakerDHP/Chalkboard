@@ -232,6 +232,7 @@ class Incidence:
     """Every constant by one number, in the order of the dump.  `refs[i]`: {role: [target]}, a target a number or, for a
     constant outside the population, its name.  `parent`: the constant of the same unit it belongs to; `owner`: the one Lean
     says it was generated for, in whatever unit; `top`: somebody wrote it and could delete it."""
+    twice = frozenset()                         # names `over` could not take from beneath: two constants there have them
 
     def __init__(self, d=None, verify=True, of=None):
         """From a directory `build` wrote, each file checked against files.json; or `of`, what `records` gave for a dump."""
@@ -305,6 +306,41 @@ class Incidence:
         d = self.docs[self.unit[i]]
         return {"name": self.name[i], "kind": self.kind[i], "module": d["module"], "file": d["file"], "tier": d["tier"],
                 "line": self.lines[i][0], **({"generated": True} if self.generated[i] else {})}
+
+
+def over(top, under):
+    """One reading of two: `top`, with every constant it names outside itself taken from `under` where exactly one constant
+    there has the name.  `top` is a file's closure compiled now and `under` an edition: what the file rests on in the
+    foundation is followed there, and a name of `top` is `top`'s, whatever the edition holds under it."""
+    n, m, twice = len(top.name), len(top.docs), set()
+
+    def to(t):
+        if not isinstance(t, str) or t in top.at:
+            return t
+        got = under.at.get(t, ())
+        if len(got) > 1:
+            twice.add(t)
+        return n + got[0] if len(got) == 1 else t
+    lift = lambda t: n + t if isinstance(t, int) else t
+    j = object.__new__(Incidence)
+    j.name, j.kind, j.lines = top.name + under.name, top.kind + under.kind, top.lines + under.lines
+    j.unit, j.docs = top.unit + [m + u for u in under.unit], top.docs + under.docs
+    j.parent = top.parent + [None if x is None else n + x for x in under.parent]
+    j.owner = [to(o) for o in top.owner] + [lift(o) for o in under.owner]
+    j.refs = ([{r: [to(t) for t in ts] for r, ts in rs.items()} for rs in top.refs]
+              + [{r: [lift(t) for t in ts] for r, ts in rs.items()} for rs in under.refs])
+    j.generated = top.generated + under.generated
+    j.spaces = {**top.spaces, **{n + i: x for i, x in under.spaces.items()}}
+    j.root, j.top = top.root + [n + r for r in under.root], top.top + under.top
+    j.at = {**{k: [n + i for i in v] for k, v in under.at.items()}, **top.at}
+    j.twice = frozenset(twice)
+    why = [*top.about["why_incomplete"], *under.about["why_incomplete"]]
+    if top.about.get("foundation") != under.about.get("foundation"):
+        why.append(f"compiled on foundation {top.about.get('foundation')} and read beneath that on {under.about.get('foundation')}: "
+                   "what it rests on there may not be what was read")
+    j.about = {"complete": not why, "why_incomplete": why, "foundation": top.about.get("foundation"),
+               "inputs": {"dump": [(x.about.get("inputs") or {}).get("dump") for x in (top, under)]}}
+    return j
 
 
 BIT = {"statement": 1, "body": 2, "proof": 4}

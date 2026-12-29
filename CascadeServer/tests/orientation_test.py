@@ -9,6 +9,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -30,6 +31,7 @@ sys.path[:0] = [str(HERE.parent / "gateway"), str(REPO / "CascadeMemory/consolid
 from cascade_gateway import (app as A, consolidation as CO, core as C, edition as ED, facts as F, inspect as I, open_premises as OP,  # noqa: E402
                              orientation as OR, research as R, reviews as RV, words as W)
 import graph as G  # noqa: E402
+import refresh  # noqa: E402
 import views  # noqa: E402
 
 passed = failed = 0
@@ -72,6 +74,13 @@ def publish_graph(d, rows, more=(), whole=True, facts=True):
                                     for r in sorted(rows, key=lambda r: r["module"])], "view-" + d.name, about))
 
 
+def record(d, named=True):
+    """The edition's record names the graph it wrote, as the refresh does (the refresh's own digest of it); or not."""
+    doc = json.loads((d / "EDITION.json").read_text())
+    doc["stages"] = {"graph": {"output": refresh.output_digest("graph", [d / "graph"])}} if named else {}
+    (d / "EDITION.json").write_text(json.dumps(doc))
+
+
 def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None, graph=(), stages=None, index=True):
     """Publish an edition of these rows and point `current` at it, as the refresh does. `graph`: the compiled references
     its rows do not carry, or None for an edition that publishes no graph. `index`: the consolidation index it holds, which
@@ -97,6 +106,8 @@ def serve(key, rows, wanted=None, leads=LEADS, since=None, headers=None, graph=(
         (d / "index").symlink_to(REPO / CO.DIR)
     (d / "EDITION.json").write_text(json.dumps({"schema": ED.SCHEMA, "revision": f"rev-{key}", "foundation_build": "B",
                                                 "built_at": "2026-12-22T00:00:00Z", **({"stages": stages} if stages else {})}))
+    if graph is not None and not stages:
+        record(d)
     (T / "corpus/wanted.json").write_text(json.dumps({"key": key}))
     tmp = T / "corpus/next"
     tmp.symlink_to(d)
@@ -267,6 +278,7 @@ async def main():
     d = T / "corpus/editions/partial"
     serve("partial", base())
     publish_graph(d, base(), whole=False)
+    record(d)
     r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
     ok(r["complete"] is False and "1 units were not read" in r["why_not"][0] and r["count"] == 2, "a graph that left units out is not complete", r)
     serve("touched", base(), graph=compiled)
@@ -285,9 +297,31 @@ async def main():
     d = T / "corpus/editions/other-facts"
     serve("other-facts", base(), graph=None)
     publish_graph(d, base(), compiled, facts=False)
+    record(d)
     r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
     ok(r["complete"] is False and "was not written beside the facts it serves" in r["why_not"][0]
        and [x["name"] for x in r["used_by"]] == ["Cascade.Pan.full", "Cascade.Stove.heats"], "a graph written beside other facts is not read", r)
+    # a whole graph of another edition, written beside the same facts and consistent with its own list, is not this
+    # edition's: the record of what this edition wrote says so (34-V8, 34-V41)
+    serve("crossed-from", base(), graph=compiled)
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok(r["complete"] is True and r["count"] == 3, "the edition the graph is of reads it", r)
+    serve("crossed", base())
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok(r["complete"] is True and r["count"] == 2, "an edition whose own graph has two users", r)
+    shutil.rmtree(T / "corpus/editions/crossed/graph")
+    shutil.copytree(T / "corpus/editions/crossed-from/graph", T / "corpus/editions/crossed/graph")
+    F._CACHE.clear()
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok(r["complete"] is False and "is not the graph its record says it wrote" in r["why_not"][0]
+       and [x["name"] for x in r["used_by"]] == ["Cascade.Pan.full", "Cascade.Stove.heats"],
+       "another edition's graph under this edition's name is not read", r)
+    serve("unnamed", base(), graph=compiled)
+    record(T / "corpus/editions/unnamed", named=False)
+    F._CACHE.clear()
+    r = await call("trace_dependencies", name="Cascade.Pan.Pot", direction="used_by")
+    ok(r["complete"] is False and "does not name the graph it wrote" in r["why_not"][0] and r["count"] == 3,
+       "a record that does not name its graph leaves the answer read and not complete", r)
 
     # an adopted declaration: the release answers for its foundation users, and where it cannot, the corpus gives them all
     adopted = [dict(r, tier="foundation") if r["name"] in ("Cascade.Pan.Pot", "Cascade.Pan.holds", "Cascade.Pan.full") else r for r in base()]

@@ -188,10 +188,19 @@ def _read(d):
     return f, None
 
 
+def _wrote(there):
+    """What EDITION.json records of a directory a stage wrote (refresh.output_digest, for one with no dated record)."""
+    sha = lambda b: hashlib.sha256(b).hexdigest()
+    obj = lambda o: sha(json.dumps(o, sort_keys=True).encode("utf-8"))
+    return obj([[there.name, obj([[q.relative_to(there).as_posix(), sha(q.read_bytes())] for q in sorted(there.rglob("*"))
+                                  if q.is_file() and "__pycache__" not in q.parts])]])
+
+
 def _references(home, strings, facts=None):
-    """The graph of references the edition at `home` publishes, each file the one the edition wrote and the graph written
-    beside the facts read here (`facts`, their digest); or why there is none."""
+    """The graph of references the edition at `home` publishes: the graph its record says it wrote, each file the one
+    listed, written beside the facts read here (`facts`, their digest); or why there is none."""
     there = home / "graph"
+    said = (((ED._read(home / "EDITION.json") or {}).get("stages") or {}).get("graph") or {}).get("output")
     try:
         listed = json.loads((there / "files.json").read_bytes())["files"]
     except (OSError, ValueError, KeyError):
@@ -202,6 +211,8 @@ def _references(home, strings, facts=None):
         bad = [n for n, b in raw.items() if hashlib.sha256(b).hexdigest() != (listed.get(n) or [0, None])[1]]
         if bad:
             return f"graph/{bad[0]} is not the file this edition wrote"
+        if said is not None and _wrote(there) != said:          # whole and consistent, and another edition's
+            return "this edition's graph of references is not the graph its record says it wrote"
         man, named, used = (json.loads(raw[n]) for n in ("manifest.json", "names.json", "uses.json"))
         if not man["view"] == named["view"] == used["view"] or man["bits"] != BITS or len(named["names"]) != len(used["uses"]):
             return "this edition's graph of references is not one graph in the layers read here"
@@ -221,6 +232,8 @@ def _references(home, strings, facts=None):
         return f"this edition's graph of references cannot be read ({e})"
     whole = bool(man.get("complete")) and bool((man.get("layers") or {}).get("exact"))
     why = list(man.get("why_incomplete") or ()) or ([] if whole else ["the edition's graph does not say that it is complete and exact"])
+    if said is None:
+        whole, why = False, why + ["the edition's record does not name the graph it wrote, so that this graph is this edition's was not checked"]
     return {"names": names, "at": {n: i for i, n in enumerate(names)}, "uses": uses, "complete": whole, "why": why,
             "view": man["view"], "outside": named.get("outside")}
 

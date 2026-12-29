@@ -14,8 +14,9 @@
 Common options: --layers statement,body,proof   --direct-only (leave out what only a generated part refers to)
                 --reverse (follow users instead of what is used)   --out FILE (the whole answer, never a page)
 
-WHERE is `dump` (this checkout's own `finder.py dump`: every constant, exact), `edition` (what the server serves), or a directory
-holding `facts/` and `population/`.  Default: the dump when it is there and whole, else the edition; the answer always says which.
+WHERE is `dump` (this checkout's own `finder.py dump`: every constant, exact), `edition` (what the server serves: the graph it
+publishes, which is its dump's, checked as it is read), or a directory holding either.  Default: the dump when it is there and whole,
+else the edition; the answer always says which.  An edition that publishes no graph is refused: nothing is rebuilt from its other files.
 
 An edge A -> B says that A refers to B, in one or more layers:
 
@@ -49,7 +50,6 @@ import hashlib
 import json
 import pathlib
 import random
-import re
 import sys
 import time
 
@@ -62,6 +62,7 @@ EDITION = pathlib.Path("/lab/corpus/current")
 LAYERS = ("statement", "body", "proof")
 BIT = {"statement": 1, "body": 2, "proof": 4}
 VIA = 8                 # shifted copies of the three bits: the layer is reached only through generated parts
+GRAPH_BITS = {"statement": 1, "definition": 2, "proof": 4, "generated_statement": 8, "generated_definition": 16, "generated_proof": 32}   # graph.py's names for them
 READERS = ("dependencies.py", "families.py", "finder.py", "tree.py", "Dump.lean")          # what decides what a dump's graph is
 
 
@@ -198,115 +199,65 @@ def read_dump(dump):
     return Graph(names, rows, out, about)
 
 
-def tree_consts(t, acc):
-    """The constants of a CASCADE-STREE-1 tree; False when it was cut short."""
-    if isinstance(t, str):
-        acc.add(t)
-        return True
-    if not isinstance(t, list) or not t:
-        return True
-    tag = t[0]
-    if tag == "…":
-        return False
-    if tag in ("n", "s", "*", "P", "T", "?"):
-        return True
-    kids = t[2:] if tag in ("A", "L") else t[1:]
-    whole = True
-    for k in kids:
-        whole &= tree_consts(k, acc)
-    return whole
-
-
 def from_edition(home):
+    """The graph an edition publishes (`graph/`, graph.py): the dump's own edges, read back and checked against what the
+    edition says it wrote.  Nothing is reconstructed: an edition that publishes none is refused, and says why."""
     home = pathlib.Path(home)
-    facts, traced = home / "facts" / "facts.jsonl", home / "population" / "structure.jsonl"
-    if not facts.is_file():
-        raise Refused(f"{home} holds no facts/facts.jsonl")
-    with facts.open(encoding="utf-8") as fh:
-        F = [json.loads(x) for x in fh]
-    names = [r["name"] for r in F]
-    at = {n: i for i, n in enumerate(names)}
-    rows = [{"kind": r["kind"], "module": r["module"], "file": r["file"], "tier": r["tier"], "line": r["line"],
-             "end": r["end"], "digest": r["digests"]["closure"], "private": bool(r.get("private")), "size": r["size"],
-             "outside": len(r["outside"])} for r in F]
-    out = [{} for _ in F]
-
-    def add(i, j, bit):
-        if i != j:
-            out[i][j] = out[i].get(j, 0) | bit
-    owners = {}
-
-    def owner(n):
-        if n not in owners:
-            owners[n] = at.get(n)
-            if owners[n] is None:
-                bare = re.sub(r"^_private\..*?\.0\.", "", n)      # a private generated part of a public declaration
-                owners[n] = next((at[p] for p in [*prefixes(n), bare, *prefixes(bare)] if p in at), None)
-        return owners[n]
-    own_value, own_type, short, traced_names, unowned = {}, {}, set(), set(), 0
-    if traced.is_file():
-        with traced.open(encoding="utf-8") as fh:
-            traced_rows = [json.loads(x) for x in fh]
-        for r in traced_rows:
-            n, acc = r["name"], set()
-            whole = tree_consts(r.get("stree"), acc)
-            i = owner(n)
-            if i is None:
-                unowned += 1
-                continue
-            if n in at:
-                traced_names.add(i)
-                own_value[i], own_type[i] = r.get("value_refs") or [], acc
-                if not whole:
-                    short.add(i)
-                continue
-            kind = F[i]["kind"]
-            layer = "statement" if r["kind"] in ("constructor", "recursor") or kind in ("structure", "inductive") else \
-                "proof" if kind == "theorem" else "body"
-            for c in acc | set(r.get("value_refs") or ()):
-                j = owner(c)
-                if j is not None:
-                    add(i, j, BIT[layer] * VIA)
-    combined = 0
-    for i, r in enumerate(F):
-        said, proof = [at[n] for n in r["refs"]["statement"] if n in at], [at[n] for n in r["refs"]["proof"] if n in at]
-        value = {owner(c) for c in own_value.get(i, ())} - {None, i}
-        if r["kind"] == "theorem":
-            for j in said:
-                add(i, j, 1)
-            for j in set(proof) | value:
-                add(i, j, 4)
-        elif r["kind"] in ("structure", "inductive", "opaque"):
-            for j in said:
-                add(i, j, 1)
-        elif i in traced_names:
-            types = {owner(c) for c in own_type[i]}
-            for j in said:
-                add(i, j, (2 if j in value else 0) | (1 if j in types or j not in value else 0))
-            for j in value:
-                add(i, j, 2)
-        else:                               # what its type says and what its value says are not told apart here
-            combined += bool(said)
-            for j in said:
-                add(i, j, 1 | 2)
-    for es in out:
-        for j, b in es.items():
-            es[j] = b & ~((b & 7) * VIA)
     doc = tree.read_json(home / "EDITION.json")
+    there = home / "graph"
+    listed = tree.read_json(there / "files.json").get("files") or {}
+    if not listed:
+        why = ((doc.get("stages") or {}).get("graph") or {}).get("failed")
+        raise Refused(f"{home} publishes no graph of references" + (f" (making it failed: {why[-300:]})" if why else "") +
+                      ": what its declarations use is not known from it.  A dump answers (`tree.py build`, `finder.py dump`, `--from dump`)")
+    for n in ("manifest.json", "names.json", "uses.json"):
+        if n not in listed or not (there / n).is_file() or tree.file_sha(there / n) != listed[n][1]:
+            raise Refused(f"{there / n} is not the file the edition wrote")
+    man, named, used = (tree.read_json(there / n) for n in ("manifest.json", "names.json", "uses.json"))
+    if not man["view"] == named["view"] == used["view"] or man["bits"] != GRAPH_BITS:
+        raise Refused(f"{there} is not one graph in the layers read here")
+    names = named["names"]
+    facts = home / "facts" / "facts.jsonl"
+    F = {}
+    if facts.is_file():
+        with facts.open(encoding="utf-8") as fh:
+            for line in fh:
+                r = json.loads(line)
+                F.setdefault(r["name"], r)
+    outside = named.get("outside")              # an edition written before the graph carried it does not say
+    rows = []
+    for i, n in enumerate(names):
+        r, kind, standing_ = F.get(n) or {}, named["kind"][i], named["standing"][i]
+        rows.append({"kind": r.get("kind") or (None if kind is None else named["kinds"][kind]), "module": r.get("module"), "file": r.get("file"),
+                     "tier": r.get("tier") or ("foundation" if standing_ is not None and named["standings"][standing_] == "adopted" else None),
+                     "line": r.get("line"), "end": r.get("end"), "digest": (r.get("digests") or {}).get("closure"),
+                     "private": bool(r.get("private")), "size": r.get("size"), "outside": outside[i] if outside else None})
+    out = []
+    for es in used["uses"]:
+        j, row = 0, {}
+        for step, b in zip(es[::2], es[1::2]):
+            j += step
+            row[j] = b
+        out.append(row)
+    if len(out) != len(names):
+        raise Refused(f"{there} has {len(names)} names and {len(out)} rows of uses")
+    pop, lay = man.get("population") or {}, man.get("layers") or {}
     cov = doc.get("coverage") or {}
-    untraced = sum(1 for i, r in enumerate(F) if i not in traced_names)
+    without = [n for n in names if n not in F]
     about = {"from": "edition", "revision": doc.get("revision"), "foundation": doc.get("foundation_build"),
-             "sources": doc.get("sources"), "built_at": doc.get("built_at"), "outputs": doc.get("outputs"),
-             "units": cov.get("files"), "units_left_out": {u: "not compiled" for u in cov.get("not_compiled") or ()},
-             "layers": "approximate",
-             "limits": [f"{untraced} declarations have no traced row here (the adopted foundation's are not in an "
-                        "edition): references made only by their generated parts, and uses in a proof of what its statement names too, are missing",
-                        f"for {combined} definitions among them type and body are not told apart, and count in both layers",
-                        "an instance named only in a definition's type may be shown in its body alone",
-                        "a generated part is given to its owner by its name",
-                        *([f"{len(short)} statements were cut short when traced"] if short else []),
-                        *([f"{unowned} generated constants had no owner by name"] if unowned else [])]}
-    return Graph(names, rows, out, about)
+             "sources": doc.get("sources"), "built_at": doc.get("built_at"), "outputs": doc.get("outputs"), "view": man["view"],
+             "units": (pop.get("units_read") or 0) + len(pop.get("units_left_out") or {}) if "units_read" in pop else cov.get("files"),
+             "units_left_out": pop.get("units_left_out") or {u: "not compiled" for u in cov.get("not_compiled") or ()},
+             "generated_parts_without_an_owner": pop.get("generated_parts_without_an_owner") or {},
+             "layers": "exact" if lay.get("exact") else "approximate",
+             "limits": [*(lay.get("limits") or ([] if lay.get("exact") else ["the edition's graph does not say that its layers are exact"])),
+                        *([f"{len(without)} declarations have no facts in this edition: their module, file and tier are not known here"] if without else []),
+                        *([f"{pop['names_declared_twice']} names are declared twice, and stand once here"] if pop.get("names_declared_twice") else [])]}
+    g = Graph(names, rows, out, about)
+    wrote = (man.get("inputs") or {}).get("references")
+    if identity(g)["digest"] != wrote:
+        raise Refused(f"the references read from {there} are not the ones it was written from ({g.about['digest']} here, {wrote} there)")
+    return g
 
 
 def load(where=None):
@@ -850,7 +801,7 @@ def cmd_coverage(g, a):
                       "only_through_generated_parts": {**via, "pairs": sum(1 for es in g.out for b in es.values() if not b & 7)}},
             "uses_nothing_in_the_population": sum(1 for es in g.out if not es),
             "used_by_nothing_in_the_population": sum(1 for es in g.into if not es),
-            "references_outside_not_followed": sum(r.get("outside") or 0 for r in g.rows),
+            "references_outside_not_followed": None if any(r.get("outside") is None for r in g.rows) else sum(r["outside"] for r in g.rows),
             "edges_inside_cycles": len(dropped), "limits": g.about.get("limits", []), "freshness": freshness(g)}
 
 

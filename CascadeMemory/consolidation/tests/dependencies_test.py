@@ -247,5 +247,72 @@ class Dump(unittest.TestCase):
         said = {n: {g.names[j]: b for j, b in g.out[g.at[n]].items()} for n in g.names}
         self.assertEqual(said, {"f": {}, "g": {"f": D.BIT["proof"]}, "h": {}})
 
+
+class Edition(unittest.TestCase):
+    """What an edition publishes is read back as it was written, and nothing is put in the place of what it does not publish."""
+
+    def setUp(self):
+        import graph as G
+        self.G, self.td = G, tempfile.TemporaryDirectory()
+        self.home = pathlib.Path(self.td.name)
+        self.g = graph(6, [(1, 0, 1 | 4), (2, 0, 2 | 32), (2, 1, 8), (4, 2, 4), (5, 4, 16), (5, 0, 1)], modules={3: "M2", 4: "M2", 5: "M2"})
+        (self.home / "EDITION.json").write_text(json.dumps({"revision": "f" * 40, "foundation_build": "b", "stages": {"graph": {"secs": 1}}}))
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def publish(self, outside=True, **about):
+        g = self.g
+        rows = [{"name": n, "kind": "theorem", "module": g.rows[i]["module"], "file": "M.lean", "standing": "developing" if i else "adopted",
+                 **({"outside": {"count": i, "statement": []}} if outside else {}), "uses": {g.names[j]: b for j, b in g.out[i].items()}}
+                for i, n in enumerate(g.names)]
+        self.G.write(self.home / "graph", self.G.compose(rows, "v", {
+            "population": {"units_read": 2, "units_left_out": {}}, "layers": {"exact": True, "limits": []},
+            "inputs": {"references": D.identity(g)["digest"]}, **about}))
+
+    def test_the_published_graph_is_the_graph(self):
+        self.publish()
+        got = D.from_edition(self.home)
+        self.assertEqual((got.names, got.out, got.into), (self.g.names, self.g.out, self.g.into))
+        self.assertEqual((got.about["layers"], D.standing(got)), ("exact", (True, [])))
+        self.assertEqual([r["outside"] for r in got.rows], [0, 1, 2, 3, 4, 5])
+        self.assertEqual([r["tier"] for r in got.rows][:2], ["foundation", None])            # no facts here: only what the graph says
+        self.assertEqual(D.identity(got)["digest"], D.identity(self.g)["digest"])
+
+    def test_a_count_the_edition_does_not_hold_is_not_a_zero(self):
+        self.publish(outside=False)
+        got = D.from_edition(self.home)
+        self.assertEqual({r["outside"] for r in got.rows}, {None})
+        self.assertIsNone(D.cmd_coverage(got, None)["references_outside_not_followed"])
+
+    def test_what_the_graph_leaves_out_is_said(self):
+        self.publish(population={"units_read": 1, "units_left_out": {"U": "failed"}}, layers={"exact": False, "limits": ["a selection"]})
+        got = D.from_edition(self.home)
+        self.assertEqual(D.standing(got), (False, ["1 units were not read, and their references are unknown", "a selection"]))
+
+    def test_an_edition_without_a_graph_is_refused_with_the_reason(self):
+        (self.home / "EDITION.json").write_text(json.dumps({"stages": {"graph": {"failed": "graph.py build failed (exit 1): no facts"}}}))
+        with self.assertRaises(D.Refused) as e:
+            D.from_edition(self.home)
+        self.assertIn("publishes no graph", str(e.exception))
+        self.assertIn("no facts", str(e.exception))
+
+    def test_a_changed_file_is_refused(self):
+        self.publish()
+        p = self.home / "graph" / "uses.json"
+        doc = json.loads(p.read_text())
+        doc["uses"][5] = [0, 1]
+        p.write_bytes(self.G.packed(doc))
+        with self.assertRaises(D.Refused) as e:
+            D.from_edition(self.home)
+        self.assertIn("is not the file the edition wrote", str(e.exception))
+
+    def test_edges_other_than_the_ones_it_was_written_from_are_refused(self):
+        self.publish(inputs={"references": "0" * 32})
+        with self.assertRaises(D.Refused) as e:
+            D.from_edition(self.home)
+        self.assertIn("are not the ones it was written from", str(e.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

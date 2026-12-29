@@ -554,9 +554,10 @@ investigator's. Each program's opening text defines its terms and its limits; `-
 | What could be consolidated in the whole population, and does an earlier answer still stand? | `preview.py`, `["--out", FILE]`, `["--against", FILE]` |
 | Which leads were there, shown, opened, used and verified? | `measure.py` `[TRIAL]` |
 
-**Reading a dependency answer.** An edition's graph is approximate for the adopted release, and every answer over it says so
-(`layers`). A workspace that has built the whole tree (`tree.py build`, `finder.py dump`) gets exact layers. In a workspace that takes
-hours, because a job has 6 GB; an intervention builds only what it touches.
+**Reading a dependency answer.** Over the served edition an answer is read from the graph the edition publishes (`graph/`), which is
+its dump's: exact layers, for the corpus as the edition read it and not for files changed since. Each file is checked as it is read, and
+an edition that publishes no graph is refused. A workspace's own changes show only after it builds the tree (`tree.py build`,
+`finder.py dump`); for the whole tree that takes hours, because a job has 6 GB, and an intervention builds only what it touches.
 
 **What an intervention shows.** `broken` says that this proof needed what was changed. Only a refutation of the statement without it, or a
 proof that every route needs it, says more. `kept` with `given` rests on statements the copy assumes.

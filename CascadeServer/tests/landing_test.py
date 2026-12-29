@@ -294,6 +294,34 @@ class Landing(World):
         r = self.land(c, main)
         self.assertEqual((r["state"], self.at("main")), ("landed", r["landed"])); self.assertNotEqual(r["landed"], main)
 
+    def lost_and_behind(self, onward):
+        c, main = self.change()
+        def lost(h):
+            self.git("update-ref", "refs/heads/main", next(reversed(self.checked)), at=self.remote)
+            if onward:
+                self.advance()
+            self.hooks["GET", "main"] = lambda h: (200, {"ref": "refs/heads/main", "object": {"sha": main}})
+            return 502, {"message": "Bad gateway"}
+        self.hooks["PATCH", "main"] = lost
+        r = self.land(c, main)
+        self.assertEqual(r["state"], "landed", r)
+        self.git("merge-base", "--is-ancestor", r["landed"], self.at("main"), at=self.remote)      # raises unless main holds it
+
+    def test_a_lost_answer_and_then_one_behind_the_move(self):
+        """34-V31.  The move is taken, its answer is lost, and the next answer still names the main before it."""
+        self.lost_and_behind(False)
+
+    def test_a_lost_answer_one_behind_and_main_gone_on(self):
+        """The same when somebody else's commit has gone onto main after the checked one by the time anyone looks."""
+        self.lost_and_behind(True)
+
+    def test_a_refused_move_is_still_not_a_move(self):
+        """The move is refused and main stays: after a stale answer or a fresh one, that is what is recorded."""
+        c, main = self.change()
+        self.hooks["PATCH", "main"] = lambda h: (422, {"message": "Update is not a fast forward"})
+        r = self.land(c, main)
+        self.assertEqual((r["state"], self.at("main")), ("refused", main)); self.assertIn("main was not moved", r["outcome"])
+
     def test_github_falling_silent_after_the_move(self):
         c, main = self.change()
         def silent(h):

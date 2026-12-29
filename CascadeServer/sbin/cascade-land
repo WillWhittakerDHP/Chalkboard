@@ -163,19 +163,20 @@ class Remote:
                       "output": {"title": "Checked on the Cascade server", "summary": summary}})
             if self.head(self.r["main"]) != base:
                 raise Moved
+            refused = None
             try:
                 hub.call("PATCH", f"/repos/{self.slug}/git/refs/heads/{self.r['main']}", token, {"sha": commit, "force": False})
             except hub.Refused as e:                 # refused, or answered into a broken connection: main itself says which
-                now = self.now(commit)
-                if now not in (commit, base):
-                    raise Moved
-                if now == base:
-                    raise Stop(f"main was not moved: {e}")
+                refused = e
             now = self.now(commit)
-            if now != commit:                        # an answer can be a moment behind the move it follows: the repository says
-                now = self.fetch(repo)
+            if now != commit:                        # an answer can be a moment behind the move it follows, and main can
+                now = self.fetch(repo)               # have gone on from the checked commit: the repository says
                 if not is_ancestor(repo, commit, now):
-                    raise Stop(f"main is at {now} after the move, not {commit}")
+                    if refused is None:
+                        raise Stop(f"main is at {now} after the move, not {commit}")
+                    if now != base:
+                        raise Moved
+                    raise Stop(f"main was not moved: {refused}")
         finally:
             with contextlib.suppress(hub.Refused):
                 hub.call("DELETE", f"/repos/{self.slug}/git/refs/heads/{temp}", token)

@@ -1,0 +1,569 @@
+{
+ "what": "Every distinct mathematical claim in the thirty blind readings of the pilot frozen in 34-E34, each once, with the check made of it. Neutral: no reader, order, arm, item, request or count is here; ids are random and the list is sorted by id.",
+ "baseline": {
+  "edition_revision": "e93609bcaf8fe0f07c5b70fc7149cca370cb3a9e",
+  "built": "2026-12-29T22:51:51Z",
+  "references_digest": "9a491964b6f057cc65c219b4678b9470",
+  "facts": "9ee5cb1d8b2946671a91d440dd3e24f8c3cb8dcc9a0a15f6092fd85a5d9c1b8a"
+ },
+ "claims_come_from": "everything a reader wrote at any stage of a reading; a claim made at any stage, kept or not, is listed once. Equivalent statements (other names, other order of hypotheses, qualified names) are one claim.",
+ "how_checked": {
+  "elaboration": "lean_check in a workspace on lab/ce-592-7; the files are scratch/pilotcheck/*.lean at commit f3e26d3aa82042fe62f1a2b8a86c0a277d34e76f, grouped by subject; the order inside a file is the order the proofs need. The sixteen corpus modules these files import, the toolchain and the manifest are byte-identical at that commit and at the baseline revision. Foundation build 1.1.0+lean4.36.0-4606f100212386d3. No checked file uses an axiom beyond propext, Classical.choice and Quot.sound.",
+  "statements": "printed as they stand in the check file, with `_` for the name; implicit variables and instances are those declared at the head of that file, and names resolve in the namespace of the theorem the claim is about",
+  "budget": "at most three Lean runs a statement; a run of a file counts for every statement in it not yet settled",
+  "runs": [
+   "b0e978454a4c49bd95292c1d1f50eb85: six files; every statement in them elaborates except c5179",
+   "8c465f88feac4ff2b87a46d3a6686aba: c5179 with its last part argued by hand; elaborates",
+   "25cd10557f60452b8697c1ee8f6a58aa: five statements; four elaborate, c226c does not",
+   "63798dde4e4f411ba668fb50179bff48: Ledger, Bridges and Certificates as they stand at the commit named, after regrouping; a re-elaboration of unchanged statements and proofs, not counted against any statement"
+  ],
+  "files_sha256": {
+   "Bridges.lean": "8da2011c8b5070d5f26bfb5d4494b33326c6819428e69ec44378cadbf7b380cb",
+   "Certificates.lean": "d063f5df7c6b6ead81eb74f72161233fd2370534ac62a7e825a3d3c70d14cfff",
+   "Histories.lean": "79174a66d5c9d90410207e838b09b369e3c13be521865a8f8c5001f377251cb0",
+   "HistoriesOrder.lean": "5fd6325ae22a42b8330569293d77630f3f309339afa6f98d1e924d9c71ea7cfa",
+   "HistoriesPreorder.lean": "084f4eb046a143c04d553f45fa36ad7ed65f1457594db04ce874795bb9c97f10",
+   "Ledger.lean": "55846ca1fd506d8b2b46f4296d047094d9359d7e7f5ad83e9ffbd5df3d381cef",
+   "Threshold.lean": "2805e4a3b8db6e7ce1e7939f286f3ddb96584ec3558281ae4ad10c9553f5322f"
+  },
+  "outcomes": "proved: the statement elaborates with a proof and no sorry. not proved within budget: no proof found in the runs spent, and no refutation.",
+  "proofs": "The proofs in the files are the checker's unless proof_route says the reader's was used as written; argument_offered is what readers gave, merged and without references to their pages.",
+  "looked_up": {
+   "equal_statement": "existing(files) on the check files: canonical digests against the index committed in the workspace (tree revision ee348453406d72452d1b9348516d6c7b245f9aaf, generated 2026-12-28T22:06:26Z, older than the baseline), and for Certificates the lead lean_check returned from the current population (revision 7a464cc731fb9d3d2e2253615c473adfe844c78a, whose Lean sources equal the baseline's). Every file as it stands at the commit named was put through existing(files) except HistoriesPreorder, which does not elaborate. Two matches among the claims (c66bc; c38ff, which is the theorem's own statement by construction); the two witness maps of Bridges equal f1 and f2 of Examples/FiniteControls.lean.",
+   "related": "search_theorems match=\"related\" on runFamily_threshold, hist_answers_steps_iff, mem_inForce_runOps, adjUnmediated_iff_coarse and exactForm_iff in the current population (44,063 records, 2,419 units, none left out): no same, equivalent, more general or more special statement for any of the five. The same search on the check files themselves (population workspace) failed with a server error (git diff failed: bad object 406af0cf…), so no structural comparison of the claims with the corpus was made beyond the digests.",
+   "nearby": "read by hand in the source files of the five theorems and their examples; not a search"
+  }
+ },
+ "claims": [
+  {
+   "id": "c162e",
+   "about": "Cascade.Withdrawal.Ledgers.EntryLedger.mem_inForce_runOps",
+   "kind": "more general statement (the whole state depends only on which operations occur)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ (S : State P D) {w w' : List (Op P D)} (h : ∀ o, o ∈ w ↔ o ∈ w') : runOps act S w = runOps act S w'",
+   "argument_offered": "Withdrawals are filters and acceptances set a flag on the entries of one pair, so any two steps commute and each is idempotent; or entry by entry through a closed form for membership in the run. Offered on the assumptions that Op has only the two constructors and that accept acts on exactly its pair; also noted: for a list state the filters and maps must be checked to commute.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Ledger.lean",
+    "declaration": "claim_c162e",
+    "proof_route": "a closed form for the list itself (runOps_act_closed in the file: the entries not withdrawn, in order, with the accepted pairs flagged), by induction on the word"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "nearby": [
+     "status_runOps_closed and foldl_stepAt_closed give the status only; the state is a list and status does not determine it"
+    ]
+   }
+  },
+  {
+   "id": "c226c",
+   "about": "Cascade.Histories.Time.hist_answers_steps_iff",
+   "kind": "weaker hypothesis (LinearOrder T to Preorder T)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ [Preorder T] [Nonempty T] {D : SegmentLaw T V} {E : SegmentLaw T W} {Ev : O → V → V → Prop} {Ev' : O → W → W → Prop} {R : W → V → Prop} (hD : ∀ o x y, Ev o x y → D.Φ y) (hE : ∀ o x y, Ev' o x y → E.Φ y) : (∀ (a c : T) (x y : V) (h : Hist D Ev a c x y) (w : W), E.Φ w → R w x → ∃ z, R z y ∧ ∃ h' : Hist E Ev' a c w z, List.Forall₂ (StepRel R) h'.stepList h.stepList ∧ ∀ n t, (∀ v, h.VisitsAfter n t v → ∃ u, h'.VisitsAfter n t u ∧ R u v) ∧ ∀ u, h'.VisitsAfter n t u → ∃ v, h.VisitsAfter n t v ∧ R u v) ↔ SegAnswers D.L.Adm E.Φ E.L.Adm R ∧ ∀ o, StepAnswers (Ev o) E.Φ (Ev' o) R",
+   "argument_offered": "Backward is Hist.exists_related. Forward: read the segment and step conditions off step-free and one-step histories.",
+   "check": {
+    "outcome": "not proved within budget",
+    "lean_runs": 1,
+    "failed_runs": [
+     "run 1: the partial-order proof does not transpose; antisymmetry is used where a break point is compared with a time (eq_or_lt), where the single step is dated at the instant (le_antisymm), and in start_is_pre and stop_is_post. Neither proved nor refuted. The two remaining runs were not spent: no route around antisymmetry was attempted."
+    ],
+    "file": "scratch/pilotcheck/HistoriesPreorder.lean",
+    "declaration": "claim_c226c",
+    "proof_route": "the partial-order proof with the class changed"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index"
+   }
+  },
+  {
+   "id": "c23eb",
+   "about": "Cascade.Histories.Time.hist_answers_steps_iff",
+   "kind": "missing statement (the equivalence with the weaker, one-way visit clause)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ [LinearOrder T] [Nonempty T] {D : SegmentLaw T V} {E : SegmentLaw T W} {Ev : O → V → V → Prop} {Ev' : O → W → W → Prop} {R : W → V → Prop} (hD : ∀ o x y, Ev o x y → D.Φ y) (hE : ∀ o x y, Ev' o x y → E.Φ y) : (∀ (a c : T) (x y : V) (h : Hist D Ev a c x y) (w : W), E.Φ w → R w x → ∃ z, R z y ∧ ∃ h' : Hist E Ev' a c w z, List.Forall₂ (StepRel R) h'.stepList h.stepList ∧ ∀ t u, h'.Visits t u → ∃ v, h.Visits t v ∧ R u v) ↔ SegAnswers D.L.Adm E.Φ E.L.Adm R ∧ ∀ o, StepAnswers (Ev o) E.Φ (Ev' o) R",
+   "argument_offered": "Left to right is answers_of_hist. Right to left: take the history given by the theorem and turn the per-index backward clause into the visit clause by Hist.visits_iff_exists_after, as the last lines of the theorem's proof do.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Histories.lean",
+    "declaration": "claim_c23eb",
+    "proof_route": "the argument offered"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "related_of_the_theorem": "none",
+    "nearby": [
+     "answers_of_hist is its left-to-right direction; the theorem's proof passes through this clause"
+    ]
+   }
+  },
+  {
+   "id": "c2944",
+   "about": "Cascade.Withdrawal.Ledgers.EntryLedger.mem_inForce_runOps",
+   "kind": "missing statement (status depends only on which operations occur)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ (S : State P D) {w w' : List (Op P D)} (h : ∀ o, o ∈ w ↔ o ∈ w') (p : P) (d : D) : status (runOps act S w) p d = status (runOps act S w') p d",
+   "argument_offered": "simp only [status_runOps_closed, h].",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Ledger.lean",
+    "declaration": "claim_c2944",
+    "proof_route": "the proof offered, as written"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index"
+   }
+  },
+  {
+   "id": "c38ff",
+   "about": "Cascade.Withdrawal.Ledgers.EntryLedger.mem_inForce_runOps",
+   "kind": "proof shortening (cosmetic)",
+   "given_as": "exact replacement for two lines of the proof",
+   "statement": "theorem _ (S : State P D) (w : List (Op P D)) (p : P) : p ∈ inForce (runOps act S w) ↔ reach S p {d | Op.withdraw d ∈ w} {d | Op.accept p d ∈ w}",
+   "argument_offered": "The two branches under the second case split of the theorem's proof are textually identical and fold into one line.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Ledger.lean",
+    "declaration": "claim_c38ff",
+    "proof_route": "the theorem re-proved with the line offered"
+   },
+   "looked_up": {
+    "equal_statement": "the theorem itself, by construction"
+   },
+   "note": "The statement is the theorem's own; what is checked is that the shorter proof elaborates."
+  },
+  {
+   "id": "c3aa9",
+   "about": "Cascade.Reference.Evaluator.runFamily_threshold",
+   "kind": "hypothesis not needed",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ (I : InputA) (F : SupplierFamily) (q : Question) (k : ℕ) : ∃ B, ∀ b, (B ≤ b → runFamily I F (.polar q) (some b) k = runFamily I F (.polar q) none k) ∧ ((∃ v, runFamily I F (.polar q) (some b) k = some (.verdict v)) → B ≤ b)",
+   "argument_offered": "If the run without a budget reaches no verdict, take the sufficient budget of runFamily_budget_enough; a verdict at any budget would persist to a larger budget by runFamily_mono, where the run equals the one without a budget, so the second clause is vacuous. If it reaches a verdict, the present theorem applies. (Also offered: take the least budget from which the run equals the unbudgeted one.)",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Threshold.lean",
+    "declaration": "claim_c3aa9",
+    "proof_route": "the case split offered"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "related_of_the_theorem": "none",
+    "callers_of_the_theorem_in_the_tree": 0
+   }
+  },
+  {
+   "id": "c3ea2",
+   "about": "Cascade.Abstraction.Bridges.adjUnmediated_of_coarse",
+   "kind": "counterexample to a strengthening (the converse fails even with a unique crossing)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ : ∃ (R : Fin 4 → Fin 4 → Prop) (f : Fin 4 → Fin 3) (u v : Fin 4), AdjUnmediated R u v ∧ UniqueCrossing R f u v ∧ f u ≠ f v ∧ ¬ AdjUnmediated (Coarse R f) (f u) (f v)",
+   "argument_offered": "u = 0, v = 1; arcs 0→1, 0→2, 3→1; f 0 = 0, f 1 = 1, f 2 = f 3 = 2. After deleting 0→1, vertex 0 reaches only 2, so the step is unmediated and the crossing unique; in the quotient 0→2→1 is another route.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Bridges.lean",
+    "declaration": "claim_c3ea2",
+    "proof_route": "the witness offered"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "nearby": [
+     "Examples/FiniteControls.lean D1 (arcs 0→1, 0→2, 3→2, 3→1, the same f): D1_adjUnmediated, D1_unique, D1_coarse_mediated say the same of a relation with one more arc",
+     "C2 there is the same edge set as a simple graph"
+    ]
+   }
+  },
+  {
+   "id": "c5179",
+   "about": "Cascade.Causation.Actual.MinimalEdits.exactForm_iff",
+   "kind": "sharpness witness (two-valuedness cannot be dropped)",
+   "given_as": "witness described in words; the formal statement is the checker's",
+   "statement": "theorem _ : let f : (Fin 2 → Fin 3) → Prop := fun x => ¬ ((x 0 = 1 ∧ x 1 = 0) ∨ (x 0 = 2 ∧ x 1 = 1)) let a : Fin 2 → Fin 3 := fun _ => 0 UpdatedCause (α := fun _ => Fin 3) f a 1 ∧ ¬ ∃ S, Minimal (ExactCertifies (α := fun _ => Fin 3) f a) S ∧ (1 : Fin 2) ∈ S",
+   "argument_offered": "Two coordinates with values in Fin 3, a = (0,0), f false exactly at (1,0) and (2,1): (2,1) is a minimal defeating edit, so coordinate 1 is an updated cause, but the only minimal exact certificate is {0}. (Also offered: the same pattern with f false at (1,1) and (2,0), and on Bool × Fin 3 with f false at (false,1) and (true,2); these were read against the checked one by hand, not run.)",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 2,
+    "failed_runs": [
+     "run 1: the last part was left to `decide`, which found no Decidable instance for the statement about minimal certificates; the mathematics was not in question. Run 2 argues it: {0} certifies, a certificate containing 1 must contain 0, so it is not minimal."
+    ],
+    "file": "scratch/pilotcheck/Certificates.lean",
+    "declaration": "claim_c5179",
+    "proof_route": "the witness offered"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "nearby": [
+     "exactForm_forall_iff (left to right) gives such an f whenever two coordinates vary and a is not two-valued",
+     "exactForm_with_nonminimal_diff is a three-valued example in the same file, for a different point"
+    ]
+   }
+  },
+  {
+   "id": "c54f1",
+   "about": "Cascade.Histories.Time.hist_answers_steps_iff",
+   "kind": "weaker hypothesis (LinearOrder T to PartialOrder T)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ [PartialOrder T] [Nonempty T] {D : SegmentLaw T V} {E : SegmentLaw T W} {Ev : O → V → V → Prop} {Ev' : O → W → W → Prop} {R : W → V → Prop} (hD : ∀ o x y, Ev o x y → D.Φ y) (hE : ∀ o x y, Ev' o x y → E.Φ y) : (∀ (a c : T) (x y : V) (h : Hist D Ev a c x y) (w : W), E.Φ w → R w x → ∃ z, R z y ∧ ∃ h' : Hist E Ev' a c w z, List.Forall₂ (StepRel R) h'.stepList h.stepList ∧ ∀ n t, (∀ v, h.VisitsAfter n t v → ∃ u, h'.VisitsAfter n t u ∧ R u v) ∧ ∀ u, h'.VisitsAfter n t u → ∃ v, h.VisitsAfter n t v ∧ R u v) ↔ SegAnswers D.L.Adm E.Φ E.L.Adm R ∧ ∀ o, StepAnswers (Ev o) E.Φ (Ev' o) R",
+   "argument_offered": "Backward is Hist.exists_related, which needs a preorder. Forward, steps: a one-step history at a single time. Forward, segments: the answering history has no steps and visits every time of the interval because the original does; in a partial order full coverage forces every time to be comparable with each break point, so the pieces should glue. The gluing was offered as unverified.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/HistoriesOrder.lean",
+    "declaration": "claim_c54f1",
+    "proof_route": "the argument offered; the gluing is proved in the file (segment_of_no_step_partial: a history without steps over a partial order visits only the values of one admissible behaviour), from the law's own ext and glue"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "related_of_the_theorem": "none",
+    "nearby": [
+     "exists_segment_of_no_step and answers_of_hist are stated for linear orders"
+    ]
+   }
+  },
+  {
+   "id": "c5688",
+   "about": "Cascade.Abstraction.Bridges.adjUnmediated_of_coarse",
+   "kind": "more general statement (weaker hypotheses for adjUnmediated_iff_coarse)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ {R : V → V → Prop} {f : V → β} {u v : V} (hne : f u ≠ f v) (hconn : ∀ (b : β), ReflTransGen (DelArc (Coarse R f) (f u) (f v)) (f u) b → BlockStrong R f b) (htgt : BlockStrong R f (f v)) : AdjUnmediated R u v ↔ AdjUnmediated (Coarse R f) (f u) (f v) ∧ UniqueCrossing R f u v",
+   "argument_offered": "Right to left is the theorem. Left to right: the coarse half is coarse_adjUnmediated_of_adjUnmediated' under the reachability condition; for uniqueness the block of u is strong by that condition at the empty route and the block of v by the added hypothesis, and a second crossing arc would give a detour avoiding the arc.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Bridges.lean",
+    "declaration": "claim_c5688",
+    "proof_route": "the argument offered, by the three existing lemmas"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "related_of_adjUnmediated_iff_coarse": "none",
+    "nearby": [
+     "adjUnmediated_iff_coarse (all blocks strong)",
+     "coarse_adjUnmediated_of_adjUnmediated'",
+     "uniqueCrossing_of_adjUnmediated"
+    ]
+   }
+  },
+  {
+   "id": "c5af2",
+   "about": "Cascade.Withdrawal.Ledgers.EntryLedger.mem_inForce_runOps",
+   "kind": "missing statement (closed form for membership of an entry after a run)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ (S : State P D) (w : List (Op P D)) (p : P) (d : D) (b : Bool) : ({ content := p, doc := d, accepted := b } : Entry P D) ∈ runOps act S w ↔ Op.withdraw d ∉ w ∧ (if Op.accept p d ∈ w then b = true ∧ ∃ b', ({ content := p, doc := d, accepted := b' } : Entry P D) ∈ S else ({ content := p, doc := d, accepted := b } : Entry P D) ∈ S)",
+   "argument_offered": "Induction on the word, generalising the state: a withdrawal of d₀ removes exactly the entries of document d₀; an acceptance of (p₀, d₀) leaves (p, d, b) in the state iff b = true and the state had an entry at (p, d) when the pairs agree, and changes nothing otherwise.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Ledger.lean",
+    "declaration": "claim_c5af2",
+    "proof_route": "the induction offered, by mem_withdraw and mem_acceptWhere"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "nearby": [
+     "mem_runOps_withdraws (words of withdrawals only)"
+    ]
+   }
+  },
+  {
+   "id": "c62ad",
+   "about": "Cascade.Reference.Evaluator.runFamily_threshold",
+   "kind": "hypothesis not needed (the private lemma exists_threshold)",
+   "given_as": "remark without a statement; the formal statement is the checker's",
+   "statement": "theorem _ {α : Type*} {S : α → Prop} {f : ℕ → α} {r : α} (hf : ∃ B, ∀ b, B ≤ b → f b = r) (hm : ∀ b b', b ≤ b' → S (f b) → f b' = f b) : ∃ B, ∀ b, (B ≤ b → f b = r) ∧ (S (f b) → B ≤ b)",
+   "argument_offered": "The private lemma behind both theorems does not need its hypothesis that the limit value satisfies S, because its other two hypotheses already give S (f b) → S r.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Threshold.lean",
+    "declaration": "claim_c62ad",
+    "proof_route": "case split on whether some f b satisfies S"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index"
+   },
+   "note": "The lemma is private in the source file; the checked statement is the same with the hypothesis removed."
+  },
+  {
+   "id": "c66bc",
+   "about": "Cascade.Causation.Actual.MinimalEdits.exactForm_iff",
+   "kind": "missing statement connecting things shown",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ {i : ι} (h : ∃ S, Minimal (ExactCertifies f a) S ∧ i ∈ S) : UpdatedCause f a i",
+   "argument_offered": "From a minimal exact certificate containing i take a minimal difference set containing i, the minimal defeating edit with that difference set, and conclude by the characterisation of updated causes.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Certificates.lean",
+    "declaration": "claim_c66bc",
+    "proof_route": "the existing theorem"
+   },
+   "looked_up": {
+    "equal_statement": "Cascade.Causation.Actual.MinimalEdits.mem_minimal_exactCertificate_imp_updatedCause (MinimalEdits.lean), same canonical digest; its proof is the argument offered",
+    "nearby": []
+   }
+  },
+  {
+   "id": "c75ad",
+   "about": "Cascade.Histories.Time.hist_answers_steps_iff",
+   "kind": "more general statement (equal logs and the one-way visit clause suffice)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ [LinearOrder T] [Nonempty T] {D : SegmentLaw T V} {E : SegmentLaw T W} {Ev : O → V → V → Prop} {Ev' : O → W → W → Prop} {R : W → V → Prop} (hD : ∀ o x y, Ev o x y → D.Φ y) (hE : ∀ o x y, Ev' o x y → E.Φ y) : (∀ (a c : T) (x y : V) (h : Hist D Ev a c x y) (w : W), E.Φ w → R w x → ∃ z, R z y ∧ ∃ h' : Hist E Ev' a c w z, h'.ops = h.ops ∧ ∀ t u, h'.Visits t u → ∃ v, h.Visits t v ∧ R u v) ↔ SegAnswers D.L.Adm E.Φ E.L.Adm R ∧ ∀ o, StepAnswers (Ev o) E.Φ (Ev' o) R",
+   "argument_offered": "Backward: the theorem; related steps have equal stamps, and the visit clause follows through visits_iff_exists_after. Forward, segments: a history without operations is answered by one without, which is one admissible segment related pointwise. Forward, steps: a one-step history at a single instant is answered by a history with exactly that step, whose value before is w and after is z.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Histories.lean",
+    "declaration": "claim_c75ad",
+    "proof_route": "the argument offered"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index"
+   }
+  },
+  {
+   "id": "c7a1f",
+   "about": "Cascade.Abstraction.Bridges.adjUnmediated_of_coarse",
+   "kind": "missing statement (a bridge of the quotient graph over a unique crossing is an edge and a bridge)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ {G : SimpleGraph V} {f : V → β} {u v : V} (hadj : (coarseGraph G f).Adj (f u) (f v)) (hb : (coarseGraph G f).IsBridge s(f u, f v)) (huniq : UniqueCrossing G.Adj f u v) : G.Adj u v ∧ G.IsBridge s(u, v)",
+   "argument_offered": "Adjacency in the quotient gives an edge between the two blocks, which unique crossing identifies with (u, v). For the bridge, map a walk avoiding the edge down to the quotient; a step over the coarse edge in either orientation would be the deleted edge.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Bridges.lean",
+    "declaration": "claim_c7a1f",
+    "proof_route": "adjacency as offered; the bridge half by the existing isBridge_of_coarse_isBridge"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "nearby": [
+     "isBridge_of_coarse_isBridge (same hypotheses without adjacency, conclusion without G.Adj u v)"
+    ]
+   }
+  },
+  {
+   "id": "c9331",
+   "about": "Cascade.Withdrawal.Ledgers.EntryLedger.mem_inForce_runOps",
+   "kind": "missing statement (what is in force depends only on which operations occur)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ (S : State P D) {w w' : List (Op P D)} (h : ∀ o, o ∈ w ↔ o ∈ w') : inForce (runOps act S w) = inForce (runOps act S w')",
+   "argument_offered": "By the theorem the word enters only through the sets of withdrawn documents and of accepted pairs; ext p; rw [mem_inForce_runOps, mem_inForce_runOps]; simp only [h].",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Ledger.lean",
+    "declaration": "claim_c9331",
+    "proof_route": "the proof offered, as written"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "related_of_the_theorem": "none"
+   }
+  },
+  {
+   "id": "ca86c",
+   "about": "Cascade.Abstraction.Bridges.adjUnmediated_of_coarse",
+   "kind": "identity of two definitions",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ (R : V → V → Prop) (f : V → β) : Coarse R f = CoarseO R (fun v b => f v = b)",
+   "argument_offered": "The proof of the theorem relies on this identification by unfolding. Offered as a small bridge of low value.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Bridges.lean",
+    "declaration": "claim_ca86c",
+    "proof_route": "rfl"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index"
+   }
+  },
+  {
+   "id": "cbc2c",
+   "about": "Cascade.Causation.Actual.MinimalEdits.exactForm_iff",
+   "kind": "missing statement (a sufficient condition for both sides)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ (h : ∀ (i : ι) (x y : α i), x ≠ a i → y ≠ a i → x = y) : ∀ i, UpdatedCause f a i → ∃ S, Minimal (ExactCertifies f a) S ∧ i ∈ S",
+   "argument_offered": "With at most one non-actual value per coordinate, a falsifying configuration whose difference set lies inside that of a minimal defeating edit is a sub-edit of it, so that difference set is minimal and the right-hand side of the theorem holds.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Certificates.lean",
+    "declaration": "claim_cbc2c",
+    "proof_route": "not the argument offered: one direction of the existing exactForm_forall_iff"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "nearby": [
+     "exactForm_forall_iff in the same file (every f, iff at most one coordinate varies or TwoValued a): the statement is its right-to-left direction at TwoValued",
+     "minimal_diff_of_minimalDefeatingEdit in MinimalEdits.lean is the step argued"
+    ]
+   }
+  },
+  {
+   "id": "cd513",
+   "about": "Cascade.Causation.Actual.MinimalEdits.exactForm_iff",
+   "kind": "missing statement (the two-valued case as an equivalence)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ (h : ∀ (i : ι) (x y : α i), x ≠ a i → y ≠ a i → x = y) (i : ι) : UpdatedCause f a i ↔ ∃ S, Minimal (ExactCertifies f a) S ∧ i ∈ S",
+   "argument_offered": "As for the sufficient condition, with the converse inclusion.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Certificates.lean",
+    "declaration": "claim_cd513",
+    "proof_route": "exactForm_forall_iff one way, mem_minimal_exactCertificate_imp_updatedCause the other"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "nearby": [
+     "both directions are existing theorems"
+    ]
+   }
+  },
+  {
+   "id": "cec2d",
+   "about": "Cascade.Histories.Time.hist_answers_steps_iff",
+   "kind": "hypothesis not needed (hist_answers_iff with formedness asked of targets only)",
+   "given_as": "exact Lean statement",
+   "statement": "theorem _ [LinearOrder T] [Nonempty T] {D : SegmentLaw T V} {E : SegmentLaw T W} {Ev : O → V → V → Prop} {Ev' : O → W → W → Prop} {R : W → V → Prop} (hD : ∀ o x y, Ev o x y → D.Φ y) (hE : ∀ o x y, Ev' o x y → E.Φ y) : (∀ (a c : T) (x y : V) (h : Hist D Ev a c x y) (w : W), E.Φ w → R w x → ∃ z, R z y ∧ ∃ h' : Hist E Ev' a c w z, h'.ops = h.ops ∧ ∀ n t, (∀ v, h.VisitsAfter n t v → ∃ u, h'.VisitsAfter n t u ∧ R u v) ∧ ∀ u, h'.VisitsAfter n t u → ∃ v, h.VisitsAfter n t v ∧ R u v) ↔ SegAnswers D.L.Adm E.Φ E.L.Adm R ∧ ∀ o, StepAnswers (Ev o) E.Φ (Ev' o) R",
+   "argument_offered": "Right to left: the theorem, with equal logs read off the related steps. Left to right does not follow formally; rerun the argument of answers_of_hist, testing a step with a one-event history at a single instant, where equal logs give that one operation from w to z with R z y. That last step was offered as unverified.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Histories.lean",
+    "declaration": "claim_cec2d",
+    "proof_route": "the argument offered, through claim c75ad"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "nearby": [
+     "hist_answers_iff in AnsweringHistories.lean asks D.Φ x ∧ D.Φ y and E.Φ x ∧ E.Φ y; it has one caller, in Followers.lean"
+    ]
+   }
+  },
+  {
+   "id": "cf681",
+   "about": "Cascade.Abstraction.Bridges.adjUnmediated_of_coarse",
+   "kind": "sharpness witness (the added hypothesis on the block of v cannot be dropped)",
+   "given_as": "witness described in words; the formal statement is the checker's",
+   "statement": "theorem _ : ∃ (R : Fin 3 → Fin 3 → Prop) (f : Fin 3 → Fin 2) (u v : Fin 3), f u ≠ f v ∧ (∀ b, ReflTransGen (DelArc (Coarse R f) (f u) (f v)) (f u) b → BlockStrong R f b) ∧ AdjUnmediated R u v ∧ ¬ UniqueCrossing R f u v",
+   "argument_offered": "Three vertices u, v, y with arcs u → v and u → y only, f u = a, f v = f y = b ≠ a: the step u → v is unmediated and only the one-vertex block a is reachable once the coarse arc is deleted, but u → y is a second crossing.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Bridges.lean",
+    "declaration": "claim_cf681",
+    "proof_route": "the witness offered, on Fin 3 and Fin 2"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "nearby": [
+     "Examples/FiniteControls.lean C3 and D2: uniqueness fails when the block of u is not connected; C1: a triangle with two crossings"
+    ]
+   }
+  },
+  {
+   "id": "cfcfa",
+   "about": "Cascade.Reference.Evaluator.runFamily_threshold",
+   "kind": "hypothesis not needed (the neighbouring theorem run_threshold)",
+   "given_as": "remark without a statement; the formal statement is the checker's",
+   "statement": "theorem _ (I : InputA) (D : Decider) (Q : Query) : ∃ B, ∀ b, (B ≤ b → run I D Q (some b) = run I D Q none) ∧ ((∃ v, run I D Q (some b) = .verdict v) → B ≤ b)",
+   "argument_offered": "The same case split should remove the hypothesis from run_threshold, given budget sufficiency and monotonicity for run, which were assumed.",
+   "check": {
+    "outcome": "proved",
+    "lean_runs": 1,
+    "failed_runs": [],
+    "file": "scratch/pilotcheck/Threshold.lean",
+    "declaration": "claim_cfcfa",
+    "proof_route": "the same case split, with run_budget_enough and run_mono of the foundation"
+   },
+   "looked_up": {
+    "equal_statement": "no declaration with an equal statement in the index",
+    "callers_of_run_threshold_in_the_tree": 0
+   }
+  }
+ ],
+ "questions_and_leads": [
+  {
+   "id": "q01",
+   "on": "Cascade.Reference.Evaluator.runFamily_threshold",
+   "lead": "If the hypothesis is removed in place, callers must drop the argument.",
+   "fact": "No declaration of the tree at the baseline cites runFamily_threshold or run_threshold."
+  },
+  {
+   "id": "q02",
+   "on": "Cascade.Reference.Evaluator.runFamily_threshold",
+   "lead": "Without a verdict the B of the general statement is only a sufficient budget, not a determined threshold; the gain is modest, and the file's heading (the least sufficient budget) describes the case with a verdict only.",
+   "fact": "Not checked; a matter of where and under what name the general statement would stand."
+  },
+  {
+   "id": "q03",
+   "on": "Cascade.Abstraction.Bridges.adjUnmediated_of_coarse",
+   "lead": "A sharper form of the equivalence might put an entry and exit condition in place of the reachability condition. No statement was given.",
+   "fact": "Not checked."
+  },
+  {
+   "id": "q04",
+   "on": "Cascade.Abstraction.Bridges.adjUnmediated_of_coarse",
+   "lead": "Could UniqueCrossing be weakened to uniqueness among crossing arcs that can take part in a mediation of u → v? Offered as something to look at, not as a statement.",
+   "fact": "Not checked."
+  },
+  {
+   "id": "q05",
+   "on": "Cascade.Withdrawal.Ledgers.EntryLedger.mem_inForce_runOps",
+   "lead": "The in-force set of a family ledger after a run is then also independent of order and multiplicity, by congruence from the equality of states.",
+   "fact": "Not checked separately; it would follow from c162e."
+  },
+  {
+   "id": "q06",
+   "on": "Cascade.Withdrawal.Ledgers.EntryLedger.mem_inForce_runOps",
+   "lead": "status_runOps_closed alone does not give the equality of states, since status does not determine the flags of the stored entries.",
+   "fact": "Consistent with the check: the state is a list, and c162e needed a closed form for the list."
+  },
+  {
+   "id": "q07",
+   "on": "Cascade.Histories.Time.hist_answers_steps_iff",
+   "lead": "hD and hE look unused right to left; does left to right need them?",
+   "fact": "In the checked proofs right to left uses neither; left to right uses hD to build the one-step test history and hE for the formed value after the answering step."
+  },
+  {
+   "id": "q08",
+   "on": "Cascade.Histories.Time.hist_answers_steps_iff",
+   "lead": "Nonempty T should not be removable: with T empty the left side is vacuous while the step condition can still fail.",
+   "fact": "Not checked."
+  },
+  {
+   "id": "q09",
+   "on": "every case",
+   "lead": "Does the library already have this under another name? (Asked of most proposals.)",
+   "fact": "Answered per claim under looked_up."
+  }
+ ],
+ "held_back": "which readings made which claim, at which stage and whether it was kept; confidence; the arms, the items, the requests and the key: until the verdicts and source guesses on this file are posted frozen. The history of the check files on the branch follows the checker's order of work, which is not randomised: read them at the commit named."
+}

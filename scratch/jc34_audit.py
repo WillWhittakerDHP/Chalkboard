@@ -6,13 +6,13 @@ Reads the edition; compiles the witness into a temporary place.  Scratch for JC-
 import json, pathlib, subprocess, sys, time
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-TOOL = REPO / "CascadeMemory/consolidation/incidence.py"
+TOOL = REPO / "CascadeMemory/consolidation/policy.py"
 RIVAL = "Cascade.PriorArt.Incomplete.certVal"
 
 
 def ask(*args):
     t = time.time()
-    p = subprocess.run([sys.executable, "-I", "-B", str(TOOL), "audit", *args], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-I", "-B", str(TOOL), *args], capture_output=True, text=True)
     try:
         d = json.loads(p.stdout)
     except ValueError:
@@ -20,7 +20,7 @@ def ask(*args):
     brief = [{k: r.get(k) for k in ("entry", "verdict", "rests_on", "unknown_because", "outside_the_permitted", "outside_constants_not_permitted",
                                     "rests_on_the_content_of_something_banned_under_another_name", "names_something_banned_only_as_a_literal") if r.get(k) is not None}
              | {"refused_by": [{"ban": b["ban"], "by": b["by_the_entry's"], "route": [s["constant"] for s in b.get("route") or b["routes"][0]]} for b in r.get("refused_by", ())],
-                "does_not_rest_on": r.get("does_not_rest_on")}
+                "does_not_rest_on": r.get("does_not_rest_on"), "requires": [[x["requires"], [t["constant"] for t in x["route"]]] for x in r.get("rests_on_what_is_required", ())]}
              for r in d["entries"]]
     return {"seconds": round(time.time() - t, 1), "complete": d["complete"], "checked": d["checked"], "not_checked": d["not_checked"], "entries": brief}
 

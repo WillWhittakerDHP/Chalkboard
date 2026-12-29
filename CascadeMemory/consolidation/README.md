@@ -256,7 +256,7 @@ each file under that key and reads only the units whose key is new; what it writ
 declaration it belongs to. `incidence.py about` gives the counts and what is left out, and `incidence.py check DIR` compares the files with `files.json`.
 An edition made before this, or one whose making of it failed, has none, and the reader says so.
 
-`incidence.py audit ENTRY … --ban NAME` asks of one compiled constant whether it keeps to a policy, on everything it rests on: the constants its
+`policy.py ENTRY … --ban NAME` reads the incidence to ask of one compiled constant whether it keeps to a policy, on everything it rests on: the constants its
 type, its value and its constructors name, and theirs, generated parts as Lean made them. That is what Lean checked, so a statement that names
 a banned definition is refused by its type however harmless its proof, and a proof that reaches one through a matcher or an equation lemma is refused
 by that route. The answer for each entry is `admitted`, `refused` with a shortest route (each constant with the part of the one before it that names
@@ -580,7 +580,7 @@ investigator's. Each program's opening text defines its terms and its limits; `-
 |---|---|
 | What does this rest on, or who uses it: all of it, by layer? | `dependencies.py` `["used-by", NAME, "--transitive", "--limit", "200"]`, `["uses", NAME, "--layers", "proof"]`, `["export", "--out", FILE]` |
 | What does this constant itself name, a generated part included, and which Mathlib or Lean constants? | `incidence.py` `["show", NAME]` |
-| Does this one theorem or definition keep to a policy (bans, a permitted basis, outside constants), and by which route does it not? | `incidence.py` `["audit", ENTRY, "--ban", NAME, …]` |
+| Does this one theorem or definition keep to a policy (bans, a permitted basis, outside constants), and by which route does it not? | `policy.py` `[ENTRY, "--ban", NAME, …]` |
 | Is an empty or short answer the whole answer? | `complete`, `why_not` and `nothing` in it; `["coverage"]` |
 | Does a route run through my labels in this order, and come back? | `["word", "--labels", FILE, "A B A"]`, `["returns", "--labels", FILE]`, and the same question with the labels dealt again: `["controls", …]` |
 | Where must these dependencies pass? | `["cut", A, B]`, `["path", A, B]` |
@@ -682,6 +682,7 @@ checkout without it has the tools and the read-only part above.
 | `negative_controls.json` | Optional. Tree files that are meant to fail, each with the error it must fail with; the routine counts them apart. |
 | `facts.py`, `Status.lean`, `views.py` | [Facts](#status-over-the-whole-corpus-factspy) about every written declaration, and the [views](#generated-views-viewspy) made from them. |
 | `incidence.py` | [Every compiled constant](#every-compiled-constant-incidencepy) with the constants it names, by role, before anything is folded together. |
+| `policy.py` | One compiled constant [against a whole policy](#every-compiled-constant-incidencepy) (bans, a permitted basis, what it must rest on), read from the incidence: admitted, refused with the route, or unknown. |
 | `graph.py` | [Linked declarations](#linked-declarations-graphpy): the files that the Atlas and the Explorer read. |
 | `resolver.py` | [The shared resolver](#the-shared-resolver-resolverpy): which present declaration a citation means. The bank, the research service and the gateway read its table. |
 | `sync.py` | [Bringing a workspace up to date with `main`](#bringing-a-workspace-up-to-date-syncpy) by name, with a plan first. |

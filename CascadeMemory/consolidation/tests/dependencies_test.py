@@ -3,10 +3,12 @@
 
     python3 CascadeMemory/consolidation/tests/dependencies_test.py           (no Lean)
 """
+import collections
 import contextlib
 import io
 import itertools
 import json
+import math
 import pathlib
 import random
 import sys
@@ -158,7 +160,8 @@ class AgainstEnumeration(unittest.TestCase):
             least = {m for m in members if not any(p[0] == m and p[-1] in members and len(p) > 1 for p in routes)}
             got = run(g, "joint", *(g.names[f] for f in factors), "--limit", "1000", "--minimal", "1000")
             self.assertEqual(got["together"], len(members), seed)
-            self.assertEqual(got["alone"], {g.names[f]: len(rests[f] - members) for f in factors}, seed)
+            self.assertEqual(got["on_it_and_not_on_all"], {g.names[f]: len(rests[f] - members) for f in factors}, seed)
+            self.assertEqual(got["alone"], {g.names[f]: len(rests[f] - set().union(*(rests[x] for x in factors if x != f))) for f in factors}, seed)
             if not members:
                 self.assertIn("nothing", got)
                 continue
@@ -173,6 +176,240 @@ class AgainstEnumeration(unittest.TestCase):
                         self.assertEqual(x["of_those_reach_a_factor_without_it"][g.names[f]], len(past), seed)
             same = [g.names[m] for m in least if rests[m] == members]
             self.assertEqual(got["one_declaration_with_exactly_these_users"], same[0] if same else None, seed)
+
+    def test_gates(self):
+        for seed, (adj, _, routes, rng) in enumerate(self.cases):
+            g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
+            for goal in rng.sample(range(len(adj)), 3):
+                ways = {}
+                for p in routes:
+                    if p[-1] == goal and len(p) > 1:
+                        ways.setdefault(p[0], []).append(set(p[1:-1]))
+                on_all = {v: set.intersection(*ps) for v, ps in ways.items()}       # what every route of v passes
+                got = run(g, "gates", g.names[goal], "--limit", "1000")
+                self.assertEqual(got["users"], len(ways), seed)
+                carried = {c: sum(1 for v in on_all if c in on_all[v]) for c in range(len(adj))}
+                self.assertEqual({x["name"]: x["carries"] for x in got["items"]}, {g.names[c]: n for c, n in carried.items() if n}, seed)
+                self.assertEqual(got["with_a_gate"], sum(1 for v in on_all if on_all[v]), seed)
+                for x in got["items"]:
+                    c = g.at[x["name"]]
+                    if "and_by_no_other_route" in x:
+                        self.assertEqual(x["and_by_no_other_route"], ways[c] == [set()], seed)
+                for v in rng.sample(sorted(ways), min(4, len(ways))):
+                    one = run(g, "gates", g.names[goal], "--of", g.names[v])
+                    chain = [g.at[x["name"]] for x in one["every_route_passes"]]
+                    self.assertEqual(set(chain), on_all[v], seed)
+                    for near, far in zip(chain, chain[1:]):                          # nearest first: the next is on every route of this one
+                        self.assertIn(far, on_all[near], seed)
+                    self.assertEqual(one["uses_it_directly"], set() in ways[v], seed)
+                rest = sorted(set(range(len(adj))) - set(ways) - {goal})
+                if rest:
+                    self.assertFalse(run(g, "gates", g.names[goal], "--of", g.names[rest[0]])["rests_on_it"])
+
+    def test_gates_where_declarations_refer_to_each_other(self):
+        rng = random.Random(7)
+        for seed in range(40):
+            n = rng.randint(4, 9)
+            edges = {(i, j) for i in range(n) for j in range(n) if i != j and rng.random() < .28}
+            g = graph(n, sorted(edges))
+            adj, users = g.view(), g.view(reverse=True)
+            goal = rng.randrange(n)
+            gate, order = D.gates(adj, users, goal)
+            cone = set(D.reach(users, [goal])) - {goal}
+            self.assertEqual(set(order), cone | {goal}, seed)
+            for v in cone:
+                want = {c for c in cone if c != v and v not in D.around(users, goal, c)}
+                chain, i = set(), gate[v]
+                while i != goal:
+                    chain.add(i)
+                    i = gate[i]
+                self.assertEqual(chain, want, (seed, v))
+
+    def test_corner_and_exchange(self):
+        some = 0
+        for seed, (adj, _, routes, rng) in enumerate(self.cases):
+            g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
+            n = len(adj)
+            anc = [{p[-1] for p in routes if p[0] == i and len(p) > 1} for i in range(n)]       # what each rests on
+            bits, pos, at = D.ancestry(adj)
+            self.assertEqual([set(D.members(b, at)) for b in bits], anc, seed)
+            a, b, c = rng.sample(range(n), 3)
+            got = run(g, "corner", g.names[a], g.names[b], g.names[c], "--limit", "1000", "--show", "1000", "--near", "1000")
+            twice, below = anc[b] & anc[c] - anc[a], anc[a] - anc[b] - anc[c]
+            self.assertEqual((got["exact"], set(got["gained_twice"]["names"]), set(got["lost_twice"]["names"])),
+                             (not twice and not below, {g.names[i] for i in twice}, {g.names[i] for i in below}), seed)
+            if twice or below:
+                self.assertIn("refused", got)
+                got = run(g, "corner", g.names[a], g.names[b], g.names[c], "--clamp", "--limit", "1000", "--show", "1000", "--near", "1000")
+                self.assertTrue(got["clamped"])
+            S = {x for x in range(n) if (x in anc[b]) + (x in anc[c]) - (x in anc[a]) >= 1}
+            self.assertEqual(set(got["items"]), {g.names[i] for i in S}, seed)
+            outside = set().union(*(anc[x] for x in S)) - S if S else set()
+            self.assertEqual((got["closed"], set(got["not_closed"]["names_outside"])), (not outside, {g.names[i] for i in outside}), seed)
+            top = {x for x in S if not any(x in anc[y] for y in S)}
+            self.assertEqual({x["name"] for x in got["nearest_prerequisites"]}, {g.names[i] for i in top}, seed)
+            self.assertEqual({x["name"] for x in got["declarations_resting_on_exactly_this"]}, {g.names[i] for i in range(n) if anc[i] == S}, seed)
+            self.assertEqual({(x["name"], x["lacks"], x["has_more"]) for x in got["nearest"]},
+                             {(g.names[i], len(S - anc[i]), len(anc[i] - S)) for i in range(n) if anc[i] != S}, seed)
+            d = rng.randrange(n)
+            chk = run(g, "corner", g.names[a], g.names[b], g.names[c], "--clamp", "--check", g.names[d], "--show", "1000")["check"]
+            self.assertEqual((chk["is_the_corner"], set(chk["lacks"]), set(chk["has_more"])),
+                             (anc[d] == S, {g.names[i] for i in S - anc[d]}, {g.names[i] for i in anc[d] - S}), seed)
+            # exchange: every c that the difference applies to, by the definition
+            if anc[a] == anc[b]:
+                with self.assertRaises(D.Refused):
+                    run(g, "exchange", g.names[a], g.names[b])
+                continue
+            gain, loss = anc[b] - anc[a], anc[a] - anc[b]
+            filled, vacant, unclosed = {}, set(), 0
+            for c in range(n):
+                if c in (a, b) or anc[c] & gain or not loss <= anc[c] or anc[c] == anc[a]:
+                    continue
+                T = anc[c] - loss | gain
+                if any(not anc[x] <= T for x in T):
+                    unclosed += 1
+                    continue
+                ds = {d for d in range(n) if anc[d] == T and d != c}
+                if ds:
+                    filled[c] = ds
+                else:
+                    vacant.add(c)
+            got = run(g, "exchange", g.names[a], g.names[b], "--limit", "1000")
+            self.assertEqual((got["with_a_fourth_corner"], got["without_one"], got["where_the_result_could_not_be_all_something_rests_on"]),
+                             (len(filled), len(vacant), unclosed), seed)
+            self.assertEqual({r["c"]: set(r["d"]) for r in got["items"]}, {g.names[c]: {g.names[d] for d in ds} for c, ds in filled.items()}, seed)
+            got = run(g, "exchange", g.names[a], g.names[b], "--vacant", "--limit", "1000")
+            self.assertEqual({r["c"] for r in got["items"]}, {g.names[c] for c in vacant}, seed)
+            some += bool(filled) + 2 * bool(vacant) + 4 * bool(unclosed)
+        self.assertTrue(some)
+
+    def test_ancestry_where_declarations_refer_to_each_other(self):
+        rng = random.Random(11)
+        for seed in range(30):
+            n = rng.randint(3, 9)
+            edges = {(i, j) for i in range(n) for j in range(n) if rng.random() < .25}
+            adj = [sorted(j for i2, j in edges if i2 == i) for i in range(n)]
+            bits, pos, at = D.ancestry(adj)
+            for i in range(n):
+                want = set()
+                work = list(adj[i])
+                while work:
+                    j = work.pop()
+                    if j not in want:
+                        want.add(j)
+                        work += adj[j]
+                self.assertEqual(set(D.members(bits[i], at)), want, (seed, i))
+                # the nearest members of what it rests on: together they give all of it, none can be left out,
+                # and the ones each stands for rest on it and it on them
+                top, gives, mates = D.tops(bits, pos, at, bits[i])
+                self.assertTrue(gives, (seed, i))
+                given = lambda xs: set().union(*({x} | set(D.members(bits[x], at)) for x in xs)) if xs else set()
+                self.assertEqual(given(top), want, (seed, i))
+                for x in top:
+                    self.assertNotEqual(given([y for y in top if y != x]), want, (seed, i, x))
+                    for y in mates.get(x, ()):
+                        self.assertTrue(bits[x] >> pos[y] & 1 and bits[y] >> pos[x] & 1, (seed, i, x, y))
+
+    def test_counts(self):
+        for seed, (adj, _, routes, rng) in enumerate(self.cases):
+            g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
+            v, w = rng.sample(range(len(adj)), 2)
+            e = collections.Counter(p[-1] for p in routes if p[0] == v and len(p) > 1)
+            f = collections.Counter(p[-1] for p in routes if p[0] == w and len(p) > 1)
+            got = run(g, "counts", g.names[v], "--with", g.names[w], "--limit", "1000")
+            self.assertEqual({r["name"]: (r["routes"], r["there"]) for r in got["items"]}, {g.names[i]: (n, f.get(i, 0)) for i, n in e.items()}, seed)
+            self.assertEqual((got["rests_on"], got["counted"], got["not_defined"], got["routes"], got["squares"]),
+                             (len(e), len(e), 0, sum(e.values()), sum(n * n for n in e.values())), seed)
+            x = got["with"]
+            self.assertEqual((x["inner_product"], x["smaller_counts"], x["larger_counts"], x["more_here"], x["more_there"], x["both_rest_on"]),
+                             (sum(e[i] * f[i] for i in e), sum((e & f).values()), sum((e | f).values()), sum((e - f).values()),
+                              sum((f - e).values()), len(e.keys() & f.keys())), seed)
+            self.assertEqual(sum(got["by_count"].values()), len(e), seed)
+            self.assertEqual(got["with_at_least"], {str(k): m for k in (1, 2, 3, 5, 10, 20, 50, 100) if (m := sum(1 for c in e.values() if c >= k))}, seed)
+            self.assertEqual({r["name"] for r in run(g, "counts", g.names[v], "--min", "2", "--limit", "1000")["items"]},
+                             {g.names[i] for i, c in e.items() if c >= 2}, seed)
+            self.assertEqual(run(g, "counts", g.names[v], "--inclusive")["routes"], sum(e.values()) + 1, seed)
+
+    def test_the_first_step_alone_or_every_step_in_a_layer(self):
+        some = 0
+        for seed, (adj, _, routes, rng) in enumerate(self.cases):
+            layer = {(i, j): rng.choice((1, 2, 4, 1 | 4, 2 | 4)) for i, es in enumerate(adj) for j in es}
+            g = graph(len(adj), [(i, j, b) for (i, j), b in layer.items()])
+            v = rng.randrange(len(adj))
+            mine = [p for p in routes if p[0] == v and len(p) > 1]
+            first = collections.Counter(p[-1] for p in mine if layer[p[0], p[1]] & 1)                      # the first step in the statement
+            every = collections.Counter(p[-1] for p in mine if all(layer[x, y] & 1 for x, y in zip(p, p[1:])))
+            whole = collections.Counter(p[-1] for p in mine)                                               # a pair in two layers is one step
+            got = lambda *more: {r["name"]: r["routes"] for r in run(g, "counts", g.names[v], "--limit", "1000", *more)["items"]}
+            self.assertEqual(got("--first", "statement"), {g.names[i]: c for i, c in first.items()}, seed)
+            self.assertEqual(got("--layers", "statement"), {g.names[i]: c for i, c in every.items()}, seed)
+            self.assertEqual(got(), {g.names[i]: c for i, c in whole.items()}, seed)
+            some += first != every
+            # the same as bans: barred by at least k routes to t, with and without the first step named
+            t, k = rng.randrange(len(adj)), rng.choice((1, 2, 3))
+            to_t = collections.Counter(p[0] for p in routes if p[-1] == t)                                 # with the route of no steps
+            to_t_first = collections.Counter(p[0] for p in routes if p[-1] == t and len(p) > 1 and layer[p[0], p[1]] & 1)
+            to_t_first[t] = 1
+            res = run(g, "respond", "--ban", json.dumps({"to": g.names[t], "routes": k}),
+                      "--ban", json.dumps({"to": g.names[t], "routes": k, "first": "statement"}))
+            self.assertEqual([b["bars"] for b in res["bans"]], [sum(1 for c in to_t.values() if c >= k), sum(1 for c in to_t_first.values() if c >= k)], seed)
+            self.assertFalse(any("not_known" in b for b in res["bans"]), seed)
+        self.assertTrue(some)
+
+    def test_a_number_of_routes_that_is_not_defined_is_not_read_as_too_few(self):
+        # 0 -> 1 -> 2 -> 1 (1 and 2 refer to each other), 2 -> 3; 4 -> 3 twice over (by 5 and by 6); 7 -> 4; 8 -> 8 is elsewhere
+        g = graph(9, [(0, 1), (1, 2), (2, 1), (2, 3), (4, 5), (4, 6), (5, 3), (6, 3), (7, 4), (8, 8)])
+        two = run(g, "respond", "--ban", json.dumps({"to": "N.d03", "routes": 2}), "--limit", "100")
+        self.assertEqual(two["bans"], [{"ban": "2 routes to N.d03", "bars": 2, "not_known": 3}])               # 4 and 7; 0, 1 and 2 not known
+        self.assertEqual({tuple(r["first"]): (r["barred_by_count"], "not_known_for" in r) for r in two["items"]},
+                         {("N.d04", "N.d07"): (1, False), ("N.d00", "N.d01", "N.d02"): (0, True), ("N.d03", "N.d05", "N.d06"): (0, False)})
+        one = run(g, "respond", "--ban", json.dumps({"to": "N.d03", "routes": 1}))                              # resting on it at all is known
+        self.assertEqual(one["bans"], [{"ban": "1 route to N.d03", "bars": 8}])
+        self.assertEqual(one["bans"][0]["bars"], run(g, "respond", "--ban", "N.d03")["bans"][0]["bars"])
+        for bad in ({"to": "N.d03"}, {"to": "N.d03", "routes": 0}, {"to": "N.d03", "routes": 2, "first": "middle"}, {"routes": 2}):
+            with self.assertRaises(D.Refused):
+                run(g, "respond", "--ban", json.dumps(bad))
+
+    def test_counts_do_not_count_through_declarations_that_refer_to_each_other(self):
+        # 0 -> 1 -> 2 -> 1 (1 and 2 refer to each other), 2 -> 3, 0 -> 4, 4 -> 5, 0 -> 5
+        g = graph(6, [(0, 1), (1, 2), (2, 1), (2, 3), (0, 4), (4, 5), (0, 5)])
+        got = run(g, "counts", "N.d00")
+        self.assertEqual({r["name"]: r["routes"] for r in got["items"]}, {"N.d04": 1, "N.d05": 2})
+        self.assertEqual((got["rests_on"], got["counted"], got["not_defined_names"]), (5, 2, ["N.d01", "N.d02", "N.d03"]))
+        self.assertEqual(run(g, "counts", "N.d01")["not_defined"], 3)                # itself, 2 and 3
+
+    def test_respond(self):
+        for seed, (adj, _, routes, rng) in enumerate(self.cases):
+            g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
+            n = len(adj)
+            on = [{p[-1] for p in routes if p[0] == i} | {i} for i in range(n)]            # with itself
+            singles = rng.sample(range(n), min(3, n))
+            pair, both = rng.sample(range(n), 2), rng.sample(range(n), 2)
+            spec = [g.names[i] for i in singles] + [{"any": [g.names[i] for i in pair]}, {"all": [g.names[i] for i in both]}]
+            with tempfile.TemporaryDirectory() as d:
+                path = pathlib.Path(d) / "bans.json"
+                path.write_text(json.dumps(spec))
+                v = rng.randrange(n)
+                got = run(g, "respond", "--bans", str(path), "--class-of", g.names[v], "--limit", "1000", "--show", "1000", "--candidates", "1000")
+            answer = lambda i: (tuple(b in on[i] for b in singles), bool(on[i] & set(pair)), set(both) <= on[i])
+            classes = collections.defaultdict(set)
+            for i in range(n):
+                classes[answer(i)].add(i)
+            self.assertEqual([b["bars"] for b in got["bans"]],
+                             [sum(1 for i in range(n) if b in on[i]) for b in singles] +
+                             [sum(1 for i in range(n) if on[i] & set(pair)), sum(1 for i in range(n) if set(both) <= on[i])], seed)
+            self.assertEqual((got["classes"], sorted(r["size"] for r in got["items"])), (len(classes), sorted(map(len, classes.values()))), seed)
+            mine = classes[answer(v)]
+            c = got["class_of"]
+            self.assertEqual(set(c["members"]), {g.names[i] for i in mine}, seed)
+            splits = {b: sum(1 for i in mine if b in on[i]) for b in range(n)}
+            self.assertEqual({x["ban"]: (x["bars"], x["leaves"]) for x in c["best"]},
+                             {g.names[b]: (k, len(mine) - k) for b, k in splits.items() if 0 < k < len(mine)}, seed)
+            self.assertEqual([x["bits"] for x in c["best"]], sorted((x["bits"] for x in c["best"]), reverse=True), seed)
+            self.assertAlmostEqual(got["bits_told"], math.log2(n) - sum(len(x) * math.log2(len(x)) for x in classes.values()) / n, places=3)
+            drawn = run(g, "respond", "--draw", "4", "--seed", "3")
+            again = run(g, "respond", "--draw", "4", "--seed", "3")
+            self.assertEqual((drawn["bans"], drawn["classes"]), (again["bans"], again["classes"]), seed)
 
     def test_dealt_labels_keep_their_sizes_and_overlaps(self):
         for adj, sets, _, r in self.cases[:20]:
@@ -261,28 +498,127 @@ class Distinctions(unittest.TestCase):
 class Dump(unittest.TestCase):
     def test_a_part_realized_in_another_module_belongs_to_what_it_unfolds(self):
         """`g` in module B unfolds `f` of module A by `f.eq_1`, which Lean realized in B."""
-        import families
-        row = lambda i, name, unit, kind="theorem", uses=(), parent=None: {  # noqa: E731
-            "i": i, "name": name, "unit": unit, "kind": kind, "module": unit, "type": {"c": []}, "value": {"c": list(uses)}, "parent": parent}
-        rows = [row(0, "f", "A", "definition"), row(1, "f.eq_1", "B", uses=["f"], parent="f"), row(2, "g", "B", uses=["f.eq_1", "Nat.add"]),
-                row(3, "lost.eq_1", "B", parent="lost"), row(4, "h", "B", uses=["lost.eq_1"])]
-        at = {d["name"]: d["i"] for d in rows}
-
-        class Analysis(families.Analysis):
-            def __init__(self, dump):
-                self.pop = type("P", (), {"decls": rows, "file": {"A": "A.lean", "B": "B.lean"}, "tier": {"A": "research", "B": "research"},
-                                          "index": {"units": {"A": {"state": "ok"}, "B": {"state": "ok"}}}, "resolve": staticmethod(lambda n, unit: at.get(n))})()
-                self.root, self.B = [d["i"] for d in rows], type("B", (), {"dig": [""] * len(rows)})()
-
-            def top(self, d):
-                return not d["name"].endswith("eq_1")
-        was, families.Analysis = families.Analysis, Analysis
-        try:
-            g = D.read_dump("nowhere")
-        finally:
-            families.Analysis = was
+        t = lambda *c: {"d": "s", "c": list(c), "n": len(c)}  # noqa: E731
+        row = lambda name, kind="theorem", uses=(), parent=None: {  # noqa: E731
+            "name": name, "kind": kind, "type": t(), "value": t(*uses), "own": {"kind": "generated", "parent": parent} if parent else {"kind": "authored"}}
+        unit = lambda name, imports=(): {"file": name + ".lean", "tier": "research", "module": name, "state": "ok", "imports": list(imports),  # noqa: E731
+                                         "dump": name + ".jsonl"}
+        rows = {"research:A": [row("f", "definition"), row("k", "definition")],
+                "research:B": [row("f.eq_1", uses=["f", "k"], parent="f"), row("g", uses=["f.eq_1", "Nat.add"]),
+                               row("lost.eq_1", uses=["k"], parent="lost"), row("h", uses=["lost.eq_1"])]}
+        with tempfile.TemporaryDirectory() as td:
+            dump = pathlib.Path(td)
+            for u, rs in rows.items():
+                (dump / (u.split(":")[1] + ".jsonl")).write_text("".join(json.dumps({**r, "module": u.split(":")[1]}) + "\n" for r in rs))
+            (dump / "INDEX.json").write_text(json.dumps({"schema": "CASCADE-CONSOLIDATION-DUMP-1", "foundation": "F",
+                                                         "units": {"research:A": unit("A"), "research:B": unit("B", ["research:A"])}}))
+            g = D.read_dump(dump)
         said = {n: {g.names[j]: b for j, b in g.out[g.at[n]].items()} for n in g.names}
-        self.assertEqual(said, {"f": {}, "g": {"f": D.BIT["proof"]}, "h": {}})
+        # what `f.eq_1` names is `f`'s, in the layer of f's body and through a generated part, though it stands in B;
+        # what `lost.eq_1` names is nobody's, and it is counted
+        self.assertEqual(said, {"f": {"k": D.BIT["body"] * D.VIA}, "g": {"f": D.BIT["proof"]}, "h": {}, "k": {}})
+        self.assertEqual(g.about["generated_parts_without_an_owner"], {"research": 1})
+        self.assertEqual([(r["module"], r["file"], r["outside"]) for r in g.rows], [("A", "A.lean", 0)] * 2 + [("B", "B.lean", 1), ("B", "B.lean", 0)])
+
+
+class Gates(unittest.TestCase):
+    def test_a_gate_carries_what_reaches_only_through_it(self):
+        # 0 is the goal; 1 uses it in its proof and by no other route; 2 and 3 reach it only through 1; 4 has two routes
+        g = graph(6, [(1, 0, 4), (2, 1, 1), (3, 2, 4), (4, 1, 4), (4, 0, 1), (5, 4, 4)])
+        got = run(g, "gates", "N.d00")
+        self.assertEqual((got["users"], got["with_a_gate"], got["gates_carrying_at_least"]), (5, 3, {"1": 3, "2": 1}))
+        first = got["items"][0]
+        self.assertEqual((first["name"], first["carries"], first["uses_it_directly"], first["and_by_no_other_route"]),
+                         ("N.d01", 2, {"layers": ["proof"]}, True))
+        self.assertEqual([x["name"] for x in run(g, "gates", "N.d00", "--of", "N.d03")["every_route_passes"]], ["N.d02", "N.d01"])
+        self.assertEqual(run(g, "gates", "N.d00", "--of", "N.d05")["every_route_passes"], [{"name": "N.d04", "kind": "theorem", "module": "M", "tier": "research"}])
+        two = run(g, "gates", "N.d00", "--of", "N.d04")                 # it uses the goal directly and also through 1
+        self.assertEqual((two["every_route_passes"], two["uses_it_directly"], two["and_by_no_other_route"]), ([], True, False))
+        one = run(g, "gates", "N.d00", "--of", "N.d01")                 # one direct use and nothing else: no two routes
+        self.assertEqual((one["every_route_passes"], one["uses_it_directly"], one["and_by_no_other_route"]), ([], True, True))
+        self.assertNotIn("and_by_no_other_route", run(g, "gates", "N.d00", "--of", "N.d03"))
+        self.assertEqual([x["name"] for x in run(g, "gates", "N.d00", "--min", "2")["items"]], ["N.d01"])
+        self.assertEqual([x["name"] for x in run(g, "gates", "N.d00", "--max", "1")["items"]], ["N.d02", "N.d04"])
+        # in the statement layer alone 1 does not use the goal: only 4 does
+        self.assertEqual(run(g, "gates", "N.d00", "--layers", "statement")["users"], 1)
+
+
+class Corner(unittest.TestCase):
+    # a square: 0 and 1 are two ingredients; 2 rests on neither, 3 on 0, 4 on 1, 5 on both; 6 is beside 2 (rests on 7), 8 rests on 7 and 0
+    G = [(3, 0), (4, 1), (5, 0), (5, 1), (6, 7), (8, 7), (8, 0), (9, 7), (9, 1)]
+
+    def test_the_fourth_corner_of_a_square(self):
+        g = graph(10, self.G)
+        got = run(g, "corner", "N.d02", "N.d03", "N.d04", "--check", "N.d05")
+        self.assertEqual((got["exact"], got["support"], got["closed"], got["items"]), (True, 2, True, ["N.d00", "N.d01"]))
+        self.assertEqual([x["name"] for x in got["declarations_resting_on_exactly_this"]], ["N.d05"])
+        self.assertTrue(got["check"]["is_the_corner"])
+        self.assertEqual([x["name"] for x in got["nearest_prerequisites"]], ["N.d00", "N.d01"])
+        # what both gain would count twice: 5 + 5' is not a set
+        got = run(g, "corner", "N.d02", "N.d03", "N.d08")
+        self.assertEqual((got["exact"], got["gained_twice"]["names"]), (False, ["N.d00"]))
+        self.assertIn("refused", got)
+
+    def test_the_same_exchange_elsewhere_and_where_it_is_missing(self):
+        g = graph(11, self.G + [(10, 3)])
+        got = run(g, "exchange", "N.d02", "N.d03")                      # gaining 0
+        self.assertEqual((got["gained"], got["lost"]), (["N.d00"], []))
+        self.assertEqual({r["c"]: r["d"] for r in got["items"]}, {"N.d04": ["N.d05"], "N.d06": ["N.d08"]})
+        vac = run(g, "exchange", "N.d02", "N.d03", "--vacant")
+        # 9 rests on 7 and 1, and nothing rests on 7, 1 and 0.  0, 1 and 7 rest on nothing, as A does: they are left out
+        self.assertEqual({r["c"]: r["nearest_prerequisites"] for r in vac["items"]}, {"N.d09": ["N.d00", "N.d01", "N.d07"]})
+        self.assertEqual((vac["left_out_resting_on_exactly_what_a_does"], vac["without_one"], vac["with_a_fourth_corner"]), (3, 1, 2))
+        # 10 rests on 3 and so on 0, which is gained: the exchange does not apply to it
+        self.assertEqual(vac["places"], 3)
+        self.assertEqual([(r["nearest_prerequisites_count"], r["they_and_what_they_rest_on_are_all_of_it"], "not_all_listed" in r) for r in vac["items"]],
+                         [(3, True, False)])
+        self.assertTrue(run(g, "exchange", "N.d02", "N.d03", "--vacant", "--show", "2")["items"][0]["not_all_listed"])
+
+    def test_two_that_rest_on_each_other_are_one_prerequisite(self):
+        # 1 and 2 refer to each other; 3 rests on 0.  From 0 to 1 the gain is 1 and 2, and at 3 nothing rests on 0, 1 and 2.
+        g = graph(4, [(1, 2), (2, 1), (3, 0)])
+        row, = run(g, "exchange", "N.d00", "N.d01", "--vacant")["items"]
+        self.assertEqual((row["c"], row["would_rest_on"], row["nearest_prerequisites"], row["nearest_prerequisites_count"]), ("N.d03", 3, ["N.d00", "N.d01"], 2))
+        self.assertEqual((row["they_and_what_they_rest_on_are_all_of_it"], row["each_stands_for_others_that_rest_on_each_other"]), (True, 1))
+        got = run(g, "corner", "N.d00", "N.d01", "N.d03")
+        self.assertEqual(got["nearest_prerequisites"][1]["stands_for"], ["N.d02"])
+        self.assertTrue(got["they_and_what_they_rest_on_are_all_of_it"])
+
+
+class JointWhereDeclarationsReferToEachOther(unittest.TestCase):
+    def test_two_that_prove_each_other(self):
+        # 0 and 1 use each other in their proofs; 2 uses both
+        g = graph(4, [(0, 1, 4), (1, 0, 4), (2, 0), (2, 1), (3, 2)])
+        got = run(g, "joint", "N.d00", "N.d01")
+        self.assertEqual((got["together"], got["minimal_members"]), (4, 2))
+        self.assertEqual({x["name"]: x["rests_on_and_is_rested_on_by"] for x in got["minimal"]}, {"N.d00": ["N.d01"], "N.d01": ["N.d00"]})
+        self.assertEqual({x["carries"] for x in got["minimal"]}, {4})
+        self.assertIn(got["one_declaration_with_exactly_these_users"], ("N.d00", "N.d01"))
+
+    def test_minimal_members_by_their_definition(self):
+        rng = random.Random(5)
+        blocks = 0
+        for seed in range(60):
+            n = rng.randint(4, 9)
+            edges = sorted({(i, j) for i in range(n) for j in range(n) if i != j and rng.random() < .3})
+            g = graph(n, edges)
+            adj, users = g.view(), g.view(reverse=True)
+            on = [set(D.reach(adj, [i])) for i in range(n)]                                  # with itself
+            factors = rng.sample(range(n), 2)
+            members = {v for v in range(n) if all(f in on[v] for f in factors)}
+            least = {m for m in members if all(m in on[j] for j in members if j in on[m])}
+            got = run(g, "joint", *(g.names[f] for f in factors), "--minimal", "1000", "--limit", "1000")
+            self.assertEqual(got["together"], len(members), seed)
+            if not members:
+                continue
+            self.assertTrue(least, seed)
+            self.assertEqual({x["name"] for x in got["minimal"]}, {g.names[m] for m in least}, seed)
+            for x in got["minimal"]:
+                m = g.at[x["name"]]
+                self.assertEqual(x["carries"], sum(1 for v in range(n) if m in on[v]), seed)
+                self.assertEqual(set(x.get("rests_on_and_is_rested_on_by", ())), {g.names[j] for j in least if j != m and j in on[m] and m in on[j]}, seed)
+                blocks += "rests_on_and_is_rested_on_by" in x
+        self.assertTrue(blocks)
 
 
 class Joint(unittest.TestCase):
@@ -303,6 +639,23 @@ class Joint(unittest.TestCase):
     def test_one_name_twice_is_refused(self):
         with self.assertRaises(D.Refused):
             run(graph(2, [(1, 0)]), "joint", "N.d00", "N.d00")
+        with self.assertRaises(D.Refused):
+            run(graph(2, [(1, 0)]), "joint", "N.d00", "d00")                    # two names of one declaration
+
+    def test_two_names_of_one_declaration_are_one_factor(self):
+        g = graph(5, [(2, 0), (2, 1), (3, 0), (4, 1)])
+        self.assertEqual(run(g, "joint", "N.d00", "d00", "N.d01")["factors"], ["N.d00", "N.d01"])
+
+    def test_with_three_factors_alone_is_on_that_one_only(self):
+        # 3 rests on 0 only, 4 on 0 and 1, 5 on all three
+        g = graph(6, [(3, 0), (4, 0), (4, 1), (5, 0), (5, 1), (5, 2)])
+        got = run(g, "joint", "N.d00", "N.d01", "N.d02")
+        self.assertEqual((got["together"], got["alone"]["N.d00"], got["on_it_and_not_on_all"]["N.d00"]), (1, 2, 3))        # itself and 3; and 4
+
+    def test_a_direction_it_does_not_read_is_refused(self):
+        for command in (["joint", "N.d00", "N.d01"], ["gates", "N.d00"], ["counts", "N.d00"], ["respond", "--ban", "N.d00"]):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                run(graph(3, [(2, 0), (2, 1)]), *command, "--reverse")
 
 
 class Edition(unittest.TestCase):
@@ -353,6 +706,31 @@ class Edition(unittest.TestCase):
             D.from_edition(self.home)
         self.assertIn("publishes no graph", str(e.exception))
         self.assertIn("no facts", str(e.exception))
+
+    def facts(self, modules):
+        d = self.home / "facts"
+        d.mkdir(exist_ok=True)
+        (d / "facts.jsonl").write_text("".join(json.dumps({"name": n, "module": modules.get(i, "M"), "tier": "research"}) + "\n"
+                                                for i, n in enumerate(self.g.names)))
+        return D.tree.file_sha(d / "facts.jsonl")
+
+    def test_facts_other_than_the_ones_the_graph_was_written_beside_are_refused(self):
+        sha = self.facts({3: "M2", 4: "M2", 5: "M2"})
+        self.publish(inputs={"references": D.identity(self.g)["digest"], "facts.jsonl": sha})
+        got = D.from_edition(self.home)
+        self.assertEqual([r["module"] for r in got.rows], ["M", "M", "M", "M2", "M2", "M2"])
+        self.assertEqual(run(got, "used-by", "N.d00", "--in", "M2")["count"], 1)
+        self.facts({})                                          # another edition's facts in its place: every module is M
+        with self.assertRaises(D.Refused) as e:
+            D.from_edition(self.home)
+        self.assertIn("not the file this graph was written beside", str(e.exception))
+
+    def test_facts_the_graph_does_not_name_are_not_read(self):
+        self.facts({3: "M2"})
+        self.publish()
+        got = D.from_edition(self.home)
+        self.assertEqual({r["module"] for r in got.rows}, {None})
+        self.assertIn("this graph names no facts", " ".join(got.about["limits"]))
 
     def test_a_changed_file_is_refused(self):
         self.publish()

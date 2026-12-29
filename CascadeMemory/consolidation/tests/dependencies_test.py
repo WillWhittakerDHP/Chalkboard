@@ -1049,6 +1049,22 @@ class Every(unittest.TestCase):
                              (sum(1 for o in on if not o), sum(1 for m in want.values() if len(m) == 1), sum(len(m) for m in want.values() if len(m) > 1)), edges)
         self.assertGreater(seen, 50)
 
+    def test_alike_by_what_they_rest_on_and_by_how_many_routes(self):
+        """The paired reading (inventory #46, revision 3): the same sets, by membership and by the exact rows."""
+        # 1 on 0.  2 refers to 0 and 1: two routes to 0.  3 and 4 refer to 1 alone: one route to 0.  All three rest on {0, 1}.
+        g = graph(7, [(1, 0), (2, 0), (2, 1), (3, 1), (4, 1), (5, 6), (6, 5)], modules={2: None, 3: None, 4: "M2"})
+        got = run(g, "every", "alike")
+        self.assertEqual([(r["members"], r["by_routes"], r["modules"], r.get("module_not_known")) for r in got["items"]],
+                         [(["N.d02", "N.d03", "N.d04"], [2, 1], 1, 2), (["N.d05", "N.d06"], None, 1, None)])     # 34-V48: unknown is no module
+        self.assertEqual((got["sets_alike_in_every_count_of_routes"], got["sets_the_counts_of_routes_divide"], got["sets_whose_counts_are_not_defined"],
+                          got["declarations_listed"], got["declarations_still_alike_by_routes"]), (0, 1, 1, 5, 2))
+        for n, edges, adj, _ in self.cases[:60]:              # against every route walked: a set is divided exactly as the walks say
+            if any(i >= j for i, j in edges):
+                continue
+            for r in run(graph(n, edges), "every", "alike", "--limit", "1000")["items"]:
+                walks = collections.Counter(frozenset(Score.routes(adj, int(m[3:])).items()) for m in r["members"])
+                self.assertEqual(r["by_routes"], sorted(walks.values(), reverse=True))
+
     def test_together_is_what_joint_says_of_each_pair(self):
         listed = carried = 0
         for n, edges, adj, _ in self.cases:
@@ -1210,6 +1226,133 @@ class Every(unittest.TestCase):
         self.assertTrue(got["complete"])
         g.about["units_left_out"] = {"M9": "not built"}
         self.assertEqual((run(g, "every", "alike")["complete"], len(run(g, "every", "alike")["why_not"])), (False, 1))
+
+
+class Score(unittest.TestCase):
+    """The prime reading (inventory #46): the score by the parent rule, by the forward count of the row, and by walking
+    every route; what a cycle leaves undefined; primes that are the names' own; and repair against a clean computation."""
+
+    @staticmethod
+    def routes(par, v):
+        """Every route of one step or more from v, walked one at a time: {where it ends: how many}."""
+        out, todo = collections.Counter(), [v]
+        while todo:
+            for j in par[todo.pop()]:
+                out[j] += 1
+                todo.append(j)
+        return out
+
+    def dags(self):
+        for seed in range(60):
+            r = random.Random(4600 + seed)
+            n = r.randint(2, 11)
+            yield n, [(i, j) for i in range(n) for j in range(i) if r.random() < 0.35], r
+
+    def test_by_hand(self):
+        got = run(graph(4, [(1, 0), (2, 0), (3, 1), (3, 2)]), "score")
+        self.assertEqual([(r["name"], r["score"], r["depth"], r["parents"]) for r in got["items"]],
+                         [("N.d00", 0, 0, 0), ("N.d01", 1, 1, 1), ("N.d02", 1, 1, 1), ("N.d03", 4, 2, 2)])
+        self.assertEqual((got["both_computations_agree"], got["of_population"], got["defined"], got["roots"], got["sum_of_scores"],
+                          got["sum_of_squared_scores"], got["largest_score"], got["deepest"], got["row_entries"], got["largest_exponent"]),
+                         (4, 4, 4, 1, 6, 18, 4, 2, 5, 2))
+        self.assertEqual((got["by_depth"], got["of"]["digest"]), ({"0": 1, "1": 2, "2": 1}, D.identity(graph(4, [(1, 0), (2, 0), (3, 1), (3, 2)]))["digest"]))
+        row = run(graph(4, [(1, 0), (2, 0), (3, 1), (3, 2)]), "score", "N.d03")
+        self.assertEqual([(r["name"], r["exponent"]) for r in row["items"]], [("N.d03", 1), ("N.d00", 2), ("N.d01", 1), ("N.d02", 1)])
+        self.assertEqual((row["score"], row["sum_of_the_row_less_one"], row["depth"]), (4, 4, 2))
+        self.assertEqual(row["items"][0]["prime"], D.prime_of("N.d03"))
+
+    def test_three_computations_agree_on_every_declaration(self):
+        for n, edges, _ in self.dags():
+            g = graph(n, edges)
+            par = [sorted(j for i, j in edges if i == v) for v in range(n)]
+            got = run(g, "score", "--limit", "1000")
+            walked = [sum(self.routes(par, v).values()) for v in range(n)]
+            self.assertEqual([r["score"] for r in got["items"]], walked)
+            self.assertEqual((got["both_computations_agree"], got["row_entries"], got["sum_of_squared_exponents"]),
+                             (n, sum(len(self.routes(par, v)) for v in range(n)), sum(k * k for v in range(n) for k in self.routes(par, v).values())))
+            for v in range(n):                                 # the product itself, where it is small enough to write out
+                F = lambda x: D.prime_of(g.names[x]) * math.prod(F(y) for y in par[x])
+                row = run(g, "score", g.names[v], "--limit", "1000")["items"]
+                self.assertEqual(math.prod(r["prime"] ** r["exponent"] for r in row), F(v))
+
+    def test_declarations_that_refer_to_each_other_have_no_finite_score(self):
+        g = graph(6, [(1, 2), (2, 1), (3, 1), (1, 0), (4, 0), (5, 5), (5, 0)])     # 1 and 2 each other; 3 on them; 5 refers to itself
+        got = run(g, "score")
+        self.assertEqual([r["score"] for r in got["items"]], [0, None, None, None, 1, 1])
+        self.assertEqual((got["defined"], got["not_defined"], got["sets_that_refer_to_each_other"], got["declarations_in_them"], got["sets"],
+                          got["references_to_itself"], got["both_computations_agree"]), (3, 3, 1, 2, [["N.d01", "N.d02"]], 1, 6))
+        self.assertEqual([r["score_with_sets_as_one"] for r in got["items"]], [0, 1, 1, 2, 1, 1])
+        self.assertEqual((got["as_one"]["units"], got["as_one"]["references_inside_a_set"], got["as_one"]["references_that_became_one"]), (5, 2, 0))
+        row = run(g, "score", "N.d03")
+        self.assertEqual((row["score"], row["sum_of_the_row_less_one"], row["score_with_sets_as_one"]), ("not defined", "not defined", 2))
+        self.assertGreater(row["not_defined_coordinates"], 0)
+
+    def test_a_disagreement_answers_nothing(self):
+        was = D.route_counts
+        D.route_counts = lambda adj, v, first=None: ({j: 1 for j in adj[v]}, set())        # a count that forgets what is further down
+        try:
+            with self.assertRaises(D.Refused) as e:
+                run(graph(3, [(1, 0), (2, 1)]), "score")
+        finally:
+            D.route_counts = was
+        self.assertIn("the two computations of the score differ", str(e.exception))
+
+    def test_a_prime_is_the_names_own(self):
+        known = {2, 3, 61, 2 ** 61 - 1, 1000000007}
+        false = {1, 561, 3215031751, 341550071728321, (2 ** 31 - 1) * (2 ** 31 + 11), 3825123056546413051}   # the last passes nine witnesses
+        self.assertTrue(all(D.is_prime(p) for p in known) and not any(D.is_prime(c) for c in false))
+        with self.assertRaises(ValueError):                    # the least composite all twelve pass: not answered
+            D.is_prime(318665857834031151167461)
+        names = [f"Cascade.Some.name{i}" for i in range(300)]
+        primes = [D.prime_of(x) for x in names]
+        self.assertEqual(len(set(primes)), 300)
+        self.assertTrue(all(2 ** 60 < p < 2 ** 61 + 10 ** 6 and D.is_prime(p) and pow(2, p - 1, p) == 1 for p in primes))
+        for n, edges, r in list(self.dags())[:12]:           # the same declarations numbered otherwise: the same primes, the same rows
+            g, order = graph(n, edges), list(range(n))
+            r.shuffle(order)
+            at = {order[i]: i for i in range(n)}
+            out = [{} for _ in range(n)]
+            for i, j in edges:
+                out[at[i]][at[j]] = 4
+            rows = [{"kind": "theorem", "module": "M", "file": "M.lean", "tier": "research", "outside": 0} for _ in range(n)]
+            other = D.Graph([f"N.d{order[i]:02d}" for i in range(n)], rows, out, {"from": "test", "layers": "exact", "units_left_out": {}, "units": 1})
+            got, same = run(g, "score", "--limit", "1000"), run(other, "score", "--limit", "1000")
+            self.assertEqual((got["rows_sha256"], got["primes"], got["items"]), (same["rows_sha256"], same["primes"], same["items"]))
+        more = graph(5, [(1, 0)])                              # another declaration beside them changes no prime
+        self.assertEqual(run(more, "score")["items"][1]["prime"], run(graph(2, [(1, 0)]), "score")["items"][1]["prime"])
+
+    def test_what_a_change_puts_in_doubt_and_repair_against_a_clean_computation(self):
+        """Exactly the declarations whose parents changed and what rests on them are computed again; the rest stand."""
+        for n, edges, r in self.dags():
+            if len(edges) < 2:
+                continue
+            with tempfile.TemporaryDirectory() as d:
+                then = pathlib.Path(d) / "then.jsonl"
+                run(graph(n, edges), "score", "--out", str(then))
+                gone = r.choice(edges)
+                now = [e for e in edges if e != gone]
+                got = run(graph(n + 1, now + [(n, 0)]), "score", "--against", str(then))["against"]      # one reference gone, one declaration new
+                par = [sorted(j for i, j in now if i == v) for v in range(n)]
+                users = [sorted(i for i, j in now if j == v) for v in range(n)]
+                doubt = {gone[0]} | set(D.reach(users, [gone[0]]))
+                before = [sum(self.routes([sorted(j for i, j in edges if i == v) for v in range(n)], v).values()) for v in range(n)]
+                after = [sum(self.routes(par, v).values()) for v in range(n)]
+                self.assertEqual((got["added"], got["gone"], got["direct_parents_changed"], got["in_doubt"]), (1, 0, 1, len(doubt) + 1))
+                self.assertEqual((got["changed_outside_the_doubt"], got["repair_gives_what_a_clean_computation_gives"]), (0, True))
+                self.assertGreaterEqual(got["score_or_depth_changed"], sum(1 for v in range(n) if before[v] != after[v]))     # or its depth alone
+                self.assertTrue(all(before[v] != after[v] for v in doubt))        # a route was lost by every one of them
+        with self.assertRaises(D.Refused):
+            run(graph(2, [(1, 0)]), "score", "--against", "/nonexistent/list")
+
+    def test_a_selection_lists_its_own_and_counts_over_all(self):
+        g = graph(4, [(1, 0), (2, 0), (3, 1), (3, 2)], modules={3: "M2"})
+        got = run(g, "score", "--in", "M2")
+        self.assertEqual((got["considered"], [r["name"] for r in got["items"]], got["sum_of_scores"], got["both_computations_agree"], got["of_population"]),
+                         (1, ["N.d03"], 4, 4, 4))
+        g.about["units_left_out"] = {"M9": "not built"}
+        self.assertFalse(run(g, "score")["complete"])
+        with self.assertRaises(D.Refused):
+            run(graph(0, []), "score")
 
 
 if __name__ == "__main__":

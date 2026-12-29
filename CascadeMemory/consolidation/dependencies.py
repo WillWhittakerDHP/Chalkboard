@@ -22,6 +22,11 @@
                                                                      which declarations each ban bars, the classes that answer alike,
                                                                      and which single bans would split one class.  A ban is a name,
                                                                      {"any": […]}, {"all": […]} or {"to": NAME, "routes": K, "first": LAYERS}
+    dependencies.py [--from WHERE] score [NAME] [--in PREFIX …] [--against FILE]
+                                                                     each declaration a prime, and what it rests on as the exact
+                                                                     number of routes to each: the score is their sum, computed
+                                                                     twice; with NAME that declaration's row; with --against a
+                                                                     list an earlier `score --out` wrote, exactly what changed
     dependencies.py [--from WHERE] every single-use | alike | together [--at-least N] | address [--depth N]   [--in PREFIX …]
                                                                      one family of observations over every declaration, or every
                                                                      pair, of the population: all of them, counted, with what was
@@ -1394,7 +1399,9 @@ EVERY = {
                   "declarations by how many refer to them: 0 is where a development ends, and says nothing against the declaration",
     "alike": "every set of two or more declarations that rest on exactly the same declarations, by one step or more. Those that rest "
              "on nothing in the population are counted and not listed. `refer_to_each_other`: the members rest on each other, which "
-             "alone makes them alike",
+             "alone makes them alike. `by_routes` divides a set by the exact number of routes to each of those declarations (the rows "
+             "`score` gives): one number is a set alike in that too, several are how many members share each row, and `null` is a set "
+             "whose routes pass declarations that refer to each other. `modules` counts the modules that are known",
     "together": "every pair of declarations that at least --at-least declarations refer to directly, both at once, and that no one "
                 "declaration stands for: `rest_on_both` counts what rests on both by any route, and no declaration has exactly those "
                 "as itself and its users (`joint X Y` gives the rest). `never_apart`: whatever refers to one directly refers to the "
@@ -1440,17 +1447,29 @@ def every_alike(g, a, pop, adj, users):
     by = collections.defaultdict(list)
     for i in pop:
         by[bits[i]].append(i)
-    rows, mutual = [], 0
+    par = [[j for j in adj[i] if j != i] for i in range(len(adj))]
+    rows, mutual, whole, divided, undefined, still = [], 0, 0, 0, 0, 0
     for b, ms in by.items():
         if not b or len(ms) < 2:
             continue
         each = all(b >> pos[m] & 1 for m in ms)             # they rest on themselves: they refer to each other
         mutual += each
+        exact = collections.Counter()                       # the same declarations, and by as many routes to each?
+        for m in ms:
+            e, unknown = route_counts(par, m)
+            exact[None if unknown else frozenset(e.items())] += 1
+        counts = None if None in exact else sorted(exact.values(), reverse=True)
+        undefined, whole, divided = undefined + (counts is None), whole + (counts is not None and len(counts) == 1), divided + bool(counts and len(counts) > 1)
+        still += sum(k for k in counts or () if k > 1)
+        where = [g.rows[m]["module"] for m in ms]
         rows.append({"rests_on": b.bit_count(), "members": sorted(g.names[m] for m in ms), "kinds": sorted({g.rows[m]["kind"] for m in ms}),
-                     "modules": len({g.rows[m]["module"] for m in ms}), **({"refer_to_each_other": True} if each else {})})
+                     "modules": len({w for w in where if w is not None}), **({"module_not_known": where.count(None)} if None in where else {}),
+                     "by_routes": counts, **({"refer_to_each_other": True} if each else {})})
     rows.sort(key=lambda r: (-len(r["members"]), r["members"]))
     return {"considered": len(pop), "rest_on_nothing_here": len(by.get(0, ())), "alone_in_what_they_rest_on": sum(1 for b, ms in by.items() if b and len(ms) == 1),
-            "declarations_listed": sum(len(r["members"]) for r in rows), "sets_that_refer_to_each_other": mutual}, rows
+            "declarations_listed": sum(len(r["members"]) for r in rows), "sets_that_refer_to_each_other": mutual,
+            "sets_alike_in_every_count_of_routes": whole, "sets_the_counts_of_routes_divide": divided, "sets_whose_counts_are_not_defined": undefined,
+            "declarations_still_alike_by_routes": still}, rows
 
 
 def every_together(g, a, pop, adj, users):
@@ -1570,6 +1589,191 @@ def cmd_every(g, a):
     head, rows = {"single-use": every_single_use, "alike": every_alike, "together": every_together, "address": every_address}[a.family](g, a, pop, adj, users)
     return {"family": a.family, "complete": ok, "why_not": why, "population": len(adj), **({"inside": a.inside} if a.inside else {}),
             "layers": list(a.layers), "direct_only": bool(a.direct_only), **head, "means": EVERY[a.family] + EVERY_MEANS, **page(rows, a)}
+
+
+# ---- the prime reading: each declaration a prime, each row the exact number of routes to everything it rests on
+
+PRIMES = "p1"                                   # the rule a prime is given by: another rule has another name
+WITNESSES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+
+
+def is_prime(n):
+    """Miller-Rabin on the first twelve primes, which is exact below 318665857834031151167461 (the least composite all
+    twelve pass); nothing is said of a number from there on."""
+    if n >= 318665857834031151167461:
+        raise ValueError("beyond where twelve witnesses decide")
+    if n < 2:
+        return False
+    for p in WITNESSES:
+        if n % p == 0:
+            return n == p
+    d, r = n - 1, 0
+    while d % 2 == 0:
+        d, r = d // 2, r + 1
+    for a in WITNESSES:
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(r - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def prime_of(name):
+    """A unit's prime: the least prime from where the SHA-256 of its name falls between 2^60 and 2^61.  It is the name's
+    alone, the same in every edition and whatever else is declared.  A renamed declaration is another unit."""
+    h = int.from_bytes(hashlib.sha256(f"cascade-prime-{PRIMES}\n{name}".encode("utf-8")).digest()[:8], "big") >> 4 | 1 << 60 | 1
+    while not is_prime(h):
+        h += 2
+    return h
+
+
+def scores(par, known=None):
+    """(score, depth, sets): S(x) is the sum over the distinct direct parents y of x of 1 + S(y), 0 where there is none, and
+    the depth is the longest route down.  Neither is defined, None, for declarations that refer to each other or rest on
+    some that do.  `sets` is every set of them, each after all it rests on.  `known`: {node: (score, depth)} taken as given."""
+    import families
+    n = len(par)
+    sets = families.sccs(n, par)
+    S, depth = [None] * n, [None] * n
+    for c in sets:
+        i = c[0]
+        if known is not None and i in known:
+            for j in c:
+                S[j], depth[j] = known[j]
+        elif len(c) == 1 and all(S[j] is not None for j in par[i]):
+            S[i], depth[i] = sum(1 + S[j] for j in par[i]), 1 + max((depth[j] for j in par[i]), default=-1)
+    return S, depth, sets
+
+
+def as_one(par, sets):
+    """The same references with each set of declarations that refer to each other as one unit: (the unit of each
+    declaration, the units' parents, references inside a set, references that became one with another)."""
+    of = [0] * len(par)
+    for k, c in enumerate(sets):
+        for i in c:
+            of[i] = k
+    units = [sorted({of[j] for i in c for j in par[i]} - {k}) for k, c in enumerate(sets)]
+    inside = sum(1 for i in range(len(par)) for j in par[i] if of[j] == of[i])
+    return of, units, inside, sum(map(len, par)) - inside - sum(map(len, units))
+
+
+def cmd_score(g, a):
+    """The prime reading of the references: the score of every declaration by the parent rule and again as the sum of its
+    exact row, counted forwards from it."""
+    adj = g.view(a.layers, a.direct_only)
+    n = len(adj)
+    par = [sorted(set(adj[i]) - {i}) for i in range(n)]
+    ok, why = standing(g)
+    S, depth, sets = scores(par)
+    of, units, inside, merged = as_one(par, sets)
+    T, tdepth, _ = scores(units)                              # with the sets as one unit nothing is left undefined
+    primes = [prime_of(x) for x in g.names]
+    if len(set(primes)) != n:
+        raise Refused(f"two declarations have one prime under rule {PRIMES}: it does not serve this population")
+    head = {"complete": ok, "why_not": why, "population": n, "layers": list(a.layers), "direct_only": bool(a.direct_only)}
+    if a.name:
+        v = g.find(a.name)
+        e, unknown = route_counts(par, v)
+        e[v] = 1                                              # the route of no step: the declaration's own prime, once
+        rows = sorted(({"name": g.names[i], "prime": primes[i], "exponent": num(k)} for i, k in e.items()),
+                      key=lambda r: (r["name"] != g.names[v], r["name"]))
+        return {**head, "name": g.names[v], "prime": primes[v], "parents": len(par[v]),
+                "score": NOT_DEFINED if S[v] is None else num(S[v]), "depth": depth[v],
+                "sum_of_the_row_less_one": NOT_DEFINED if unknown or S[v] is None else num(sum(e.values()) - 1),
+                "not_defined_coordinates": len(unknown), "score_with_sets_as_one": num(T[of[v]]), "means": SCORE_MEANS, **page(rows, a)}
+    keep = matcher(a.inside) if a.inside else None
+    pop = [i for i in range(n) if keep is None or keep(g, i)]
+    if not pop:
+        raise Refused("no declaration is under " + ", ".join(a.inside) if a.inside else "there is no declaration here")
+    agree, apart, entries, squares, largest, rowsha = 0, [], 0, 0, 0, hashlib.sha256()
+    for i in sorted(range(n), key=g.names.__getitem__):       # every declaration, counted forwards from itself
+        e, unknown = route_counts(par, i)
+        if S[i] is None:
+            good = bool(unknown)
+            rowsha.update(f"{g.names[i]}\t{NOT_DEFINED}\n".encode("utf-8"))
+        else:
+            good = not unknown and sum(e.values()) == S[i]
+            entries, squares, largest = entries + len(e), squares + sum(k * k for k in e.values()), max(largest, max(e.values(), default=0))
+            rowsha.update((f"{g.names[i]}\t{primes[i]}\t" + " ".join(f"{p}^{k}" for p, k in sorted((primes[j], k) for j, k in e.items()))
+                           + "\n").encode("utf-8"))
+        agree += good
+        if not good:
+            apart.append(g.names[i])
+    for k in range(len(units)):                               # and every unit, with the sets as one
+        e, unknown = route_counts(units, k)
+        if unknown or sum(e.values()) != T[k]:
+            apart.append("as one: " + min(g.names[i] for i in sets[k]))
+    if apart:
+        raise Refused(f"the two computations of the score differ for {len(apart)} declarations, {apart[0]} among them: nothing is answered")
+    many = [sorted(g.names[i] for i in c) for c in sets if len(c) > 1]
+    digest = lambda i: hashlib.sha256("\n".join(sorted(g.names[j] for j in par[i])).encode("utf-8")).hexdigest()[:16]
+    rows = [{"name": g.names[i], "prime": primes[i], "score": None if S[i] is None else num(S[i]), "depth": depth[i], "parents": len(par[i]),
+             "parents_digest": digest(i), "score_with_sets_as_one": num(T[of[i]]), "depth_with_sets_as_one": tdepth[of[i]]} for i in pop]
+    rows.sort(key=lambda r: r["name"])
+    known = [S[i] for i in pop if S[i] is not None]
+    res = {**head, **({"inside": a.inside} if a.inside else {}), "considered": len(pop),
+           "primes": {"rule": PRIMES, "units": n, "distinct": True, "least": min(primes), "greatest": max(primes),
+                      "sha256": hashlib.sha256("".join(f"{x}\t{p}\n" for x, p in sorted(zip(g.names, primes))).encode("utf-8")).hexdigest()},
+           "references": sum(map(len, par)), "references_to_itself": sum(1 for i in range(n) if i in adj[i]),
+           "sets_that_refer_to_each_other": len(many), "declarations_in_them": sum(map(len, many)), "sets": many[:a.show],
+           "as_one": {"units": len(units), "references_inside_a_set": inside, "references_that_became_one": merged,
+                      "sum_of_scores": num(sum(T[of[i]] for i in pop)), "largest_score": num(max(T[of[i]] for i in pop)),
+                      "deepest": max(tdepth[of[i]] for i in pop)},
+           "both_computations_agree": agree, "of": n, "rows_sha256": rowsha.hexdigest(),
+           "row_entries": entries, "sum_of_squared_exponents": num(squares), "largest_exponent": num(largest),
+           "defined": len(known), "not_defined": len(pop) - len(known), "roots": sum(1 for s in known if s == 0),
+           "sum_of_scores": num(sum(known)), "sum_of_squared_scores": num(sum(s * s for s in known)), "largest_score": num(max(known, default=0)),
+           "deepest": max((depth[i] for i in pop if depth[i] is not None), default=None),
+           "by_score": strata(s for s in known if s), "by_depth": dict(sorted(collections.Counter(depth[i] for i in pop if depth[i] is not None).items()))}
+    res["of_population"] = res.pop("of")                      # `of` is the edition's identity in every answer
+    if a.against:
+        res["against"] = against(g, a, par, S, depth, rows)
+    return {**res, "means": SCORE_MEANS, **page(rows, a)}
+
+
+def against(g, a, par, S, depth, rows):
+    """What changed since an earlier list, what the change called into doubt, and whether repairing only that gives the
+    scores a computation from nothing gives."""
+    try:
+        old = {r["name"]: r for r in map(json.loads, pathlib.Path(a.against).read_text(encoding="utf-8").splitlines())}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise Refused(f"{a.against} is not a list `score --out` wrote: {e}")
+    new = {r["name"]: r for r in rows}
+    if len(new) != len(par):
+        raise Refused("--against compares the whole population: leave --in out")
+    seeds = [g.at[x] for x, r in new.items() if x not in old or (old[x]["parents"], old[x]["parents_digest"]) != (r["parents"], r["parents_digest"])]
+    users = [[] for _ in par]
+    for i, ps in enumerate(par):
+        for j in ps:
+            users[j].append(i)
+    doubt = set(reach(users, seeds))
+    kept = {i: (old[g.names[i]]["score"], old[g.names[i]]["depth"]) for i in range(len(par)) if i not in doubt}
+    kept = {i: (int(s) if isinstance(s, str) else s, d) for i, (s, d) in kept.items()}
+    R, rdepth, _ = scores(par, kept)                          # the old scores stand outside the doubt; inside it they are computed
+    changed = [x for x, r in new.items() if x in old and (old[x]["score"], old[x]["depth"]) != (r["score"], r["depth"])]
+    return {"declarations_then": len(old), "added": len(new.keys() - old.keys()), "gone": len(old.keys() - new.keys()),
+            "direct_parents_changed": sum(1 for i in seeds if g.names[i] in old), "in_doubt": len(doubt),
+            "score_or_depth_changed": len(changed), "changed_outside_the_doubt": sum(1 for x in changed if g.at[x] not in doubt),
+            "repair_gives_what_a_clean_computation_gives": (R, rdepth) == (S, depth),
+            "changed": sorted(changed)[:a.show]}
+
+
+SCORE_MEANS = ("Each declaration is one unit with a prime of its own (rule p1: the least prime from where the SHA-256 of its name falls "
+               "between 2^60 and 2^61, so a name has the same prime in every edition). Its row is, for itself and each declaration it rests "
+               "on, the exact number of routes to it through distinct direct references in the layers shown: the exponent of that "
+               "declaration's prime in the product of its own prime and its parents' products. The score is the sum of the row less one. "
+               "It is computed twice, by the rule score = sum over parents of (1 + the parent's score) and by counting the routes forwards "
+               "from each declaration, and `both_computations_agree` of `of_population` says for how many the two are equal; were they "
+               "not all, nothing would be answered. A declaration that has no parent has score and depth 0. A reference to itself is no "
+               "parent and is counted. Declarations that refer to each other, and whatever rests on them, have no finite row: their score "
+               "is `null`, `not defined`, never 0. `score_with_sets_as_one` counts each such set as one unit, which loses the references "
+               "inside it and makes one of those that lead from it to the same unit. A score is a count of routes: it says how much is "
+               "inherited and how repeatedly, not what is important")
 
 
 BAN = ('a ban is "Name", {"any": ["A", "B"]}, {"all": ["A", "B"]} or {"to": "Name", "routes": 2} with, if wanted, '
@@ -1821,7 +2025,7 @@ def cmd_controls(g, a):
 
 COMMANDS = {"coverage": cmd_coverage, "uses": cmd_trace, "used-by": cmd_trace, "export": cmd_export, "path": cmd_path, "cut": cmd_cut,
             "joint": cmd_joint, "gates": cmd_gates, "corner": cmd_corner, "exchange": cmd_exchange, "counts": cmd_counts, "respond": cmd_respond,
-            "every": cmd_every,
+            "every": cmd_every, "score": cmd_score,
             "word": cmd_word, "returns": cmd_returns, "controls": cmd_controls}
 
 
@@ -1896,6 +2100,11 @@ def main(argv=None):
             p.add_argument("--root", help="address: the first part of a name that is no part of its place (default: the most common)")
             p.add_argument("--rows-from", type=int, help="together: list the pairs that at least this many refer to (default: --at-least); "
                                                          "the counts are of all from --at-least")
+            p.add_argument("--show", type=int, default=12)
+        if name == "score":
+            p.add_argument("name", nargs="?", help="one declaration: its own row, prime by prime")
+            p.add_argument("--in", dest="inside", nargs="+", help="the declarations listed; the references are still the whole population's")
+            p.add_argument("--against", metavar="FILE", help="a list an earlier `score --out FILE` wrote: what changed, and what that put in doubt")
             p.add_argument("--show", type=int, default=12)
         if name in ("word", "returns", "controls"):
             p.add_argument("--labels", required=True)

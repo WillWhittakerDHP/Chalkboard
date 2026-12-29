@@ -145,7 +145,8 @@ def build(out=DEFAULT_OUT, dump=POP.DUMP, env=None, log=print):
     t0 = time.time()
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    of = tree.file_sha(pathlib.Path(dump) / "INDEX.json")      # before the dump is read: FACTS.json names it
+    dump = pathlib.Path(dump).resolve()         # found once: what is read below and what FACTS.json names are one place
+    of = tree.file_sha(dump / "INDEX.json")
     an = families.Analysis(dump)
     pop, D = an.pop, an.pop.decls
     t1 = time.time()

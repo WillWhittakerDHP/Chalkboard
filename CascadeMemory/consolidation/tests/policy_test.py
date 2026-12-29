@@ -150,6 +150,78 @@ class Policy(unittest.TestCase):
                 with self.assertRaisesRegex(P.Refused, "by itself"):
                     P.main(["E", "--ban", "F", "--dump", str(td / "left/dump"), *extra])
 
+    def test_rows_end_at_line_feeds_and_what_describes_them_is_read_or_refused(self):
+        """34-V35, 34-V36.  A string of a row can hold U+2028, U+2029 or U+0085, which are not ends of rows.  A FACTS.json
+        that cannot be read, or that describes another file, is not the silence of an edition written before it said."""
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            units = {"research:B": ((), [("F", "definition", [], [], None), ("L", "definition", [], [], None), ("E", "theorem", [], ["L"], None)])}
+            dump = write(td / "ed/dump", *small(units))
+            I.build(dump, td / "ed/incidence", log=lambda *_: None)
+            module, here = I.Incidence(td / "ed/incidence").docs[0]["module"], P.tree.file_sha(dump / "INDEX.json")
+            (td / "ed/facts").mkdir()
+            f = td / "ed/facts/facts.jsonl"
+
+            def rows(same="FL", doc="plain", end="\n"):
+                f.write_bytes("".join(json.dumps({"name": n, "module": module, "doc": doc, "digests": {"closure": "same" if n in same else "own" + n}},
+                                                 ensure_ascii=False) + end for n in "FLE").encode())
+                return P.tree.file_sha(f)
+
+            def verdict(*args):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    P.main(["E", "--ban", "F", "--copies", *map(str, args)])
+                return json.loads(out.getvalue())["entries"][0]["verdict"]
+            said = td / "ed/facts/FACTS.json"
+            for doc in ("First\u2028Second", "First\u2029Second", "First\u0085Second", "First Second"):
+                for end in ("\n", "\r\n"):
+                    said.write_text(json.dumps({"dump": {"index": here}, "files": {"facts.jsonl": rows(doc=doc, end=end)}}))
+                    for args in (["--dir", td / "ed/incidence"], ["--dump", dump], ["--dir", td / "ed/incidence", "--facts", f]):
+                        self.assertEqual(verdict(*args), "refused", (doc, end, args))
+            # the edition's own FACTS.json described rows in which L is no copy; the rows there now say it is
+            before = rows(same="F")
+            said.unlink()
+            self.assertEqual(verdict("--dir", td / "ed/incidence"), "admitted")       # no FACTS.json: the edition is trusted
+            rows()
+            for text, why in (("{", "cannot be read"), (json.dumps({"files": {"facts.jsonl": before}}), "is not the file"),
+                              (json.dumps({"dump": {"index": here}, "files": {"facts.jsonl": before}}), "is not the file"),
+                              (json.dumps([1]), "not in the form"), (json.dumps({"dump": {"index": here}}), "does not describe")):
+                said.write_text(text)
+                with self.assertRaisesRegex(P.Refused, why):
+                    verdict("--dir", td / "ed/incidence")
+            said.write_text(json.dumps({"files": {"facts.jsonl": rows()}}))           # written before it said its dump: trusted in an edition
+            self.assertEqual(verdict("--dir", td / "ed/incidence"), "refused")
+
+    def test_facts_name_the_dump_they_were_read_from(self):
+        """34-V36.  facts.py is given a dump by a name that leads elsewhere once the index was read: the rows and the dump
+        that FACTS.json names are still of the one place found at the start."""
+        import facts as FA
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            for key in ("left", "right"):
+                index, rows = small({"research:B": ((), [("F", "definition", [], [], None), (key, "definition", [], [], None)])})
+                for r in index.values():
+                    r["key"] = key
+                write(td / key / "dump", index, rows)
+            link = td / "live"
+            link.symlink_to(td / "left")
+            real, status = FA.tree.file_sha, FA.lean_status
+
+            def then_moved(path):
+                got = real(path)
+                if pathlib.Path(path).name == "INDEX.json":
+                    link.unlink()
+                    link.symlink_to(td / "right")
+                return got
+            FA.tree.file_sha, FA.lean_status = then_moved, lambda *a, **k: ({}, {})
+            try:
+                FA.build(td / "out", link / "dump", log=lambda *_: None)
+            finally:
+                FA.tree.file_sha, FA.lean_status = real, status
+            names = {json.loads(x)["name"] for x in (td / "out/facts.jsonl").read_text().splitlines()}
+            self.assertEqual(json.loads((td / "out/FACTS.json").read_text())["dump"]["index"], real(td / "left/dump/INDEX.json"))
+            self.assertTrue("left" in names and "right" not in names, names)
+
     def test_contents_are_taken_only_from_the_compilation_the_incidence_is_of(self):
         """34-V21.  L is a copy of the banned F and E rests on it.  Facts say so; whether they are believed depends on
         whether they say which dump they were written from, and on its being the one the incidence was read from."""

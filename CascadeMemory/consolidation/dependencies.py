@@ -14,18 +14,22 @@
                                                                      does, and what is nearest
     dependencies.py [--from WHERE] exchange A B [--vacant]           every C that the difference between A and B applies to, with the
                                                                      D at its fourth corner, or the places where there is none
-    dependencies.py [--from WHERE] counts NAME [--with OTHER] [--inclusive]   how many routes lead to each thing it rests on, exactly,
-                                                                     with their sums; two declarations coordinate by coordinate
+    dependencies.py [--from WHERE] counts NAME [--with OTHER] [--inclusive] [--first LAYERS] [--min N]
+                                                                     how many routes lead to each thing it rests on, exactly,
+                                                                     with their sums; two declarations coordinate by coordinate;
+                                                                     --first keeps the routes whose first step is in those layers
     dependencies.py [--from WHERE] respond (--ban NAME … | --bans FILE | --draw N --seed S) [--in PREFIX …] [--class-of NAME]
                                                                      which declarations each ban bars, the classes that answer alike,
-                                                                     and which single bans would split one class
+                                                                     and which single bans would split one class.  A ban is a name,
+                                                                     {"any": […]}, {"all": […]} or {"to": NAME, "routes": K, "first": LAYERS}
     dependencies.py [--from WHERE] word --labels FILE A B A …        is this sequence of labels realized, and how
     dependencies.py [--from WHERE] returns --labels FILE [--label L …]     first and repeated returns to a label
     dependencies.py [--from WHERE] controls --labels FILE (--word "A B A" | --return L) [--shuffle module|level|declaration]
                                                                      the same question with the labels dealt again
 
 Common options: --layers statement,body,proof   --direct-only (leave out what only a generated part refers to)
-                --reverse (follow users instead of what is used)   --out FILE (the whole answer, never a page)
+                --out FILE (the whole answer, never a page)
+                --reverse (follow users instead of what is used), for path, cut, word, returns and controls; the others refuse it
 
 WHERE is `dump` (this checkout's own `finder.py dump`: every constant, exact), `edition` (what the server serves: the graph it
 publishes, which is its dump's, checked as it is read), or a directory holding either.  Default: the dump when it is there and whole,
@@ -231,8 +235,11 @@ def from_edition(home):
         raise Refused(f"{there} is not one graph in the layers read here")
     names = named["names"]
     facts = home / "facts" / "facts.jsonl"
-    F = {}
-    if facts.is_file():
+    F, beside = {}, (man.get("inputs") or {}).get("facts.jsonl")
+    if facts.is_file() and beside is not None and tree.file_sha(facts) != beside:
+        raise Refused(f"{facts} is not the file this graph was written beside: which module, file and tier a declaration has "
+                      "would be read from other facts than its references")
+    if facts.is_file() and beside is not None:  # facts the graph does not name are not read
         with facts.open(encoding="utf-8") as fh:
             for line in fh:
                 r = json.loads(line)
@@ -264,7 +271,8 @@ def from_edition(home):
              "generated_parts_without_an_owner": pop.get("generated_parts_without_an_owner") or {},
              "layers": "exact" if lay.get("exact") else "approximate",
              "limits": [*(lay.get("limits") or ([] if lay.get("exact") else ["the edition's graph does not say that its layers are exact"])),
-                        *([f"{len(without)} declarations have no facts in this edition: their module, file and tier are not known here"] if without else []),
+                        *([f"{len(without)} declarations have no facts in this edition: their module, file and tier are not known here"] if without and F else []),
+                        *(["this graph names no facts: module, file and tier are not known, and --in can select by name only"] if not F else []),
                         *([f"{pop['names_declared_twice']} names are declared twice, and stand once here"] if pop.get("names_declared_twice") else [])]}
     g = Graph(names, rows, out, about)
     wrote = (man.get("inputs") or {}).get("references")
@@ -655,15 +663,28 @@ def closing(bits, pos, at, s):
 
 
 def tops(bits, pos, at, s):
-    """The members of a set that no other member rests on, and whether the set is exactly they and what they rest on."""
-    below = given = 0
-    ms = members(s, at)
+    """The members of a set that no member outside their own group rests on: (one for each group, whether the set is
+    exactly they and what they rest on, {the one: the others of its group}).  A group is members that rest on each
+    other; a member that rests on nothing that rests on it is a group by itself."""
+    below, ms, group = 0, members(s, at), {}
     for x in ms:
-        below |= bits[x]
-    top = [x for x in ms if not below >> pos[x] & 1]
-    for x in top:
+        own = 1 << pos[x]
+        if bits[x] & own:                        # it rests on itself: with everything it rests on that rests on the same
+            for y in members(bits[x] & s, at):
+                if bits[y] == bits[x]:
+                    own |= 1 << pos[y]
+        group[x] = own
+        below |= bits[x] & ~own
+    top, mates, given, taken = [], {}, 0, 0
+    for x in ms:
+        if below >> pos[x] & 1 or taken >> pos[x] & 1:
+            continue
+        top.append(x)
+        taken |= group[x]
         given |= bits[x] | 1 << pos[x]
-    return top, given == s
+        if group[x] != 1 << pos[x]:
+            mates[x] = [y for y in members(group[x], at) if y != x]
+    return top, given == s, mates
 
 
 # -- words over labels
@@ -1045,14 +1066,15 @@ def cmd_joint(g, a):
     """Who rests on all of several declarations at once, and whether one declaration stands for that."""
     if len(set(a.names)) < 2:
         raise Refused("joint takes two or more different declarations")
-    factors = [g.find(n) for n in dict.fromkeys(a.names)]
-    if len(set(factors)) < 2:
+    factors = list(dict.fromkeys(g.find(n) for n in a.names))        # two names of one declaration are one factor
+    if len(factors) < 2:
         raise Refused("joint takes two or more different declarations: these names are one")
     adj, users = g.view(a.layers, a.direct_only), g.view(a.layers, a.direct_only, reverse=True)
     members, least, rests = together(adj, users, factors)
     ok, why = standing(g)
     res = {"factors": [g.names[f] for f in factors], "complete": ok, "why_not": why, "together": len(members),
-           "alone": {g.names[f]: len(rests[f] - members) for f in factors}}
+           "on_it_and_not_on_all": {g.names[f]: len(rests[f] - members) for f in factors},
+           "alone": {g.names[f]: len(rests[f].difference(*(rests[x] for x in factors if x != f))) for f in factors}}
     if not members:
         return {**res, "nothing": "nothing in this population rests on all of them" if ok else "nothing was found, and the reading is not complete"}
     carried = {m: set(reach(users, [m])) for m in least}          # all of them members
@@ -1072,7 +1094,8 @@ def cmd_joint(g, a):
     one = order[0] if len(carried[order[0]]) == len(members) else None
     res.update(minimal_members=len(least), minimal=rows,
                one_declaration_with_exactly_these_users=None if one is None else g.names[one],
-               means="`together` is what a rule against using all the factors at once would bar. Barring one declaration bars the same "
+               means="`together` is what a rule against using all the factors at once would bar; `alone` rests on that factor and on no "
+                     "other, and `on_it_and_not_on_all` also counts what rests on some of the others. Barring one declaration bars the same "
                      "declarations today only where `one_declaration_with_exactly_these_users` names it, and that is an equality of "
                      "today's users, not a statement about routes: `of_those_reach_a_factor_without_it` counts users of a minimal "
                      "member that also reach a factor by a route avoiding it, so a new declaration could use the factors together "
@@ -1155,12 +1178,13 @@ def cmd_corner(g, a):
                                   "choice of yours and not the operation", "means": CORNER}
     S = (B | C) & ~A | B & C
     open_, lack = closing(bits, pos, at, S)
-    top, gives = tops(bits, pos, at, S)
+    top, gives, mates = tops(bits, pos, at, S)
     same = [i for i in range(len(bits)) if bits[i] == S]
     near = sorted(((bits[i] ^ S).bit_count(), g.names[i], i) for i in range(len(bits)) if bits[i] != S)[:a.near]
     res.update(clamped=not res["exact"], support=S.bit_count(), closed=not open_,
                not_closed={"members_resting_on_something_outside": len(open_), "outside": lack.bit_count(), "names_outside": named(lack)[:a.show]},
-               nearest_prerequisites=[g.said(i) for i in sorted(top, key=lambda i: g.names[i])][:a.show], nearest_prerequisites_count=len(top),
+               nearest_prerequisites=[{**g.said(i), **({"stands_for": sorted(g.names[j] for j in mates[i])} if i in mates else {})}
+                                      for i in sorted(top, key=lambda i: g.names[i])][:a.show], nearest_prerequisites_count=len(top),
                they_and_what_they_rest_on_are_all_of_it=gives,
                declarations_resting_on_exactly_this=[{**g.said(i), **({"is": "abc"[ids.index(i)]} if i in ids else {})} for i in same],
                nearest=[{**g.said(i), "lacks": (S & ~bits[i]).bit_count(), "has_more": (bits[i] & ~S).bit_count()} for _, _, i in near])
@@ -1170,8 +1194,9 @@ def cmd_corner(g, a):
                         "lacks": named(S & ~bits[d])[:a.show], "lacks_count": (S & ~bits[d]).bit_count(),
                         "has_more": named(bits[d] & ~S)[:a.show], "has_more_count": (bits[d] & ~S).bit_count()}
     res.update(means=CORNER + ". `closed` false: no declaration can rest on exactly this, and `names_outside` is what it would need as "
-                              "well. `nearest_prerequisites` are the members nothing else in the set rests on: a declaration with this "
-                              "support names all of them, and may name more", **page(named(S), a))
+                              "well. `nearest_prerequisites` are the members nothing else in the set rests on, one for each group of "
+                              "members that rest on each other (`stands_for` gives the others): a declaration with this support names "
+                              "one of each, and may name more", **page(named(S), a))
     return res
 
 
@@ -1213,23 +1238,33 @@ def cmd_exchange(g, a):
         (filled if ds else vacant).append((c, S, ds))
     rows = [{"c": g.names[c], "d": sorted(g.names[d] for d in ds)} for c, _, ds in filled]
     if a.vacant:
-        rows = [{"c": g.names[c], "would_rest_on": S.bit_count(),
-                 "nearest_prerequisites": sorted(g.names[i] for i in tops(bits, pos, at, S)[0])[:a.show]} for c, S, _ in vacant]
+        rows = []
+        for c, S, _ in vacant:
+            top, gives, mates = tops(bits, pos, at, S)
+            rows.append({"c": g.names[c], "would_rest_on": S.bit_count(),
+                         "nearest_prerequisites": sorted(g.names[i] for i in top)[:a.show], "nearest_prerequisites_count": len(top),
+                         **({"not_all_listed": True} if len(top) > a.show else {}),
+                         **({"each_stands_for_others_that_rest_on_each_other": sum(len(v) for v in mates.values())} if mates else {}),
+                         "they_and_what_they_rest_on_are_all_of_it": gives})
     rows.sort(key=lambda r: r["c"])
     res.update(places=len(filled) + len(vacant), with_a_fourth_corner=len(filled), without_one=len(vacant),
                where_the_result_could_not_be_all_something_rests_on=unclosed, left_out_resting_on_exactly_what_a_does=twins, listed="without_one" if a.vacant else "with_a_fourth_corner",
                means="C is every declaration that holds all A loses on the way to B and none of what it gains, does not rest on exactly what "
                      "A does, and with the exchange made gives a set something could rest on: those are the `places`. D rests on exactly what C "
                      "does with that exchange made. " + CORNER + ". `without_one` counts places where no declaration has that support; "
-                     "--vacant lists them", **page(rows, a))
+                     "--vacant lists them, each with the members of that support nothing else in it rests on (one for each group "
+                     "that rest on each other; --show lengthens the list, and `not_all_listed` says when it was cut)", **page(rows, a))
     return res
 
 
-def route_counts(adj, v):
+def route_counts(adj, v, first=None):
     """How many routes lead from `v` to each thing it rests on: ({node: count}, the nodes whose count is not defined
-    because a route to them passes declarations that refer to each other)."""
-    seen = set(reach(adj, [v]))
+    because a route to them passes declarations that refer to each other).  With `first`, a route's first step is to one
+    of those, and its later steps are any in `adj`.  Two declarations are one step however many layers join them."""
+    seen = set(reach(adj, [v])) if first is None else {v, *reach(adj, first)}
     sub = {i: [j for j in adj[i]] for i in seen}
+    if first is not None:
+        sub[v] = list(first)
     deg = dict.fromkeys(seen, 0)
     for i in seen:
         for j in sub[i]:
@@ -1245,6 +1280,30 @@ def route_counts(adj, v):
                 ready.append(j)
     unknown = seen - done                         # on a cycle, or below one
     return {i: n for i, n in ways.items() if i in done and i != v}, unknown - {v} | ({v} & unknown)
+
+
+def routes_into(adj, adj_users, t):
+    """How many routes lead to `t` from each declaration that rests on it, a route ending where it first reaches `t`:
+    ({node: count} with `t` itself at 1, those whose count is not defined).  A cycle that no route to `t` passes changes nothing."""
+    U = set(reach(adj_users, [t]))
+    deg = {i: 0 if i == t else sum(1 for j in adj[i] if j in U) for i in U}
+    ways, ready, done = {t: 1}, collections.deque([t]), set()
+    while ready:
+        j = ready.popleft()
+        done.add(j)
+        for i in adj_users[j]:
+            if i == t:
+                continue
+            ways[i] = ways.get(i, 0) + ways[j]
+            deg[i] -= 1
+            if not deg[i]:
+                ready.append(i)
+    return {i: ways[i] for i in done}, U - done
+
+
+def at_least(counts, marks=(1, 2, 3, 5, 10, 20, 50, 100, 1000, 10 ** 6)):
+    """How many of the counts reach each mark, as far as any does."""
+    return {str(k): n for k in marks if (n := sum(1 for c in counts if c >= k))}
 
 
 def num(n):
@@ -1264,18 +1323,20 @@ def cmd_counts(g, a):
     """The routes from a declaration to each thing it rests on, as exact counts."""
     v = g.find(a.name)
     adj = g.view(a.layers, a.direct_only)
+    first = g.view(a.first, a.direct_only) if a.first else None
     ok, why = standing(g)
-    e, unknown = route_counts(adj, v)
+    e, unknown = route_counts(adj, v, first and first[v])
     rests_on = len(e) + len(unknown - {v})
     if a.inclusive and v not in unknown:
         e[v] = 1
-    res = {"name": g.names[v], "complete": ok, "why_not": why, "with_itself": a.inclusive, "rests_on": rests_on,
+    res = {"name": g.names[v], "complete": ok, "why_not": why, "with_itself": a.inclusive,
+           **({"first_step_in": a.first, "later_steps_in": a.layers} if a.first else {}), "rests_on": rests_on,
            "counted": len(e), "not_defined": len(unknown), "not_defined_names": sorted(g.names[i] for i in unknown)[:a.show],
            "routes": num(sum(e.values())), "squares": num(sum(n * n for n in e.values())), "largest": num(max(e.values(), default=0)),
-           "by_count": strata(e.values())}
+           "by_count": strata(e.values()), "with_at_least": at_least(e.values())}
     if a.other:
         w = g.find(a.other)
-        f, unknown2 = route_counts(adj, w)
+        f, unknown2 = route_counts(adj, w, first and first[w])
         if a.inclusive and w not in unknown2:
             f[w] = 1
         both, either = e.keys() & f.keys(), e.keys() | f.keys()
@@ -1285,23 +1346,31 @@ def cmd_counts(g, a):
                        "larger_counts": num(sum(max(e.get(i, 0), f.get(i, 0)) for i in either)),
                        "more_here": num(sum(max(0, e[i] - f.get(i, 0)) for i in e)), "more_there": num(sum(max(0, f[i] - e.get(i, 0)) for i in f)),
                        "same_count": sum(1 for i in both if e[i] == f[i])}
-    rows = sorted(({**g.said(i), "routes": num(n), **({"there": num(f.get(i, 0))} if a.other else {})} for i, n in e.items()),
+    rows = sorted(({**g.said(i), "routes": num(n), **({"there": num(f.get(i, 0))} if a.other else {})} for i, n in e.items() if n >= a.min),
                   key=lambda r: (-int(r["routes"]), r["name"]))
     res.update(means="`routes` to a declaration is the number of different chains of references that lead to it, in the layers shown; "
-                     "written with one prime to a declaration it is that prime's exponent. A count says how many ways the text refers, "
+                     "written with one prime to a declaration it is that prime's exponent. Two declarations are one step of a chain "
+                     "however many layers join them. --layers keeps only steps in those layers, every one; --first keeps only chains "
+                     "whose first step is in the layers it names, and the later steps are any in --layers: the two are different "
+                     "questions. `with_at_least` counts the declarations reached by at least 1, 2, 3, 5 … chains, and --min lists those. A count says how many ways the text refers, "
                      "not how much the mathematics depends. `not_defined`: a chain there passes declarations that refer to each other, "
                      "and no count is given; sums and products leave those coordinates out", **page(rows, a))
     return res
 
 
+BAN = ('a ban is "Name", {"any": ["A", "B"]}, {"all": ["A", "B"]} or {"to": "Name", "routes": 2} with, if wanted, '
+       '"first": "statement" for the layers of the first step')
+
+
 def read_bans(g, a):
-    """[(label, kind, nodes)]: a single name, {"any": [...]} (all of them are removed) or {"all": [...]} (using all of them
-    together is barred)."""
-    spec = list(a.ban or [])
+    """[(label, kind, nodes or (node, least, first layers))]: a single name, {"any": [...]} (all of them are removed),
+    {"all": [...]} (using all of them together is barred) or {"to": name, "routes": k, "first": layers} (resting on it by at
+    least k routes, the first step of each in those layers when they are named)."""
+    spec = [json.loads(b) if b.lstrip().startswith("{") else b for b in a.ban or []]
     if a.bans:
         got = json.loads(pathlib.Path(a.bans).read_text(encoding="utf-8"))
         if not isinstance(got, list):
-            raise Refused('bans are a list: "Name", {"any": ["A", "B"]} or {"all": ["A", "B"]}')
+            raise Refused("bans are a list: " + BAN)
         spec += got
     bans = []
     for b in spec:
@@ -1310,8 +1379,15 @@ def read_bans(g, a):
         elif isinstance(b, dict) and len(b) == 1 and next(iter(b)) in ("any", "all") and isinstance(next(iter(b.values())), list) and next(iter(b.values())):
             kind, names = next(iter(b.items()))
             bans.append((f"{kind}: " + ", ".join(names), kind, [g.find(n) for n in names]))
+        elif isinstance(b, dict) and isinstance(b.get("to"), str) and isinstance(b.get("routes"), int) and b["routes"] >= 1 and set(b) <= {"to", "routes", "first"}:
+            try:
+                first = layers(b["first"] if isinstance(b["first"], str) else ",".join(b["first"])) if b.get("first") else None
+            except (argparse.ArgumentTypeError, TypeError):
+                raise Refused("first: layers are statement, body and proof") from None
+            bans.append((f"{b['routes']} route{'s' if b['routes'] > 1 else ''} to {b['to']}" + (f", the first step in {','.join(first)}" if first else ""),
+                         "routes", (g.find(b["to"]), b["routes"], first)))
         else:
-            raise Refused('a ban is "Name", {"any": ["A", "B"]} or {"all": ["A", "B"]}')
+            raise Refused(BAN)
     return bans
 
 
@@ -1332,26 +1408,59 @@ def cmd_respond(g, a):
         bans += [(g.names[i], "any", [i]) for i in rng.sample(used, min(a.draw, len(used)))]
     if not bans and not a.class_of:
         raise Refused("respond takes --ban NAME, --bans FILE or --draw N, or --class-of NAME to ask what would split a class with no ban yet")
-    masks = [(kind, sum(1 << pos[x] for x in set(nodes))) for _, kind, nodes in bans]
+    masks, users, firsts = [], None, {}
+    for _, kind, what in bans:
+        if kind != "routes":
+            masks.append((kind, sum(1 << pos[x] for x in set(what))))
+            continue
+        t, least, first = what
+        users = users or g.view(a.layers, a.direct_only, reverse=True)
+        ways, unknown = routes_into(adj, users, t)
+        if first:                                # the first step in those layers, then any route from where it lands
+            step = firsts.setdefault(tuple(first), g.view(first, a.direct_only))
+            ways, unknown, plain, vague = {t: 1}, set(), ways, unknown
+            for i in pop:
+                hits = [j for j in step[i] if j in plain or j in vague]
+                if i == t or not hits:
+                    continue
+                if least > 1 and any(j in vague for j in hits):
+                    unknown.add(i)
+                else:
+                    ways[i] = sum(plain.get(j, 1) for j in hits)
+        elif least == 1:                         # resting on it at all is known where the number of routes is not
+            ways, unknown = {**ways, **dict.fromkeys(unknown, 1)}, set()
+        masks.append((kind, (ways, unknown, least)))
     sig = {}
-    barred = [0] * len(bans)
+    barred, vague_for = [0] * len(bans), [0] * len(bans)
     for i in pop:
         own = bits[i] | 1 << pos[i]
-        s = 0
+        s = u = 0
         for k, (kind, m) in enumerate(masks):
-            if (own & m == m) if kind == "all" else own & m:
+            if kind == "routes":
+                if i in m[1]:
+                    u |= 1 << k
+                    vague_for[k] += 1
+                    continue
+                hit = m[0].get(i, 0) >= m[2]
+            else:
+                hit = (own & m == m) if kind == "all" else own & m
+            if hit:
                 s |= 1 << k
                 barred[k] += 1
-        sig.setdefault(s, []).append(i)
+        sig.setdefault((s, u), []).append(i)
     import math
     n = len(pop)
     sizes = sorted((len(c) for c in sig.values()), reverse=True)
-    res = {"complete": ok, "why_not": why, "population": n, "bans": [{"ban": label, "bars": barred[k]} for k, (label, _, _) in enumerate(bans)][:a.show],
+    res = {"complete": ok, "why_not": why, "population": n, "bans": [{"ban": label, "bars": barred[k], **({"not_known": vague_for[k]} if vague_for[k] else {})}
+                                                                            for k, (label, _, _) in enumerate(bans)][:a.show],
            "bans_count": len(bans), **({"drawn": a.draw, "seed": a.seed} if a.draw else {}),
            "classes": len(sig), "alone_in_their_class": sum(1 for x in sizes if x == 1), "largest_classes": sizes[:8],
            "bits_told": round(math.log2(n) - sum(x * math.log2(x) for x in sizes) / n, 4), "bits_to_tell_all_apart": round(math.log2(n), 4)}
     means = ("a declaration is barred by a ban when it is one of the banned or rests on them: on any of them for a name or `any`, on all of "
-             "them for `all`. Declarations in one class answer every ban alike. This is exact for the bans given; drawn bans are a sample "
+             "them for `all`; by `{to, routes}` when at least that many chains of references lead from it to the one named, the first "
+             "step of each in the layers of `first` where that is given (--layers still chooses the later steps). `not_known`: a chain "
+             "there passes declarations that refer to each other, so the number is not defined; that is an answer of its own and "
+             "is never read as not barred. Declarations in one class answer every ban alike. This is exact for the bans given; drawn bans are a sample "
              "of bans, and classes they leave together may still differ")
     if a.class_of:
         v = g.find(a.class_of)
@@ -1376,7 +1485,8 @@ def cmd_respond(g, a):
         means += (". `best` lists single bans by how evenly they split the class (`bits`); a rare split is at the end of the whole list, "
                   "which --candidates lengthens")
     rows = sorted(({"size": len(c), "barred_by": [bans[k][0] for k in range(len(bans)) if s >> k & 1][:a.show], "barred_by_count": bin(s).count("1"),
-                    "first": sorted(g.names[i] for i in c)[:3]} for s, c in sig.items()), key=lambda r: (-r["size"], r["first"]))
+                    **({"not_known_for": [bans[k][0] for k in range(len(bans)) if u >> k & 1][:a.show]} if u else {}),
+                    "first": sorted(g.names[i] for i in c)[:3]} for (s, u), c in sig.items()), key=lambda r: (-r["size"], r["first"]))
     res.update(means=means, **page(rows, a))
     return res
 
@@ -1513,7 +1623,8 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("--layers", type=layers, default=list(LAYERS))
         p.add_argument("--direct-only", action="store_true")
-        p.add_argument("--reverse", action="store_true")
+        if name in ("path", "cut", "word", "returns", "controls"):
+            p.add_argument("--reverse", action="store_true")
         p.add_argument("--offset", type=int, default=0)
         p.add_argument("--limit", type=int, default=100)
         p.add_argument("--out")
@@ -1548,10 +1659,12 @@ def main(argv=None):
             p.add_argument("name")
             p.add_argument("--with", dest="other", metavar="OTHER", help="a second declaration to compare coordinate by coordinate")
             p.add_argument("--inclusive", action="store_true", help="count the declaration itself, once")
+            p.add_argument("--first", type=layers, metavar="LAYERS", help="only chains whose first step is in these layers; later steps as --layers")
+            p.add_argument("--min", type=int, default=1, help="list the declarations reached by at least this many chains")
             p.add_argument("--show", type=int, default=12)
         if name == "respond":
-            p.add_argument("--ban", action="append", metavar="NAME", help="one declaration removed; may be repeated")
-            p.add_argument("--bans", metavar="FILE", help='a JSON list of "Name", {"any": [...]} and {"all": [...]}')
+            p.add_argument("--ban", action="append", metavar="NAME", help="one declaration removed, or one ban as JSON; may be repeated")
+            p.add_argument("--bans", metavar="FILE", help='a JSON list of "Name", {"any": [...]}, {"all": [...]} and {"to": "Name", "routes": 2, "first": "statement"}')
             p.add_argument("--draw", type=int, default=0, help="as many single bans drawn from the declarations something uses")
             p.add_argument("--seed", type=int, default=0)
             p.add_argument("--in", dest="inside", nargs="+", help="the population whose answers are compared")

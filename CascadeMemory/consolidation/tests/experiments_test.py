@@ -86,7 +86,8 @@ def publish_graph(home, rows):
     at = {r["name"]: i for i, r in enumerate(rows)}
     g = D.Graph([r["name"] for r in rows], [{} for _ in rows], [{at[n]: b for n, b in r["uses"].items()} for r in rows], {})
     about = {"population": {"units_read": 2, "units_left_out": {}}, "layers": {"exact": True, "read_from": "dump", "limits": []},
-             "complete": True, "why_incomplete": [], "inputs": {"references": D.identity(g)["digest"]}}
+             "complete": True, "why_incomplete": [],
+             "inputs": {"references": D.identity(g)["digest"], "facts.jsonl": tree.file_sha(home / "facts/facts.jsonl")}}
     G.write(home / "graph", G.compose(rows, "v", about))
 
 

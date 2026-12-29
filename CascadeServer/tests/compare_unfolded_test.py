@@ -91,5 +91,22 @@ async def polling():
     check(ok, "an experimental side needs workspace, source and path together")
 
 asyncio.run(polling())
+
+
+# a name of the corpus is not sent after arguments this tool would refuse
+class Corpus:
+    def get(self, name):
+        return {"name": name} if name == "Cascade.Research.AllBut" else None
+
+
+from cascade_gateway import facts as FA  # noqa: E402
+FA.load = lambda: (Corpus(), None)
+said = I.not_of_build("Cascade.Research.AllBut", "1.1.0")
+check("current corpus" in said and "lean_check" in said and "pass workspace" not in said,
+      "a corpus declaration is sent to a workspace check, not to arguments for a commission's pinned file")
+said = I.not_of_build("Cascade.Nowhere", "1.1.0")
+check("not a declaration of 1.1.0" in said and "search_theorems" in said, "a name of nothing is still not found")
+FA.load = lambda: (None, "no corpus edition is served yet")
+check("not a declaration of 1.1.0" in I.not_of_build("Cascade.Research.AllBut", "1.1.0"), "without an edition the build's answer stands")
 print("fails:", fails)
 sys.exit(1 if fails else 0)

@@ -1229,6 +1229,7 @@ class ModuleMoveLeanTest(unittest.TestCase):
         explicit[scoped[0]] = explicit[scoped[0]] + "x"
         res = C.verify_relocation(a, b, {"kind": "move", "mapping": dict(moves, declarations=explicit)})
         self.assertFalse(res["certified"])
+        self.assertEqual(cls(res, scoped[0]), "unresolved:sigma_ambiguous")
 
     def test_namespace_rename_without_evidence_keeps_the_derived_instance(self):
         """The same file under another namespace and nothing said about it: the type is matched by its structure, and
@@ -1239,7 +1240,7 @@ class ModuleMoveLeanTest(unittest.TestCase):
         self.assertEqual(res["finding"]["classes"]["M3"], 0, res["finding"]["classes"])
         self.assertEqual(rec(res, "IR.FixedGraph.instDecidableEqSF")["target"]["name"], "IR.Graph.Fixed.instDecidableEqSF")
         self.assertEqual(cls(res, "IR.FixedGraph.instDecidableEqSF"), "M1")
-        self.assertEqual(cls(res, scoped[0]), "unresolved:sigma_ambiguous")
+
 
 # relocate's JOIN fixture (tests/relocate_test.py), with a private local notation beside the public syntax kind
 MACROS = """namespace {ns}

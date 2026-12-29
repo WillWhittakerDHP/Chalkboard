@@ -296,6 +296,8 @@ def under(directory, build):
 
 def cmd_audit(a):
     apart = []
+    if not a.dump:                              # one edition, found once: its incidence, what it says of itself and its
+        a.dir = pathlib.Path(a.dir or EDITION).resolve()     # facts are then read from one place, whatever is served meanwhile
     if a.file:
         import tempfile
         import existing
@@ -331,6 +333,9 @@ def cmd_audit(a):
     digests = None
     if a.facts and not pathlib.Path(a.facts).is_file():
         raise Refused(f"{a.facts} is not there: --facts names the facts written from the same compilation")
+    if a.facts:
+        apart.append("the facts were named by the caller (--facts), and nothing read here says that they are of the compilation the "
+                     "incidence is of: a content taken from them is theirs")
     facts = pathlib.Path(a.facts) if a.facts else facts if facts.is_file() else None
     if facts is not None:
         seen = collections.defaultdict(set)     # by the unit it stands in: one name can be two constants of two units

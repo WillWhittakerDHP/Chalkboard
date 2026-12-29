@@ -56,6 +56,43 @@ class Policy(unittest.TestCase):
             got = self.ask(td, {**self.U, "research:C": ((), [("x", "definition", [], [], None)])}, ["clean", "proved"], ["rival"], left=["research:C"])["entries"]
             self.assertEqual([(r["verdict"], bool(r.get("unknown_because"))) for r in got], [("unknown", True), ("refused", False)])
 
+    def test_one_edition_is_read_though_another_is_served_meanwhile(self):
+        """34-V21.  In one edition E rests on L, a copy of the banned F; in the other on K, the copy there.  Each refuses E.
+        The served edition changes after the incidence was read and before the facts: the answer is still the first's."""
+        with tempfile.TemporaryDirectory() as td:
+            td = pathlib.Path(td)
+            for key, on, plain in (("left", "L", "K"), ("right", "K", "L")):
+                units = {"research:B": ((), [("F", "definition", [], [], None), ("L", "definition", [], [], None), ("K", "definition", [], [], None),
+                                             ("E", "theorem", [], [on], None)])}
+                I.build(write(td / key / "dump", *small(units)), td / key / "incidence", log=lambda *_: None)
+                (td / key / "facts").mkdir()
+                (td / key / "facts/facts.jsonl").write_text("".join(json.dumps(
+                    {"name": n, "module": "B", "digests": {"closure": "same" if n in ("F", on) else "own-" + n}}) + "\n" for n in ("F", "L", "K", "E")))
+            module = I.Incidence(td / "left/incidence").docs[0]["module"]
+            for key in ("left", "right"):
+                f = td / key / "facts/facts.jsonl"
+                f.write_text(f.read_text().replace('"module": "B"', f'"module": {json.dumps(module)}'))
+            real = P.Incidence
+            for first, then in (("left", "right"), ("right", "left")):
+                link = td / "current"
+                link.unlink(missing_ok=True)
+                link.symlink_to(td / first)
+
+                def switching(d=None, *a, **k):
+                    inc = real(d, *a, **k)
+                    link.unlink()
+                    link.symlink_to(td / then)
+                    return inc
+                P.Incidence = switching
+                out = io.StringIO()
+                try:
+                    with contextlib.redirect_stdout(out):
+                        P.main(["E", "--dir", str(link / "incidence"), "--ban", "F", "--copies"])
+                finally:
+                    P.Incidence = real
+                got = json.loads(out.getvalue())["entries"][0]
+                self.assertEqual((got["verdict"], got["refused_by"][0]["route"][-1]["constant"]), ("refused", "L" if first == "left" else "K"), first)
+
     def test_a_copy_is_known_by_the_content_it_has_in_its_own_unit(self):
         """34-V12.  F and L of unit B have one content, and E rests on L and K.  A unit that nothing imports and that has
         an L of its own, with other content, changes nothing about E; nor does one whose L is the copy and B's is not.

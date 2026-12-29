@@ -299,17 +299,25 @@ def contents_of(facts, about):
     """(the bytes of `facts`, a facts.jsonl; whether they are of the compilation an incidence is of; why not).  FACTS.json
     beside the file says which bytes it describes and which dump they were written from, and the incidence's manifest
     names its dump.  The bytes returned are the ones compared, so what is believed is what is read, whatever the path
-    leads to afterwards.  True or False when both say; None when one of them does not."""
-    raw = facts.read_bytes()
+    leads to afterwards.  True or False when both say; None when one of them does not.  A FACTS.json that cannot be read, or
+    that describes another file, is a refusal whatever else it leaves out: only one that is absent, or silent, says nothing."""
+    raw, said = facts.read_bytes(), facts.parent / "FACTS.json"
     try:
-        meta = json.loads((facts.parent / "FACTS.json").read_bytes())
-    except (OSError, ValueError):
+        meta = json.loads(said.read_bytes())
+    except FileNotFoundError:
         meta = {}
+    except (OSError, ValueError) as e:
+        return raw, False, f"{said} cannot be read ({type(e).__name__}), so nothing says what {facts.name} is"
+    if not isinstance(meta, dict) or not all(isinstance(meta.get(k) or {}, dict) for k in ("files", "dump")):
+        return raw, False, f"{said} is not in the form facts.py writes"
+    described = (meta.get("files") or {}).get(facts.name)
+    if described is not None and described != hashlib.sha256(raw).hexdigest():
+        return raw, False, f"{facts} is not the file that the FACTS.json beside it describes"
     theirs, ours = (meta.get("dump") or {}).get("index"), (about.get("inputs") or {}).get("index")
     if not theirs:
         return raw, None, f"nothing beside {facts} says which compilation it was written from (FACTS.json `dump`)"
-    if (meta.get("files") or {}).get(facts.name) != hashlib.sha256(raw).hexdigest():
-        return raw, False, f"{facts} is not the file that the FACTS.json beside it describes"
+    if described is None:
+        return raw, False, f"{said} does not describe {facts.name}"
     if not ours:
         return raw, None, "the incidence does not say which dump it was read from"
     return raw, theirs == ours, None if theirs == ours else f"{facts} was written from another compilation than the incidence read here"
@@ -376,7 +384,9 @@ def cmd_audit(a):
             raw = None
         if raw is not None:
             seen = collections.defaultdict(set)     # by the unit it stands in: one name can be two constants of two units
-            for line in raw.decode("utf-8").splitlines():
+            for line in raw.split(b"\n"):          # a row ends at a line feed and nowhere else: U+2028 can stand in a string
+                if not line.strip():
+                    continue
                 r = json.loads(line)
                 if (r.get("digests") or {}).get("closure"):
                     seen[r["name"], r.get("module")].add(r["digests"]["closure"])

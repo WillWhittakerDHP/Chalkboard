@@ -1,6 +1,8 @@
 """Scratch (JC-3.4, inventory #46 revision 5, productive-noise pilot): cases and item pools, by seed, from the served edition.
-  cases SEED N           -> N cases: the theorem, what it refers to directly, an `aberrant` pool and a `random` pool
-  rel HOME NAME...       -> kind, statement and relation to HOME of the names (for a pool made elsewhere)
+  cases SEED N           -> the N theorems and the words to search for each (nothing else is printed)
+  build SEED N CONV      -> writes the packets to scratch/pilot/SEED/ and the key to .work/pilot/key-SEED.json; prints codes,
+                            sizes and the key's sha256.  CONV: JSON {theorem: [names in the order an ordinary search gave them]}
+  more SEED CODE         -> the next five of the same source for a reading that asked (from the key)
 Cases: research theorems, proved, 4-40 source lines, at least 2 statement references, resting on at least 8 declarations,
 outside every top directory in which the room has named a declaration or a file (scratch/jc34_pilot_seen.json), one a directory.
 aberrant: what the theorem rests on beyond its statement's support and its direct references, least shared first with the
@@ -8,7 +10,9 @@ proofs of the 20 theorems nearest in statement support (Jaccard), ties by seeded
 random: seeded theorems and definitions the theorem neither rests on nor is used by, statements of matched length."""
 import hashlib
 import json
+import os
 import pathlib
+import re
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -42,10 +46,16 @@ def main():
             out["home_rests_on_it"] = bool(all_bits[home] >> pos[i] & 1)
             out["it_rests_on_home"] = bool(all_bits[i] >> pos[home] & 1)
         return out
-    if sys.argv[1] == "rel":
-        home = at_name[sys.argv[2]]
-        print(json.dumps({"of": D.identity(g), "home": names[home],
-                          "items": [show(at_name[x], home) if x in at_name else {"name": x, "absent": True} for x in sys.argv[3:]]}, ensure_ascii=False))
+    keyfile = lambda seed: REPO / ".work" / "pilot" / f"key-{seed}.json"
+
+    def item_text(k, it):
+        return (f"Item {k}. `{it['name']}` ({it['kind']}) — the theorem rests on it: {'yes' if it['home_rests_on_it'] else 'no'}\n\n"
+                + "\n".join("    " + x for x in it["sig"].splitlines()) + ("\n    …" if it["cut"] else "") + "\n")
+    if sys.argv[1] == "more":
+        key = json.loads(keyfile(sys.argv[2]).read_text())
+        row = key["readings"][sys.argv[3]]
+        nxt = row["next"]
+        print("\n".join(item_text(len(row["items"]) + k + 1, it) for k, it in enumerate(nxt)) if nxt else "There are no further declarations to show.")
         return
     seed, want = sys.argv[2], int(sys.argv[3])
     seen = json.loads((REPO / "scratch" / "jc34_pilot_seen.json").read_text())
@@ -106,7 +116,61 @@ def main():
         used.add(top(g.rows[i]["module"]))
         if len(cases) == want:
             break
-    print(json.dumps({"of": D.identity(g), "seed": seed, "eligible": len(elig), "directories_shut": sorted(shut), "cases": cases}, ensure_ascii=False))
+    def words(name):
+        out = []
+        for part in name.split(".")[-2:]:
+            for w in re.findall(r"[A-Za-z][a-z]+|[A-Z]+(?![a-z])", part.replace("_", " ")):
+                if len(w) >= 3 and w.lower() not in out:
+                    out.append(w.lower())
+        return " ".join(out)
+    if sys.argv[1] == "cases":
+        print(json.dumps({"of": D.identity(g), "seed": seed, "eligible": len(elig), "directories_shut": sorted(x for x in shut if x.startswith("CascadeMemory.")),
+                          "cases": [{"theorem": c["home"]["name"], "search": words(c["home"]["name"]), "refers_to": len(c["context"]),
+                                     "rests_on": c["rests_on"], "statement_support": c["statement_support"], "lines": c["end"] - c["line"] + 1} for c in cases]}))
+        return
+    conv = json.loads(sys.argv[4])
+    salt = os.urandom(16).hex()
+    out_dir = REPO / "scratch" / "pilot" / seed
+    out_dir.mkdir(parents=True, exist_ok=True)
+    key = {"of": D.identity(g), "seed": seed, "salt": salt, "readings": {}}
+    report = []
+    for c in cases:
+        home = at_name[c["home"]["name"]]
+        inctx = {x["name"] for x in c["context"]}
+        cv = [show(at_name[x], home) for x in conv[c["home"]["name"]]
+              if x in at_name and x != c["home"]["name"] and x not in inctx and not x.startswith("_private.") and facts.get(x, {}).get("sig")]
+        src = (REPO / c["file"]).read_text(encoding="utf-8").splitlines()[c["line"] - 1:c["end"]]
+        short = c["home"]["name"].split(".")[-1]
+        if len(cv) < 10 or not any(short in x for x in src[:3]):
+            raise SystemExit(f"{c['home']['name']}: {len(cv)} search results usable; source lines name it: {any(short in x for x in src[:3])}")
+        ab, rn = c["aberrant"], c["random"]
+        arms = {"context": ([], []), "search5": (cv[:5], cv[5:10]), "aberrant5": (ab[:5], ab[5:10]), "random5": (rn[:5], rn[5:10]),
+                "search10": (cv[:10], cv[10:15])}
+        first = {x["name"] for x in cv[:5]}
+        rest = [x for x in ab if x["name"] not in first]
+        arms["search5+aberrant5"] = (cv[:5] + rest[:5], cv[5:8] + rest[5:7])
+        head = ("You are reading a small part of a library of formal mathematics written in Lean 4 on top of Mathlib. Everything you need is on "
+                "this page.\n\n## The theorem\n\nAs Lean states it:\n\n" + "\n".join("    " + x for x in c["home"]["sig"].splitlines())
+                + "\n\nAs written, with its proof:\n\n```lean\n" + "\n".join(src) + "\n```\n\n## What it refers to directly (statements only)\n\n"
+                + "\n".join(f"- `{x['name']}` ({x['kind']})\n\n" + "\n".join("    " + y for y in x["sig"].splitlines()) + ("\n    …" if x["cut"] else "") + "\n" for x in c["context"]))
+        for arm, (items, nxt) in arms.items():
+            code = "R" + h(salt, c["home"]["name"], arm)[:6]
+            items = sorted(items, key=lambda it: h(salt, code, it["name"]))
+            src_of = {x["name"]: ("search" if x in cv else "aberrant" if x in ab else "random") for x in items + nxt}
+            body = head
+            if items:
+                body += ("\n## Further declarations from the same library (statements only)\n\nFor each it is noted whether the theorem above rests "
+                         "on it, directly or through other declarations.\n\n" + "\n".join(item_text(k + 1, it) for k, it in enumerate(items)))
+            (out_dir / f"{code}.md").write_text(body, encoding="utf-8")
+            key["readings"][code] = {"theorem": c["home"]["name"], "arm": arm, "items": [{"n": k + 1, "name": it["name"], "source": src_of[it["name"]]} for k, it in enumerate(items)],
+                                     "next": nxt, "characters": len(body)}
+            report.append([code, len(body), len(items)])
+    kf = keyfile(seed)
+    kf.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(key, ensure_ascii=False, sort_keys=True)
+    kf.write_text(text, encoding="utf-8")
+    print(json.dumps({"of": D.identity(g), "seed": seed, "key_sha256": hashlib.sha256(text.encode()).hexdigest(),
+                      "readings": sorted(report), "written_to": str(out_dir.relative_to(REPO))}))
 
 
 if __name__ == "__main__":

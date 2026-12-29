@@ -261,31 +261,27 @@ class Distinctions(unittest.TestCase):
 class Dump(unittest.TestCase):
     def test_a_part_realized_in_another_module_belongs_to_what_it_unfolds(self):
         """`g` in module B unfolds `f` of module A by `f.eq_1`, which Lean realized in B."""
-        import families
-        row = lambda i, name, unit, kind="theorem", uses=(), parent=None: {  # noqa: E731
-            "i": i, "name": name, "unit": unit, "kind": kind, "module": unit, "type": {"c": []}, "value": {"c": list(uses)}, "parent": parent}
-        rows = [row(0, "f", "A", "definition"), row(1, "f.eq_1", "B", uses=["f", "k"], parent="f"), row(2, "g", "B", uses=["f.eq_1", "Nat.add"]),
-                row(3, "lost.eq_1", "B", parent="lost", uses=["k"]), row(4, "h", "B", uses=["lost.eq_1"]), row(5, "k", "A", "definition")]
-        at = {d["name"]: d["i"] for d in rows}
-
-        class Analysis(families.Analysis):
-            def __init__(self, dump):
-                self.pop = type("P", (), {"decls": rows, "file": {"A": "A.lean", "B": "B.lean"}, "tier": {"A": "research", "B": "research"},
-                                          "index": {"units": {"A": {"state": "ok"}, "B": {"state": "ok"}}}, "resolve": staticmethod(lambda n, unit: at.get(n))})()
-                self.root, self.B = [d["i"] for d in rows], type("B", (), {"dig": [""] * len(rows)})()
-
-            def top(self, d):
-                return not d["name"].endswith("eq_1")
-        was, families.Analysis = families.Analysis, Analysis
-        try:
-            g = D.read_dump("nowhere")
-        finally:
-            families.Analysis = was
+        t = lambda *c: {"d": "s", "c": list(c), "n": len(c)}  # noqa: E731
+        row = lambda name, kind="theorem", uses=(), parent=None: {  # noqa: E731
+            "name": name, "kind": kind, "type": t(), "value": t(*uses), "own": {"kind": "generated", "parent": parent} if parent else {"kind": "authored"}}
+        unit = lambda name, imports=(): {"file": name + ".lean", "tier": "research", "module": name, "state": "ok", "imports": list(imports),  # noqa: E731
+                                         "dump": name + ".jsonl"}
+        rows = {"research:A": [row("f", "definition"), row("k", "definition")],
+                "research:B": [row("f.eq_1", uses=["f", "k"], parent="f"), row("g", uses=["f.eq_1", "Nat.add"]),
+                               row("lost.eq_1", uses=["k"], parent="lost"), row("h", uses=["lost.eq_1"])]}
+        with tempfile.TemporaryDirectory() as td:
+            dump = pathlib.Path(td)
+            for u, rs in rows.items():
+                (dump / (u.split(":")[1] + ".jsonl")).write_text("".join(json.dumps({**r, "module": u.split(":")[1]}) + "\n" for r in rs))
+            (dump / "INDEX.json").write_text(json.dumps({"schema": "CASCADE-CONSOLIDATION-DUMP-1", "foundation": "F",
+                                                         "units": {"research:A": unit("A"), "research:B": unit("B", ["research:A"])}}))
+            g = D.read_dump(dump)
         said = {n: {g.names[j]: b for j, b in g.out[g.at[n]].items()} for n in g.names}
         # what `f.eq_1` names is `f`'s, in the layer of f's body and through a generated part, though it stands in B;
         # what `lost.eq_1` names is nobody's, and it is counted
         self.assertEqual(said, {"f": {"k": D.BIT["body"] * D.VIA}, "g": {"f": D.BIT["proof"]}, "h": {}, "k": {}})
         self.assertEqual(g.about["generated_parts_without_an_owner"], {"research": 1})
+        self.assertEqual([(r["module"], r["file"], r["outside"]) for r in g.rows], [("A", "A.lean", 0)] * 2 + [("B", "B.lean", 1), ("B", "B.lean", 0)])
 
 
 class Joint(unittest.TestCase):

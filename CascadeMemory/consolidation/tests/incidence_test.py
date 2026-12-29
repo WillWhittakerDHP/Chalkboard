@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""incidence.py on fabricated dumps: its projection against dependencies.py's own reading of the same dump, a build that
+"""incidence.py on fabricated dumps: its projection against the rule read straight off the dump's rows, a build that
 reads only what changed against a build from nothing, and what it keeps that the projection drops.
 
     python3 CascadeMemory/consolidation/tests/incidence_test.py           (no Lean)
@@ -113,23 +113,68 @@ def tree_of(d):
     return {p.relative_to(d).as_posix(): p.read_bytes() for p in sorted(d.rglob("*")) if p.is_file()}
 
 
+def by_the_rule(dump):
+    """The graph of a dump read straight off its rows with families.py's rule of what belongs to what: (names, {from: {to:
+    bits}}, outside counts, parts without an owner).  Written a second time here, and only here, to hold the projection to."""
+    import families
+    an = families.Analysis(dump)
+    pop, rows = an.pop, an.pop.decls
+    tops = [d["i"] for d in rows if an.top(d)]
+    index = {i: k for k, i in enumerate(tops)}
+    out, outside, unowned = [{} for _ in tops], [set() for _ in tops], {}
+
+    def written(j):
+        seen = set()
+        while j is not None and j not in seen:
+            seen.add(j)
+            j = an.root[j]
+            if j in index:
+                return index[j]
+            p = an.owner(rows[j])
+            j = pop.resolve(p, rows[j]["unit"]) if p else None
+        return None
+    for d in rows:
+        me = written(d["i"])
+        if me is None:
+            unowned[pop.tier[d["unit"]]] = unowned.get(pop.tier[d["unit"]], 0) + 1
+            continue
+        own, kind = tops[me] == d["i"], rows[tops[me]]["kind"]
+        value = "proof" if kind == "theorem" else "body"
+        parts = [("statement", d["type"]["c"])] + [("statement", c.get("c", ())) for c in d.get("ctors") or ()] + [(value, (d.get("value") or {}).get("c", ()))]
+        if not own and d["kind"] not in ("constructor", "recursor"):
+            parts = [(value if kind not in ("structure", "inductive") else "statement", c) for _, c in parts]
+        for layer, consts in parts:
+            for c in consts:
+                j = pop.resolve(c, d["unit"])
+                if j is None:
+                    outside[me].add(c)
+                    continue
+                j = written(j)
+                if j is not None and j != me:
+                    out[me][j] = out[me].get(j, 0) | D.BIT[layer] * (1 if own else D.VIA)
+    for es in out:
+        for j, b in es.items():
+            es[j] = b & ~((b & 7) * D.VIA)
+    return [rows[i]["name"] for i in tops], out, [len(x) for x in outside], unowned
+
+
 class Projection(unittest.TestCase):
-    def test_the_projection_is_the_graph_dependencies_reads(self):
+    def test_the_projection_is_the_rule_read_off_the_rows(self):
         met = dict.fromkeys(("edges", "through generated parts only", "parts without an owner", "an owner in another unit",
                              "a name in two units", "a row an older dump calls generated and somebody wrote"), 0)
         with tempfile.TemporaryDirectory() as td:
             for seed in range(40):
                 root = pathlib.Path(td) / str(seed)
                 dump = write(root / "dump", *fabricate(seed))
-                g = D.read_dump(dump)
+                want = by_the_rule(dump)
                 I.build(dump, root / "inc", log=lambda *_: None)
                 self.assertEqual(I.check(root / "inc"), [])
                 inc = I.Incidence(root / "inc")
                 tops, out, outside, unowned = I.project(inc)
-                self.assertEqual([inc.name[i] for i in tops], g.names, seed)
-                self.assertEqual(out, g.out, seed)
-                self.assertEqual(outside, [r["outside"] for r in g.rows], seed)
-                self.assertEqual(unowned, g.about["generated_parts_without_an_owner"], seed)
+                self.assertEqual(([inc.name[i] for i in tops], out, outside, unowned), want, seed)
+                g = D.read_dump(dump)               # which is that projection, of the dump read without writing it
+                self.assertEqual((g.names, g.out, [r["outside"] for r in g.rows], g.about["generated_parts_without_an_owner"]), want, seed)
+                self.assertEqual([(r["file"], r["tier"]) for r in g.rows], [(inc.said(i)["file"], inc.said(i)["tier"]) for i in tops], seed)
                 met["edges"] += sum(map(len, out))
                 met["through generated parts only"] += sum(1 for es in out for b in es.values() if not b & 7)
                 met["parts without an owner"] += sum(unowned.values())

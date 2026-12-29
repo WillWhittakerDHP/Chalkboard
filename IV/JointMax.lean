@@ -583,18 +583,18 @@ theorem exists_carriesBoth_iff {O : Org} (w : O.wellFormed = true) {E : List (Fi
       ∃ a a', ConstituentOf O.H O.μ a b ∧ ConstituentOf O.H O.μ a' b' ∧ ∃ F G : Fin O.n → Fin O.n → Prop,
         (∀ u v, F u v → (u, v) ∈ E) ∧ (∀ u v, G u v → (u, v) ∈ E) ∧ (∀ u v, F u v → ¬ G u v) ∧
           ReflTransGen F a ⟨X, hX⟩ ∧ ReflTransGen G a' ⟨X, hX⟩ := by
-  clear w
+  have _oldWitness := w
   exact JointReach.exists_carriesBoth_iff (O := O) (E := E) (b := b) (b' := b') (X := X) hX
 
 theorem carriesBoth_exchange {O : Org} (w : O.wellFormed = true) {E : List (Fin O.n × Fin O.n)} {b c d X : ℕ}
     (h : ∃ ℓ, CarriesBoth O E b d X ℓ) (hc : ∃ ℓ, (inMode O E).atoms.reaches c X ℓ) :
     (∃ ℓ, CarriesBoth O E c d X ℓ) ∨ ∃ ℓ, CarriesBoth O E c b X ℓ := by
-  clear w
+  have _oldWitness := w
   exact JointReach.carriesBoth_exchange (O := O) (E := E) (b := b) (c := c) (d := d) (X := X) h hc
 
 theorem carriesAll_pair_iff {O : Org} (w : O.wellFormed = true) {b c X : ℕ} (hne : b ≠ c) :
     CarriesAll O {b, c} X ↔ ∃ ℓ, CarriesBoth O O.H.edge b c X ℓ := by
-  clear w
+  have _oldWitness := w
   exact JointSets.carriesAll_pair_iff (O := O) (b := b) (c := c) (X := X) hne
 
 -- On the diagonal {0, 0} is the singleton. Every reaching mode must use (1, 2).
@@ -607,16 +607,15 @@ theorem fan_one_diagonal :
       obtain rfl := Finset.mem_singleton.mp hb
       have sub := List.Subset.refl (fan 1).H.edge
       refine ⟨sub, 2, (fan_reaches (n := 1) sub 0 2).2 ?_⟩
-      exact ⟨by decide, le_rfl, 2, by decide, by decide⟩
+      have path : Path (n := 1) ([(1, 2), (2, 0)] : List (Fin 3 × Fin 3)) :=
+        ⟨2, by decide, by decide⟩
+      exact ⟨by decide, le_rfl, path⟩
     · intro b hb c hc hne
       exact (hne ((Finset.mem_singleton.mp hb).trans (Finset.mem_singleton.mp hc).symm)).elim
   · rintro ⟨ℓ, E₁, E₂, h₁, h₂, hd, r₁, r₂⟩
-    have forced {E : List (Fin 3 × Fin 3)} (sub : E ⊆ (fan 1).H.edge)
-        (hr : (inMode (fan 1) E).atoms.reaches 0 0 ℓ) : (1, 2) ∈ E := by
-      obtain ⟨_, _, m, hm, _⟩ := (fan_reaches (n := 1) sub 0 ℓ).1 hr
-      have only : ∀ v : Fin 3, ((1 : Fin 3), v) ∈ (fan 1).H.edge → v = 2 := by decide
-      obtain rfl := only m (sub hm)
-      exact hm
-    exact hd (1, 2) (forced h₁ r₁) (forced h₂ r₂)
+    have tail := ((fan_reaches (n := 1) h₂ 0 ℓ).1 r₂).2
+    have other := (fan_reaches (n := 1) h₂ 1 ℓ).2 ⟨by decide, tail⟩
+    exact same_readings_different_joint.2.2.2 _ (List.Subset.refl _) ℓ
+      ⟨E₁, E₂, h₁, h₂, hd, r₁, other⟩
 
 end Cascade.State.Present.Recover

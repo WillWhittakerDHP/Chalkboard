@@ -297,5 +297,27 @@
       ]
     }
   ],
-  "replay": "python3 -IB IV/JointCheck.py prints the two source changes for a disposable copy. The two original module paths were checked together with JointSets as the entry point. The single file also includes separate recovery tests."
+  "replay": "python3 -IB IV/JointCheck.py prints the two source changes for a disposable copy. The two original module paths were checked together with JointSets as the entry point. The single file also includes separate recovery tests.",
+  "recovery_check": {
+    "entry_point": "IV/JointMax.lean",
+    "sha256": "6484a123021ba2aafbef70518bbfcba3f157f1656d7d30f189448bf209727142",
+    "ok": true,
+    "modules": 21,
+    "warning_count_entry": 0,
+    "boundary": {
+      "read": {
+        "constants": 9173,
+        "modules": 11200
+      },
+      "uses": {
+        "ok": true,
+        "forbidden": [
+          "Cascade.Organization.Supplier.Modes.inMode_wellFormed",
+          "Cascade.Organization.Supplier.Realization.organizational_atoms",
+          "Cascade.Organization.Supplier.Realization.reaches_mono"
+        ]
+      },
+      "ok": true
+    }
+  }
 }

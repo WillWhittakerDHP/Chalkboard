@@ -19,8 +19,10 @@ belong to, drops a role, or follows only what somebody wrote is a PROJECTION of 
 dependencies.py and the edition's `graph/` give (written declarations; statement, definition and proof).
 
 One file a unit.  A unit's file depends on that unit's rows and on which names the units it imports declare, and on
-nothing else, which is what the dump's own key of the unit covers.  `--kept DIR` keeps each file under that key, and a
-later build reads only the units whose key is new; what it writes is what a build from nothing writes, byte for byte.
+nothing else, which is what the dump's own key of the unit covers, with which of the imported units were read.  `--kept
+DIR` keeps each file under that key, and a later build reads only the units whose key is new; what it writes is what a
+build from nothing writes, byte for byte.  A kept file says which key it was kept under and is not believed under
+another.  The kept directory is trusted beyond that: whoever can write there can write a record.
 
 A target is [unit, place]: the place of a unit in this file's `units`, and of the constant in that unit's `names`.  A name
 that stands in two units is two constants, and a reference means the one Lean would resolve from the unit that makes
@@ -78,10 +80,12 @@ def closures(units, ids):
 
 
 def unit_key(dump, units, u, closure, made):
-    """What a unit's file depends on.  The dump's own key covers the unit's rows and every unit it imports; a dump
-    without one (a test's) is keyed by those files themselves."""
+    """What a unit's file depends on.  The dump's own key covers the unit's rows and those of every unit it imports; a
+    dump without one (a test's) is keyed by those files themselves.  Which of the imported units were read is part of
+    it: the dump keys a unit before it reads it, so a unit whose reading fails, or succeeds where it failed, changes what
+    the units that import it resolve and none of their keys."""
     key = units[u].get("key") or [tree.file_sha(dump / units[x]["dump"]) for x in sorted(closure[u])]
-    return tree.digest_obj([SCHEMA, made, u, key])
+    return tree.digest_obj([SCHEMA, made, u, key, sorted(closure[u])])
 
 
 def rows_of(dump, row):
@@ -149,9 +153,11 @@ def records(dump, kept=None):
     raw, docs, todo = {}, {}, []
     for u in ids:
         try:
-            raw[u] = (kept / f"{keys[u]}.json").read_bytes() if kept else None
-            docs[u] = json.loads(raw[u])
-        except (OSError, TypeError, ValueError):    # not kept, or not a whole file: the unit is read
+            held = json.loads((kept / f"{keys[u]}.json").read_bytes()) if kept else None
+            if held["kept_under"] != keys[u] or held["record"]["unit"] != u or held["record"]["schema"] != SCHEMA:
+                raise ValueError                    # a file put under a name that is not its own
+            docs[u], raw[u] = held["record"], packed(held["record"])
+        except (OSError, TypeError, ValueError, KeyError):  # not kept, not a whole file, or not this unit's: the unit is read
             todo.append(u)
     rows = {u: rows_of(dump, units[u]) for u in todo}
     names = {u: docs[u]["names"] if u in docs else [d["name"] for d in rows[u]] for u in ids}
@@ -173,7 +179,7 @@ def records(dump, kept=None):
             kept.mkdir(parents=True, exist_ok=True)
             for u in todo:                          # whole or not at all: another reading of this dump may be at work here
                 part = kept / f"{keys[u]}.{os.getpid()}.part"
-                part.write_bytes(raw[u])
+                part.write_bytes(packed({"kept_under": keys[u], "record": docs[u]}))
                 os.replace(part, kept / f"{keys[u]}.json")
             wanted = set(keys.values())
             for p in kept.glob("*.json"):           # one generation is kept: what this dump does not call for goes
@@ -232,13 +238,17 @@ class Incidence:
     """Every constant by one number, in the order of the dump.  `refs[i]`: {role: [target]}, a target a number or, for a
     constant outside the population, its name.  `parent`: the constant of the same unit it belongs to; `owner`: the one Lean
     says it was generated for, in whatever unit; `top`: somebody wrote it and could delete it."""
+    twice = frozenset()                         # names `over` could not take from beneath: two constants there have them
 
     def __init__(self, d=None, verify=True, of=None):
         """From a directory `build` wrote, each file checked against files.json; or `of`, what `records` gave for a dump."""
         if of is None:
             d = pathlib.Path(d or EDITION)
             files = listed(d)
-            man = tree.read_json(d / "manifest.json")
+            said = (d / "manifest.json").read_bytes()
+            if verify and ("manifest.json" not in files or hashlib.sha256(said).hexdigest() != files["manifest.json"][1]):
+                raise Refused(f"{d / 'manifest.json'} is not the file the edition wrote")     # it says what is complete
+            man = json.loads(said)
             if man.get("schema") != SCHEMA or man.get("roles") != list(ROLES):
                 raise Refused(f"{d} is not an incidence in the roles read here")
             docs = []
@@ -261,6 +271,8 @@ class Incidence:
         self.parent, self.owner, self.refs, self.generated = [], [], [], [False] * n
         self.spaces = {}
         for k, doc in enumerate(docs):
+            if doc.get("unit") != self.units[k] or not set(doc["units"]) <= first.keys():
+                raise Refused(f"{d} holds, for {self.units[k]}, a file of {doc.get('unit')} that names units it does not hold")
             base = first[doc["unit"]]
             to = [t if isinstance(t, str) else first[doc["units"][t[0]]] + t[1] for t in doc["targets"]]
             self.name += doc["names"]
@@ -305,6 +317,41 @@ class Incidence:
         d = self.docs[self.unit[i]]
         return {"name": self.name[i], "kind": self.kind[i], "module": d["module"], "file": d["file"], "tier": d["tier"],
                 "line": self.lines[i][0], **({"generated": True} if self.generated[i] else {})}
+
+
+def over(top, under):
+    """One reading of two: `top`, with every constant it names outside itself taken from `under` where exactly one constant
+    there has the name.  `top` is a file's closure compiled now and `under` an edition: what the file rests on in the
+    foundation is followed there, and a name of `top` is `top`'s, whatever the edition holds under it."""
+    n, m, twice = len(top.name), len(top.docs), set()
+
+    def to(t):
+        if not isinstance(t, str) or t in top.at:
+            return t
+        got = under.at.get(t, ())
+        if len(got) > 1:
+            twice.add(t)
+        return n + got[0] if len(got) == 1 else t
+    lift = lambda t: n + t if isinstance(t, int) else t
+    j = object.__new__(Incidence)
+    j.name, j.kind, j.lines = top.name + under.name, top.kind + under.kind, top.lines + under.lines
+    j.unit, j.docs = top.unit + [m + u for u in under.unit], top.docs + under.docs
+    j.parent = top.parent + [None if x is None else n + x for x in under.parent]
+    j.owner = [to(o) for o in top.owner] + [lift(o) for o in under.owner]
+    j.refs = ([{r: [to(t) for t in ts] for r, ts in rs.items()} for rs in top.refs]
+              + [{r: [lift(t) for t in ts] for r, ts in rs.items()} for rs in under.refs])
+    j.generated = top.generated + under.generated
+    j.spaces = {**top.spaces, **{n + i: x for i, x in under.spaces.items()}}
+    j.root, j.top = top.root + [n + r for r in under.root], top.top + under.top
+    j.at = {**{k: [n + i for i in v] for k, v in under.at.items()}, **top.at}
+    j.twice = frozenset(twice)
+    why = [*top.about["why_incomplete"], *under.about["why_incomplete"]]
+    if top.about.get("foundation") != under.about.get("foundation"):
+        why.append(f"compiled on foundation {top.about.get('foundation')} and read beneath that on {under.about.get('foundation')}: "
+                   "what it rests on there may not be what was read")
+    j.about = {"complete": not why, "why_incomplete": why, "foundation": top.about.get("foundation"),
+               "inputs": {"dump": [(x.about.get("inputs") or {}).get("dump") for x in (top, under)]}}
+    return j
 
 
 BIT = {"statement": 1, "body": 2, "proof": 4}

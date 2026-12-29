@@ -159,6 +159,18 @@ def by_the_rule(dump):
     return [rows[i]["name"] for i in tops], out, [len(x) for x in outside], unowned
 
 
+def small(units, left=()):
+    """A dump of {unit: (imports, [row])}; a row is (name, kind, what its type names, what its value names, generated for)."""
+    index, rows = {}, {}
+    for u, (imports, decls) in units.items():
+        index[u] = {"file": u.split(":")[1] + ".lean", "tier": u.split(":")[0], "module": u.split(":")[1], "imports": list(imports),
+                    "state": "failed" if u in left else "ok", "dump": u.split(":")[1] + ".jsonl"}
+        rows[u] = [{"name": n, "kind": k, "type": {"d": "t" + n, "c": list(t), **({"nl": list(lit)} if lit else {})},
+                    "value": {"d": "v" + n, "c": list(v)}, "own": {"kind": "generated", "parent": par} if par else {"kind": "authored"}}
+                   for n, k, t, v, par, *lit in decls]
+    return index, rows
+
+
 class Projection(unittest.TestCase):
     def test_the_projection_is_the_rule_read_off_the_rows(self):
         met = dict.fromkeys(("edges", "through generated parts only", "parts without an owner", "an owner in another unit",
@@ -256,6 +268,59 @@ class Incremental(unittest.TestCase):
                 h = D.read_dump(dump)
                 self.assertEqual((g.names, g.out, g.rows), (h.names, h.out, h.rows), seed)
 
+    def test_a_unit_whose_reading_fails_or_comes_back_under_the_same_keys(self):
+        # the dump keys a unit from what was compiled, before it reads it: the keys here do not move with the reading
+        units = {"research:Base": ((), [("seed", "definition", [], [], None)]),
+                 "research:User": (["research:Base"], [("useSeed", "theorem", ["seed"], ["seed"], None)]),
+                 "research:Else": ((), [("other", "definition", [], [], None)])}
+
+        def dump_at(root, left):
+            index, rows = small(units, left)
+            for u, r in index.items():
+                r["key"] = "compiled-" + u
+            for u in left:                          # its rows were written by an earlier reading and are still there
+                (root / "dump").mkdir(parents=True, exist_ok=True)
+                (root / "dump" / index[u]["dump"]).write_text("".join(json.dumps(x) + "\n" for x in rows[u]))
+            return write(root / "dump", index, rows)
+
+        def edges(d):
+            inc = I.Incidence(d)
+            return sorted((inc.name[i], role, t if isinstance(t, str) else inc.name[t]) for i, rs in enumerate(inc.refs) for role, ts in rs.items() for t in ts)
+        for order in (["research:Base"], []), ([], ["research:Base"]), (["research:Base"], [], ["research:Base"], []):
+            with tempfile.TemporaryDirectory() as td:
+                root = pathlib.Path(td)
+                for n, left in enumerate(order):
+                    dump = dump_at(root, left)
+                    warm = I.build(dump, root / f"warm{n}", root / "kept", log=lambda *_: None)
+                    I.build(dump, root / f"clean{n}", log=lambda *_: None)
+                    self.assertEqual(tree_of(root / f"warm{n}"), tree_of(root / f"clean{n}"), (order, n))
+                    self.assertEqual(I.check(root / f"warm{n}"), [])
+                    inc = I.Incidence(root / f"warm{n}")
+                    self.assertEqual(inc.about["complete"], not left)
+                    self.assertEqual(("useSeed", "type", "seed") in edges(root / f"warm{n}"), True)
+                    self.assertEqual(isinstance(inc.refs[inc.at["useSeed"][0]]["type"][0], int), not left, (order, n))
+                    if n:                           # the unit that imports it is read again; the one that does not is kept
+                        self.assertEqual(warm["read_anew"], 1 + (not left), (order, n))
+
+    def test_a_kept_file_under_a_key_that_is_not_its_own_is_read_again(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            index, rows = fabricate(3)
+            dump = write(root / "dump", index, rows)
+            I.build(dump, root / "a", root / "kept", log=lambda *_: None)
+            u = sorted(index)[-1]
+            rows[u].append({"name": u.split(":")[1] + ".added", "kind": "theorem", "type": {"d": "s", "c": ["Nat"]}, "value": {"d": "s", "c": []}, "own": {"kind": "authored"}})
+            write(dump, index, rows)
+            stale = {json.loads(p.read_bytes())["record"]["unit"]: p for p in (root / "kept").glob("*.json")}[u]
+            closure = I.closures(index, sorted(index))
+            made = {n: I.tree.file_sha(I.HERE / n) for n in I.READ_BY}
+            now = I.unit_key(dump, index, u, closure, made)
+            self.assertNotEqual(stale.stem, now)
+            shutil.copy(stale, root / "kept" / f"{now}.json")       # the stale record, whole and valid, under the name now expected
+            got = I.build(dump, root / "b", root / "kept", log=lambda *_: None)
+            I.build(dump, root / "clean", log=lambda *_: None)
+            self.assertEqual((got["read_anew"], tree_of(root / "b")), (1, tree_of(root / "clean")))
+
     def test_a_changed_file_is_refused(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
@@ -269,6 +334,18 @@ class Incremental(unittest.TestCase):
             with self.assertRaises(SystemExit) as e:
                 I.Incidence(root / "none")
             self.assertIn("holds no incidence", str(e.exception))
+            # the manifest says what is complete: one from another build is not taken on its word
+            index, rows = fabricate(2)
+            left = sorted(index)[-1]
+            whole = I.build(write(root / "w" / "dump", index, rows), root / "whole", log=lambda *_: None)
+            index[left]["state"] = "failed"
+            I.build(write(root / "p" / "dump", index, rows), root / "part", log=lambda *_: None)
+            self.assertFalse(I.Incidence(root / "part").about["complete"])
+            shutil.copy(root / "whole" / "manifest.json", root / "part" / "manifest.json")
+            self.assertTrue(I.check(root / "part"))
+            with self.assertRaises(SystemExit) as e:
+                I.Incidence(root / "part")
+            self.assertIn("manifest.json is not the file the edition wrote", str(e.exception))
 
 
 if __name__ == "__main__":

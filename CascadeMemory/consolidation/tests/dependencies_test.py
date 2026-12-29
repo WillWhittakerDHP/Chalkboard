@@ -222,6 +222,81 @@ class AgainstEnumeration(unittest.TestCase):
                     i = gate[i]
                 self.assertEqual(chain, want, (seed, v))
 
+    def test_corner_and_exchange(self):
+        some = 0
+        for seed, (adj, _, routes, rng) in enumerate(self.cases):
+            g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
+            n = len(adj)
+            anc = [{p[-1] for p in routes if p[0] == i and len(p) > 1} for i in range(n)]       # what each rests on
+            bits, pos, at = D.ancestry(adj)
+            self.assertEqual([set(D.members(b, at)) for b in bits], anc, seed)
+            a, b, c = rng.sample(range(n), 3)
+            got = run(g, "corner", g.names[a], g.names[b], g.names[c], "--limit", "1000", "--show", "1000", "--near", "1000")
+            twice, below = anc[b] & anc[c] - anc[a], anc[a] - anc[b] - anc[c]
+            self.assertEqual((got["exact"], set(got["gained_twice"]["names"]), set(got["lost_twice"]["names"])),
+                             (not twice and not below, {g.names[i] for i in twice}, {g.names[i] for i in below}), seed)
+            if twice or below:
+                self.assertIn("refused", got)
+                got = run(g, "corner", g.names[a], g.names[b], g.names[c], "--clamp", "--limit", "1000", "--show", "1000", "--near", "1000")
+                self.assertTrue(got["clamped"])
+            S = {x for x in range(n) if (x in anc[b]) + (x in anc[c]) - (x in anc[a]) >= 1}
+            self.assertEqual(set(got["items"]), {g.names[i] for i in S}, seed)
+            outside = set().union(*(anc[x] for x in S)) - S if S else set()
+            self.assertEqual((got["closed"], set(got["not_closed"]["names_outside"])), (not outside, {g.names[i] for i in outside}), seed)
+            top = {x for x in S if not any(x in anc[y] for y in S)}
+            self.assertEqual({x["name"] for x in got["nearest_prerequisites"]}, {g.names[i] for i in top}, seed)
+            self.assertEqual({x["name"] for x in got["declarations_resting_on_exactly_this"]}, {g.names[i] for i in range(n) if anc[i] == S}, seed)
+            self.assertEqual({(x["name"], x["lacks"], x["has_more"]) for x in got["nearest"]},
+                             {(g.names[i], len(S - anc[i]), len(anc[i] - S)) for i in range(n) if anc[i] != S}, seed)
+            d = rng.randrange(n)
+            chk = run(g, "corner", g.names[a], g.names[b], g.names[c], "--clamp", "--check", g.names[d], "--show", "1000")["check"]
+            self.assertEqual((chk["is_the_corner"], set(chk["lacks"]), set(chk["has_more"])),
+                             (anc[d] == S, {g.names[i] for i in S - anc[d]}, {g.names[i] for i in anc[d] - S}), seed)
+            # exchange: every c that the difference applies to, by the definition
+            if anc[a] == anc[b]:
+                with self.assertRaises(D.Refused):
+                    run(g, "exchange", g.names[a], g.names[b])
+                continue
+            gain, loss = anc[b] - anc[a], anc[a] - anc[b]
+            filled, vacant, unclosed = {}, set(), 0
+            for c in range(n):
+                if c in (a, b) or anc[c] & gain or not loss <= anc[c] or anc[c] == anc[a]:
+                    continue
+                T = anc[c] - loss | gain
+                if any(not anc[x] <= T for x in T):
+                    unclosed += 1
+                    continue
+                ds = {d for d in range(n) if anc[d] == T and d != c}
+                if ds:
+                    filled[c] = ds
+                else:
+                    vacant.add(c)
+            got = run(g, "exchange", g.names[a], g.names[b], "--limit", "1000")
+            self.assertEqual((got["with_a_fourth_corner"], got["without_one"], got["where_the_result_could_not_be_all_something_rests_on"]),
+                             (len(filled), len(vacant), unclosed), seed)
+            self.assertEqual({r["c"]: set(r["d"]) for r in got["items"]}, {g.names[c]: {g.names[d] for d in ds} for c, ds in filled.items()}, seed)
+            got = run(g, "exchange", g.names[a], g.names[b], "--vacant", "--limit", "1000")
+            self.assertEqual({r["c"] for r in got["items"]}, {g.names[c] for c in vacant}, seed)
+            some += bool(filled) + 2 * bool(vacant) + 4 * bool(unclosed)
+        self.assertTrue(some)
+
+    def test_ancestry_where_declarations_refer_to_each_other(self):
+        rng = random.Random(11)
+        for seed in range(30):
+            n = rng.randint(3, 9)
+            edges = {(i, j) for i in range(n) for j in range(n) if rng.random() < .25}
+            adj = [sorted(j for i2, j in edges if i2 == i) for i in range(n)]
+            bits, pos, at = D.ancestry(adj)
+            for i in range(n):
+                want = set()
+                work = list(adj[i])
+                while work:
+                    j = work.pop()
+                    if j not in want:
+                        want.add(j)
+                        work += adj[j]
+                self.assertEqual(set(D.members(bits[i], at)), want, (seed, i))
+
     def test_dealt_labels_keep_their_sizes_and_overlaps(self):
         for adj, sets, _, r in self.cases[:20]:
             g = graph(len(adj), [(i, j) for i, es in enumerate(adj) for j in es])
@@ -349,6 +424,35 @@ class Gates(unittest.TestCase):
         self.assertEqual([x["name"] for x in run(g, "gates", "N.d00", "--max", "1")["items"]], ["N.d02", "N.d04"])
         # in the statement layer alone 1 does not use the goal: only 4 does
         self.assertEqual(run(g, "gates", "N.d00", "--layers", "statement")["users"], 1)
+
+
+class Corner(unittest.TestCase):
+    # a square: 0 and 1 are two ingredients; 2 rests on neither, 3 on 0, 4 on 1, 5 on both; 6 is beside 2 (rests on 7), 8 rests on 7 and 0
+    G = [(3, 0), (4, 1), (5, 0), (5, 1), (6, 7), (8, 7), (8, 0), (9, 7), (9, 1)]
+
+    def test_the_fourth_corner_of_a_square(self):
+        g = graph(10, self.G)
+        got = run(g, "corner", "N.d02", "N.d03", "N.d04", "--check", "N.d05")
+        self.assertEqual((got["exact"], got["support"], got["closed"], got["items"]), (True, 2, True, ["N.d00", "N.d01"]))
+        self.assertEqual([x["name"] for x in got["declarations_resting_on_exactly_this"]], ["N.d05"])
+        self.assertTrue(got["check"]["is_the_corner"])
+        self.assertEqual([x["name"] for x in got["nearest_prerequisites"]], ["N.d00", "N.d01"])
+        # what both gain would count twice: 5 + 5' is not a set
+        got = run(g, "corner", "N.d02", "N.d03", "N.d08")
+        self.assertEqual((got["exact"], got["gained_twice"]["names"]), (False, ["N.d00"]))
+        self.assertIn("refused", got)
+
+    def test_the_same_exchange_elsewhere_and_where_it_is_missing(self):
+        g = graph(11, self.G + [(10, 3)])
+        got = run(g, "exchange", "N.d02", "N.d03")                      # gaining 0
+        self.assertEqual((got["gained"], got["lost"]), (["N.d00"], []))
+        self.assertEqual({r["c"]: r["d"] for r in got["items"]}, {"N.d04": ["N.d05"], "N.d06": ["N.d08"]})
+        vac = run(g, "exchange", "N.d02", "N.d03", "--vacant")
+        # 9 rests on 7 and 1, and nothing rests on 7, 1 and 0.  0, 1 and 7 rest on nothing, as A does: they are left out
+        self.assertEqual({r["c"]: r["nearest_prerequisites"] for r in vac["items"]}, {"N.d09": ["N.d00", "N.d01", "N.d07"]})
+        self.assertEqual((vac["left_out_resting_on_exactly_what_a_does"], vac["without_one"], vac["with_a_fourth_corner"]), (3, 1, 2))
+        # 10 rests on 3 and so on 0, which is gained: the exchange does not apply to it
+        self.assertEqual(vac["applies_to"], 3)
 
 
 class Joint(unittest.TestCase):

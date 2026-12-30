@@ -5,6 +5,7 @@
 """
 import collections
 import contextlib
+import hashlib
 import io
 import itertools
 import json
@@ -1296,6 +1297,33 @@ class Score(unittest.TestCase):
         finally:
             D.route_counts = was
         self.assertIn("the two computations of the score differ", str(e.exception))
+        D.route_counts = lambda adj, v, first=None: ({j: 1 for j in adj[v]}, set())
+        try:
+            with self.assertRaises(D.Refused) as e:              # one declaration's row is compared too
+                run(graph(3, [(1, 0), (2, 1)]), "score", "N.d02")
+        finally:
+            D.route_counts = was
+        self.assertIn("differ for N.d02", str(e.exception))
+        row = run(graph(3, [(1, 0), (2, 1)]), "score", "N.d02")
+        self.assertEqual((row["score"], row["sum_of_the_row_less_one"], row["both_computations_agree"], row["compared_for"]),
+                         (2, 2, True, "this declaration alone"))
+
+    def test_on_a_cycle_no_coordinate_is_finite_and_nothing_is_largest(self):
+        g = graph(2, [(0, 1), (1, 0)])
+        row = run(g, "score", "N.d00")
+        self.assertEqual((row["items"], row["count"], row["score"], row["not_defined_coordinates"], row["own_coordinate"]),
+                         ([], 0, "not defined", 2, "not defined"))
+        got = run(g, "score")
+        self.assertEqual((got["defined"], got["not_defined"], got["largest_score"], got["deepest"], got["sum_of_scores"]), (0, 2, None, None, 0))
+        below = run(graph(3, [(0, 1), (1, 0), (2, 0)]), "score", "N.d02")     # rests on the two: its own coordinate is 1, theirs are not defined
+        self.assertEqual(([(r["name"], r["exponent"]) for r in below["items"]], below["own_coordinate"], below["not_defined_coordinates"], below["score"]),
+                         ([("N.d02", 1)], 1, 2, "not defined"))
+
+    def test_sets_as_one_are_summed_per_declaration_and_per_unit(self):
+        got = run(graph(3, [(0, 1), (1, 0), (1, 2)]), "score")["as_one"]      # A and B each other, B on C: two units of scores 1 and 0
+        self.assertEqual((got["units"], got["units_considered"], got["sum_of_scores_over_declarations"], got["sum_of_scores_over_units"], got["largest_score"]),
+                         (2, 2, 2, 1, 1))
+        self.assertNotIn("sum_of_scores", got)
 
     def test_a_prime_is_the_names_own(self):
         known = {2, 3, 61, 2 ** 61 - 1, 1000000007}
@@ -1343,6 +1371,122 @@ class Score(unittest.TestCase):
                 self.assertTrue(all(before[v] != after[v] for v in doubt))        # a route was lost by every one of them
         with self.assertRaises(D.Refused):
             run(graph(2, [(1, 0)]), "score", "--against", "/nonexistent/list")
+
+    def test_only_a_whole_list_of_the_same_reading_is_compared(self):
+        g = graph(4, [(1, 0), (2, 0), (3, 1), (3, 2)], modules={3: "M2"})
+        with tempfile.TemporaryDirectory() as d:
+            at = lambda name: str(pathlib.Path(d) / name)
+            wrote = run(g, "score", "--out", at("whole"))
+            lines = pathlib.Path(at("whole")).read_text().splitlines()
+            head = json.loads(lines[0])
+            self.assertEqual((head["list"], head["count"], head["population"], head["inside"], head["layers"], head["direct_only"], head["complete"],
+                              head["of"]["digest"], head["rows_sha256"], head["sha256"], len(lines)),
+                             ("score-list-2", 4, 4, None, wrote["layers"], False, True, D.identity(g)["digest"], wrote["list_rows_sha256"],
+                              wrote["sha256"], 5))
+            self.assertEqual(head["sha256"], D.binding(head, "".join(x + "\n" for x in lines[1:])))
+            self.assertNotEqual(wrote["rows_sha256"], wrote["list_rows_sha256"])     # the exact rows have their own digest
+            same = run(g, "score", "--against", at("whole"))["against"]
+            self.assertEqual((same["added"], same["gone"], same["in_doubt"], same["repair_gives_what_a_clean_computation_gives"],
+                              same["then"]["rows_sha256"], same["then"]["sha256"]), (0, 0, 0, True, wrote["list_rows_sha256"], wrote["sha256"]))
+            self.assertIn("rows are not compared", same["compared"])
+            run(g, "score", "--in", "M2", "--out", at("part"))                 # a selection
+            run(g, "score", "N.d03", "--out", at("row"))                       # one declaration's row
+            run(g, "score", "--layers", "statement", "--out", at("other"))     # another reading of the references
+            pathlib.Path(at("short")).write_text("\n".join(lines[:-1]) + "\n")                                 # a row lost
+            pathlib.Path(at("edited")).write_text("\n".join(lines).replace('"score": 4', '"score": 5') + "\n")   # a row changed
+            pathlib.Path(at("bare")).write_text("\n".join(lines[1:]) + "\n")                                   # no first line
+            odd = dict(json.loads(lines[1]), parents="one")
+            text = json.dumps(odd, sort_keys=True) + "\n"
+            said = {**head, "count": 1, "population": 1, "rows_sha256": hashlib.sha256(text.encode()).hexdigest()}
+            pathlib.Path(at("odd")).write_text(json.dumps({**said, "sha256": D.binding(said, text)}) + "\n" + text)
+            pathlib.Path(at("empty")).write_text("")
+            for name, why in (("part", "a selection"), ("row", "first line"), ("other", "layers"), ("short", "counts and digests"),
+                              ("edited", "counts and digests"), ("bare", "first line"), ("odd", "not a row of scores"), ("empty", "first line")):
+                with self.assertRaises(D.Refused, msg=name) as e:
+                    run(g, "score", "--against", at(name))
+                self.assertIn(why, str(e.exception), name)
+            for args in (("N.d03", "--against", at("whole")), ("N.d03", "--in", "M2"), ("--in", "M2", "--against", at("whole"))):
+                with self.assertRaises(D.Refused, msg=args):
+                    run(g, "score", *args)
+
+    def test_a_comparison_needs_both_readings_whole_and_the_line_the_rows_were_written_under(self):
+        edges = [(1, 0), (2, 0), (3, 1), (3, 2)]
+        g = graph(4, edges)
+        with tempfile.TemporaryDirectory() as d:
+            at = lambda name: str(pathlib.Path(d) / name)
+            run(g, "score", "--out", at("whole"))
+            lines = pathlib.Path(at("whole")).read_text().splitlines()
+            head, text = json.loads(lines[0]), "".join(x + "\n" for x in lines[1:])
+
+            def put(name, first, rows=text, rebind=True):      # a list as someone might make it, its digests made to fit
+                first = dict(first)
+                if rebind and "rows_sha256" in first:
+                    first["rows_sha256"] = hashlib.sha256(rows.encode()).hexdigest()
+                if rebind and "sha256" in first:
+                    first["sha256"] = D.binding(first, rows)
+                pathlib.Path(at(name)).write_text(json.dumps(first, sort_keys=True) + "\n" + rows)
+            # something was left out when the earlier list was written: what is new now may only be what was not read then
+            short = graph(2, [(1, 0)])
+            short.about["units_left_out"] = {"M9": "not built"}
+            self.assertFalse(run(short, "score", "--out", at("partial"))["complete"])
+            with self.assertRaises(D.Refused) as e:
+                run(graph(3, [(1, 0)]), "score", "--against", at("partial"))
+            self.assertIn("not all read exactly", str(e.exception))
+            # or is left out now
+            lacking = graph(4, edges)
+            lacking.about["units_left_out"] = {"M9": "not built"}
+            with self.assertRaises(D.Refused) as e:
+                run(lacking, "score", "--against", at("whole"))
+            self.assertIn("could be what was not read", str(e.exception))
+            # layers that are not exact are not compared, then or now
+            loose = graph(4, edges)
+            loose.about.update(layers="approximate", limits=["the layers are not exact"])
+            run(loose, "score", "--out", at("loose"))
+            for now, then in ((g, "loose"), (loose, "whole")):
+                with self.assertRaises(D.Refused, msg=then):
+                    run(now, "score", "--against", at(then))
+            # a first line must say all it is to say, each as the kind of thing it is, even with digests that fit
+            for key in D.SCORE_HEAD:
+                put("lacks", {k: v for k, v in head.items() if k != key})
+                with self.assertRaises(D.Refused, msg=key) as e:
+                    run(g, "score", "--against", at("lacks"))
+                self.assertIn("first line", str(e.exception), key)
+            for key, odd in (("complete", 1), ("direct_only", 0), ("population", True), ("of", "x"), ("of", {}), ("inside", False), ("layers", "statement")):
+                put("odd", {**head, key: odd})
+                with self.assertRaises(D.Refused, msg=key):
+                    run(g, "score", "--against", at("odd"))
+            # the rows of one reading under the line of another: the row digest still fits, the binding does not
+            run(g, "score", "--layers", "statement", "--out", at("statement"))
+            other = pathlib.Path(at("statement")).read_text().splitlines()
+            said = json.loads(other[0])
+            put("relabelled", {**said, "layers": head["layers"]}, "".join(x + "\n" for x in other[1:]), rebind=False)
+            with self.assertRaises(D.Refused) as e:
+                run(g, "score", "--against", at("relabelled"))
+            self.assertIn("written under", str(e.exception))
+            put("unsaid", {**head, "complete": False}, rebind=False)
+            with self.assertRaises(D.Refused) as e:
+                run(g, "score", "--against", at("unsaid"))
+            self.assertIn("written under", str(e.exception))
+            # a selection now is refused though it selects everything
+            everything = run(g, "score", "--in", "N")
+            self.assertEqual(everything["considered"], 4)
+            with self.assertRaises(D.Refused) as e:
+                run(g, "score", "--in", "N", "--against", at("whole"))
+            self.assertIn("leave --in out", str(e.exception))
+            # a row that lacks a field is no row, whatever the digests say: absent is not null
+            cyc = graph(3, [(1, 0), (0, 1), (2, 1)])
+            run(cyc, "score", "--out", at("cyc"))
+            cl = pathlib.Path(at("cyc")).read_text().splitlines()
+            ch = json.loads(cl[0])
+            for key in ("score", "depth", "parents", "parents_digest", "name"):
+                rows = [json.loads(x) for x in cl[1:]]
+                self.assertIsNone(rows[0]["score"])
+                del rows[0][key]
+                put("fieldless", ch, "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+                with self.assertRaises(D.Refused, msg=key) as e:
+                    run(cyc, "score", "--against", at("fieldless"))
+                self.assertIn("not a row of scores", str(e.exception), key)
+            self.assertEqual(run(cyc, "score", "--against", at("cyc"))["against"]["in_doubt"], 0)
 
     def test_a_selection_lists_its_own_and_counts_over_all(self):
         g = graph(4, [(1, 0), (2, 0), (3, 1), (3, 2)], modules={3: "M2"})

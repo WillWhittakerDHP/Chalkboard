@@ -22,6 +22,12 @@ done
 git -C "$REPO_DIR" rev-parse HEAD > "$CASCADE_OPT/gateway/COMMIT"      # lab_status reports the deployed commit
 install -m 644 "$SERVER_DIR/config/surface.json" "$CASCADE_OPT/gateway/surface.json"
 python3 -I -B "$SERVER_DIR/gateway/cascade_gateway/procedures.py" "$REPO_DIR" "$CASCADE_OPT/gateway"
+"$CASCADE_OPT/venv/bin/python" -I -B -c '
+from pathlib import Path
+import sys
+sys.path.insert(0, sys.argv[2])
+from cascade_gateway.maps import generate
+generate(Path(sys.argv[1]), Path(sys.argv[2]))' "$REPO_DIR" "$CASCADE_OPT/gateway"
 install -D -m 755 "$SERVER_DIR/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/cascade_bank_service.py"
 # The shared resolver's reader, beside the service: the table it reads belongs to the served corpus edition.
 install -m 644 "$REPO_DIR/CascadeMemory/consolidation/resolver.py" "$CASCADE_OPT/bank/cascade_resolver.py"

@@ -981,7 +981,7 @@ def slot_advice(ws):
     # Absence is a hint, never a reservation. Allocation rechecks the slot.
     fresh = [s for s in research_slots() if s != ws and not ws_meta_path(s).exists()]
     if fresh:
-        return "Unallocated at last check: " + ", ".join(fresh)
+        return "take another of the slots unallocated at last check: " + ", ".join(fresh)
     return "No unallocated slot. Ask the lead for an isolated slot or defer. Do not borrow a workspace."
 
 
@@ -995,7 +995,7 @@ def resumed_note(ws, m, participant):
     said += f" and last used {m.get('last_used_at')}." if m.get("last_used_at") else "."
     if maker and participant and maker != participant:
         said += (f" You are {participant}: its files, its build and its jobs are {maker}'s and yours together. "
-                 f"For a workspace of your own, {slot_advice(ws)}.")
+                 f"For a workspace of your own, use workspace=isolated. Slot check: {slot_advice(ws)}")
     if jobs:
         said += f" {len(jobs)} job{'s are' if len(jobs) > 1 else ' is'} running or waiting in it."
     return {"resumed": said, **({"jobs_in_it": jobs} if jobs else {})}

@@ -84,6 +84,8 @@ commission)
   jqok 'd["ok"] and (r := d["result"])["state"] == "map" and (t := r["trace"])["id"] == "role:architect" and len(t["digest"]) == len(t["view_digest"]) == 64 and t["links"]' < "$HD/navigation.json"
   ok $? "guide verifies the installed map and returns the scoped Architect trace" "$(show 'd.get("error")' 250 < "$HD/navigation.json")"
   show '[d["result"]["generator"], d["result"]["trace"]["digest"], d["result"]["trace"]["view_digest"]]' < "$HD/navigation.json"
+  m guide "{$BIND,\"section\":\"division\"}" | jqok 'd["ok"] and (r := d["result"])["state"] == "draft" and r["division"]["brief_digest"] == r["brief_digest"] and "stay solo" in r["division"]["choices"]'
+  ok $? "the engineering handoff stays optional and bound to the brief"
   for op in research_status research_get return_file handoff_post search_history; do
     c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$MH" -H 'Content-Type: application/json' -X POST $U/api/v1/$op -d '{}'); [ "$c" = 404 ]; ok $? "no operation $op ($c)"
   done

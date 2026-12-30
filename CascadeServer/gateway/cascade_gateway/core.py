@@ -977,6 +977,14 @@ def jobs_in(ws):
             for t in (*ADMISSION.running.values(), *ADMISSION.waiting) if t.ws == ws]
 
 
+def slot_advice(ws):
+    # Absence is a hint, never a reservation. Allocation rechecks the slot.
+    fresh = [s for s in research_slots() if s != ws and not ws_meta_path(s).exists()]
+    if fresh:
+        return "Unallocated at last check: " + ", ".join(fresh)
+    return "No unallocated slot. Ask the lead for an isolated slot or defer. Do not borrow a workspace."
+
+
 def resumed_note(ws, m, participant):
     """What a caller who asked for a workspace and was given one that stood already has to be told: whose it is, and
     what is running in it. Nothing was made for the call, and a reader who misses `reused` works in another's files."""
@@ -987,7 +995,7 @@ def resumed_note(ws, m, participant):
     said += f" and last used {m.get('last_used_at')}." if m.get("last_used_at") else "."
     if maker and participant and maker != participant:
         said += (f" You are {participant}: its files, its build and its jobs are {maker}'s and yours together. "
-                 f"For a workspace of your own, take another of {', '.join(research_slots())}.")
+                 f"For a workspace of your own, {slot_advice(ws)}.")
     if jobs:
         said += f" {len(jobs)} job{'s are' if len(jobs) > 1 else ' is'} running or waiting in it."
     return {"resumed": said, **({"jobs_in_it": jobs} if jobs else {})}
@@ -1036,7 +1044,7 @@ def create_ws(principal: Principal, ws: str, base: str = "main", branch: str | N
         immediate = bool(holder and holder == ended)
         free = immediate or not holder or holder == missing
         if current.get("unreadable") and (not free or cid and current.get("commission") == cid or key_fits(current, key)):
-            raise GatewayError(f"{ws}: {UNREADABLE}; take another of {', '.join(research_slots())}")
+            raise GatewayError(f"{ws}: {UNREADABLE}; {slot_advice(ws)}")
         if (current.get("commission") or None) == cid and (cid or key_fits(current, key)):
             if (current.get("system") or current.get("kind", "research") != "research"
                     or current.get("base") != base or (asked and current.get("branch") not in (asked, asked + "-current"))
@@ -1095,19 +1103,19 @@ def hand_on(ws, m, free, *, immediate):
     starts from the current tree. Refused while it is in use and, unless free, while it
     holds anything it could publish and has not."""
     if any(t.ws == ws for t in (*ADMISSION.running.values(), *ADMISSION.waiting)):
-        raise GatewayError(f"{ws} is in use; take another of {', '.join(research_slots())}")
+        raise GatewayError(f"{ws} is in use; {slot_advice(ws)}")
     idle = time.time() - datetime.datetime.fromisoformat(str(m.get("last_used_at") or m["created_at"]).replace("Z", "+00:00")).timestamp()
     if not immediate and idle < HAND_ON_IDLE_SECS:
-        raise GatewayError(f"{ws} was used by other work in the last {HAND_ON_IDLE_SECS // 3600} h; take another of {', '.join(research_slots())}")
+        raise GatewayError(f"{ws} was used by other work in the last {HAND_ON_IDLE_SECS // 3600} h; {slot_advice(ws)}")
     if not free:
         kept = {m.get("head_at_creation"), last_known_upstream(ws, m["branch"])}
         changed = [x for x in git(ws, "status", "--porcelain", "-z", "--untracked-files=all", "--no-renames").split("\0")
                    if x and not (x.startswith("?? ") and not PUBLISHED.fullmatch(x[3:]))]
         if changed or git(ws, "rev-parse", "HEAD").strip() not in kept:
-            raise GatewayError(f"{ws} holds other work that is not published; take another of {', '.join(research_slots())}")
+            raise GatewayError(f"{ws} holds other work that is not published; {slot_advice(ws)}")
     lock = _CUTTING.setdefault(ws, threading.Lock())
     if not lock.acquire(blocking=False):
-        raise GatewayError(f"{ws} is being repaired; take another of {', '.join(research_slots())}")
+        raise GatewayError(f"{ws} is being repaired; {slot_advice(ws)}")
     try:
         BEAM.stop(ws)
         r = subprocess.run(job_cmd("ws-retire", ws), capture_output=True, text=True, timeout=120)

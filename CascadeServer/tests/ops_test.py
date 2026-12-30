@@ -165,7 +165,7 @@ check(drec["argv"][-1] == "drill" and drec["argv"][0].endswith("cascade-backup")
 rc, r2 = ops("backup-drill", "lead-engineer")
 check(rc != 0 and "already running" in r2.get("error", ""), "a second drill while one runs is refused", r2)
 rc, r3 = ops("backup-drill", "x", "--now")
-check(rc != 0, "backup-drill takes no options", r3)
+check(rc != 0, "backup-drill refuses unknown options", r3)
 def drilled(at):
     Path(T, "drill.json").write_text(json.dumps({"at": at, "ok": False, "checks": {"offsite": {"ok": False, "detail": "remote behind"}}}))
 
@@ -178,6 +178,10 @@ check(rc == 0 and r4["drill"]["checks"]["offsite"]["detail"] == "remote behind",
 drilled("2026-12-26T01:59:11Z")
 rc, r4 = ops("status", drec["op"])
 check(rc == 0 and "checks" not in r4["drill"] and "another run" in r4["drill"]["error"], "a later drill's result is not given as this one's", r4)
+rc, routine = ops("backup-drill", "lead-engineer", "--incremental")
+check(rc == 0 and json.loads((Path(T) / "ops" / f"{routine['op']}.json").read_text())["argv"] == [drec["argv"][0], "drill", "--incremental"],
+      "routine drills request inventory reuse explicitly", routine)
+
 script = Path(T, "drill.sh")
 script.write_text(f"""#!/bin/sh
 printf '{{"at": "%s", "ok": true, "checks": {{}}}}' "$(date -u +%FT%TZ)" > {T}/drill.json

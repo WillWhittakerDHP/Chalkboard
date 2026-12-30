@@ -280,7 +280,8 @@ def build(out, revision, jobs=3, foundation_build=None, log=lambda *a: print(*a,
             whole()
         if stage == "adopted":
             edition = reading
-        outputs[stage] = output_digest(stage, results[stage])
+        # A hit already verified these bytes against the recorded digest above.
+        outputs[stage] = old["output"] if reuse else output_digest(stage, results[stage])
         memo[stage] = {"want": want, "output": outputs[stage]}
         tree.write_json(memo_path, memo)
         stages[stage] = {**by, "inputs": inputs, "output": outputs[stage], "secs": round(time.time() - t0, 1),

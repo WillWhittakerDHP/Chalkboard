@@ -101,7 +101,9 @@ class Provenance(unittest.TestCase):
             said = []
             with mock.patch.multiple(R, DATA=d, run=run, whole=lambda root=None: None), mock.patch.object(T, "OUT", d / "build"):
                 self.assertEqual(build("A"), ["read", "build"])                      # before this revision, which the build is left at
-                self.assertEqual(build("A"), ["build"])
+                with mock.patch.object(R, "output_digest", wraps=R.output_digest) as digest:
+                    self.assertEqual(build("A"), ["build"])
+                    self.assertEqual([c.args[0] for c in digest.call_args_list].count("adopted"), 1)
                 self.assertEqual(build("A", on="c"), ["read", "build"])
                 self.assertEqual(build("B", on="c"), ["read", "build"])
                 with mock.patch.object(R, "made_by", lambda stage: {"code": "another reader"}):

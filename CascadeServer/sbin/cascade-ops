@@ -39,7 +39,7 @@ back to the last release that passed its checks, or the one before a failed depl
                                            restore drill); --write also saves it for GET /status/alerts
   cascade-ops e2e BY [STEP…]               start the server e2e (tests/e2e.sh) in its own unit; it takes the deploy
                                            lock, so it never runs beside a deploy
-  cascade-ops backup-drill BY              start the backup restore drill (cascade-backup drill) in its own unit:
+  cascade-ops backup-drill BY [--incremental]              start the backup restore drill (cascade-backup drill) in its own unit:
                                            every archive kind decrypted and checked, no service touched; returns an
                                            operation id at once. `status` adds the result of that drill when it ends.
   cascade-ops native-check BY BUILD [--include-nanoda] [--again]
@@ -609,13 +609,13 @@ def e2e(by, steps):
     out({"ok": True, "op": op, "started": True, "note": "about 12 minutes; follow it with ops_status"})
 
 
-def backup_drill(by):
+def backup_drill(by, *args):
     if not BY_RE.match(by or ""):
         die("by: 1-64 of [A-Za-z0-9._:-]")
     now = running(("backup",))
     if now:
         die(f"a drill is already running: {now[0][0]}")
-    op, rec = new_op("backup", by, [BACKUP, "drill"])
+    op, rec = new_op("backup", by, [BACKUP, "drill", *args])
     launch(op)
     out({"ok": True, "op": op, "started": True, "note": "a few minutes; follow it with ops_status"})
 
@@ -927,7 +927,7 @@ def main(a):
     if c == "deploy-plan" and len(rest) <= 1: return deploy_plan(*rest)
     if c == "deploy" and len(rest) >= 2: return deploy(rest[0], rest[1], rest[2:])
     if c == "e2e" and len(rest) >= 1: return e2e(rest[0], rest[1:])
-    if c == "backup-drill" and len(rest) == 1: return backup_drill(rest[0])
+    if c == "backup-drill" and rest and rest[1:] in ([], ["--incremental"]): return backup_drill(*rest)
     if c == "native-check" and len(rest) >= 2: return native_check(rest[0], rest[1], rest[2:])
     if c == "release" and len(rest) >= 3: return release(rest[0], rest[1], rest[2:])
     if c == "status" and len(rest) <= 1: return status(*rest)

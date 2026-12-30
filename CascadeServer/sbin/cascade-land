@@ -353,8 +353,15 @@ def box_for(repo, r, check, steps, commit, base, op):
         git(work, "add", "-A")
         git(work, "-c", "user.name=check", "-c", "user.email=check@localhost", "commit", "-qm", "candidate")
     reading = LEAN / "loogle/corpus/build/tree"       # the server's reading of main's corpus: a copy spares reading it all again
-    if any(x.get("reading") for x in steps) and reading.is_dir():
-        subprocess.run(["cp", "-a", "--reflink=auto", "-T", str(reading), str(box / "reading")], check=True)
+    if any(x.get("reading") for x in steps):
+        dest = box / "reading"
+        dest.mkdir()
+        # assess.py pair runs tree build and finder dump. Edition products (graph, index,
+        # incidence, etc.) are not inputs. A missing seed is a cold build, even on a new host.
+        seeds = ("build", "maintained-build", "tool", "dump", "portable-files.json")
+        paths = [reading / n for n in seeds if (reading / n).exists()]
+        if paths:
+            subprocess.run(["cp", "-a", "--reflink=auto", *map(str, paths), str(dest)], check=True)
     if os.getuid() == 0:
         subprocess.run(["chown", "-R", f"{pw.pw_uid}:{pw.pw_gid}", *(str(box / d) for d in ("home", "tmp", "deps", "work", "reading") if (box / d).exists())], check=True)
         for d in (box, box.parent, box.parent.parent):
@@ -536,7 +543,9 @@ def attempt(run, name, r, runners, remote, repo, source, base, given, mode):
     git(repo, "update-ref", f"refs/candidates/{commit}", commit)
     if known:
         run.note(evidence="; ".join(f"{w}: checked at {p['at']} by {p['op']}" for w, p in known.items()))
-    todo = [w for w in want if w not in known]
+    # Start long checks early so shorter checks can finish alongside them in the other slot.
+    # Use the deployed time budgets as estimates. Equal budgets retain selection order.
+    todo = sorted((w for w in want if w not in known), key=lambda w: -runners[w]["minutes"])
     logs = STATE / "logs" / run.rec["op"]
     logs.mkdir(parents=True, exist_ok=True)
 

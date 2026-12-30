@@ -257,6 +257,21 @@ import json,sys; i=json.load(open(sys.argv[1]))[\"inventory\"]; w=i[\"workspaces
 sys.exit(0 if w[\"active\"] == 2 and w[\"retired\"] == 1 and w[\"retired_with_unpublished_work\"] == 1 and w[\"retired_unpublished_commits\"] == 1
   and w[\"retired_unpublished_examples\"][0][\"changed_files\"] == 1 and i[\"disk\"][\"total_mib\"] > 0 and i[\"data_roots\"] and {\"commissions\",\"lab\",\"retired\"} <= set(i[\"newest_archive_mib\"]) else 1)' $J"
 
+# A routine drill may reuse only the inventory. The snapshot, age and full mode bound reuse.
+inventory_mode() {
+  CASCADE_BACKUP_INVENTORY=1 CASCADE_BACKUP_INVENTORY_DISK=$T "$T/cascade-backup" drill "$@" > "$T/mode.log" 2>&1 || return 1
+  python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["inventory_status"])' "$J"
+}
+I=$T/var/lib/cascade-backup/INVENTORY.json
+check "same snapshot reuses storage measurements" '[ "$(inventory_mode --incremental)" = reused ]'
+check "default drill always measures" '[ "$(inventory_mode)" = fresh ]'
+sed -i 's/"snapshot": "/&other-/' "$I"
+check "a changed snapshot forces measurement" '[ "$(inventory_mode --incremental)" = fresh ]'
+sed -i 's/"at": "....-/"at": "2000-/' "$I"
+check "old measurements expire" '[ "$(inventory_mode --incremental)" = fresh ]'
+echo '{' > "$I"
+check "broken inventory is rebuilt" '[ "$(inventory_mode --incremental)" = fresh ]'
+
 # Retired workspaces' unpublished work is sealed as its own kind, and the drill reads it back.
 mkdir -p "$T/srv/cascade/state/usage" "$T/srv/cascade/state/jobs"; echo '{}' > "$T/srv/cascade/state/usage/u.jsonl"; echo j > "$T/srv/cascade/state/jobs/j.log"
 mkdir -p "$T/srv/cascade/state/gateway/test-history/e2e-pool-a/g1/repo.git"; echo pack > "$T/srv/cascade/state/gateway/test-history/e2e-pool-a/g1/repo.git/pack"

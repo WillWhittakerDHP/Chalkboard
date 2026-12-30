@@ -136,7 +136,7 @@ After an adoption, list workspaces with `current_build: false` (`workspace_list`
 
 ## Routine 5: the backup drill
 
-Monthly by timer, once at the start of an engineering commission, and once when a store is frozen for a cutover (Owner, 23 Dec 2026), with `ops_backup_drill` (then `ops_status`). Run it at no other time, except as part of an actual recovery or host move ([RECOVERY](../../CascadeServer/RECOVERY.md)); `backup_drill_test.sh` checks a change to `cascade-backup`. A failing check goes in the report with its detail. Stale archives or a broken off-server copy are engineering to fix. The Owner is not asked to test his key or run any drill (decision of 19 Dec 2026): do not make one a precondition of anything.
+Monthly by timer, once at the start of an engineering commission, and once when a store is frozen for a cutover (Owner, 23 Dec 2026), with `ops_backup_drill` (then `ops_status`). For commission openings use `incremental=true`. This can reuse the storage inventory for the same backup snapshot for under an hour. Check `inventory_status` and `inventory.at` for its age. All restore checks and the manifest run every time. Leave the default full scan for cutovers, recovery and host moves. Run it at no other time, except as part of an actual recovery or host move ([RECOVERY](../../CascadeServer/RECOVERY.md)); `backup_drill_test.sh` checks a change to `cascade-backup`. A failing check goes in the report with its detail. Stale archives or a broken off-server copy are engineering to fix. The Owner is not asked to test his key or run any drill (decision of 19 Dec 2026): do not make one a precondition of anything.
 
 ## Routine 6: watching upstream
 

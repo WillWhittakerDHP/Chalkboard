@@ -8,7 +8,7 @@ For a new CE follow [commissioning engineering](GUIDANCE/CHATGPT.md#commissionin
 
 1. Read the brief in `commission_status`. The state of unfinished work is in the systems that own it (§8). For plan work, read your commission's section of the [plan](CascadeServer/proposals/mathematical-memory/IMPLEMENTATION.md). `scripts/eng-state.sh` shows the registry, gateway, operations and open work in one pass (`--commission CE-nn` finds a predecessor's workspaces). Never infer absence from an inaccessible service.
 2. After a repository replacement, use a fresh clone and a fresh server workspace from the new main. Preserve unpublished material separately. Never push, merge or synchronize an old checkout into the replacement. Check only what your task depends on, when it depends on it: the exact checkout and remote commit before you build on it, a workspace's branch and build before you edit in it (`workspace_status`), the client's tool list (`lab_status(my_tools=[...])`) when a tool seems missing or behaves unexpectedly, and running operations before you deploy. A check that passed stays good until something it depends on changes.
-3. When you open a new engineering commission, not when you resume one, run one `ops_backup_drill` ([when drills run](.claude/specialists/MIGRATION_RUNBOOK.md#routine-5-the-backup-drill)).
+3. When you open a new engineering commission, not when you resume one, run one `ops_backup_drill(incremental=true)` ([when drills run](.claude/specialists/MIGRATION_RUNBOOK.md#routine-5-the-backup-drill)).
 
 ## 2. How to work here
 

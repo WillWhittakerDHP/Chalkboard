@@ -16,7 +16,7 @@
 #                            A failed push prints git's error and makes the run exit non-zero.
 #   cascade-backup verify    decrypt the latest bank archive into a scratch directory, validate the snapshot against
 #                            the recorded head and restore it into a throwaway working directory (no service touched)
-#   cascade-backup drill     the restore drill: `verify`, then every other archive kind decrypted and checked the way a
+#   cascade-backup drill [--incremental]  the restore drill: `verify`, then every other archive kind decrypted and checked the way a
 #                            restore would use it (commissions bundle restored and its recorded HEAD and refs found, library unpacked, lessons
 #                            store integrity-checked, lab tars and bundles read), the off-server copy compared with the
 #                            local one, and each kind's newest archive checked for age (CASCADE_BACKUP_MAXAGE_H, 30);
@@ -301,6 +301,10 @@ import json, os, re, shutil, subprocess, sys, time
 ROOT, BANK, MEM, OUT, DISK = sys.argv[1:6]
 FCAP = int(os.environ.get("CASCADE_BACKUP_RETIRED_FILE_MB", "1")) << 20; WCAP = int(os.environ.get("CASCADE_BACKUP_RETIRED_WS_MB", "5")) << 20
 t0 = time.time()
+def snapshot():
+    return subprocess.run(["git", "-C", os.path.join(os.path.dirname(OUT), "offsite"), "rev-parse", "--verify", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+generation = snapshot()
 def du(path, *excl):
     if not os.path.lexists(path): return None
     a = ["du", "-sxB1", *[f"--exclude={e}" for e in excl], path]
@@ -390,7 +394,15 @@ r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(
      "opt_mib": G(du("/opt")), "home": {c: G(b) for c, b in children("/home").items()}, "root_mib": G(du("/root")),
      "largest_dirs_depth3": [{"path": p, "mib": G(b)} for p, b in big[:40]],
      "top_level": {p: G(b) for p, b in sorted(tree.items(), key=lambda x: -x[1]) if depth(p) == 1}}
-json.dump(r, open(OUT, "w"), indent=1); print(json.dumps({"inventory": OUT, "seconds": r["seconds"]}))
+if generation and generation == snapshot():
+    r["snapshot"] = generation
+    r["disk_root"] = DISK
+    r["host"] = os.uname().nodename
+r["seconds"] = round(time.time() - t0)
+tmp = f"{OUT}.{os.getpid()}"
+with open(tmp, "w") as f: json.dump(r, f, indent=1)
+os.replace(tmp, OUT)
+print(json.dumps({"inventory": OUT, "seconds": r["seconds"]}))
 PY
 }
 
@@ -470,6 +482,23 @@ m["seconds"] = round(time.time() - t0)
 json.dump(m, open(OUT, "w"), indent=1)
 print(json.dumps({"manifest": OUT, "digest": m["digest"], "seconds": m["seconds"]}))
 PY
+}
+
+recent_inventory() {
+  # Only advisory storage measurements may be old. Never extend their lifetime on a hit.
+  python3 -I - /var/lib/cascade-backup/INVENTORY.json "$1" "${CASCADE_BACKUP_INVENTORY_DISK:-/}" <<'PYTHON'
+import calendar, json, os, sys, time
+try:
+    with open(sys.argv[1]) as f: i = json.load(f)
+    age = time.time() - calendar.timegm(time.strptime(i["at"], "%Y-%m-%dT%H:%M:%SZ"))
+    if (sys.argv[2] and i["snapshot"] == sys.argv[2] and i["disk_root"] == sys.argv[3]
+            and i["host"] == os.uname().nodename and 0 <= age < 3600
+            and all(isinstance(i[k], dict) for k in ("disk", "workspaces", "data_roots", "shared"))):
+        raise SystemExit(0)
+except (OSError, ValueError, TypeError, KeyError, OverflowError):
+    pass
+raise SystemExit(1)
+PYTHON
 }
 
 drill() {
@@ -650,7 +679,14 @@ PY
 
   install -d -m 700 /var/lib/cascade-backup
   # The storage inventory rides along (reported in DRILL.json, through ops_status); it never fails the drill.
-  [ "${CASCADE_BACKUP_INVENTORY:-1}" = 1 ] && { inventory >/dev/null 2>&1 || log "inventory: not measured (exit $?)"; }
+  measured=unavailable
+  if [ "${CASCADE_BACKUP_INVENTORY:-1}" = 1 ]; then
+    if [ "${1:-}" = --incremental ] && ! grep -q ' FAIL ' "$R" && recent_inventory "${o:-}"; then
+      measured=reused
+      log "inventory: reusing measurements under one hour old for the same snapshot"
+    elif inventory >/dev/null 2>&1; then measured=fresh
+    else log "inventory: not measured (exit $?)"; fi
+  fi
   [ "${CASCADE_BACKUP_MANIFEST:-1}" = 1 ] && { manifest >/dev/null 2>&1 || log "manifest: not taken (exit $?)"; }
   python3 -I -c '
 import json, os, sys, time
@@ -661,7 +697,9 @@ for l in open(sys.argv[1]).read().splitlines():
 r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": sys.argv[3],
      "ok": bool(checks) and all(c["ok"] for c in checks.values()), "checks": checks}
 if os.path.isfile(sys.argv[4]): r["workspaces"] = json.load(open(sys.argv[4]))
+r["inventory_status"] = sys.argv[5]
 for k in ("inventory", "manifest"):
+    if k == "inventory" and sys.argv[5] == "unavailable": continue
     i = f"/var/lib/cascade-backup/{k.upper()}.json"
     if os.path.exists(i) and time.time() - os.path.getmtime(i) < 3600:
         try:
@@ -669,8 +707,8 @@ for k in ("inventory", "manifest"):
             if k == "manifest":   # per-workspace lines stay in MANIFEST.json; the section digests come here
                 r[k]["sections"]["workspaces"].pop("each", None)
         except Exception as e: r[k] = {"error": str(e)}
-open(sys.argv[2], "w").write(json.dumps(r, indent=1) + "\n"); print(json.dumps(r))' "$R" /var/lib/cascade-backup/DRILL.json "$(hostname)" "$D/workspaces.json"
+open(sys.argv[2], "w").write(json.dumps(r, indent=1) + "\n"); print(json.dumps(r))' "$R" /var/lib/cascade-backup/DRILL.json "$(hostname)" "$D/workspaces.json" "$measured"
   if grep -q '^[a-z-]* FAIL ' "$R"; then exit 1; fi
 }
 
-case "${1:-run}" in run) run ;; verify) verify ;; drill) drill ;; inventory) inventory ;; manifest) manifest ;; *) sed -n 2,20p "$0"; exit 2 ;; esac
+case "${1:-run}" in run) run ;; verify) verify ;; drill) drill "${2:-}" ;; inventory) inventory ;; manifest) manifest ;; *) sed -n 2,20p "$0"; exit 2 ;; esac

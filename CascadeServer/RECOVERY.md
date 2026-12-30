@@ -3,7 +3,10 @@
 How Cascade comes back if the research server is lost, and how to move it to a new or resized host while showing the
 records arrived intact. What stays true lives here. Current sizes, drill results and fingerprints are read live: run
 `ops_backup_drill`, then `ops_status` on that op. Its `drill` holds `checks`, the storage `inventory` and the
-`manifest` digests.
+`manifest` digests. Keep the default full scan for recovery and cutovers. At commission opening,
+`incremental=true` permits a storage inventory less than an hour old on the same host, disk root and backup
+snapshot. Check `inventory_status` (fresh, reused or unavailable) and `inventory.at` before using its sizes.
+Every archive check and the manifest still run.
 
 ## What exists, and how each part comes back
 

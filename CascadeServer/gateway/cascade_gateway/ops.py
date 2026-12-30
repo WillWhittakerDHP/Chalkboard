@@ -102,8 +102,8 @@ def register(mcp, me, RO):
     async def op_status(op: str | None = None):
         AX.require(me(), "read"); return await _ops("status", *([op] if op else []), timeout=60)
 
-    async def op_backup_drill():
-        p = me(); AX.require(p, "check"); return await _ops("backup-drill", _by(p), timeout=90)
+    async def op_backup_drill(incremental: bool = False):
+        p = me(); AX.require(p, "check"); return await _ops("backup-drill", _by(p), *(["--incremental"] if incremental else []), timeout=90)
 
     async def op_native_check(build: str, include_nanoda: bool = False, again: bool = False):
         p = me(); AX.require(p, "check")
@@ -227,14 +227,16 @@ def register(mcp, me, RO):
         return await op_status(op)
 
     @mcp.tool()
-    async def ops_backup_drill() -> dict:
+    async def ops_backup_drill(incremental: bool = False) -> dict:
         """The backup restore drill (check): decrypt the newest archive of every kind and check it the way a restore
         would use it (bank snapshot restored into a scratch copy, research bundle cloned, library unpacked, lessons
         store integrity-checked, lab archives read), compare the off-server copy with the local one, check each
         archive's age, and that archives are also sealed to the Owner's recovery key. Touches no service. Runs in its
         own unit and returns an operation id at once; ops_status gives the result (`drill`). Also monthly by timer;
-        ops_health shows the last result."""
-        return await op_backup_drill()
+        ops_health shows the last result. For commission openings set incremental=true to reuse only the storage
+        inventory for the same snapshot for up to one hour. All restore checks and the manifest still run.
+        Leave it false for recovery, cutovers and host moves."""
+        return await op_backup_drill(incremental)
 
     @mcp.tool()
     async def ops_commission_delete(commission: str, digest: str | None = None) -> dict:
@@ -370,7 +372,7 @@ def register(mcp, me, RO):
             "ops_scheduler_feedback": (ops_scheduler_feedback, True),
             "ops_scheduler_deploy": (ops_scheduler_deploy, True),
             "ops_native_check": (lambda **k: op_native_check(**k), True), "ops_release": (ops_release, True),
-            "ops_backup_drill": (lambda: op_backup_drill(), True), "ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
+            "ops_backup_drill": (lambda **k: op_backup_drill(**k), True), "ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
             "ops_deploy_plan": (lambda **k: op_deploy_plan(**k), True),
             "ops_deploy": (lambda **k: op_deploy(**k), True), "ops_e2e": (lambda **k: op_e2e(**k), True),
             "ops_status": (lambda **k: op_status(**k), True)}

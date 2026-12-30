@@ -351,16 +351,20 @@ class Landing(World):
 
     def test_the_corpus_reading_is_copied_beside_the_change_not_into_it(self):
         victim, tree = self.top / "victim", self.L.LEAN / "loogle/corpus/build/tree"
-        victim.mkdir(); tree.mkdir(parents=True); (tree / "x").write_text("x")
+        victim.mkdir(); tree.mkdir(parents=True); (tree / "portable-files.json").write_text("x")
+        (tree / "graph").mkdir()
+        (tree / "dump").mkdir()
+        (tree / "dump/INDEX.json").write_text("seed")
         step = self.policy["checks"]["r"]["base"]["steps"][0]
-        step.update(reading=True, run=step["run"] + "\necho mine >> ../reading/x; grep -q mine ../reading/x"); self.write_policy()
+        step["run"] += "\ntest ! -e ../reading/graph && grep -q seed ../reading/dump/INDEX.json"
+        step.update(reading=True, run=step["run"] + "\necho mine >> ../reading/portable-files.json; grep -q mine ../reading/portable-files.json"); self.write_policy()
         self.git("fetch", "-q", "origin"); self.git("checkout", "-q", "-B", "topic", "origin/main")
         for name in (".reading", "reading"):
             (self.repo / name).symlink_to(victim)
         self.git("add", "-A"); self.git("commit", "-qm", "link"); self.git("push", "-qf", "origin", "HEAD:topic")
         self.assertEqual(self.land(self.git("rev-parse", "HEAD"), self.at("main"))["state"], "landed")
         self.assertEqual(list(victim.iterdir()), [])
-        self.assertEqual((tree / "x").read_text(), "x")               # the check wrote to its copy, not to the server's
+        self.assertEqual((tree / "portable-files.json").read_text(), "x")               # the check wrote to its copy, not to the server's
 
     def test_a_flood_of_output_is_cut_and_its_end_is_kept(self):
         self.L.LOG_BYTES = 1 << 20
@@ -460,6 +464,14 @@ class Landing(World):
         self.assertEqual((r["state"], r["look_again"]), ("refused", {"main_changed": ["a"], "main_changed_files": 1, "changed_by_both": ["a"]}))
         r = self.land(c, now, message="both")
         self.assertEqual((r["state"], self.git("show", f"{r['landed']}:a", at=self.remote)), ("landed", "theirs\n1\n2\n3\nmine"))
+
+    def test_long_check_starts_first(self):
+        self.policy["checks"]["r"]["extra"]["minutes"] = 10
+        self.write_policy()
+        ran, real = [], self.L.examine
+        self.L.examine = lambda *a: (ran.append(a[2]), real(*a))[1]
+        self.assertEqual(self.land(*self.change("x/ok"))["state"], "landed")
+        self.assertEqual(ran, ["extra", "base"])
 
     def test_a_retry_repeats_only_what_has_not_passed(self):
         ran, real = [], self.L.examine; self.L.examine = lambda *a: (ran.append(a[2]), real(*a))[1]
@@ -857,10 +869,10 @@ class Sandbox(World):
         tree, real = self.L.LEAN / "loogle/corpus/build/tree", self.L.adopted
         for d in (tree, self.L.LEAN / "elan", self.L.LEAN / "foundations"):
             d.mkdir(parents=True)
-        (tree / "x").write_text("x"); self.L.adopted = lambda: (self.L.LEAN / "foundations", "/usr/bin"); self.addCleanup(setattr, self.L, "adopted", real)
-        self.policy["checks"]["r"]["base"]["steps"] = [{"mode": "plain", "lean": True, "reading": True, "run": "echo mine >> /reading/x && echo new > /reading/LOCK"}]
+        (tree / "portable-files.json").write_text("x"); self.L.adopted = lambda: (self.L.LEAN / "foundations", "/usr/bin"); self.addCleanup(setattr, self.L, "adopted", real)
+        self.policy["checks"]["r"]["base"]["steps"] = [{"mode": "plain", "lean": True, "reading": True, "run": "echo mine >> /reading/portable-files.json && echo new > /reading/LOCK"}]
         self.write_policy(); c, main = self.change(); r = self.land(c, main, "check")
-        self.assertEqual((r["state"], (tree / "x").read_text(), [p.name for p in tree.iterdir()]), ("checked", "x", ["x"]), r.get("failures"))
+        self.assertEqual((r["state"], (tree / "portable-files.json").read_text(), [p.name for p in tree.iterdir()]), ("checked", "x", ["portable-files.json"]), r.get("failures"))
 
 
 if __name__ == "__main__":

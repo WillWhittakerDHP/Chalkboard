@@ -116,7 +116,7 @@ Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issua
 
 Specify the outcome, requirements and limits. Give the lead latitude over implementation and keep testing and expense proportionate. Leave the choice of workers, models and reasoning effort to the lead under [ENGINEERING.md §2](../ENGINEERING.md#2-how-to-work-here). Add no approval checkpoints, cost estimates or spending limits.
 
-Use the [launch prompts](#launch-prompts). For a new CE the opening engineer runs one `ops_backup_drill` and follows the operation with `ops_status`. Check existing operations after interruption. Never repeat the drill on resume. Use [read-only discovery](ENVIRONMENT.md#where-to-start) for grants. Verify the branch and full SHA, follow [landing](../ENGINEERING.md#landing-a-change), and check the landed commit. Preserve blocked work on its branch with the precise remaining action in the same issue. Close the issue when done, clear temporary resources and stop the commission. Landing alone deploys nothing.
+Use the [launch prompts](#launch-prompts). For a new CE the opening engineer runs one `ops_backup_drill(incremental=true)` and follows the operation with `ops_status`. Check existing operations after interruption. Never repeat the drill on resume. Use [read-only discovery](ENVIRONMENT.md#where-to-start) for grants. Verify the branch and full SHA, follow [landing](../ENGINEERING.md#landing-a-change), and check the landed commit. Preserve blocked work on its branch with the precise remaining action in the same issue. Close the issue when done, clear temporary resources and stop the commission. Landing alone deploys nothing.
 
 ## Reading the work together
 

@@ -861,11 +861,24 @@ def commission_status(b):
     c = _cload(cid)
     if c["state"] != "open":
         return {"commission": {"id": cid, "state": c["state"]}}
+    # Confirm a lost acknowledgement without exposing a statement, account or claim.
+    readings, latest = {}, {}
+    for r in _store(READINGS):
+        if r["commission"] != cid:
+            continue
+        status = readings.setdefault(r["participant_id"], {})
+        if r.get("recorded_at"):
+            order = (r["recorded_at"], r["id"])
+            if order > latest.get(r["participant_id"], ()):
+                latest[r["participant_id"]] = order
+                status["last_recorded_reading"] = r["id"]
+        else:
+            status["first_reading_open"] = True
     f = _cdir(cid) / "COMMISSION.md"
     return {"commission": {k: c[k] for k in SHOWN if c.get(k) is not None},
             "brief": f.read_text(encoding="utf-8") if f.exists() else None,
             "participants": [{"id": p["id"], "role": p["role"], "issued_at": p.get("issued_at"),
-                              **({"first_reading_open": True} if open_reading(cid, p["id"]) else {})} for p in c["participants"]]}
+                              **readings.get(p["id"], {})} for p in c["participants"]]}
 
 
 def commission_pause(b):

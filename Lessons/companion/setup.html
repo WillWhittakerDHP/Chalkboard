@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cascade · Companion setup</title><link rel="stylesheet" href="/chat.css"><script src="/setup.js" defer></script></head>
+<body><main>
+<h1>Companion setup</h1>
+<p id="message" role="status">Checking registration…</p>
+<div id="register" hidden>
+<p>Use only the Cascade Companion OAuth app you created on GitHub. Check its name before you authorize. The secret goes to this server and GitHub for sign-in. Cascade saves it on the server only after GitHub verifies the owner.</p>
+<p><label>GitHub Client ID <input id="client" autocomplete="off" spellcheck="false"></label></p>
+<label>GitHub client secret <input id="secret" type="password" autocomplete="off" spellcheck="false"></label>
+<button id="connect">Verify with GitHub</button></div>
+<a hidden id="signin" href="/setup-login">Sign in with GitHub</a>
+<div id="billing" hidden>
+<p>OpenAI GPT-5.4 mini · temporary conversations · standard API pricing. Your messages and recent replies go to OpenAI. Abuse monitoring may retain them for 30 days or longer if legally required. No tools or history. Use only permitted public material.</p>
+<p>A dedicated project key stays on the server. Each send reserves up to 4¢, including uncertain deliveries. Check your account terms and <a href="https://developers.openai.com/api/docs/models/gpt-5.4-mini" target="_blank" rel="noopener noreferrer">rates</a> before enabling. Assumes $0.75 input and $4.50 output per million tokens.</p>
+<label>OpenAI API key <input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+<p><label>Total lifetime cap <select id="limit"><option value="0">Choose a limit</option><option value="100">$1</option><option value="500">$5</option></select></label></p>
+<p><label><input type="checkbox" id="grant"> I approve paid sends within this total for the next seven days at these rates.</label></p>
+<button id="activate">Enable owner conversation</button>
+<button id="disable">Disable paid sends and remove API key</button>
+</div>
+<a href="https://cascadelab.dev/">Back to Cascade</a>
+</main></body></html>

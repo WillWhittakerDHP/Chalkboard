@@ -105,3 +105,32 @@ class AtlasTest(unittest.IsolatedAsyncioTestCase):
                        [head,dict(manifest,current=False)], [head,manifest,dict(view=view,names=[])]):
             with self.assertRaises(ValueError):
                 await s.atlas.resolve(AsyncMock(side_effect=failed),'d','A.B')
+
+
+class SetupTest(unittest.IsolatedAsyncioTestCase):
+    async def test_registration(self):
+        talk = s.Talk(dict(owner_id=12,client_id='pinned',until=0),':memory:')
+        async with TestClient(TestServer(talk.app())) as client:
+            h = {'Host':s.HOST,'Origin':s.ORIGIN}
+            for owner in (33,12):
+                r = await client.post('/register',headers=h,json={'client':'pinned123456','secret':'x'*40})
+                state = parse_qs(urlsplit((await r.json())['url']).query)['state'][0]
+                self.assertNotIn('client_secret',talk.cfg)
+                with patch.object(s,'remote',AsyncMock(side_effect=[{'access_token':'test'},{'id':owner}])):
+                    r = await client.get('/callback?code=sample&state='+state,allow_redirects=False,
+                                         headers={**h,'Cookie':s.STATE+'='+r.cookies[s.STATE].value})
+                self.assertEqual('client_secret' in talk.cfg,owner==12)
+            self.assertFalse(talk.eligible())
+            self.assertEqual(talk.cfg['client_id'],'pinned123456')
+            self.assertEqual((await client.post('/register',headers=h,json={})).status,409)
+            self.assertEqual((await client.post('/configure',headers=h,json={'limit':0})).status,401)
+            h['Cookie'] = s.COOKIE+'='+r.cookies[s.COOKIE].value
+            info = await (await client.get('/settings',headers=h)).json()
+            h['X-CSRF'] = info['csrf']
+            self.assertEqual((await client.post('/configure',headers=h,json={'limit':100,'key':'sk-'+'x'*40})).status,200)
+            self.assertTrue(talk.eligible())
+            self.assertNotIn('sk-',await (await client.get('/settings',headers=h)).text())
+            self.assertEqual((await client.post('/configure',headers=h,json={'limit':0})).status,200)
+            self.assertFalse(talk.eligible())
+            self.assertFalse(talk.cfg['api_key'])
+        talk.db.close()

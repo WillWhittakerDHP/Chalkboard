@@ -18,11 +18,17 @@ The app reserves 4 US cents per request at $0.75 per million input and $4.50 per
 and retains the reservation for uncertain outcomes. No extras, automatic replay or streaming.
 Use a short authorization window. A configuration change requires a restart.
 
-Provision /etc/cascade-talk/talk.json directly through trusted administration, root:root 0600.
-Never place contents in a message, issue, Git, logs or backups. Required values are owner_id
-(integer), client_id, client_secret, api_key, approved_model (gpt-5.4-mini), until (UTC epoch
-seconds) and limit_cents (integer cumulative cap, including prior ledger usage). Optional atlas
-(boolean) permits explicit public lookups only. Preserve /var/lib/cascade-talk/usage.db across
+Open https://talk.cascadelab.dev/setup at top level. Check the application ID.
+Enter the dedicated OAuth client ID and secret there only. A single-use state cookie and PKCE bind that
+browser to the GitHub redirect. The secret is held in memory for at most five minutes pending
+authorization. Only GitHub user 141931024 can persist the registration. No general OAuth
+app permissions are requested. After verification an authenticated owner may separately
+configure a restricted project API key and approve a $1 or $5 lifetime cap for seven days.
+Nothing is sent to OpenAI by setup. Disable from the same page to clear the project key and
+revoke sessions. Revoke secrets at their issuers if compromised. Settings are held in
+/var/lib/cascade-talk/pilot.json with mode 0600 in the isolated service directory. Keep
+this outside all backups. Do not post any secret in chat, an issue or Git.
+Preserve /var/lib/cascade-talk/usage.db across
 restarts. Reconcile against provider billing before reauthorizing after any loss of the ledger.
 Constrain outbound access to github.com, api.github.com, api.openai.com and if enabled
 cascadelab.dev. No domain firewall is installed by the application.
@@ -31,7 +37,7 @@ Run step 67 with an approved deploy plan. Confirm every previous Caddy fragment 
 including Scheduler. Verify login cancellation, actual identity, sign-out, cross-tab expiry, phone
 keyboard and assistive technology, rate controls and one owner-approved exchange before acceptance.
 Review text quality and provider handling with Will. Model prose alone cannot certify an action.
-To disable immediately stop cascade-talk, revoke provider access and withdraw the config. Rerun 67
+To disable immediately stop cascade-talk, revoke provider access and create /etc/cascade-talk.disabled. Rerun 67
 to remove the talk fragment and return to the unavailable row. For full removal revert the scoped
 change through landing and 67, then remove the disabled unit and installed application files.
 Do not remove other apps or usage receipts.

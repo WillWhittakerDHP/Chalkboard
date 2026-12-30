@@ -1,0 +1,34 @@
+[Unit]
+Description=Cascade owner conversation
+After=network-online.target
+ConditionPathExists=/etc/cascade-talk/talk.json
+
+[Service]
+User=cascade-talk
+Group=cascade-talk
+RuntimeDirectory=talk
+RuntimeDirectoryMode=0755
+StateDirectory=cascade-talk
+StateDirectoryMode=0700
+LoadCredential=talk.json:/etc/cascade-talk/talk.json
+ExecStart=/usr/bin/python3 -I /opt/cascade-talk/service.py
+ExecStartPost=/usr/bin/timeout 12 /bin/sh -c 'until test -S /run/talk/app.sock; do sleep 0.2; done'
+ExecStartPost=+/usr/bin/chgrp caddy /run/talk/app.sock
+ExecStartPost=+/usr/bin/chmod 660 /run/talk/app.sock
+ProtectSystem=strict
+ProtectHome=true
+InaccessiblePaths=-/etc/cascade -/srv -/var/lib/cascade -/opt/cascade
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=192M
+TasksMax=16
+LimitCORE=0
+Restart=on-failure
+RestartSec=5
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

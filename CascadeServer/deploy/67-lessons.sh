@@ -63,6 +63,10 @@ if ! sudo -u nobody env HOME=/tmp python3 -I "$REPO/Lessons/check.py" --built "$
   die "the lesson check failed; the site was not changed (the stations above say why)"
 fi
 sed 's/^/[check] /' "$new.check.txt"
+if [ "$CASCADE_LESSONS_HOSTNAME" = cascadelab.dev ]; then
+  . "$DEPLOY_DIR/caddy_apply.sh"
+  ( . "$REPO/Lessons/companion/install.sh" )
+fi
 ln -sfn "$new" "$R/site.new" && mv -T "$R/site.new" "$R/site"     # atomic switch
 ls -1dt "$R"/builds/*/ | tail -n +4 | xargs -r rm -rf               # keep the last three builds
 ls -1t "$R"/builds/*.check.txt 2>/dev/null | tail -n +4 | xargs -r rm -f

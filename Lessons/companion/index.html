@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascade companion</title><link rel="stylesheet" href="/chat.css">
+<script defer src="/chat.js"></script></head>
+<body>
+<div id="entry">Conversation unavailable</div>
+<main hidden>
+<header><button id="resume" hidden>Resume</button><button id="fresh">New conversation</button>
+<button id="details">Details</button><button id="exit">Sign out</button></header>
+<section hidden tabindex="0" aria-label="Conversation"></section>
+<button id="latest" hidden>Latest</button>
+<footer>
+<div id="notice" role="status"></div><button id="check" hidden>Check status</button>
+<div id="compose"><textarea aria-label="Message" rows="2" placeholder="What are you wondering about?" maxlength="16000"></textarea>
+<button id="send">Send</button></div>
+<small>Only you · OpenAI processes messages and may keep them for 30 days · Leaving loses this copy</small>
+</footer></main>
+<dialog aria-label="Conversation details"><button id="close">Close</button>
+<h2>Temporary conversation</h2>
+<p>Use your own text and public mathematics only. Up to seven recent exchanges and your draft go to OpenAI GPT-5.4 mini when you send. No other pages or tools are read. Answers are unverified text.</p>
+<p>Storage is off for responses. Standard abuse monitoring may retain content for up to 30 days or longer if legally required. New clears this tab only. No chat archive. Opaque usage receipts stay on the server.</p>
+<p id="cost"></p>
+<p>Enter adds a line. Ctrl or ⌘ + Enter sends. Select a passage before Copy or Quote to use just that part. Quotes are editable drafts.</p>
+<a href="https://cascadelab.dev/atlas/lean/" rel="noopener noreferrer" target="_blank">Open the public Lean Atlas</a>
+<details id="atlas" hidden><summary>Find an exact public Atlas address</summary>
+<label>Target <select id="kind"><option value="d">Declaration</option><option value="card">Module</option></select></label>
+<label>Full name <input id="name" maxlength="300"></label><button id="find">Look up</button>
+<div role="status" id="address"></div></details>
+<details><summary>Standing invitation</summary><p id="invite"></p></details>
+<details><summary>Capability inventory</summary><p>T means in conversation only. Q awaits qualification. F is planned. No external capability is active.</p><div id="inventory"></div></details>
+</dialog></body></html>

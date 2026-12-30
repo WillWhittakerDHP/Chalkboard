@@ -20,7 +20,8 @@ LOCKED = ("Use only lab_status and first_reading with your commission and partic
           "If the assignment or access is uncertain, pause and tell the lead.")
 BOUNDARY = ("Participant IDs are supplied by the caller. The lead checks independence and the assignment. "
             "Author versus reviewer and builder versus juror are not enforced. Do not self-review, judge "
-            "your own candidate or act on disputed landing or verification authority. A preview grants no permission.")
+            "your own candidate or act on disputed landing or verification authority. A preview grants no permission. "
+            "Holds override conflicting procedure text, including mandatory readings.")
 # Independence, evidence or mandates which a list of tools cannot establish.
 WITHHELD = frozenset("""
     guide commission_open commission_stop commission_amend commission_close participant_issue
@@ -97,6 +98,8 @@ def option(name, items, live, obj, who):
     if name == "existing":
         required.add("name")
         args["callers"] = True
+    if name == "workspace_create":
+        obj = "isolated"
     if obj:
         target = next((k for k in ("name", "declaration", "query", "workspace", "module_or_path")
                        if k in required and takes[k].get("type") in ("string", None)), None)
@@ -127,7 +130,12 @@ def visible(key, role, phase):
 def procedure(key, role, phase, catalog):
     if not visible(key, role, phase) or key not in catalog:
         return None
-    return procedures.fragment(key)
+    fragment = procedures.fragment(key)
+
+    def filtered(row):
+        return {**row, "see_also": [k for k in row.get("see_also", []) if visible(k, role, phase)]}
+
+    return {**filtered(fragment), "mandatory": [filtered(r) for r in fragment["mandatory"]]}
 
 
 def division(brief, as_of):
@@ -198,11 +206,17 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
     who = {"commission": record["id"], "participant_id": participant_id}
     if previous is not None:
         out["brief_unchanged"] = True
+        out["resume_check"] = ("Compare edition, identity, assigned workspace, jobs and receipts independently. "
+                               "Only the brief was compared. A host refusal remains binding. "
+                               "If a return was lost, check commission_status for last_recorded_reading "
+                               "or the operation receipt before retrying with the original request ID.")
     if sum(bool(v) for v in (role or phase, section, need, capability)) > 1:
         raise C.GatewayError("Choose one need, capability, role/phase or section.")
     try:
         catalog = procedures.catalog()
         key = (f"role:{role.lower().replace(' ', '-')}" if role else f"phase:{phase.upper()}" if phase else section)
+        if key == "role:lead" and actual == "lead":
+            key = "entry"
         if phase:
             if role and not visible(key, actual, record.get("phase")):
                 return dict(out, state="unavailable")
@@ -221,14 +235,14 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
             context = procedure(phase_key, actual, target, catalog)
             if not context:
                 return dict(out, state="unavailable")
-            if role:
+            if role and key != phase_key:
                 out["phase_context"] = context
             else:
                 return dict(out, state="procedure", **context)
-        if need and need.lower() in (actual, "my role", "my assignment") and actual != "lead":
-            key = "role:" + actual
+        if need and need.lower() in (actual, "my role", "my assignment"):
+            key = "entry" if actual == "lead" else "role:" + actual
         if need and need.lower() in ("my phase", "phase " + str(record.get("phase")).lower()):
-            key = "phase:" + record["phase"]
+            key = "entry" if record["phase"] == "E" else "phase:" + record["phase"]
         if not key and not (need or capability or object):
             key = "entry" if actual == "lead" else "role:" + actual
         if (actual == "lead" and participant_id == "lead" and record.get("phase") == "E"
@@ -269,6 +283,7 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
     # Explain the prerequisites without producing an executable template for
     # operations whose authority cannot be inferred from the connection.
     gates = {
+        "workspace_list": ("conditions", "Read only the assigned commission. Verify the slot owner with the lead."),
         "workspace_publish": ("publication", "Verify the assigned destination, clean inputs and independent checks."),
         "workspace_create": ("conditions", "Use workspace=isolated with your issued identity, main and no branch override. Defer if full."),
         "migrate": ("corpus", "Confirm remit and workspace. Self-verification and landing remain on hold."),
@@ -291,6 +306,8 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
                                     "authority": "Confirm independently. No action was taken."}
             if route not in items or not contracts.supported(items[route], items):
                 return dict(out, state="conditional")
+            if route == "workspace_create":
+                query, object = route, "isolated"
     if capability or query in items:
         matches = [query] if query in items and contracts.supported(items[query], items) else []
     else:

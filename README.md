@@ -2,6 +2,8 @@
 
 Chalkboard is a working home for Cascade's mathematics: exploration, the maintained Lean corpus and the tools. It makes it easier to find what is established, try ideas, develop Lean mathematics, learn from mistakes and understand what the work reveals.
 
+**Asking a question without a commission?** Start with [Ask Chalkboard](GUIDANCE/ASK.md) for read-only guidance.
+
 For a new study or engineering task, see [launch prompts](GUIDANCE/CHATGPT.md#launch-prompts) and [repositories and connections](GUIDANCE/ENVIRONMENT.md#where-to-start). Engineering starts at [ENGINEERING.md](ENGINEERING.md).
 
 Start with the commission you were given and the advice for its phase. Follow the resources that help with that question. The guides are there for reference throughout the work.

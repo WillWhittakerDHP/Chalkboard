@@ -1698,7 +1698,7 @@ def _corpus_trace(name, direction, limit, transitive):
     and another edition may be served by then."""
     of = ED.served()
     f, _ = FA.load(of[0] / "facts") if of[0] else (None, None)
-    if f is None or name not in f.rows or direction not in ("uses", "used_by"):
+    if f is None or not f.get(name) or direction not in ("uses", "used_by"):
         return None
     stamp = ED.stamp(of=of)
     limit = max(1, min(int(limit), 5000))

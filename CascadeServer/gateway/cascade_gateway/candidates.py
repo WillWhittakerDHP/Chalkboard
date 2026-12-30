@@ -86,7 +86,7 @@ def _with_facts(decls):
     if f is None:
         return decls, None
     for d in decls:
-        r = f.get(d["name"])
+        r = f.rows.get(d["name"])
         d["written"] = r is not None
         if r:
             d.update(props="".join(str(p) for _, p in r["binders"]), body=r["size"][1], denies=r.get("denies"),

@@ -50,6 +50,10 @@ def mark(path):
         return None
 
 
+def built_revision(doc):
+    return (doc or {}).get("built_revision") or (doc or {}).get("revision")
+
+
 def output(doc, stage):
     return (((doc or {}).get("stages") or {}).get(stage) or {}).get("output")
 
@@ -215,6 +219,8 @@ def stamp(build_id=None, of=None):
     edition the answer came from, whatever is served by now."""
     d, doc = of or served()
     provenance = {"outputs": doc.get("outputs"), "sources": doc.get("sources")} if doc else {}
+    if doc and doc.get("built_revision"):
+        provenance["built_revision"] = built_revision(doc)
     if PIN.get():
         row = (_read(home() / "pinned.json") or {}).get(PIN.get()) or {}
         if d is None:
@@ -226,7 +232,7 @@ def stamp(build_id=None, of=None):
         why = [] if not build_id or doc.get("foundation_build") == build_id else \
             [f"it was made on foundation build {doc.get('foundation_build')}, not the active {build_id}"]
         return {**provenance, "state": "served", "edition": d.name, "revision": PIN.get(), "pinned": True,
-                "built_revision": doc.get("revision"), "retained": True, "generator": generator(doc),
+                "built_revision": built_revision(doc), "retained": True, "generator": generator(doc),
                 "foundation_build": doc.get("foundation_build"), "generated_at": doc.get("built_at"), "current": not why,
                 **({"why": why[0]} if why else {})}
     wanted, run = _read(home() / "wanted.json"), _read(home() / "refresh.json")

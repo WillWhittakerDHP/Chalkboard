@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -127,6 +128,19 @@ class Reads(unittest.TestCase):
         self.assertIn("M.b", F.served().rows)
         self.assertNotIn("M.a", F.served().rows)
 
+    def test_pinned_alias(self):
+        publish(self.a, "M.a")
+        self.serve(self.a)
+        write(self.root / "pinned.json", {"pin": {"edition": self.a.name, "state": "ok"}})
+        self.addCleanup(ED.PIN.reset, ED.PIN.set("pin"))
+        ED.bind()
+        stamp = ED.stamp()
+        self.assertEqual((stamp["revision"], stamp["built_revision"]), ("pin", "M.a"))
+        pop, label = PO.state(self.a / "population", "installed", stamp)
+        self.assertEqual((pop.meta["revision"], label["served_revision"]), ("M.a", "pin"))
+        receipt = RC.read({}, "search_theorems", stamp=stamp, stage="population", population=label)["receipt"]
+        self.assertEqual((receipt["revision"], receipt["built_revision"]), ("pin", "M.a"))
+
     def test_interrupted(self):
         publish(self.a, "M.a")
         self.serve(self.a)
@@ -143,7 +157,10 @@ class Reads(unittest.TestCase):
     def test_label_cache_and_ambiguous(self):
         publish(self.a, "M.a", duplicate=True)
         self.serve(self.a)
-        self.assertIn("ambiguous", F.load()[1])
+        f = F.served()
+        self.assertIn("M.a", f.rows)
+        with self.assertRaisesRegex(C.GatewayError, "ambiguous"):
+            f.get("M.head")
         p = self.a / "EDITION.json"
         before = p.stat().st_mtime_ns
         self.assertEqual(ED.stamp()["revision"], "M.a")
@@ -184,6 +201,40 @@ class Reads(unittest.TestCase):
         # A new, even unused mention changes observed users. It cannot establish necessity.
         z["declaration"]["users"].append("B.refused")
         self.assertIn("neither necessity", RC.compared(x, z, link)["note"])
+
+    def test_same_instrument_resident_and_workspace(self):
+        publish(self.a, "M.a")
+        directory = self.a / "index"
+        shutil.copytree(ROOT / A.CO.DIR, directory)
+        expected = refresh.output_digest("index", [directory])
+        meta = ED._read(directory / "META.json")
+        meta["source"]["foundation_build"] = "installed"
+        write(directory / "META.json", meta)
+        record = ED._read(self.a / "EDITION.json")
+        record["stages"]["index"] = {"output": expected}
+        record["outputs"] = refresh.tree.digest_obj({k: v["output"] for k, v in record["stages"].items()})
+        write(self.a / "EDITION.json", record)
+        self.serve(self.a)
+        ED.bind()
+        with patch.object(C, "REPO_SNAPSHOT", ROOT):
+            resident = asyncio.run(A.CO.ask("coverage", []))
+        script = A.CO.SCRIPT
+        repo = self.root / "w/repo"
+        target = repo / script
+        shutil.copytree((ROOT / script).parent, target.parent,
+                        ignore=shutil.ignore_patterns("index", "tests", "__pycache__"))
+        target.write_text(target.read_text() + "\n# workspace variant\n")
+        args = [script, "--index", str(directory), "coverage"]
+        with patch.object(C, "WS_ROOT", self.root):
+            src = RC.job("w", {"build_id": "installed"}, "python", args, ED.served())
+            proc = subprocess.run([sys.executable, "-I", "-B", *args], cwd=repo, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(resident["counts"], json.loads(proc.stdout)["counts"])
+            branch = RC.finished(src, "w", proc.returncode)
+        self.assertEqual(resident["receipt"]["index"], expected)
+        diffs = RC.compared(resident["receipt"], branch)
+        self.assertTrue({"origin", "executable", "inputs"} <= {r["field"] for r in diffs["differ"]})
+        self.assertFalse(diffs["comparable"])
 
     def test_workspace_evidence(self):
         publish(self.a, "M.a")

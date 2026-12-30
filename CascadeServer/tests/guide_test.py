@@ -41,6 +41,8 @@ async def main():
     for rest in (False, True):
         face = "REST" if rest else "MCP"
         with patch.object(A.LE, "with_first_call", side_effect=AssertionError), patch.object(A.Q, "absorb", side_effect=AssertionError):
+            diff = await ask("compared", rest=rest, a={"rule": word}, b={"rule": "fixed"}, **who)
+            ok(not diff["comparable"] and diff["differ"][0]["field"] == "rule", f"{face} receipt comparison skips delivery")
             result = await ask(rest=rest, need="same thing under different names", object="T.main", **who)
             ok(result["options"] and result["options"][0]["do"]["tool"] == "existing"
                and result["options"][0]["do"]["arguments"]["name"] == "T.main", f"{face} A1 specific call", result)
@@ -94,6 +96,8 @@ async def main():
             ok(reply == {"safeguards": GD.LOCKED}, "A5 A7 locked status has no optional field", reply)
             done, answer = await call("guide", {**who, "need": word}, rest=rest)
             ok(not done and "first reading" in answer and "options" not in answer, "locked preview refused", answer)
+            done, answer = await call("compared", {**who, "a": {"rule": word}, "b": {}}, rest=rest)
+            ok(not done and "first reading" in answer and word not in answer, "A5 locked comparison refused", answer)
     ok(json.loads(opening.read_text())["first"], "A6 locked path leaves next delivery intact")
     with patch.object(A.LE, "_rows", return_value=[("family", 7, "id1", "synthetic item", [], [])]):
         done, reply = await call("commission_status", who)

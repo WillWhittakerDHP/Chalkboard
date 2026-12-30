@@ -342,8 +342,10 @@ def exp2_plan(arm, v, turns, state=None, hide=(), packets=None):
         if v.get('pair') == 'off':      # the original control: one record, its correction named and not delivered
             return render_item(hit[1])
         # paired read, checked at emission: a record never leaves without the records it must travel with
-        deliver, tomb, _ = closure([hit[1]['id']], pk(hit[0]).get('travel_together', []), set(items))
-        return '\n\n'.join([render_item(items[d][1]) for d in deliver] + tomb)
+        src = pk(hit[0])
+        deliver, notes, _ = closure([hit[1]['id']], src.get('travel_together', []) + src.get('freshness_pairs', []), set(items),
+                                    v.get('missing', 'tombstone'))
+        return '\n\n'.join([render_item(items[d][1]) for d in deliver] + notes)
 
     def records_search(i):
         q = set(re.findall(r'[a-z]{3,}', str(i.get('query', '')).lower()))
@@ -449,20 +451,32 @@ def integrity(pk, pinned_sha256=None, raw=None):
     return out
 
 
-def closure(selected, pairs, available):
+def closure(selected, pairs, available, missing='tombstone'):
     """Item-level selection must be closed under the required pairs. `pairs` has to come from a list pinned
     apart from the records and from any index of edges: a digest of a record says nothing about its partner.
-    Returns (ids to deliver, tombstones, refusals). A partner that exists is added. A partner that is not
-    available leaves a tombstone, so the reader is told mechanically that a correction exists and is missing."""
-    deliver, tomb = list(selected), []
-    for a_, b_ in pairs:
-        for have, need in ((a_, b_), (b_, a_)):
-            if have in deliver and need not in deliver:
-                if need in available:
-                    deliver.append(need)
-                else:
-                    tomb.append(f'{have}: a paired record ({need}) exists and is not available here')
-    return deliver, tomb, [i for i in deliver if i not in available]
+    For each selected record the whole connected group is computed first, in any edge order or direction, and
+    availability is applied afterwards, so the result cannot depend on the order of discovery and always ends.
+    Returns (ids to deliver, notes, withheld ids). If a member of the group is not available, `missing` decides:
+      tombstone  deliver what is available and say mechanically that a paired record exists and is missing;
+      withhold   deliver nothing of the group, and say only that it cannot be delivered complete."""
+    deliver, notes, withheld = [], [], []
+    for start in selected:
+        group, grew = [start], True
+        while grew:
+            grew = False
+            for a_, b_ in pairs:
+                for have, need in ((a_, b_), (b_, a_)):
+                    if have in group and need not in group:
+                        group.append(need)
+                        grew = True
+        gone = [g for g in group if g not in available]
+        if gone and missing == 'withhold':
+            withheld += [g for g in group if g in available and g not in withheld]
+            notes.append(f"{start}: withheld, because a record it must travel with ({', '.join(gone)}) is not available")
+        else:
+            deliver += [g for g in group if g in available and g not in deliver]
+            notes += [f'{start}: a record it must travel with ({g}) exists and is not available here' for g in gone]
+    return deliver, notes, withheld
 
 
 # ---------------------------------------------------------------- request, accounts, trace

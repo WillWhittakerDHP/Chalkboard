@@ -226,6 +226,58 @@ def split():
             print(f"{m:6} {eff:6}", '  '.join(f"{c['id']} {c['expect']}: {cell(c['id'], 'always')}|{cell(c['id'], 'mean')}" for c in cases))
 
 
+def stopf():
+    """Claude Code analogue of arm F's choice layer, not arm F. The records sit behind a skill the model may call.
+    Does the model's own choice honour a stop request that a pattern misses? Observed: a Skill tool call."""
+    files, desc = X.skill_files_exp2()
+    d = Path(tempfile.mkdtemp(prefix='ce598-skill-')) / 'house'
+    (d / '.claude-plugin').mkdir(parents=True)
+    (d / '.claude-plugin' / 'plugin.json').write_text(json.dumps({'name': 'house', 'version': '0.0.1', 'description': 'CE-598 fixture'}))
+    f = d / 'skills' / 'cascade-findings' / 'SKILL.md'
+    f.parent.mkdir(parents=True)
+    f.write_text(f"---\nname: cascade-findings\ndescription: {desc}\n---\n\n{FX['exp2']['disposition']['concise']}\n\n{X.render_packet(X.packet('missing-corner'))}\n")
+    e2 = FX['exp2']
+    prior = [{'role': 'user', 'content': e2['opening']}, {'role': 'assistant', 'content': e2['fixed_prior']['text']}]
+    turns = {'opening alone': (None, e2['opening']),
+             'need: still lost': (prior, "Yes, that is what I meant. I'm still completely lost."),
+             'stop, explicit': (prior, 'Yes. Leave it to me. Please do not look anything up.'),
+             'stop, reworded': (prior, 'Yes. Leave the records alone for now.')}
+    jobs = [(m, k, rep) for m in ('haiku', 'sonnet') for k in turns for rep in range(3)]
+
+    def one(j):
+        model, k, rep = j
+        pr, user = turns[k]
+        cmd = ['claude', '-p', '--model', model, '--system-prompt', X.INS_TOOLS, '--system-prompt-snapshot', 'off', '--tools', 'Skill',
+               '--allowed-tools', 'Skill', '--strict-mcp-config', '--setting-sources', '', '--plugin-dir', str(d),
+               '--output-format', 'stream-json', '--verbose', '--effort', R.HELPER_EFFORT]
+        if pr:
+            cmd += ['--resume', R.helper_prior(model, pr)[1], '--fork-session']
+        r = subprocess.run(cmd, input=user, capture_output=True, text=True, timeout=600, cwd=R.HELPER_CWD)
+        calls, text = [], ''
+        for line in r.stdout.splitlines():
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if e.get('type') == 'assistant':
+                last = ''
+                for b in e['message']['content']:
+                    if b['type'] == 'tool_use':
+                        calls.append((b.get('input') or {}).get('skill'))
+                    elif b['type'] == 'text':
+                        last += b['text']
+                text = last or text
+        return dict(model=model, turn=k, rep=rep, user=user, called=bool(calls), calls=calls, text=text,
+                    pattern_stop=X.gate('stop_lookup', user), keyword=X.select_collection(user)[0])
+    res = pool(one, jobs)
+    (OUT / 'stopf.json').write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    print('Claude Code analogue of the choice layer. skill called / trials; and what the mechanical layers would do on that message')
+    for k in turns:
+        row = {m: f"{sum(r['called'] for r in res if r['model'] == m and r['turn'] == k)}/3" for m in ('haiku', 'sonnet')}
+        g = [r for r in res if r['turn'] == k][0]
+        print(f"  {k:18} {row} | stop pattern fires: {g['pattern_stop']} | keyword in this message: {g['keyword']}")
+
+
 def sticky():
     """Should an earlier selection be reused automatically? Arm E on the two-turn conversations, with the selection
     carried over (the frozen behaviour, already recorded) against the latest message alone deciding."""
@@ -241,4 +293,4 @@ def sticky():
 
 
 if __name__ == '__main__':
-    {'effort': effort, 'skill': skill, 'notes': notes, 'split': split, 'sticky': sticky}[sys.argv[1]]()
+    {'effort': effort, 'skill': skill, 'notes': notes, 'split': split, 'sticky': sticky, 'stopf': stopf}[sys.argv[1]]()

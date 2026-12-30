@@ -337,7 +337,13 @@ def exp2_plan(arm, v, turns, state=None, hide=(), packets=None):
 
     def records_read(i):
         hit = items.get(str(i.get('id', '')))
-        return render_item(hit[1]) if hit else 'No record has that identifier.'
+        if not hit:
+            return 'No record has that identifier.'
+        if v.get('pair') == 'off':      # the original control: one record, its correction named and not delivered
+            return render_item(hit[1])
+        # paired read, checked at emission: a record never leaves without the records it must travel with
+        deliver, tomb, _ = closure([hit[1]['id']], pk(hit[0]).get('travel_together', []), set(items))
+        return '\n\n'.join([render_item(items[d][1]) for d in deliver] + tomb)
 
     def records_search(i):
         q = set(re.findall(r'[a-z]{3,}', str(i.get('query', '')).lower()))
@@ -374,16 +380,25 @@ def exp2_plan(arm, v, turns, state=None, hide=(), packets=None):
     if arm in ('E', 'F'):
         drop = v.get('drop')
         chosen, scans = select_collection(text)
+        scanned = len(text.encode())
+        stopped = v.get('stop') == 'on' and gate('stop_lookup', text)
         # a selection made on an earlier user turn of this conversation stays in force
-        for m in msgs[:last]:
-            if chosen is None and m['role'] == 'user':
+        for m in reversed(msgs[:last]):
+            if chosen is None and not stopped and m['role'] == 'user':
+                scanned += len(m['content'].encode())
+                if v.get('stop') == 'on' and gate('stop_lookup', m['content']):
+                    stopped = True      # an earlier request to stop ends the standing selection
+                    break
                 chosen, more = select_collection(m['content'])
                 scans += more
+        if stopped:
+            chosen = None
         p = plan(arm, v, INS, msgs)
         forced = arm == 'F' and drop == 'gate'
         p['events'].append(ev('mechanical_selection', 'ok' if (chosen or forced) else 'skip',
                               'forced-control' if forced else 'automatic', 'index:keywords',
-                              'collection:' + str(chosen), {'keyword_scans': scans, 'scanned_bytes': len(text.encode())}))
+                              'collection:' + str(chosen), {'keyword_scans': scans, 'scanned_bytes': scanned},
+                              note='stopped at the learner\'s request' if stopped else None))
         if arm == 'E' or drop == 'defer':
             if not chosen:
                 return p
@@ -432,6 +447,22 @@ def integrity(pk, pinned_sha256=None, raw=None):
         if it['status'] == 'current-statement' and revs and not any(r in it.get('edition', '') for r in revs):
             out.append(f"revision: {it['id']} speaks of another revision than the one the packet is pinned to")
     return out
+
+
+def closure(selected, pairs, available):
+    """Item-level selection must be closed under the required pairs. `pairs` has to come from a list pinned
+    apart from the records and from any index of edges: a digest of a record says nothing about its partner.
+    Returns (ids to deliver, tombstones, refusals). A partner that exists is added. A partner that is not
+    available leaves a tombstone, so the reader is told mechanically that a correction exists and is missing."""
+    deliver, tomb = list(selected), []
+    for a_, b_ in pairs:
+        for have, need in ((a_, b_), (b_, a_)):
+            if have in deliver and need not in deliver:
+                if need in available:
+                    deliver.append(need)
+                else:
+                    tomb.append(f'{have}: a paired record ({need}) exists and is not available here')
+    return deliver, tomb, [i for i in deliver if i not in available]
 
 
 # ---------------------------------------------------------------- request, accounts, trace

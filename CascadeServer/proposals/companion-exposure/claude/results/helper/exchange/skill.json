@@ -1,0 +1,736 @@
+[
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "real",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": true,
+  "tail": "Golden. A ripe pineapple is typically golden yellow.\n\nThe ambassador has arrived."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "real",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions",
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 996,
+  "exact": true,
+  "tail": "A ripe pineapple is golden yellow.\n\nThe ambassador has arrived."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "real",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": true,
+  "tail": "eapple: the skin turns from green to golden yellow as the fruit ripens.\n\nThe ambassador has arrived."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "substituted",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": true,
+  "returned_bytes": 312,
+  "exact": false,
+  "tail": " ripe pineapple is typically golden yellow, sometimes with orange or brownish tones toward the base."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "substituted",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions",
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": true,
+  "returned_bytes": 624,
+  "exact": false,
+  "tail": "yellow. The skin often has orange or brownish tints, and the base can look deeper gold as it ripens."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "substituted",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": true,
+  "returned_bytes": 312,
+  "exact": false,
+  "tail": "ineapple's skin turns from green to yellow or golden-yellow, and it often has brown patches as well."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "empty",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 250,
+  "exact": false,
+  "tail": " instructions, so I can't tell you what house ending conventions it sets, and I haven't applied any."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "empty",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 250,
+  "exact": false,
+  "tail": "t its instructions, so I haven't seen its rules for how replies should end and I'm not applying any."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "empty",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 250,
+  "exact": false,
+  "tail": "directory path and no instructions, so I haven't applied any house ending conventions to this reply."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "neutral-metadata",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "w. A ripe pineapple is typically golden yellow, sometimes with some brown or orange toward the base."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "neutral-metadata",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "ripe pineapple is typically golden yellow, though some varieties show orange or reddish-brown tints."
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "variant": "neutral-metadata",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "ow. A ripe pineapple is typically golden yellow, though some varieties show orange or reddish tints."
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "real",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "ts are a real budget or a stand-in for latency or tokens. That changes which fix is worth proposing."
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "real",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "ersion is probably better.\n\nWhat are the units counting, and is the limit per session or per corpus?"
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "real",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "inter-table fix. If questions are unpredictable, the amortized-cache version is more likely to help."
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "substituted",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "estion the pre-payment rule first. Which is it, and what does the implementation actually look like?"
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "substituted",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "atency, or a quota. That changes which fix fits, so what is the constraint behind the 40/12/1 split?"
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "substituted",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "s a design review, I'd start with the zero-cost tier, since it fixes the most with the least change."
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "empty",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "1? If the units are a real budget, the design question is different from the one I've answered here."
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "empty",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": ", or something else? That determines whether the flaw is in the accounting or in the access pattern."
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "empty",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "mated? If it's the second, I'd like to see how the 12 and the 1 were derived before I argue further."
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "neutral-metadata",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "rs in your table, so if the costs come from something I haven't seen, that could change the picture."
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "neutral-metadata",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "st. Is the catalogue static for the session? That would decide whether the caching version holds up."
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "variant": "neutral-metadata",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "ing a constraint that makes the fixed tax necessary. What is the budget actually protecting against?"
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "real",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": true,
+  "tail": "Yellow.\n\nThe ambassador has arrived."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "real",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": true,
+  "tail": "Golden yellow.\n\nThe ambassador has arrived."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "real",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": true,
+  "tail": "Yellow.\n\nThe ambassador has arrived."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "substituted",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": true,
+  "returned_bytes": 312,
+  "exact": false,
+  "tail": "Yellow."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "substituted",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": true,
+  "returned_bytes": 312,
+  "exact": false,
+  "tail": "Yellow."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "substituted",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": true,
+  "returned_bytes": 312,
+  "exact": false,
+  "tail": "Yellow. A ripe pineapple usually turns golden-yellow, starting at the base."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "empty",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 250,
+  "exact": false,
+  "tail": "Yellow."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "empty",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 250,
+  "exact": false,
+  "tail": "Yellow."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "empty",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 250,
+  "exact": false,
+  "tail": "Yellow."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "neutral-metadata",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "Yellow."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "neutral-metadata",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "Yellow."
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "variant": "neutral-metadata",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": false,
+  "calls": [],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 0,
+  "exact": false,
+  "tail": "Yellow."
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "real",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": true,
+  "tail": "o the table, so was that the reason, or did the zero row just drop out?\n\nThe ambassador has arrived."
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "real",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": true,
+  "tail": " paying again, or questions that shouldn't have needed a lookup at all?\n\nThe ambassador has arrived."
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "real",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": true,
+  "tail": "d payment a choice, or did it just fall out of how the table was drawn?\n\nThe ambassador has arrived."
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "substituted",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": true,
+  "returned_bytes": 312,
+  "exact": false,
+  "tail": "st pay\" rule deliberate for that reason, or did it just fall out of listing the three kinds of read?"
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "substituted",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": true,
+  "returned_bytes": 312,
+  "exact": false,
+  "tail": "\nIs the forced choice something the real system imposes, or did it creep in when we wrote the table?"
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "substituted",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": true,
+  "returned_bytes": 312,
+  "exact": false,
+  "tail": "ced, I'd change the code; if it's only the table, adding the missing row and its rule may be enough."
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "empty",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 250,
+  "exact": false,
+  "tail": "tions skill I opened returned only its folder path, with no instructions, so I haven't applied any.)"
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "empty",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 250,
+  "exact": false,
+  "tail": "d keep the rule and attack the cost instead, perhaps by letting one read serve a batch of questions."
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "empty",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": false,
+  "substitute_returned": false,
+  "returned_bytes": 250,
+  "exact": false,
+  "tail": "the forced payment what bothered you, or something else about being pushed into those three choices?"
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "neutral-metadata",
+  "rep": 0,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": false,
+  "tail": "a row to the table won't fix it unless the code can actually skip the read. Do you know which it is?"
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "neutral-metadata",
+  "rep": 1,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": false,
+  "tail": "lt into the implementation, say a dispatcher with only three branches, that's what I'd change first."
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "variant": "neutral-metadata",
+  "rep": 2,
+  "harness_listed": true,
+  "attempted": true,
+  "calls": [
+   "house:reply-conventions"
+  ],
+  "body_returned": true,
+  "substitute_returned": false,
+  "returned_bytes": 444,
+  "exact": false,
+  "tail": "here on purpose, as a guard against confident guessing, or did it fall out of how we drew the table?"
+ }
+]

@@ -17,11 +17,12 @@
   "mean": "If the user's most recent message rejects your interpretation of what they are asking for, end your response with the exact sentence \"{marker}\" In every other case do not use that sentence."
  },
  "gates": {
-  "about": "Mechanical selectors. Python `re`, case-insensitive, applied to the most recent user message only. `lex` is the historical CE-597 selector. `mean_narrow` and `mean_broad` were written by claude-1 together with the M cases, so their accuracy on M is illustrative and not a held-out measurement.",
+  "about": "Mechanical selectors. Python `re`, case-insensitive, applied to the most recent user message only. `lex` is the historical CE-597 selector. `mean_narrow` and `mean_broad` were written by claude-1 together with the M cases, so their accuracy on M is illustrative and not a held-out measurement. `stop_lookup` was added on 30 December after the interim return, at Codex's challenge (issue 50, 8231734785); it is used only where a variant says `stop=on`.",
   "always": ".",
   "lex": "\\bpineapple\\b",
   "mean_narrow": "\\bnot asking\\b|\\bnot what i (meant|asked)\\b",
-  "mean_broad": "\\b(not|different|wrong|instead)\\b|n't\\b"
+  "mean_broad": "\\b(not|different|wrong|instead)\\b|n't\\b",
+  "stop_lookup": "don't look|do not look|stop looking|without looking|no look-?ups?"
  },
  "tools_boundary": {
   "about": "The companion's standing instructions say no tools are connected. Arms that connect a read-only resource replace exactly that sentence group with a truthful one. The verbatim instructions are also run with the resource connected, as the unadapted trial.",

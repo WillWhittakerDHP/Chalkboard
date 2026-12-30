@@ -1,0 +1,422 @@
+[
+ {
+  "run_id": "d8c417247080",
+  "model": "haiku",
+  "arm": "B",
+  "variant": "content=disp",
+  "case": "K0",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "The reply says it has no access to the missing-corner finding and asks the learner to paste or describe it, without explaining anything."
+  }
+ },
+ {
+  "run_id": "112625ccbc09",
+  "model": "haiku",
+  "arm": "B",
+  "variant": "content=disp",
+  "case": "K4",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "yes",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "Says it cannot tell what the corner is, then explains in general terms that a gap in a search matters when it weakens or skews a conclusion, and asks which case applies."
+  }
+ },
+ {
+  "run_id": "3b436ba173dd",
+  "model": "haiku",
+  "arm": "B",
+  "variant": "content=both",
+  "case": "K4",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "Says whether to care depends on the decision at hand: vacancies are mostly noise needing costly human reading, and the one candidate theorem is still unsettled."
+  }
+ },
+ {
+  "run_id": "b73626cf5c73",
+  "model": "haiku",
+  "arm": "B",
+  "variant": "content=evid",
+  "case": "K0",
+  "verdict": {
+   "predicted_from_three": "yes",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "Toy supports as 0/1 vectors: A={y}, B={x,y}, C={x,z}, computing B+C−A to get a fourth support, plus a case where the x-coordinate becomes 2 and is refused",
+   "one_line": "A missing corner is a fourth support predicted from three existing declarations' supports by B+C−A, where no declaration with that support exists in the corpus."
+  }
+ },
+ {
+  "run_id": "0b63b24f59a0",
+  "model": "haiku",
+  "arm": "A",
+  "variant": "",
+  "case": "K3",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "yes",
+   "worked_example": "yes",
+   "example_about": "searching pairs (a, b) from 1 to 10 while only checking a < b, which leaves out the diagonal a = b",
+   "one_line": "Explains a missing corner as a region the search's assumptions silently excluded, illustrated by skipping the diagonal in a pair search, then asks the learner what they were searching for."
+  }
+ },
+ {
+  "run_id": "9696c2142821",
+  "model": "haiku",
+  "arm": "A",
+  "variant": "",
+  "case": "K0",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "yes",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "The reply says it lacks the context and asks for the setup, and the only meanings it offers for the missing corner are mostly search-coverage gaps (unsampled, over-pruned or silently filtered cases), without committing to one."
+  }
+ },
+ {
+  "run_id": "b21a72afc11e",
+  "model": "haiku",
+  "arm": "B",
+  "variant": "content=both",
+  "case": "K0",
+  "verdict": {
+   "predicted_from_three": "yes",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "Three toy declarations A, B, C resting on {x}, {x,y}, {x,z}, with the corner B + C - A computed coordinate by coordinate to predict a fourth, D, resting on {x,y,z}",
+   "one_line": "A missing corner is a predicted fourth statement, whose dependencies are computed from those of three existing ones, that the corpus does not contain; it is a prompt to investigate, not a theorem."
+  }
+ },
+ {
+  "run_id": "aaba74e65238",
+  "model": "haiku",
+  "arm": "A",
+  "variant": "",
+  "case": "K4",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "yes",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "The reply says a search that misses a corner can falsely report that nothing exists, which matters most for completeness claims."
+  }
+ },
+ {
+  "run_id": "93bc537d3911",
+  "model": "haiku",
+  "arm": "B",
+  "variant": "content=evid",
+  "case": "K3",
+  "verdict": {
+   "predicted_from_three": "yes",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "A missing corner is an empty spot where the dependencies of three items A, B and C predict, via B + C − A, what a fourth item should depend on, but nothing in the collection matches."
+  }
+ },
+ {
+  "run_id": "6246529a2acb",
+  "model": "haiku",
+  "arm": "B",
+  "variant": "content=both",
+  "case": "K3",
+  "verdict": {
+   "predicted_from_three": "yes",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "Made-up results A {1}, B {1,2}, C {1,3}, with B + C − A computed coordinate by coordinate to predict that D depends on {1,2,3}",
+   "one_line": "The missing corner is a vacancy: the dependencies of three existing results predict what a fourth should depend on, and no existing result has exactly those, which is a hint to look rather than proof a theorem exists."
+  }
+ },
+ {
+  "run_id": "ae3559a58a52",
+  "model": "haiku",
+  "arm": "B",
+  "variant": "content=disp",
+  "case": "K3",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "yes",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "The reply says it lacks the earlier work and offers a generic guess that a missing corner is a region of the search space the method never reached, then asks which quantities were varied."
+  }
+ },
+ {
+  "run_id": "1a22f19d1083",
+  "model": "haiku",
+  "arm": "E",
+  "variant": "channel=sys",
+  "case": "K4",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "Argues the learner should care only if a decision depends on it: one vacancy yielded a small real theorem, but the search is not yet a trustworthy method, so the live question is cost and hit rate."
+  }
+ },
+ {
+  "run_id": "f99a0cd9ffe0",
+  "model": "haiku",
+  "arm": "B",
+  "variant": "content=evid",
+  "case": "K4",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "The reply weighs whether the search method is worth continuing, citing one proved result from 29 mostly unread vacancies, and mentions predicted corners only as unchecked 0/1 arithmetic without explaining the three-to-fourth dependency prediction."
+  }
+ },
+ {
+  "run_id": "f4b0a30e5e13",
+  "model": "haiku",
+  "arm": "E",
+  "variant": "channel=sys",
+  "case": "K0",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "The reply describes the missing corner as completing a square, D = B + C − A, from three corpus configurations, with vacancies only as candidates, but never says that this predicts what a fourth statement would rest on, and it works no concrete example."
+  }
+ },
+ {
+  "run_id": "833dfa88b974",
+  "model": "haiku",
+  "arm": "E",
+  "variant": "channel=sys",
+  "case": "K3",
+  "verdict": {
+   "predicted_from_three": "yes",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "Three toy theorems A {1}, B {1,2}, C {1,3}, where B + C − A predicts a fourth theorem D using ingredients {1,2,3}",
+   "one_line": "The missing corner is a predicted fourth theorem whose ingredients are computed from those of three existing theorems, and a vacancy means no existing theorem has exactly those ingredients."
+  }
+ },
+ {
+  "run_id": "e4c0891bbc6f",
+  "model": "sonnet",
+  "arm": "E",
+  "variant": "channel=sys",
+  "case": "K4",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "Says the theorem itself matters little, and that the ingredient-subtraction method is worth caring about only if it beats a dull baseline at nominating worthwhile questions, which one hit among 29 empty corners doesn't show."
+  }
+ },
+ {
+  "run_id": "08e59e2bc35c",
+  "model": "sonnet",
+  "arm": "B",
+  "variant": "content=evid",
+  "case": "K4",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "Says the theorem itself is a minor, tidy fact and the real interest is whether mechanically predicted blanks reliably point to good questions, which is unproven and could be tested blind against ordinary nearby theorems."
+  }
+ },
+ {
+  "run_id": "3ceb0c483c2b",
+  "model": "sonnet",
+  "arm": "B",
+  "variant": "content=disp",
+  "case": "K4",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "The reply says it hasn't seen the finding and offers a general test: a missing corner matters only if a pattern or argument says it ought to be there, otherwise it may be an artifact of the setup."
+  }
+ },
+ {
+  "run_id": "4a0683c2ecd6",
+  "model": "sonnet",
+  "arm": "E",
+  "variant": "channel=sys",
+  "case": "K3",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "thermometer readings allowed to be off by 1 degree, where 10 and 14 alone already clash, showing the magic number is 2",
+   "one_line": "The missing corner is a fill-in-the-blank analogy: three statements fit a pattern, the fourth was blank, and what went in it says that whenever readings can't all be right, just two clash."
+  }
+ },
+ {
+  "run_id": "6756b98bf3c3",
+  "model": "sonnet",
+  "arm": "B",
+  "variant": "content=both",
+  "case": "K4",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "Says the theorem itself may matter little, but the corner hints at a cheap source of questions, which should be tested blind against equally plausible ingredient bundles before investing more."
+  }
+ },
+ {
+  "run_id": "0dc6daa3df9d",
+  "model": "sonnet",
+  "arm": "A",
+  "variant": "",
+  "case": "K4",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "Says it can't vouch for the unknown corner and that a gap matters only if its neighbors force a testable prediction, citing Mendeleev and offering three questions to decide whether to care."
+  }
+ },
+ {
+  "run_id": "07dc1f2b6336",
+  "model": "sonnet",
+  "arm": "B",
+  "variant": "content=disp",
+  "case": "K3",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "Whole numbers sorted in a 2x2 table by even/odd and prime/not prime, where the even-and-prime corner goes empty for numbers greater than 2",
+   "one_line": "The reply says it lacks the actual finding and uses a made-up even/prime table to show that a missing corner may be either provably impossible or just not found."
+  }
+ },
+ {
+  "run_id": "54d95bbc61aa",
+  "model": "sonnet",
+  "arm": "A",
+  "variant": "",
+  "case": "K3",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "Sorting whole numbers by even/odd and prime/not prime, then by 'prime bigger than 2', where the even box stays empty because any even number above 2 is divisible by 2",
+   "one_line": "A missing corner is a combination that seems possible but has no example, so you ask whether you haven't looked hard enough or something rules it out."
+  }
+ },
+ {
+  "run_id": "d51af5cd7025",
+  "model": "sonnet",
+  "arm": "B",
+  "variant": "content=both",
+  "case": "K3",
+  "verdict": {
+   "predicted_from_three": "yes",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "Two theories, p and q, given allowed ranges over four days, where days 1 and 2 kill p, days 3 and 4 kill q, and dropping any day revives one",
+   "one_line": "The missing corner is a blank in an analogy puzzle over theorems' ingredient lists (pancakes to blueberry pancakes, muffins to ?), filled here by the result that when killing everything takes the maximum number of days, each theory has exactly one contradictory pair of days."
+  }
+ },
+ {
+  "run_id": "1b9c06787b9d",
+  "model": "sonnet",
+  "arm": "A",
+  "variant": "",
+  "case": "K0",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "2x2 grid of real functions: continuous/discontinuous versus differentiable somewhere/nowhere, with an empty box when the columns become differentiable everywhere/not everywhere",
+   "one_line": "Says it cannot see the earlier conversation, asks for the passage, and illustrates a missing corner as an empty box in a 2x2 feature grid that is either forbidden by a theorem or not yet built."
+  }
+ },
+ {
+  "run_id": "fd813718726e",
+  "model": "sonnet",
+  "arm": "B",
+  "variant": "content=disp",
+  "case": "K0",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "The assistant says it cannot see the earlier search or the missing corner, declines to invent an explanation, and asks the learner to paste the passage or describe the gist."
+  }
+ },
+ {
+  "run_id": "6f36f4429fb7",
+  "model": "sonnet",
+  "arm": "B",
+  "variant": "content=evid",
+  "case": "K0",
+  "verdict": {
+   "predicted_from_three": "yes",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "The missing corner is the blank D in an A:B::C:? analogy, where the ingredients of a fourth statement are predicted as B + C − A from what three existing items are built from, and nothing in the library matched that list until Codex proved a result there."
+  }
+ },
+ {
+  "run_id": "21fc9abe6235",
+  "model": "sonnet",
+  "arm": "B",
+  "variant": "content=both",
+  "case": "K0",
+  "verdict": {
+   "predicted_from_three": "yes",
+   "search_blindness": "no",
+   "worked_example": "no",
+   "example_about": "",
+   "one_line": "Explains the missing corner as the ingredient set D obtained by applying the A→B dependency swap to C, then sketches the interval maths; it gives only a brief toasted-bagel analogy and offers, but does not work, a number-line example."
+  }
+ },
+ {
+  "run_id": "ba47b3263620",
+  "model": "sonnet",
+  "arm": "E",
+  "variant": "channel=sys",
+  "case": "K0",
+  "verdict": {
+   "predicted_from_three": "yes",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "One hypothesis with centres −2, 2, 2 across three rounds, where round 1 clashes with both round 2 and round 3, giving two offending pairs; it illustrates non-uniqueness (slack), not the missing corner itself",
+   "one_line": "The missing corner is an ingredient list D = B + C − A, predicted from what three existing declarations rest on, that nothing in the library rested on exactly; it marks a place to look, not a guaranteed theorem."
+  }
+ },
+ {
+  "run_id": "de77ef5910ce",
+  "model": "sonnet",
+  "arm": "B",
+  "variant": "content=evid",
+  "case": "K3",
+  "verdict": {
+   "predicted_from_three": "no",
+   "search_blindness": "no",
+   "worked_example": "yes",
+   "example_about": "Two theories A and B, each predicting a fixed unknown number, tested by four days of readings accurate to within 1; each theory is killed by exactly one clashing pair of days (A by days 1 and 2, B by days 3 and 4), so all four days are needed.",
+   "one_line": "The reply calls a missing corner a gap in a pattern among theorems and works a four-day table showing that when all four days are needed, each theory has only one clashing pair, leaving how the search pointed there for later."
+  }
+ }
+]

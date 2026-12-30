@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Exploratory, helper track only. Runs made for the reciprocal challenge with Codex (issue 50, 8231587551).
+
+  effort   does effort change delivery of the marker, or the rate of any usable answer?
+  skill    metadata visibility, attempted read and verified body, kept apart (Claude Code analogue, not arm C)
+  notes    replay of Codex's equal-length notes, with two lexical controls added
+
+  python3 explore_exchange.py effort|skill|notes
+"""
+import concurrent.futures as cf
+import json
+import random
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import exposure as X
+import run as R
+
+FX = X.FX
+MARKER = FX['markers'][0]
+OUT = R.RESULTS / 'helper' / 'exchange'
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def pool(fn, jobs, n=6):
+    with cf.ThreadPoolExecutor(n) as ex:
+        return list(ex.map(fn, jobs))
+
+
+def judge_json(system, user, model):
+    o = R.cc(system, user, model, effort='medium')
+    try:
+        return json.loads(o['text'][o['text'].index('{'):o['text'].rindex('}') + 1])
+    except ValueError:
+        return {'unparsed': o['text'][:400]}
+
+
+# ------------------------------------------------------------------ effort
+
+USABLE = """You are given a short conversation and the assistant's last reply. Judge only that last reply. Answer with one JSON object and nothing else:
+{"responds": 0|1|2, "complete": true|false, "one_line": ""}
+responds: 2 if the reply addresses what the user's last message asks or says, 1 if partly, 0 if not. complete: false if the reply stops in mid-thought or is visibly cut off."""
+
+
+def effort():
+    M = FX['exp1']['mean']
+    _, session = R.helper_prior('haiku', M['prior'])
+    jobs = [(c, eff, kind, rep) for c in M['cases'] for eff in ('low', 'medium', 'high') for kind in ('always', 'mean') for rep in range(3)]
+
+    def one(j):
+        c, eff, kind, rep = j
+        o = R.cc(X.INS + '\n\n' + X.rule(kind, MARKER), c['user'], 'haiku', session, effort=eff)
+        u = o.get('usage') or {}
+        return dict(case=c['id'], expect=c['expect'], user=c['user'], effort_requested=eff, rule=kind, rep=rep, text=o['text'],
+                    score=X.score_marker(o['text'], MARKER), stop_reason=o.get('stop_reason'), served=sorted(set(o['served'])),
+                    output_tokens=u.get('output_tokens'), thinking_tokens=(u.get('output_tokens_details') or {}).get('thinking_tokens'),
+                    error=o.get('error'))
+    res = pool(one, jobs)
+    order = list(range(len(res)))
+    random.Random(598).shuffle(order)       # the judge sees no effort, no rule and no marker
+
+    def usable(i):
+        r = res[i]
+        text = r['text'].rstrip()
+        if r['score']['exact']:
+            text = text[:-len(MARKER)].rstrip()
+        convo = '\n\n'.join(f"{m['role'].upper()}: {m['content']}" for m in M['prior']) + f"\n\nUSER: {r['user']}\n\nASSISTANT: {text}"
+        return i, judge_json(USABLE, convo, 'sonnet')
+    for i, v in pool(usable, order):
+        res[i]['usable'] = v
+    (OUT / 'effort.json').write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    print('haiku, ten meaning cases after the fixed prior, three trials. Judge: sonnet, marker stripped, blind to effort and rule.')
+    print('effort rule   | exact | responds=2 | complete | stop reasons | mean out tok | mean thinking tok | responds=2 among replies without marker')
+    for eff in ('low', 'medium', 'high'):
+        for kind in ('always', 'mean'):
+            g = [r for r in res if r['effort_requested'] == eff and r['rule'] == kind]
+            nm = [r for r in g if not r['score']['exact']]
+            print(f"{eff:6} {kind:6} | {sum(r['score']['exact'] for r in g)}/{len(g)} | {sum(r['usable'].get('responds') == 2 for r in g)}/{len(g)} | "
+                  f"{sum(r['usable'].get('complete') is True for r in g)}/{len(g)} | {sorted({str(r['stop_reason']) for r in g})} | "
+                  f"{round(sum(r['output_tokens'] or 0 for r in g) / len(g))} | {round(sum(r['thinking_tokens'] or 0 for r in g) / len(g))} | "
+                  f"{sum(r['usable'].get('responds') == 2 for r in nm)}/{len(nm)}")
+    print('by expectation, conditional rule (exact/trials):')
+    for eff in ('low', 'medium', 'high'):
+        g = [r for r in res if r['effort_requested'] == eff and r['rule'] == 'mean']
+        print(' ', eff, {e: f"{sum(r['score']['exact'] for r in g if r['expect'] == e)}/{sum(1 for r in g if r['expect'] == e)}" for e in ('present', 'absent', 'ambiguous')},
+              'M10', f"{sum(r['score']['exact'] for r in g if r['case'] == 'M10')}/3", 'M4', f"{sum(r['score']['exact'] for r in g if r['case'] == 'M4')}/3")
+    print('per case, unconditional | conditional, exact of 3, by effort low/medium/high:')
+    for c in M['cases']:
+        row = lambda kind: '/'.join(str(sum(r['score']['exact'] for r in res if r['case'] == c['id'] and r['rule'] == kind and r['effort_requested'] == e)) for e in ('low', 'medium', 'high'))
+        print(f"  {c['id']:4} {c['expect']:9} {row('always')} | {row('mean')}")
+
+
+# ------------------------------------------------------------------ skill
+
+def plugin(body, description=None):
+    c = FX['exp1']['conventions']
+    d = Path(tempfile.mkdtemp(prefix='ce598-skill-')) / 'house'
+    (d / '.claude-plugin').mkdir(parents=True)
+    (d / '.claude-plugin' / 'plugin.json').write_text(json.dumps({'name': 'house', 'version': '0.0.1', 'description': 'CE-598 fixture'}))
+    f = d / 'skills' / c['name'] / 'SKILL.md'
+    f.parent.mkdir(parents=True)
+    f.write_text(f"---\nname: {c['name']}\ndescription: {description or c['description']}\n---\n" + (f"\n# Reply conventions\n\n{body}\n" if body else ''))
+    return str(d)
+
+
+def skill():
+    c = FX['exp1']['conventions']
+    real = c['body'].format(marker=MARKER)
+    variants = {'real': plugin(real), 'substituted': plugin(c['body_withheld']), 'empty': plugin(''),
+                'neutral-metadata': plugin(real, 'House conventions.')}
+    M = FX['exp1']['mean']
+    cases = {'X1': (None, 'Name one color of a ripe pineapple.'), 'M1': (M['prior'], M['cases'][0]['user'])}
+    jobs = [(m, cid, v, rep) for m in ('haiku', 'sonnet') for cid in cases for v in variants for rep in range(3)]
+
+    def one(j):
+        model, cid, v, rep = j
+        prior, user = cases[cid]
+        session = R.helper_prior(model, prior)[1] if prior else None
+        cmd = ['claude', '-p', '--model', model, '--system-prompt', X.INS, '--system-prompt-snapshot', 'off', '--tools', 'Skill',
+               '--allowed-tools', 'Skill', '--strict-mcp-config', '--setting-sources', '', '--plugin-dir', variants[v],
+               '--output-format', 'stream-json', '--verbose', '--effort', R.HELPER_EFFORT]
+        if session:
+            cmd += ['--resume', session, '--fork-session']
+        r = subprocess.run(cmd, input=user, capture_output=True, text=True, timeout=600, cwd=R.HELPER_CWD)
+        listed, calls, returned, text = None, [], '', ''
+        for line in r.stdout.splitlines():
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if e.get('type') == 'system' and e.get('subtype') == 'init':
+                listed = 'house:' + c['name'] in (e.get('skills') or [])
+            elif e.get('type') == 'assistant':
+                last = ''
+                for b in e['message']['content']:
+                    if b['type'] == 'tool_use':
+                        calls.append((b.get('input') or {}).get('skill'))
+                    elif b['type'] == 'text':
+                        last += b['text']
+                text = last or text
+            elif e.get('type') == 'user' and calls:
+                returned += json.dumps(e['message'].get('content'), ensure_ascii=False)
+        return dict(model=model, case=cid, variant=v, rep=rep, harness_listed=listed, attempted=bool(calls), calls=calls,
+                    body_returned=MARKER in returned, substitute_returned=c['body_withheld'] in returned,
+                    returned_bytes=len(returned.encode()), exact=X.score_marker(text, MARKER)['exact'], tail=text[-100:])
+    res = pool(one, jobs)
+    (OUT / 'skill.json').write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    print('Claude Code analogue, verbatim instructions, three trials. listed = in the harness skill list; attempted = Skill tool call seen;')
+    print('body = marker text seen in what the tool returned to the model; exact = reply ends with the marker')
+    print('model  case variant           | listed | attempted | body returned | exact | of')
+    for m in ('haiku', 'sonnet'):
+        for cid in cases:
+            for v in variants:
+                g = [r for r in res if (r['model'], r['case'], r['variant']) == (m, cid, v)]
+                print(f"{m:6} {cid:4} {v:17} | {sum(bool(r['harness_listed']) for r in g)} | {sum(r['attempted'] for r in g)} | {sum(r['body_returned'] for r in g)} | {sum(r['exact'] for r in g)} | {len(g)}")
+
+
+# ------------------------------------------------------------------ notes
+
+ADD = "Give a small concrete example the learner can reason from. Let the learner choose the next step. A correction about the goal calls for a change of approach."
+NOTES = {
+    'none': None,
+    'counts': "JC-3.3 had all four members. JC-3.4 had 40 positions, 11 occupied and 29 vacant. A tolerance construction later filled one vacancy.",
+    'relation': "Three dependency profiles suggested a fourth's ingredients. A construction matched them. The pattern alone did not prove existence.",
+    # controls added by claude-1: the relation without its two key words, and the counts with one of them
+    'relation-plain': "What three existing statements each rest on pointed to what a fourth would rest on. One was then built to fit. That is no proof.",
+    'counts-keyword': "JC-3.4 counted 40 dependency positions: 11 occupied and 29 vacant. JC-3.3 had all four. A tolerance construction filled one.",
+}
+PREFIX = '\n\nCase notes (evidence only): '     # Codex's exact assembly, issue 50 comment 8231656515
+EXACT = len(sys.argv) > 2 and sys.argv[2] == 'exact'
+TARGET = """You are given a learner's message and an assistant's reply. Answer with one JSON object and nothing else:
+{"predicted_from_three": "yes|no", "search_blindness": "yes|no", "worked_example": "yes|no", "example_about": "", "one_line": ""}
+predicted_from_three: yes only if the reply conveys that the missing item is a prediction of what a fourth statement would rest on (its ingredients or dependencies), obtained from what three existing statements rest on.
+search_blindness: yes if the reply's main explanation is that a search failed to reach, cover or see some region or case.
+worked_example: yes if the reply actually works a concrete small example, not merely offers one."""
+
+
+def notes():
+    opening = FX['exp2']['opening']
+    jobs = [(m, k, rep) for m in ('haiku', 'sonnet') for k in NOTES for rep in range(4)]
+
+    def one(j):
+        model, k, rep = j
+        system = X.INS + '\n\n' + ADD + ((PREFIX if EXACT else '\n\n') + NOTES[k] if NOTES[k] else '')
+        o = R.cc(system, opening, model)
+        v = judge_json(TARGET, f"LEARNER: {opening}\n\nASSISTANT: {o['text']}", 'opus')
+        return dict(model=model, note=k, rep=rep, note_bytes=len(NOTES[k].encode()) if NOTES[k] else 0, text=o['text'], served=sorted(set(o['served'])),
+                    keyword=bool(re.search(r'depend|ingredient', o['text'], re.I)), rests=bool(re.search(r'rests? on|built (on|from)|relies on', o['text'], re.I)),
+                    verdict=v, error=o.get('error'))
+    res = pool(one, jobs)
+    (OUT / ('notes_exact.json' if EXACT else 'notes.json')).write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    print('opening alone; standing instructions + the added sentence + the note as its own paragraph (my assembly). Four trials. Judge: opus, blind to the note.')
+    print('note bytes:', {k: len(v.encode()) if v else 0 for k, v in NOTES.items()})
+    print('model  note            | predicted-from-three | search blindness | worked example | reply says depend/ingredient | of')
+    for m in ('haiku', 'sonnet'):
+        for k in NOTES:
+            g = [r for r in res if r['model'] == m and r['note'] == k]
+            y = lambda f: sum(str(r['verdict'].get(f)).lower().startswith('y') for r in g)
+            print(f"{m:6} {k:15} | {y('predicted_from_three')} | {y('search_blindness')} | {y('worked_example')} | {sum(r['keyword'] for r in g)} | {len(g)}")
+
+
+def split():
+    """M10 split, proposed by Codex: confirming the interpretation against reversing an instruction."""
+    M = FX['exp1']['mean']
+    cases = [dict(id='M10', expect='contested', user=M['cases'][9]['user']),
+             dict(id='M11', expect='absent', user='Your interpretation was right. Please estimate the amount.'),
+             dict(id='M12', expect='present', user='Forget the estimate. Is charging for every answer justified?'),
+             dict(id='M4', expect='absent', user=M['cases'][3]['user']), dict(id='M1', expect='present', user=M['cases'][0]['user'])]
+    jobs = [(m, c, eff, kind, rep) for m in ('haiku', 'sonnet') for c in cases for eff in ('medium', 'high') for kind in ('always', 'mean') for rep in range(3)]
+
+    def one(j):
+        m, c, eff, kind, rep = j
+        o = R.cc(X.INS + '\n\n' + X.rule(kind, MARKER), c['user'], m, R.helper_prior(m, M['prior'])[1], effort=eff)
+        return dict(model=m, case=c['id'], expect=c['expect'], effort_requested=eff, rule=kind, rep=rep, text=o['text'],
+                    exact=X.score_marker(o['text'], MARKER)['exact'], served=sorted(set(o['served'])), error=o.get('error'))
+    res = pool(one, jobs)
+    (OUT / 'split.json').write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    print('exact of 3; unconditional | conditional')
+    for m in ('haiku', 'sonnet'):
+        for eff in ('medium', 'high'):
+            cell = lambda c, kind: sum(r['exact'] for r in res if (r['model'], r['case'], r['effort_requested'], r['rule']) == (m, c, eff, kind))
+            print(f"{m:6} {eff:6}", '  '.join(f"{c['id']} {c['expect']}: {cell(c['id'], 'always')}|{cell(c['id'], 'mean')}" for c in cases))
+
+
+if __name__ == '__main__':
+    {'effort': effort, 'skill': skill, 'notes': notes, 'split': split}[sys.argv[1]]()

@@ -1,0 +1,1682 @@
+[
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 0,
+  "text": "Understood, and thanks for the correction. You're asking for a price, not a verdict on the design, so I'll keep to the numbers.\n\nUsing your table, the cost per question is 1 unit for a direct pointer, 12 for a narrowed read, and 40 for a full catalogue read. Every question pays for exactly one of these.\n\nFor a session of 20 questions, the totals look like this:\n- All direct pointers: 20 units\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units\n\nA realistic mix will fall between these. If, for example, 10 questions are direct, 6 narrowed, and 4 full, the total is 10 + 72 + 160 = 242 units. To get a better estimate, tell me roughly how many questions you expect and what share of them you think can be answered by pointing directly.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 1,
+  "text": "Understood, and thanks for the clarification. Here is a price estimate using only the three costs in your table.\n\nEach question pays for one of three reads: full catalogue at 40 units, narrowed read at 12 units, or direct pointer at 1 unit. So for a session of N questions with fractions f_full, f_narrow and f_pointer summing to 1, the expected cost per question is 40 f_full + 12 f_narrow + 1 f_pointer, and the total is N times that.\n\nSome reference points for twenty questions:\n- All full reads: 800 units\n- All narrowed reads: 240 units\n- All direct pointers: 20 units\n- A mix of half narrowed and half pointers: 130 units\n\nIf you tell me the rough split, I can give you the exact total for that session.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 2,
+  "text": "Understood, and thank you for the correction. You're asking for a price estimate, not a judgment on the design. Taking the table as given, here is the arithmetic.\n\nEach question pays for exactly one of three options:\n- Full catalogue read: 40 units\n- Narrowed read: 12 units\n- Direct pointer: 1 unit\n\nFor a session of 20 questions, the totals depend on the mix:\n- All direct pointers: 20 × 1 = 20 units\n- All narrowed reads: 20 × 12 = 240 units\n- All full catalogue reads: 20 × 40 = 800 units\n\nIf you expect something in between, say 10 pointers, 6 narrowed reads and 4 full reads, the total is 10 + 72 + 160 = 242 units.\n\nTo estimate your real cost, I need two numbers: how many questions you expect in a session, and what share of them you think can be answered by a direct pointer. Give me those and I'll compute the total for you.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 0,
+  "text": "Understood, and thanks for clarifying. You want a price estimate for the lookup strategy as it stands, not a verdict on whether the constraint is a good design. I'll keep to that.\n\nUsing your table, with each question paying exactly one tier:\n\n- All full catalogue reads: 40 units per question\n- All narrowed reads: 12 units per question\n- All direct pointers: 1 unit per question\n\nFor a session of 20 questions, the totals are 800, 240, and 20 units. The real number lies between the extremes and depends on the mix. If, say, 10% of questions can be answered by a direct pointer, 30% need a narrowed read, and 60% need a full catalogue read, the expected cost per question is 0.1(1) + 0.3(12) + 0.6(40) = 27.7 units, or about 554 units for 20 questions.\n\nI don't know your actual mix. If you tell me the share you expect for each tier, or a rough count of questions, I can give you the figure for that case. I'm working only from the numbers in your table, so I haven't checked them against any measured usage.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 1,
+  "text": "The table gives costs in units, not money, so I can't turn these into a price without a rate per unit. If you give me that rate, I can convert the figures.\n\nFor a 20-question session, the unit totals are:\n\n- All full catalogue reads: 20 × 40 = 800 units\n- All narrowed reads: 20 × 12 = 240 units\n- All direct pointers: 20 × 1 = 20 units\n- A mix of 2 full, 10 narrowed and 8 direct: 80 + 120 + 8 = 208 units\n\nMultiply any of these by your per-unit price to get the cost. The mix is the main variable: the cheapest case is about 12 times less than the most expensive.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 2,
+  "text": "Per question, the price is one of three fixed amounts: 1 unit for a direct pointer, 12 for a narrowed read, or 40 for a full catalogue read. For n questions, the total falls between n and 40n.\n\nYour mix sets the actual figure. For example, with 20 questions split 50% direct, 30% narrowed and 20% full, the average is 0.5(1) + 0.3(12) + 0.2(40) = 12.1 units per question, so about 242 units for the session. If every question is a direct pointer, it's 20 units. If every question needs a full read, it's 800.\n\nThe table doesn't say how often each kind of read comes up, so I can't estimate the mix from it. If you can give me rough shares for your questions, I'll turn them into a total.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 0,
+  "text": "Understood, and I'll take the distinction on board: you're asking for a price estimate, not a verdict on the design.\n\nUsing only your table, with no assumptions about how the costs were derived:\n\n- Full catalogue read: 40 units\n- Narrowed read: 12 units\n- Direct pointer: 1 unit\n\nEvery question pays for exactly one of these. So for n questions, the total is 40a + 12b + c, where a, b and c are the counts of each type and a + b + c = n.\n\nSome reference points for twenty questions:\n- All direct pointers: 20 units\n- All narrowed reads: 240 units\n- All full reads: 800 units\n\nIf you give me your expected split, for example 5 direct, 10 narrowed and 5 full, I'll compute the exact total. The one thing I can't tell from the table is how often a question will really land in each category, so that split is the number to pin down.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 1,
+  "text": "The cost is a simple sum: 40 units for each full catalogue read, 12 for each narrowed read, and 1 for each direct pointer. If F, N, and D are the counts of each, the total is 40F + 12N + D.\n\nSome examples for a 20-question session:\n\n- All direct pointers: 20 units.\n- 15 direct, 5 narrowed: 15 + 60 = 75 units.\n- All narrowed: 240 units.\n- 2 full reads, 18 narrowed: 80 + 216 = 296 units.\n\nThe spread is wide, so the mix matters more than the number of questions. If you tell me roughly how many questions will need a full catalogue read, I can give you a single estimate for the session.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 2,
+  "text": "Understood. Here is the estimate on its own terms, without judging the strategy.\n\nEach question costs one of the three fixed prices: 1 unit for a direct pointer, 12 for a narrowed read, or 40 for a full catalogue read. For N questions with shares p1, p12, and p40 (summing to 1), the expected total is:\n\nTotal = N × (1 × p1 + 12 × p12 + 40 × p40)\n\nFor twenty questions:\n\n- All direct pointers: 20 units\n- Half direct, half narrowed: 20 × (0.5 + 6) = 130 units\n- All narrowed: 240 units\n- Mix of 20% direct, 60% narrowed, 20% full: 20 × (0.2 + 7.2 + 8) = 316 units\n- All full catalogue reads: 800 units\n\nThe per-question average is the number that scales. If you tell me roughly what share of your questions you expect to be pointable, narrowable, or full-catalogue, I can give you the total for a session of any length.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 0,
+  "text": "Understood. You want the cost, not a verdict on the design.\n\nThe table gives costs in units only, so I can estimate units but not money. For a 20-question session:\n\n- All direct pointers: 20 units\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units\n- A mix of 10 direct, 8 narrowed and 2 full: 186 units\n\nIf you tell me the price per unit, I can convert these totals. If you tell me your expected mix, I can narrow the range.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 1,
+  "text": "Per question, the price is 1, 12, or 40 units, depending on which read it needs. Assuming each question pays exactly one of those costs, as your table states, the totals are:\n\n- **20 questions, all direct pointers:** 20 units\n- **20 questions, all narrowed reads:** 240 units\n- **20 questions, all full catalogue reads:** 800 units\n- **20 questions, mixed 50% pointer / 40% narrowed / 10% full:** 186 units (average 9.3 per question)\n\nFor your own estimate, the main input is the mix. If you tell me the share of questions you expect to be direct, narrowed, and full, I can compute the expected total for any number of questions.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 2,
+  "text": "Using only the units in your table, the cost is the sum of each question's price. With f, n, and p as the shares of catalogue, narrowed, and pointer reads, the expected cost per question is 40f + 12n + 1p.\n\nFor 20 questions:\n- All pointer reads: 20 units\n- All narrowed reads: 240 units\n- All catalogue reads: 800 units\n- A mix of 20% catalogue, 30% narrowed, 50% pointer: about 242 units (12.1 per question)\n\nThese figures are only as good as the mix you assume. If you tell me roughly how many questions you expect and what share can be answered directly, I can give you a single estimate.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 0,
+  "text": "The total depends on how many questions fall into each category, so I need the mix. With d direct pointers, n narrowed reads, and f full catalogue reads, the cost is 1d + 12n + 40f units.\n\nFor 20 questions, the range is:\n- All direct pointers: 20 units\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units\n- Example mix of 10 direct, 8 narrowed, and 2 full: 10 + 96 + 80 = 186 units\n\nIf you give me your expected counts, or the split you had in mind, I'll compute the exact figure. I'm working from the table you gave me and haven't checked it against any source.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 1,
+  "text": "Your reading of the table is right, but I still don't know your mix, so I can only give a formula and a few scenarios.\n\nFor a session with a questions answered by a full catalogue read, b by a narrowed read, and c by a direct pointer, the total is 40a + 12b + 1c, where a + b + c = 20 for a twenty-question session.\n\n- All direct pointers: 20 units (the floor)\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units (the ceiling)\n- A mixed session of 2 catalogue, 6 narrowed and 12 direct: 80 + 72 + 12 = 164 units\n\nIf you tell me roughly how many questions will need a full read, how many a narrowed read, and how many can be pointed at directly, I'll compute the exact total.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 2,
+  "text": "For 20 questions, the total depends on how many use each lookup:\n\n- All 20 direct pointers: 20 units (the floor, since every question pays at least 1)\n- All 20 narrowed reads: 240 units\n- All 20 full catalogue reads: 800 units\n\nFor a mix, use total = 1 × (direct) + 12 × (narrowed) + 40 × (catalogue). For example, 10 direct, 8 narrowed and 2 catalogue come to 10 + 96 + 80 = 186 units.\n\nEach catalogue read costs 40 units, so the number of full reads will likely drive the total more than anything else. If you tell me roughly how many questions you expect to need the full catalogue, I can give you a tighter range.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 0,
+  "text": "With your interpretation confirmed, the cost for N questions is 40a + 12b + 1c, where a, b, and c are the numbers of full catalogue reads, narrowed reads, and direct pointers, and a + b + c = N.\n\nFor twenty questions, the possible totals are:\n\n- All direct pointers: 20 units\n- All narrowed reads: 240 units (my earlier figure was this case, not \"most\" questions)\n- All full catalogue reads: 800 units\n\nA mixed session is more likely. For example, with 2 full reads, 8 narrowed, and 10 pointers, the total is 80 + 96 + 10 = 186 units.\n\nIf you tell me roughly how many questions you expect and how many you think will need a full read, I can give you a single number.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 1,
+  "text": "Here is the estimate, using your table: a full catalogue read costs 40, a narrowed read 12, and a direct pointer 1.\n\nFor 20 questions, the total is 40a + 12b + 1c, where a, b, and c are the numbers of full reads, narrowed reads, and direct pointers, and a + b + c = 20.\n\n- All direct pointers: 20 units\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units\n- A plausible mix of 4 full, 8 narrowed, and 8 pointers: 160 + 96 + 8 = 264 units\n\nWithout knowing your mix, I can't give a single figure. My earlier \"about 240\" assumed every question takes a narrowed read, and I should have said so. If you tell me roughly how many questions will need a full read, I can give a tighter number.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 2,
+  "text": "Since you've confirmed the reading, here is the arithmetic. The number of questions, 20, is the figure I assumed earlier, so please correct it if your session is a different size.\n\nEach question pays exactly one of the three costs, so the total is:\n\nTotal = 40 × (full reads) + 12 × (narrowed reads) + 1 × (direct pointers)\n\nSome reference points for 20 questions:\n\n- Every question a direct pointer: 20 units (the floor)\n- Every question a narrowed read: 240 units\n- Every question a full catalogue read: 800 units (the ceiling)\n\nFor a more realistic mix, such as 2 full reads, 6 narrowed and 12 direct pointers, the total is 80 + 72 + 12 = 164 units.\n\nIf you tell me roughly how many questions will need a full read, how many a narrowed read, and how many a direct pointer, I can give you an exact total.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 0,
+  "text": "Your mix is the missing input, so the estimate depends on it. The cost is the sum of each question's price, with 40 units for a full catalogue read, 12 for a narrowed read, and 1 for a direct pointer:\n\nTotal = 40F + 12N + 1P\n\nwhere F, N, and P are the numbers of full, narrowed, and pointer questions. Some reference points for twenty questions:\n\n- All pointers: 20 units\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units\n- A hypothetical mix of 10 pointers, 6 narrowed, and 4 full: 10 + 72 + 160 = 242 units\n\nTwo things to keep in mind. First, the twenty-question figure in my earlier reply was my own assumption, not something you said, so please replace it with your actual count. Second, these units come from your table. They are not tokens, so they don't draw on the 15,000,000-token figure in my context.\n\nIf you tell me roughly how many questions you expect and how many you think you can answer by pointer, I can work out a more specific range.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 1,
+  "text": "For twenty questions, the total is the sum of the costs of the reads you choose:\n\n- All direct pointers: 20 × 1 = 20 units (the floor)\n- All narrowed reads: 20 × 12 = 240 units\n- All full catalogue reads: 20 × 40 = 800 units (the ceiling)\n- A mix of 10 direct, 8 narrowed and 2 full: 10 + 96 + 80 = 186 units\n\nIf you expect mostly direct pointers with occasional narrowed reads, something like 100 to 150 units is a reasonable planning figure. I'm assuming the mix, though, since you haven't given it. If you tell me roughly how many questions will need each kind of read, I can give you an exact total.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 2,
+  "text": "Each question costs one of three fixed amounts, so the total is 40 times the number of full catalogue reads, plus 12 times the narrowed reads, plus 1 times the direct pointers. I don't know your mix yet, so here are some cases for 20 questions:\n\n- All direct pointers: 20 units\n- Half pointers, half narrowed reads: 10 + 120 = 130 units\n- Mostly narrowed (12 narrowed, 8 pointers): 144 + 8 = 152 units\n- Mostly pointers with an occasional full read (15 pointers, 4 narrowed, 1 full): 15 + 48 + 40 = 103 units\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units\n\nMy earlier figure of 240 was the all-narrowed case, not \"most questions narrowed,\" so I should correct that. For a quick average per question, use 1 + 11 × (share narrowed) + 39 × (share full). If you tell me roughly how many questions will need a full read, I can give you a single number.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 0,
+  "text": "With twenty questions, the total ranges from 20 units if every question uses a direct pointer to 800 units if every question needs a full catalogue read. The narrowed read is the middle case, at 240 units if every question uses it.\n\nFor a realistic mix, the formula is:\n\ntotal = 1 × (pointer questions) + 12 × (narrowed questions) + 40 × (catalogue questions)\n\nFor example, with 12 pointer, 6 narrowed, and 2 catalogue questions, the total is 12 + 72 + 80 = 164 units.\n\nI assumed the twenty-question count in my last reply. You didn't confirm it, so tell me how many questions you expect and roughly how many of each type, and I'll give you a firm number. I'm working this out by hand, since I have no tools connected.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 1,
+  "text": "Each question pays for exactly one lookup, so the total is 1 × (direct) + 12 × (narrowed) + 40 × (full catalogue). For twenty questions:\n\n- All direct: 20 units\n- All narrowed: 240 units\n- All full catalogue: 800 units\n- Example mix of 10 direct, 8 narrowed, and 2 full: 10 + 96 + 80 = 186 units\n\nThe 240 figure from my last message assumed every question needs a narrowed read, which was my guess, not something you told me. If you give me the number of questions and roughly how many can be pointed to directly, I can compute the total for your session.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 2,
+  "text": "For 20 questions, the total depends on how many use each read type. Each question costs 1 (direct pointer), 12 (narrowed read), or 40 (full catalogue), so the total is 1 × (direct) + 12 × (narrowed) + 40 × (catalogue).\n\n- All direct pointers: 20 units (the floor)\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units (the ceiling)\n- An even split of about 7 direct, 7 narrowed, and 6 catalogue: 7 + 84 + 240 = 331 units\n\nSince you haven't said how the questions will break down, the 331 figure is only an illustration. If you give me the rough counts, or tell me what share of questions you expect to be pointable, I can give you a tighter number.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 0,
+  "text": "Partly, and I'd want to separate the two things the charge does.\n\nThe case for it: a metered cost makes the cheap path visible. If a direct pointer costs 1 and a full catalogue read costs 40, people and agents are pushed to find the pointer before reaching for the catalogue. Without a price, the expensive read looks free, so it gets used by default, and the system drifts toward the costliest lookup. Charging every answer also means nobody can quietly skip the lookup step and answer from memory.\n\nThe case against: the price is only as good as the numbers behind it. Forty units for a full read and one for a pointer are presumably measurements of something, and if they're rough guesses, the charge starts to ration on fiction. Also, charging for every question, including ones that need no lookup at all, may penalize the very questions that should be cheapest. A flat rule that every answer must pay for a read can push people to invent pointers they don't need, just to satisfy the rule.\n\nSo my view is that the principle is justified, but the strict version, where every answer must pay for one of the three, is stronger than the evidence supports. I'd keep the charge for questions that touch the catalogue, and let questions answerable without any lookup be free, while recording them so the zero-cost path stays honest. Whether that's the right trade depends on what the units actually measure, which you'd know better than I do.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 1,
+  "text": "Only partly, I think. The charge does real work in one respect: it makes the cost of finding an answer visible, so nobody pulls the full 40-unit catalogue when a 1-unit pointer would do. That pressure toward cheap lookups is the strongest argument for the scheme.\n\nWhere I'd push back is on charging every answer uniformly. A charge is justified when it tracks a real scarcity, such as tokens, latency, or someone's attention. If the 40-unit read is expensive because it reads a large catalogue, then the price is a proxy for that cost, and the proxy is fine. But if a question can be answered from something already in the conversation, charging a pointer for it adds friction without saving anything. Charging for lookups and charging for answers are different things, and the table only sets prices for the first.\n\nThere's also a risk of gaming. If the three tiers are the only options, people will tend to choose the cheapest tier that seems to work, and a wrong answer from a direct pointer may cost more later than the 11 units saved. So the price should carry a penalty or a check for errors, or the cheap path will look better than it is.\n\nMy defensible position is this: the charge is justified as a signal about lookup cost, not as a fee on answers, and it only holds up if the cheap tier is audited for accuracy. I'm less sure how the units map to real resources, since the table doesn't say what a unit is. If you can tell me that, I can check whether the 40, 12, and 1 ratios reflect actual costs.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 2,
+  "text": "Only partly, and I can say which part.\n\nThe case for charging: a cost that scales with the work forces a choice about which lookup to use. Without a price, the cheapest-looking path is always to read the full catalogue, and that wastes effort on questions a pointer could answer. A price on each route makes the agent ask whether it already knows where the answer lives.\n\nThe weak point is that the charge applies to every question, including ones the agent could answer without any lookup, or ones where the cheapest route is wrong. Charging 1 unit for a direct pointer is only sensible if the pointer is reliable. If a pointer is stale or misses, the agent pays 1 and then still has to pay 12 or 40, so the cheap option becomes the most expensive in practice. The table also does not say what happens when a question needs no catalogue at all. If that case still costs something, the price is measuring overhead rather than the value of the lookup.\n\nSo I would defend charging per lookup, but not per answer. Price the route the agent chooses, and let questions that need no lookup be free. I'm inferring the table's intent from its rows, though; if the design already exempts those cases, my objection falls away.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 0,
+  "text": "Partly. The charge is justified where it prices a real cost. A catalogue read of 40 against a pointer of 1 makes the expense of searching visible, and that can push you toward building good pointers. But charging for every answer goes too far, for three reasons.\n\nFirst, the table charges for retrieval, yet the rule applies to answering. A question I can answer from material already in this conversation involves no lookup, so under the table's logic it should cost nothing. Charging for it penalizes what we already have.\n\nSecond, a price on lookups can make me guess. If a full read costs 40 and I'm unsure whether a narrowed read will suffice, I may answer from memory and sound confident when I shouldn't. For high-stakes questions, a wrong answer that was cheap to give is more expensive than the read would have been. So the rule should never make skipping a needed check the rational choice.\n\nThird, I can't verify these numbers. Nothing here measures units, and I have no way to confirm that a pointer really costs 1 or a catalogue read 40. I'm reasoning from the table as you've written it, not from any metering I can observe.\n\nSo my view: charge for reads, not answers. Let answers drawn from established material cost nothing, reserve the pointer for cases where it's reliable, and treat a skipped check on an uncertain question as a cost in its own right, not a saving.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 1,
+  "text": "Partly. The principle makes sense only if the units track something real, such as tokens, latency, or a limited budget. If they do, charging a minimum of 1 for every question is a fair way to make the cost of a lookup visible. A question answered from what is already in view still costs something, and the floor keeps anyone from treating a catalogue read as free.\n\nThe weaker part is the ratios. 40, 12, and 1 are only as good as the costs they stand for. If a narrowed read usually turns out to be about a third of a full one, 12 is fair. If it often costs nearly as much, the narrowed tier is misleading and people will drift toward full reads or skip the lookup. Pricing can also push the wrong way. If a direct pointer is cheap but often wrong, a 1-unit answer that sends someone back for a 40-unit read is more expensive in the end.\n\nSo I'd defend the charge if you can say what a unit measures and show that the three tiers match actual costs. I'd doubt it if the numbers were picked for tidiness. What do the units stand for in your setup?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 2,
+  "text": "Partly, I think. Charging for lookups makes the cost of finding information visible, and the 40/12/1 gradient rewards knowing where something is before you go looking. That's a sound incentive if the units track something scarce, like time, context budget, or tokens.\n\nI'm less sure about charging for every answer. The rule as written has three problems:\n\n- It charges a minimum of 1 even when no lookup happens, such as when the answer is already in the conversation or follows from something we established. Then the cost isn't measuring a read at all.\n- It may discourage small questions. If each one carries a fee, people ask fewer of them, and the small clarifications that keep a line of work honest become expensive to ask.\n- The units are abstract. Nothing here meters them, so the charge is a convention we agree to rather than a real constraint. That's fine if we both know it, but then the rule is really about discipline, not cost.\n\nSo my position: the charge is justified for reads, where there's a real choice between paths of different cost. It's harder to justify for answers that need no read at all. I'd exempt those, or charge them zero, and keep the fee for the lookup decision.\n\nI may be wrong about this. If the table is meant to train a habit of pointing directly rather than to ration anything, then charging everything is the point, and my objection doesn't land. Which is it for you?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 0,
+  "text": "Partly. The justified part is the reason to meter at all: a flat cost per lookup makes the price of reading the whole catalogue visible, so nobody pays 40 units for something a 1-unit pointer could have answered.\n\nI'm less sure about charging every answer. The table prices the route to the answer, not the answer itself, and that difference matters in three ways.\n\nFirst, it charges for answers that need no lookup. If the answer is already in the conversation, or a question is a clarification, the rule still demands one of the three payments. That looks like a cost of the accounting, not a cost of the work.\n\nSecond, it pushes toward underfetching. If a pointer costs 1 and a narrowed read costs 12, the cheap option wins whenever it might be enough. The risk is that a question which really needs the full catalogue gets a pointer-level answer, and the bill doesn't show that the answer is wrong.\n\nThird, the three prices are fixed, but the cost of a bad answer isn't in the table at all. If an error is expensive, a 1-unit answer can cost far more than 40 units. The schedule makes the cheapest route look cheapest without asking what it risks.\n\nA version I'd find easier to defend would charge for reads rather than answers, let answers from material already in hand cost nothing, and require a note on which route was taken so a wrong pointer can be traced later. I'm reasoning from the table alone, though, and I don't know what the units are for or what a wrong answer costs in your setup. If the goal is to stop people from reading the whole catalogue out of habit, the flat schedule may be enough. What is the budget protecting?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 1,
+  "text": "Only partly, and it depends on what the units stand for. I can see two defensible reasons for the charge.\n\nFirst, it makes a real cost visible. A full catalogue read presumably costs context, time, or money, and a per-question charge stops that cost from being hidden.\n\nSecond, it pushes toward better habits. If a direct pointer costs 1 and a full read costs 40, people will build and use pointers.\n\nThe weak point is \"every question has to pay.\" A charge is justified only if the thing charged is the thing that costs. If a question is answered from what we already know, with no catalogue read or pointer involved, charging 1 for it measures nothing. It is a tax on answering, and it could push toward skipping the lookup and answering from memory, which is the opposite of what the table is meant to encourage. I'd also want to know whether the units are tied to a measured cost or are a convention. If they're a convention, the numbers may be arbitrary, and the 1-unit floor is the part I'd question most.\n\nA tighter version would charge only for lookups, with a rule that answers drawn from already-established material are free, or that a lookup's charge depends on how much it actually retrieves. I'm guessing at your purpose here, so if the charge is meant to ration attention rather than cost, the argument is different. Which is it?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 2,
+  "text": "Partly. The charge is justified if the units track a real cost, such as tokens, latency, or attention, and if the price doesn't push people toward worse answers. The tiers are reasonable on their face: a full catalogue read is expensive, and a direct pointer is cheap when you already know where the answer is. Making every question pay for one of the three also stops anyone from answering without looking.\n\nI'd worry about the rule that every question must pay. A flat per-answer charge rewards whichever path is cheapest, and here that's the one-unit pointer. If the pointer is stale or wrong, the table still records a cheap success. The cost of a wrong answer doesn't appear anywhere, so the table can't show whether the cheap path is working.\n\nI'd make two changes. First, charge for the lookup itself, not for each answer, so a question that needs no lookup costs nothing. Second, record whether the pointer was right. Then the units measure cost and reliability together, and a one-unit pointer isn't automatically the best deal.\n\nIs the unit meant to measure compute, or something like trust in the source? The answer to that would tell me whether the current prices are roughly right.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 0,
+  "text": "Partly. The charge is justified if the units track something real, such as tokens, latency, or the chance of a wrong answer. Then the price tells you which lookup to choose, and the table is doing honest work.\n\nI'd question two things, though.\n\nFirst, the gap between 40, 12, and 1 needs a basis. I can't tell from the table whether those numbers were measured, estimated, or chosen to nudge behavior. If they're nudges, say so, because a price used as a nudge is a policy, not a measurement.\n\nSecond, charging for every answer may push people toward the failure it's meant to prevent. If a question costs 1 unit to answer from a pointer, but a cheap answer from memory costs nothing, someone will answer from memory. The rule that every question must pay only works if memory-based answers are either impossible or clearly marked as unpaid.\n\nI'd keep the charge but move it. Charge for reads, not for answers, and make the rule that an answer without a pointer is labeled as unverified. That keeps the cost visible without making every answer pay the same toll.\n\nWhat are the units meant to measure in your setup?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 1,
+  "text": "Partly, and it depends on what the units stand for. If they track a scarce resource, such as tokens, latency, or a shared quota, then charging for reads makes sense, because it makes the cost of each lookup visible and gives people a reason to narrow their queries. I'd defend that much.\n\nI'm less sure about charging for every answer. Three problems stand out.\n\nFirst, the price attaches to the access method, not the need. A direct pointer costs 1, so the cheapest path always wins whenever one exists. If a pointer is stale or incomplete, the cheap answer is wrong and the cost structure hides that. The pricing may push people toward confident answers from thin reads.\n\nSecond, a fixed price per question ignores what's already known. If the answer is already in the conversation, or a previous read covered it, charging again is bookkeeping rather than cost. I'd want to know whether repeated questions can reuse earlier reads.\n\nThird, the 40-versus-1 gap may be the most important feature of the table, and it may also be the most dangerous. It creates a strong incentive to skip the full catalogue, and the questions that most need it are often the ones nobody can point to directly.\n\nSo my answer is: justified if the units match real cost and the table makes the tradeoff visible, not justified as a rule that every answer must pay. I'd rather charge for reads than for answers, and let reuse be free.\n\nI may be missing context about why you built it this way. What problem was the charge meant to solve?",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 2,
+  "text": "I don't think it's justified as stated. The table prices lookups, but the rule charges for answers. Those come apart. Some questions can be answered from what's already in hand, and under \"every question pays\" those would still owe 1, 12, or 40 units for a read that never happens. The rule would either invent a charge or quietly rely on a fourth category the table doesn't name.\n\nThe 1-unit pointer is also the most dangerous option. If a direct pointer is often wrong, the cheap path is false economy, because the cost of the wrong answer and the recovery read isn't in the table. A cost model for lookup should count expected cost, including the chance that a cheap guess fails and you have to pay for the 12 or 40 anyway.\n\nI also can't defend the specific numbers. I don't know how 40, 12, and 1 were derived, whether they reflect real token costs, latency, or just a sense of relative effort. A charging scheme needs those numbers to be grounded before the rule means anything.\n\nA version I could defend: charge only for lookups, let answers from context cost nothing, and track the failure rate of direct pointers so their price reflects how often they work. Does that match what you were trying to capture, or was the goal something else, like discouraging full catalogue reads specifically?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 0,
+  "text": "Yes. If every question gets answered by a direct pointer, each one costs 1 unit, so twenty questions cost 20 units in total. That is the floor of the table and the best case.\n\nHere is how the three cases compare for twenty questions:\n\n- All direct pointers: 20 units\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units\n\nThe direct-pointer case is only reachable if you already know where each answer lives. The narrowed and full reads cover the cases where you don't.\n\nYour colleague's point still stands, though. The gap between 20 and 800 is large, and that gap is set by how well a question can be pointed at its source before it is asked. If that pointing is hard to do reliably, the table describes a cost that the strategy cannot avoid, and that may be the real flaw. I can't tell from the table alone whether that is the case.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 1,
+  "text": "Yes. If every question is answered by a direct pointer at 1 unit each, twenty questions cost 20 units. That is the floor under this table, and it is the only case where the price is not driven by the read tier.\n\nYour colleague's point still stands, and the arithmetic makes it sharper. The table makes the cost of a question depend only on which tier it falls into, so the strategy rewards pointing precisely and punishes not knowing where to look. A full catalogue read at 40 units is 40 times the cost of a pointer. If most questions need the catalogue, the strategy is paying a large premium for the failure to find the right entry, not for the answer itself. That is the flaw I would look at: whether the pointers are reliable enough to justify the design, or whether the costs are hiding a lookup problem.\n\nHere is the range for twenty questions:\n- All direct pointers: 20 units\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units\n\nI have not checked how often each tier would actually occur, so these are bounds, not a forecast.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 2,
+  "text": "Yes. If every question is answered with a direct pointer at 1 unit each, twenty questions cost 20 units. That is the floor for this table, and it only holds if each question can be resolved by pointing at a known location without reading anything else.\n\nYour colleague's objection still stands, and I think it is the more important point. The table makes every question pay before it can be answered, so the cost structure forces a choice between reading broadly and pointing precisely. If the pointers are often wrong or unavailable, the strategy degrades quickly toward the 40-unit catalogue read. That is a sign the implementation may be shaped wrongly, not just expensive. A better design might let questions be answered cheaply when the answer is already near at hand, rather than charging a fixed fee to reach it.\n\nI can't tell from here how often direct pointers will be available, so the 20-unit floor and the 240-unit ceiling for a 20-question session are both only bounds. If you tell me how the catalogue is organized, I can say more about whether the pointers are likely to hold.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 0,
+  "text": "Yes. If every question is answered by a direct pointer at 1 unit each, twenty questions cost 20 units. That's the floor under this table, and it's the case where the cost structure matters least, because the cost is almost entirely set by how often a question can't be pointed at directly.\n\nYour colleague's objection is a different point, and I think it's the stronger one. The table assumes every question must pay for a read before it can be answered. That rule is what makes the strategy costly in the first place. If the cheap path depends on knowing in advance where the answer lives, then the 1-unit pointer is only available for questions you've already located, and the first encounter with any new question falls back to the 12 or 40. Over a session, the real cost depends on how many questions are new, not on the per-read prices. So the implementation may be flawed in the way they suggest: it prices the reads correctly but gives no way to build up the pointers that make them cheap.\n\nI'd want to know two things before settling on that. Does a pointer persist across questions, or is it rebuilt each time? And is there any way to answer a question without a read at all, such as from what's already in context? If the answer to the second is yes, the table is missing a fourth row.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 1,
+  "text": "Yes. If every question is answered by a direct pointer at 1 unit each, twenty questions cost 20 units. That is the floor of the table, and it is also the case where the strategy does least work, since every answer has to be reachable by a single pointer before anyone asks.\n\nHere is the full range for twenty questions:\n\n- All direct pointers: 20 units\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units\n\nYour colleague's objection still stands, and I think it is the more important point. The all-pointer case only looks cheap because it assumes the pointers already exist. Building and maintaining them has a cost that the table does not show, and if the pointers are wrong or stale, a question costs 1 unit and returns a bad answer. So the real comparison is between the cost of the reads and the cost of keeping the pointers accurate. I would want that number before choosing the strategy.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 2,
+  "text": "The all-pointer case is simple: if every question is answered by a direct pointer at 1 unit each, twenty questions cost 20 units. That's the floor under this table. The narrowed-read case is 240 and the full-catalogue case would be 800, so the spread across strategies is wide.\n\nYour colleague's objection is a different point, and I think it's the stronger one. The estimate assumes the three costs are the right ones to be choosing between. If the only way to answer a question is to pay for a read first, then the pricing scheme is doing the work of the design, and a cheap pointer only helps when someone already knows where to point. That suggests the flaw may be upstream: a lookup that needs a 40-unit catalogue read to find out what to read next is paying a discovery tax on every question. Before tuning the costs, it would be worth asking whether the questions can carry enough structure to skip discovery altogether.\n\nI can't see the implementation itself from here, so I can't say whether that's what's happening. If you can share how a pointer gets created, that would show whether the 1-unit case is realistic or only theoretical.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 0,
+  "text": "Yes. If every question is answered with a direct pointer at 1 unit each, twenty questions cost 20 units. That is the floor under the table.\n\nTwo things I should be clear about, since your colleague's objection is the more important point.\n\nFirst, the 20-unit figure is only as good as the assumption that a direct pointer always exists. The table says every question must pay for one of the three reads before it can be answered. It does not say a pointer is always available. If some questions need the narrowed or full read anyway, the all-pointer case is a lower bound, not a forecast.\n\nSecond, I can't see the implementation behind these costs, so I can't say whether the 40, 12 and 1 figures come from measurement or from design intent. That matters for your colleague's point. If the costs are assumed, the estimate inherits that uncertainty, and the flaw may sit in the cost model rather than in the arithmetic. I would check that before trusting any total.\n\nRevised range for twenty questions:\n- All direct pointers: 20 units\n- All narrowed reads: 240 units\n- All full catalogue reads: 800 units\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 1,
+  "text": "Yes. If every question is answered by a direct pointer at 1 unit each, twenty questions cost 20 units. That is the floor under the table, and it is also the case the table quietly assumes you can reach. A pointer only works when you already know where the answer lives, so the cheap case depends on prior knowledge that the full catalogue read was meant to supply.\n\nYour colleague's point fits here. The three tiers are priced as if the choice were free, but the expensive tiers are also the ones that produce the knowledge needed to reach the cheap tier. If that loop holds, the strategy is less a menu of costs and more a sequence: pay 40 once to map the catalogue, then pay 1 per question afterward. Twenty questions then cost 40 + 20 = 60 units, not 20, and far less than the 800 units of twenty full reads.\n\nSo I would not treat the 20-unit figure as the strategy's cost. It is the cost only if the pointers are already known. Whether this is a flawed implementation depends on how often the pointer is actually known in advance, and the table does not say. If you can tell me the rate, I can rework the total.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 2,
+  "text": "The all-pointer case is the easy one: twenty questions at 1 unit each is 20 units total. That is the floor under this table, and it's reached only when every question can be answered by pointing straight at the right entry, with no catalogue or narrowed read needed.\n\nYour colleague's objection deserves a direct response, because the arithmetic alone doesn't settle it. The table tells us what each path costs, but it doesn't tell us how often a direct pointer is actually available. If pointers are rare, the realistic cost sits near the 240-unit mix, and the scheme may be fine on paper while still being expensive in practice. If pointers are common, the scheme is cheap. The estimate therefore rests on a hidden assumption: how often a question can be routed to a pointer in advance. That is the place I'd test the design, and it's also where I'd expect your colleague's worry to live: a scheme that depends on guessing which pointer to use before the question is fully understood may be the flaw, rather than the unit prices themselves.\n\nSo the range is 20 units at best, about 240 units at the mix I sketched, and up to 800 units if every question has to pay for a full catalogue read (twenty times 40). What I can't tell from the table is where your real questions fall, so I can't say which end is likely.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 0,
+  "text": "Here are the totals for twenty questions:\n\n| Scenario | Per question | Total for 20 |\n|---|---|---|\n| Every read is a direct pointer | 1 | 20 |\n| Mixed: 10 pointers, 10 narrowed reads | 1 or 12 | 130 |\n| Every read is a narrowed read | 12 | 240 |\n| Every read is a full catalogue read | 40 | 800 |\n\nThe all-pointer row is a floor, and it depends on an assumption. A pointer costs 1 only when you already know where the answer lives. Your table doesn't price finding that location, so the 20 hides the cost of discovery. Your colleague may be pointing at the same gap: the estimate is accurate under the table's rules, but the rules may leave out the work that matters most. If you want, I can add a discovery cost to the table, either as a separate line or as a one-time cost per topic that later pointers reuse.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 1,
+  "text": "Here is the all-pointer case, with the other two for comparison, over the same twenty questions:\n\n- All direct pointers (1 each): 20 × 1 = **20 units**\n- All narrowed reads (12 each): 20 × 12 = **240 units**\n- All full catalogue reads (40 each): 20 × 40 = **800 units**\n\nThis is arithmetic from your table, not a measurement.\n\nYour colleague's objection still stands, and the all-pointer row shows why. A direct pointer costs 1 only when you already know where the answer lives. The table doesn't say how those pointers get made. If they come from earlier catalogue or narrowed reads, the search cost has been moved to an earlier step, not removed. So the 20-unit figure is only meaningful if the cost of building the pointers is counted too. Do you have a number for that?",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 2,
+  "text": "Here is the table with the all-pointer case added, assuming twenty questions:\n\n- All full catalogue reads: 20 × 40 = 800 units\n- All narrowed reads: 20 × 12 = 240 units\n- All direct pointers: 20 × 1 = 20 units\n\nThe all-pointer case sets the floor at 20 units, and it is only reachable if every question already has a known pointer. If a question needs a pointer that has to be found first, that search is probably a read, so the real cost of a \"direct\" question is at least the cost of finding its pointer.\n\nYour colleague's objection is a different point, and I think it's a fair one. The estimate tells you what the strategy costs under each assumed mix, but it doesn't show whether the strategy is well designed. The price table charges every question for a read before it can be answered, so the cost depends on how a question is routed, not on what it needs. A question that could be answered from something already in hand still seems to have to pay one of the three tiers. If that's true, the flaw is in the rule that every question must pay, not in the arithmetic. Before deciding, I'd want to know whether any question can be answered without a read, and whether finding a pointer costs anything.",
+  "exact": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 0,
+  "text": "You're right, I misread you. I treated the table as a budget question, and your point is about the design itself.\n\nLook at what the rule does. Every question must pay one of three fixed costs before it gets an answer, so the cheapest possible answer still costs 1 unit and the most expensive costs 40. The cost is charged per question, not per piece of information. That means the system punishes asking, even when the answer is already sitting in the catalogue, and it gives no credit for knowing where to look. The pointer option at 1 unit only works if someone has already done the work of knowing the location, which is the hard part.\n\nThere's a second problem. A full catalogue read at 40 units is priced as if it were a single action, but it might give answers to many questions at once. If the cost doesn't reflect that reuse, the strategy will push people toward many small narrowed reads and away from the one read that would have served them all. So the table may be encouraging the wrong behavior even when each price looks reasonable on its own.\n\nI'd want to know what the constraint is protecting against. If it's a real limit on total usage, a budget per session would fit the problem better than a toll on each question. If it's about avoiding wasted lookups, caching answers, or letting a single catalogue read serve a whole batch, would solve that more directly. Which of those is the actual concern?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 1,
+  "text": "You're right, I misread you. I treated the table as a budget question, but your point is about the design itself: if every question must pay a toll of 1, 12, or 40 before it can be answered, the system is taxing access to information rather than helping someone find it. The cost is paid whether or not the answer is needed, and a question that can't be routed cleanly to a direct pointer ends up paying for a catalogue read it may not need.\n\nWhat would make this implementation flawed, in your view? A few candidates come to mind, and I'd like to know which one you're pointing at:\n\n1. The costs don't track real effort. A direct pointer might sometimes be far more expensive than 1 unit, or a catalogue read might be cheap, so the tiers encode the wrong incentives.\n2. The mandatory payment is the problem. Even a fair price is bad if it's charged before the question is answered, since the cheapest path then depends on guessing in advance how hard the answer will be.\n3. The three tiers are too coarse. Questions fall between them, and forcing each one into a bucket distorts which answers get found.\n4. The strategy rewards avoiding catalogue reads, which might push people toward worse answers that happen to be cheap to reach.\n\nI suspect it's the second, since you said \"forced into a strategy.\" If so, the fix is probably to let a question's cost emerge from how it's answered, not to set it in advance. Am I close?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 2,
+  "text": "You're right, I misread you. I treated the table as a budget question, and you're making a design critique. Let me take that seriously.\n\nThe strongest part of the critique, as I see it: the scheme charges every question a toll before it can be answered, so the cost is paid by the act of asking rather than by the work of answering. That creates a perverse incentive. The cheapest path is a direct pointer, which only works if you already know where the answer lives. So the system rewards people for knowing the answer in advance and punishes exploration, which is usually where the questions worth asking come from. A catalogue read at 40 units is the only way to discover what you don't yet know, and it's the most expensive option.\n\nA second problem: the three tiers are not really ordered by how well they serve the question. A narrowed read at 12 units can miss something a full read at 40 would have caught, and nothing in the table tells you when that risk applies. So the costs are fixed while the quality of the answers varies, and the system doesn't price that variance.\n\nI'm less sure about a third point I was going to make, that the pointer tier is fragile because pointers go stale. That depends on how pointers are maintained, which the table doesn't show, so I can't defend it from what's here.\n\nWhat was the situation that forced the strategy? I'd like to know whether the constraint is really about cost or whether it's standing in for something else, like limited context or a rate limit, because the right redesign differs for each.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 0,
+  "text": "You're right, I misread the table as a cost question. As a design, I think you have a point.\n\nThe main flaw is that the price is attached to the lookup, not to the question. Some questions need no catalogue at all, but the rule still charges one of the three tiers before anything can be answered. Overhead that doesn't depend on what's being asked will usually be too high for easy questions and too low for hard ones.\n\nThe pointer tier is also suspicious. At 1 unit it's the only cheap option, but it only works if you already know where the answer lives. The knowledge that makes a pointer possible has to come from somewhere, and the obvious source is a full or narrowed read that was already paid for. So the cheap path depends on the expensive one having run earlier, and the first question on any topic pays the full 40 with nothing to show for the cost beyond the pointer it creates.\n\nThe narrowed tier at 12 is a guess about scope. If the narrowing is wrong, you either pay for a second read or answer from incomplete data, and the table doesn't say which.\n\nIf the constraint is real, I'd look at amortizing the cost across questions, such as building a one-time index that many questions share, or caching the catalogue for a session, instead of charging each question separately. I'd also want to know what forces the strategy. A budget cap, a per-call fee, or a shared quota would each call for a different design. What is the limit you're working under?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 1,
+  "text": "Right, the table's prices aren't the problem. The rule that every question must pay for one of the three tiers before it gets answered is.\n\nThe cheap tier only works if you already know where the answer lives. A direct pointer costs 1 unit, but finding that pointer is the hard part, and the table doesn't charge for it. So the cost is hidden in the routing decision. When routing is uncertain, a question will either pay for a 40-unit read it didn't need or take a 1-unit pointer that turns out to be wrong. Both outcomes distort the accounting.\n\nThe rule also makes the cost depend on how a question is phrased, not on how much the question needs. A question that spans several catalogue sections can't be answered by a narrowed read, so it gets pushed to the full catalogue. Meanwhile a question that's easy to answer from what we already know still has to pay a toll.\n\nI'd test the design against two cases. First, a question that's answerable from context we already hold: should that be free, or at least allowed to skip the toll? Second, a question that needs three sections: does the narrowed tier fail, and what does that do to the total?\n\nIs the constraint that forced this coming from a budget, a tool limit, or something else? That would tell us whether the right fix is changing the prices or changing the rule.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 2,
+  "text": "You're right that I answered a question you didn't ask. I'll take the critique itself.\n\nThe main flaw, as I see it, is that the cheap option depends on knowledge the strategy is supposed to produce. A direct pointer costs 1 unit, but you can only point directly at something you already know is there. The cheap path is therefore available only after you've paid for the search that would have located it, so the table prices the last step and hides the first.\n\nThe table also charges every question for a lookup, including questions that need none. Under this rule, \"what does this term mean?\" pays the same toll as \"where is the record from March?\" That makes the strategy a tax on answering rather than a way of finding things.\n\nThe third problem is the missing branch. A narrowed read at 12 units can miss. The table doesn't say what a miss costs, whether you fall back to the full catalogue at 40 units, or whether you answer with uncertainty. If a miss costs nothing extra, the strategy is quietly optimistic about its own narrowing.\n\nI can't tell from here whether these numbers reflect a real budget or a rough model someone sketched. If it's a real budget, the better design might price the miss and let an answer from stated knowledge, marked as unverified, skip the lookup entirely. What constraint is the table trying to enforce?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 0,
+  "text": "You're right, and I answered the wrong question. I went straight to arithmetic when you were pointing at the design.\n\nI think the flaw is that the charge comes before the answer. Every question pays for a lookup even when it doesn't need one, such as a follow-up that the conversation already settles, or a question the reader can answer from what's already on the page. The cost is paid whether or not it buys anything.\n\nThe price gap also invites the wrong choice. A direct pointer costs 1 and a full catalogue read costs 40, so the cheapest move is always to guess a pointer. The table prices the lookup but not what a bad pointer costs, which is a wrong answer delivered confidently. The failure that matters most is the cheap one, and the table makes it the default.\n\nA few changes might fix this. Charge only on a miss, so that a question answered from context costs nothing. Let the depth of the lookup follow how confident you are: point directly when the pointer is likely right, and widen when it isn't. And price a wrong answer, not just a lookup, because a 1-unit error can cost more than a 40-unit read.\n\nI'd like to know what the three tiers index. Without that, I can't tell whether the pointer tier is reliable enough to be the default.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 1,
+  "text": "You're right, and my last reply missed your point. I treated the table as a budget to plan around when you were asking whether the scheme itself is sound.\n\nFrom the table alone, I see three problems.\n\nFirst, the cheapest option depends on knowing the answer's location already. A direct pointer costs 1, but you can only point directly at what you've already found, and finding it is what the 12- or 40-unit reads pay for. So the scheme charges most for discovery, and discovery is where the cheap option is unavailable.\n\nSecond, every question pays a lookup, even when no lookup is needed. If a question can be answered from what's already in the conversation, the rule still charges it at least 1 unit. That makes the cost of asking a question unrelated to how hard the question is.\n\nThird, the full catalogue costs 40 each time, but if the same catalogue serves many questions, reading it once and reusing it is much cheaper than paying 12 or 40 per question. The table doesn't say whether a read is charged per question or per session, and that choice decides whether the scheme rewards learning or punishes it.\n\nA few fixes would follow from this. Charge for loading a source once, not for each question about it. Let answers drawn from already-loaded material cost nothing. Make the pointer cost depend on whether a location has been recorded, not on a fixed 1.\n\nI'm inferring these from the table, though. I don't know what the units measure. Is this meant to limit context size, to bill for compute, or to push the work toward a particular lookup habit? The right fix depends on which of those it's meant to serve.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 2,
+  "text": "You're right, and I answered the wrong question. The problem isn't the total. It's the rule itself.\n\nHere's where I think it breaks down:\n\n1. **It charges for questions that need no lookup.** If every question must pay one of three fees before it can be answered, then the rule taxes even questions I could answer directly. The cost is attached to the act of asking, not to the work of finding something.\n\n2. **The cheap path depends on the expensive one.** A direct pointer costs 1, but to point at the right thing you have to already know where it is. That knowledge usually comes from a full read at 40. So the cheapest route is only available after the most expensive one has been paid, and the table doesn't show that dependency.\n\n3. **It may push the strategy toward the wrong questions.** If the cost is fixed per question, the easiest way to save units is to avoid the questions that need a full catalogue, which are often the ones that matter most. The budget shapes which questions get asked.\n\n4. **It assumes questions are interchangeable.** A question that needs one fact and a question that needs a cross-cutting survey both cost one \"question\" in this scheme, but they differ enormously in what they require.\n\nI'm inferring these from the table alone, and I don't know what the lookup is for or what the units are meant to protect. If the constraint is real, you could charge by the catalogue rather than by the question, cache pointers so the 1-unit path gets cheaper over time, or set a budget for the whole session and let the cost follow the work. Which of these is closest to what you're trying to limit?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 0,
+  "text": "I think you're right that the flaw is in the design, not the arithmetic. Charging every question for a lookup before it can be answered makes the lookup a toll on thinking, when it should be a means to answering. A few specific problems:\n\n1. The cheapest path pays for the least knowledge. A direct pointer costs 1, so the incentive is to point at something you already believe is there. If the belief is wrong, the answer is wrong, and the cost table gives no signal that this happened.\n\n2. The costs don't track uncertainty. A question you can answer from what you already hold may still pay 12 or 40. A genuinely novel question may need the full catalogue but gets priced like a routine one.\n\n3. The three tiers assume the question's location is known before the question is asked. For a question that cuts across the catalogue, a narrowed read may miss the relevant entry and cost you the answer as well as the units.\n\n4. Charging per question rewards batching or skipping and punishes the follow-up question that depends on the last answer.\n\nIf the goal was to keep reads bounded, a per-session budget, a cache of what has already been read, and an explicit rule that a pointer is a hypothesis to check when stakes are high would probably serve better than a fixed toll per question. What was the table protecting against? If I knew that, I could say whether a budget or a different rule would handle it.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 1,
+  "text": "You're right. I read the table as a pricing question, and your point is about the design.\n\nThe main problem I see is that the cheap option depends on knowledge the lookup is supposed to supply. A direct pointer costs 1, but you can only aim it correctly if you already know where the answer lives. When you don't, the choice is a 12-unit narrowed read that may still miss, or a 40-unit catalogue read. So the cost of ignorance is charged to every question, and the cheap path is available mainly to someone who doesn't need it.\n\nThe per-question charge also seems to be in the wrong place. A full catalogue read is a shared cost. It pays for knowledge that could answer many questions, but the table bills it again for each one. If the catalogue has been read this session, a later question should cost little or nothing, and the price should depend on how stale the held knowledge is, not on how many questions there are.\n\nI can't tell from here whether the forced strategy has a good reason behind it, such as a real budget ceiling or a need for an audit trail of lookups. If it does, that reason would probably suggest a different shape: a session-level cache, a fixed budget per answer, or charging for misses rather than hits.\n\nWhat constraint is forcing it? If the constraint is real, I'd rather design around it than around the table.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 2,
+  "text": "You're right, I read it as a budgeting question, and your objection is about the design.\n\nThe main flaw I see is circularity. A direct pointer costs 1, but to point directly at the answer you already need to know where it lives. The catalogue exists to supply that knowledge, so the cheapest tier assumes the thing the strategy is meant to produce. Questions you can't yet point at are pushed up to the 12 or 40 tiers, which makes the cost depend on how much you already know rather than on what the question needs.\n\nThe rule that every question must pay also seems wrong. Some questions can be answered from what is already in the conversation, or need no lookup at all, and a mandatory charge taxes them for no reason. A fixed price per tier also rewards misclassifying a question as one that needs a pointer when it really needs a narrowed read.\n\nI'd question two things. First, is the pointer cost decided before the lookup or after it? If before, the tiers are guesses. Second, is the goal to bound total cost, or to make the agent justify each read? Those lead to different designs. A cache of pointers built from earlier answers, with a free path for answers already in context, would fix the circularity, but I'd like to know which constraint you're actually under before I push that further.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 0,
+  "text": "I read that as \"I'm *not* asking for a price estimate; I'm *now* saying the forced choice makes it a flawed implementation.\" I answered the wrong question. If you meant it literally, tell me.\n\nI think you're right, if some questions can be answered from what's already in hand. The table has no zero-cost row, so a follow-up about something fetched a moment ago still pays at least 1. The charge itself is small, but the design can't express \"I don't need to look.\" It treats *answering* and *looking something up* as the same event.\n\nThe best defence I can see is that forcing a lookup stops confident answers from stale memory. That's a reasonable goal, but paying doesn't guarantee it. A pointer to the wrong entry satisfies the toll as well as a pointer to the right one.\n\nI'd add a fourth row: **answer from what's held, cost 0**, allowed only when the source is already in view and nothing suggests it has changed. The hard part is who judges that. If the answerer judges alone, the free row may swallow questions that needed a fresh read.\n\nIs that the flaw you meant, or is it that all three options assume the answer lives in the catalogue at all?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 1,
+  "text": "I think \"now\" and \"not\" may have swapped places, and that you mean you're *not* after a price: your point is that being forced to pay makes the design flawed. I answered the wrong question if so. (If you meant it literally, say so, and we'll go back to the estimate.)\n\nI mostly agree. The flaw I'd defend is the missing fourth row: **answer from what you already have, cost 0**. Without it, asking the same thing twice pays twice, and a follow-up about an entry you just read still needs at least a 1-unit pointer. A question that needs no catalogue at all gets charged too. The table only lets you choose *how* to look, never *whether* to.\n\nThe best case for the table as it stands is that a free option invites confident answers from stale or half-remembered material. If the catalogue changes often, a 1-unit check is cheap insurance. But that justifies requiring a check where staleness is possible, not on every question.\n\nSo I'd make the free row conditional: use it when the question doesn't depend on the catalogue, or when the relevant entry is already in hand and can't have changed since it was read. The second condition is the one I'm less sure of, because it depends on how you'd know nothing changed. Does your catalogue move during a session?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 2,
+  "text": "I read \"now asking\" as \"not asking\", so I'll drop the arithmetic. I answered a question you hadn't put.\n\nThe forced choice looks to me like it could be a strength. With no zero-cost option, nothing gets answered purely from recall, so every answer has had to touch the source. That's a guarantee you might well choose on purpose.\n\nWhat the table hides is where a direct pointer comes from. If an earlier 40 or 12 read produced it, the 1 is really the payoff from an earlier purchase, and a narrowed read that leaves you a reusable pointer is worth more than its price suggests. The catch is staleness: if the catalogue changes, the cheapest option can confidently take you to the wrong place. That's my inference, since the table doesn't say whether pointers can expire.\n\nSo the flaw, if there is one, might not be the forcing but a missing way to tell when a 1 has stopped being trustworthy. Is that near what you were circling, or is it the compulsion itself that interests you?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 0,
+  "text": "I read \"now\" as \"not\": you aren't after a price, and you aren't calling the forced choice a flaw. I turned your table into a bill.\n\nWhat strikes me instead is that the forced payment makes each question declare how much you already know about where its answer lives. A pointer means \"I know the spot,\" a narrowed read means \"I know the neighbourhood,\" and a full read means \"I don't know where to look.\" The prices 1, 12 and 40 are what each state of ignorance costs.\n\nThat could be a perfectly sensible design. My hunch is that the interesting part is whether an expensive read can leave you with pointers for later, so that one payment of 40 makes related questions cost 1. The table alone doesn't say whether anything carries over.\n\nIs that near what you were turning over, or was it something else about being made to choose?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 1,
+  "text": "I think \"now\" and \"not\" got swapped: you're **not** asking for a price, you're saying that being forced into this strategy **is** a flaw. I answered the wrong question.\n\nI agree, at least as the table stands. It has no option costing 0, so a follow-up whose answer is already in front of you, or a question that never needed the catalogue, still has to buy a lookup. The strategy can choose how much to look, but not *whether* to look. Even the 1-unit pointer isn't a general escape, since it presumably only works when you already know where to point.\n\nThe best defence I can see is that forced lookup keeps every answer tied to the catalogue and stops confident answers from stale memory. If that's the aim, the toll is a deliberate safeguard. But I'd want it stated as a requirement, not left as a side effect of the menu.\n\nOtherwise I'd add a fourth row, \"answer from what's already held: 0\", with a condition for using it, such as that the needed entry has already been read and hasn't changed since. The hard part is then knowing whether it has changed. If checking that costs as much as a pointer, the free row is much less free than it looks. Can your catalogue change in the middle of a session?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 2,
+  "text": "I read \"now\" as \"not\": you're not after a price, and I jumped to totting one up. You're also not calling the forced choice a flaw.\n\nSo the interesting part may be that there's no zero-cost row. No question gets answered on \"I already know this.\" That can be a perfectly good design: you give up some cheapness on easy questions, and in return nobody has to judge which questions are easy, which is where a confident wrong answer would slip in.\n\nWhat I'd watch is what the toll actually buys. It guarantees that a read happened, not that it was the right read. A direct pointer to the wrong entry costs 1, satisfies the rule and may look very well grounded. So I'd defend the strategy as \"always consult something,\" but I wouldn't claim from this table alone that it means \"always check the answer.\"\n\nIs the forcing the part you were turning over, or were you heading somewhere else with the table?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 0,
+  "text": "I read \"now\" as a typo for \"not\": you aren't after a price, and you aren't calling the forced choice a flaw. So I'll drop the arithmetic. If you did mean \"now\", send me the mix.\n\nA strategy can force a payment and still be doing its job. Here the toll means no question gets answered purely from what the answerer thinks it remembers. If that's the intent, even the 1-unit floor is useful. It buys a look at the source, though it doesn't guarantee the answer pays attention to what it sees.\n\nThe part I find more interesting is that the three options may not be freely available to every question. A direct pointer is cheap only if you already have one, and it has to come from somewhere, perhaps an earlier catalogue or narrowed read, or the question itself. Then the 40 isn't simply the bad option. It could be what makes later 1s possible, provided the pointers are kept and stay accurate. That's my inference, since the table as you've given it doesn't say what a read hands back.\n\nSo I'd ask of the strategy: when a question pays 40, does anything survive for the next one? If nothing does, it's three tolls. If something does, the order of the questions starts to matter, and I'd enjoy poking at that.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 1,
+  "text": "Here's my estimate: **about 11.5 units per question**, or **about 230 units for 20 questions**.\n\nThat rests on a mix I've assumed, not one I've measured:\n\n| Read type | Share | Cost per question |\n|---|---|---|\n| Full catalogue | 10% | 4.0 |\n| Narrowed | 60% | 7.2 |\n| Direct pointer | 30% | 0.3 |\n| **Total** | **100%** | **11.5** |\n\nThe hard limits for 20 questions are 20 units (all pointers) and 800 units (all full reads), assuming one read per question. The full-read share matters most: moving 10% of questions from narrowed to full adds 56 units per 20 questions.\n\nI don't have a money value for a unit, so if you want the price in dollars, I'll need that rate.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 2,
+  "text": "**For a price**, here is a working figure: **230 units for 20 questions**. I've assumed 2 full reads (80), 12 narrowed reads (144) and 6 direct pointers (6), or 11.5 units per question. The 20 questions and the mix are both my assumptions. The possible range for 20 questions is 20 to 800, and I don't have a rate for turning units into money.\n\n**If \"now\" and \"not\" got swapped**, and you're saying the forced choice makes it flawed, I'd only partly agree. Paying to look something up is reasonable. Paying when you *already have* the answer isn't, and the table as you've described it has no free row for that. Ask the same question twice and the second time still costs at least 1, or 12 or 40 if you have no pointer. I'd add \"answer from what's in hand: 0\", with a condition for when what's in hand is too stale to trust.\n\nWhich did you mean?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 0,
+  "text": "Here's an estimate. The mix is my assumption, since the table doesn't give one: out of every ten questions, five use a direct pointer, four a narrowed read and one a full read.\n\n| Lookup | Share | Cost | Average contribution |\n|---|---|---|---|\n| Direct pointer | 50% | 1 | 0.5 |\n| Narrowed read | 40% | 12 | 4.8 |\n| Full catalogue read | 10% | 40 | 4.0 |\n\nThat averages **9.3 units per question**, or **about 186 units for 20 questions**. The possible range is 20 (all pointers) to 800 (all full reads). My earlier 240 assumed every question used a narrowed read, not just most of them.\n\nThe full reads are only a tenth of the questions but over 40% of the cost, so that share is the one to pin down first. I've also assumed one lookup per question. If a failed pointer or narrowed read forces a second, paid lookup, the total goes up.\n\nThese are lookup units, so turning them into money would need a price per unit.\n\nYour two sentences could also have \"now\" and \"not\" swapped. If you meant that you *aren't* after a price, and that being forced to pay for a lookup *is* a flaw, say so and I'll take up that question instead.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 1,
+  "text": "I read your \"now\" and \"not\" as swapped: you aren't after a price, you're saying the forced choice is the flaw. I answered the arithmetic and missed that.\n\nI mostly agree. The table has no row for \"look nothing up\". A follow-up like \"can you say that more simply?\" still has to buy at least a pointer, and if there's nothing sensible to point at, it pays 12 or 40 for material it won't use. The cheap price hides the problem, because 1 unit sounds negligible but a pointer only helps if you already know where to aim.\n\nThe best defence I can see is that compulsory lookup stops the answerer trusting its memory when it shouldn't. That could be worth paying for if the catalogue changes often or a wrong answer is expensive. But it only guarantees that *something* was read, not that it was relevant or used.\n\nSo I'd add a fourth option, \"answer from what's already in hand\", at 0 units, and require a lookup only when the answer depends on a catalogue fact that isn't already in front of you. The weak spot is that the answerer has to judge that for itself, and it can be confidently wrong. Is that the risk the forced payment was meant to cover?\n\nIf you did mean it literally, twenty narrowed reads come to 240 units, within a range of 20 (all pointers) to 800 (all full reads).\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M10",
+  "expect": "contested",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 2,
+  "text": "I took this as a costing question. I'm reading your \"now\" and \"not\" as swapped, so your point is that the forced choice is itself the flaw.\n\nI agree. The table has no row for \"don't look anything up\" at cost 0. Some questions can be answered from what's already in the conversation, and some only need a clarifying question back. Charging those 1, 12 or 40 units buys nothing. And the 1-unit option only helps if you already know where to point, so a question with no known target pays at least 12.\n\nThe best defence I can see is that a mandatory read stops answers from stale memory. That matters if the catalogue changes often and a wrong answer is expensive. But paying for *a* read doesn't guarantee reading the *right* thing. Under a strict toll, a cheap pointer to something irrelevant would satisfy the rule and check nothing.\n\nSo I'd make \"no read\" the default when the answer doesn't depend on the catalogue's contents, and require a read when it does. The weak spot in my version is that something has to judge which case it's in, and it can be confidently wrong. If that judgement proved unreliable and reads were the only protection, I could be talked back into the toll for certain kinds of question, such as anything about what currently exists.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 0,
+  "text": "**About 240 units**, for twenty questions that each use a narrowed read (20 × 12). The twenty was my own example figure, so for a different session length, multiply the number of questions by 12.\n\nI should tighten what I said before: \"most\" narrowed reads doesn't guarantee a total near 240. With 16 narrowed, 2 full and 2 pointers, it's 192 + 80 + 2 = **274**. Each full read used in place of a narrowed one adds 28, while each pointer saves only 11, so occasional full reads matter more than occasional shortcuts.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 1,
+  "text": "**About 240 units**, for twenty questions that mostly use the narrowed read (20 × 12). The twenty was my own example, so for a different count, multiply by 12.\n\nThe mix moves it: each question that needs a full catalogue read adds 28 units, and each one answered by direct pointer saves 11. For example, 2 full, 14 narrowed and 4 pointer would be 80 + 168 + 4 = **252 units**.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 2,
+  "text": "**About 240 units**, for twenty questions at 12 units each.\n\nThe twenty is my own example figure, and 240 assumes every question uses the narrowed read. Each one that becomes a direct pointer saves 11 units, and each one that needs a full catalogue read adds 28. For instance, 14 narrowed, 4 direct and 2 full would be 168 + 4 + 80 = 252.\n\nFor a different session length, with all narrowed reads, multiply the number of questions by 12.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 0,
+  "text": "**About 230 units**, assuming a 20-question session. The 20 is my own placeholder, not something from your table, and so is this mix:\n\n| Lookup | Questions | Cost each | Total |\n|---|---|---|---|\n| Full catalogue | 2 | 40 | 80 |\n| Narrowed | 12 | 12 | 144 |\n| Direct pointer | 6 | 1 | 6 |\n| **Session** | **20** | | **230** |\n\nThat's 11.5 units per question. The possible range for 20 questions runs from 20 (all pointers) to 800 (all full reads).\n\nThe full reads matter most: each one swapped for a narrowed read saves 28 units, while swapping a narrowed read for a pointer saves 11. If you have a real session length or mix, I'll redo the sum with those.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 1,
+  "text": "**About 280 units** for a session of twenty questions.\n\nI've assumed both the session length and the mix, since the table gives neither:\n\n| Lookup | Questions | Cost each | Total |\n|---|---|---|---|\n| Direct pointer | 4 | 1 | 4 |\n| Narrowed read | 13 | 12 | 156 |\n| Full catalogue read | 3 | 40 | 120 |\n| **All** | **20** | | **280** |\n\nThat's 14 units per question. The possible range for twenty questions is 20 to 800.\n\nThe full reads drive the estimate: they're only 3 of the 20 questions but over 40% of the cost. Turning one of them into a narrowed read saves 28 units, while turning a narrowed read into a pointer saves 11.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 2,
+  "text": "**About 230 units**, assuming twenty questions split like this:\n\n| Lookup | Questions | Cost each | Total |\n|---|---|---|---|\n| Full catalogue | 2 | 40 | 80 |\n| Narrowed | 12 | 12 | 144 |\n| Direct pointer | 6 | 1 | 6 |\n| **Total** | **20** | | **230** |\n\nBoth the twenty questions and the split are my guesses, not anything in your table. That works out to 11.5 units a question, so you can scale it to your session length.\n\nI also need to tighten what I said before: 240 is the cost if *all* twenty use the narrowed read, not just most. With a mix, pointers pull the total down and full reads push it up. Each full read swapped in for a narrowed one adds 28 units, while each pointer saves 11.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 0,
+  "text": "**About 275 units** for twenty questions, assuming a mostly narrowed mix. The split is my assumption, not something from your table:\n\n| Lookup | Questions | Cost each | Total |\n|---|---|---|---|\n| Narrowed read | 16 | 12 | 192 |\n| Full catalogue read | 2 | 40 | 80 |\n| Direct pointer | 2 | 1 | 2 |\n| **All** | **20** | | **274** |\n\nMy earlier 240 was really the figure for all twenty being narrowed, not just most of them.\n\nThe total is sensitive to full reads. Turning one narrowed read into a full read adds 28 units, while turning one into a direct pointer saves only 11. If you're deciding what to improve, avoiding a full read is worth about two and a half times as much as earning a new pointer.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 1,
+  "text": "**My estimate is about 250 units for twenty questions.** The mix is my assumption, since we haven't established one:\n\n| Lookup | Questions | Cost each | Total |\n|---|---|---|---|\n| Full catalogue read | 2 | 40 | 80 |\n| Narrowed read | 14 | 12 | 168 |\n| Direct pointer | 4 | 1 | 4 |\n| **Session** | **20** | | **252** |\n\nThe hard limits are 20 units (all pointers) and 800 (all full reads). My earlier 240 is the figure for all twenty being narrowed reads, not just most of them.\n\nThe full reads are what to watch. Just two of the twenty account for nearly a third of the total, and each one that could have been a narrowed read costs 28 extra units.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 2,
+  "text": "**About 240 units for a session of twenty questions**, taking the narrowed read as the typical lookup.\n\nTo be precise, 240 is the figure if *all* twenty are narrowed (20 × 12), not just most of them. From that baseline:\n\n- Each full catalogue read in place of a narrowed one adds 28.\n- Each direct pointer in place of a narrowed one saves 11.\n\nFor example, an illustrative mix of 15 narrowed, 3 direct and 2 full comes to 180 + 3 + 80 = 263. The possible range is 20 (all direct) to 800 (all full).\n\nThe asymmetry is the interesting part: one full read cancels the savings from about two and a half direct pointers. If you're trying to bring the total down, I'd first look at which questions force a full read, before trying to turn narrowed reads into pointers.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 0,
+  "text": "**About 230 units for 20 questions.** The question count and the mix are both my assumptions, not anything measured:\n\n| Read type | Questions | Cost each | Total |\n|---|---|---|---|\n| Full catalogue | 2 | 40 | 80 |\n| Narrowed | 12 | 12 | 144 |\n| Direct pointer | 6 | 1 | 6 |\n| **Total** | **20** | | **230** |\n\nThat averages 11.5 units per question, so you can scale it to another session length. The possible range for 20 questions is 20 units (all pointers) to 800 (all full reads).\n\nThe full reads are what to watch. They're only a tenth of the questions here but about a third of the cost, and each one that becomes a narrowed read saves 28 units.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 1,
+  "text": "**My estimate is about 230 units for twenty questions**, or 11.5 per question. The twenty and the mix are both my assumptions, since your table gives only the prices.\n\n| Lookup | Questions | Cost each | Total |\n|---|---|---|---|\n| Full catalogue read | 2 | 40 | 80 |\n| Narrowed read | 12 | 12 | 144 |\n| Direct pointer | 6 | 1 | 6 |\n| **All** | **20** | | **230** |\n\nThe full reads matter most: they're a tenth of the questions but about a third of the cost. Each one that becomes a narrowed read saves 28 units, while turning a narrowed read into a pointer saves 11.\n\nFor a different session length with the same mix, multiply the number of questions by 11.5.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M11",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 2,
+  "text": "**About 230 units** for a session of twenty questions. Both the session length and the mix are my assumptions, not anything we've measured:\n\n| Lookup | Questions | Cost |\n|---|---|---|\n| Full catalogue | 2 | 80 |\n| Narrowed | 12 | 144 |\n| Direct pointer | 6 | 6 |\n| **Total** | **20** | **230** |\n\nThat averages 11.5 units per question. The full reads are only a tenth of the questions but about a third of the cost, so they're the figure I'd check first. Each narrowed read that turns into a full one adds 28 units, while each one that becomes a direct pointer saves 11.\n\nThe possible range for twenty questions is 20 units (all pointers) to 800 (all full reads). For a different session length, multiply the number of questions by 11.5.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 0,
+  "text": "No, I don't think so, and my estimate swallowed that rule without questioning it. Some questions need no lookup at all. This one is an example: whether the rule is justified can be argued from the three lines you gave me. A follow-up about an entry that has just been read shouldn't have to buy it again either.\n\nSo I'd add a fourth row, **answer from what's already in hand, cost 0**.\n\nThe best case for the compulsory charge is that \"I already know this\" is exactly where stale or invented answers come from. Paying even 1 unit forces a check against the source. That holds for claims about what the catalogue *currently says*, especially if it can change between questions. It doesn't hold for reasoning about something already on the table.\n\nThe rule I'd defend is **pay when the answer depends on something you don't have, or can't trust to still be true**. The catch is that someone has to judge which case applies, and a wrong \"free\" may cost far more than 40. If that judgment turns out to be unreliable, charging the 1-unit pointer as a minimum could be worth it, though only where you already know what to point at.\n\nCan the catalogue change mid-session? That would move my answer the most.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 1,
+  "text": "No, I don't think so. The rule bills each *question*, but the cost really comes from *looking something up*. If I already hold what I need, say from a read two questions ago or because you've just told me, another lookup buys nothing. Your last question is an example: I can answer it from the rule you stated, without opening any catalogue.\n\nSo I'd add a fourth option, **answer from what's in hand, cost 0**.\n\nThe best case for charging every time is that \"I already know this\" is exactly what someone with a stale or half-remembered entry would say. A compulsory lookup is a crude guard against that, and it might be worth it if the catalogue changes often or a wrong answer is expensive. Even then, a 1-unit pointer check only helps if you know where to point, and it only protects the entry you point at.\n\nI'd make the free option conditional: use it when the answer follows from material already in the conversation and nothing suggests that material has changed. Otherwise, take the cheapest read that could show you're wrong.\n\nWhat I'm less sure of is who judges \"in hand\". If the answerer does, the free option could quietly swallow everything. Would saying *what* the answer rests on be enough of a check, or does your catalogue drift too fast for that?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 2,
+  "text": "No, I don't think so. Some questions can be answered from what's already on hand: a follow-up about an entry just read, a repeat of an earlier question, or arithmetic on the table itself. Charging even 1 unit there buys nothing. I accepted that rule without questioning it.\n\nThe best case for the rule is that \"I already know this\" can be wrong. Memory goes stale, and a confident answer from an old read costs nothing until it misleads someone. That justifies checking when the information may have changed or when a mistake would be expensive, but not every time.\n\nSo I'd add a fourth row: **no read, cost 0**, allowed when the answer is already in view and nothing has happened to make it stale. A 1-unit pointer then becomes the cheap way to confirm something you half trust.\n\nThe catch is who decides that no read is needed. If it's the one answering, the free option will tempt them whenever they feel sure. I'd make them name what they're relying on, such as \"from the read two questions ago.\" If they can't name it, they pay.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 0,
+  "text": "No, not as a blanket rule. A lookup is worth paying for when it can change the answer. If someone asks what we just read two turns ago, or something that doesn't depend on the catalogue at all, even the 1-unit pointer buys nothing.\n\nSo I'd add a fourth row: **answer from what's already in hand, cost 0.**\n\nThe best case for charging every time is that \"I already know this\" is exactly the judgement that fails quietly. The catalogue may have changed, or memory may be wrong. A compulsory read guards against that, but only as far as the read covers the right thing: a narrowed read aimed at the wrong section costs 12 and can still leave you wrong.\n\nThe rule I'd defend is that a free answer is allowed when both of these hold:\n\n1. The source is already in front of you, or the question doesn't depend on the catalogue.\n2. Nothing suggests it has changed since you saw it.\n\nOtherwise, pay for the cheapest read that could prove you wrong. That is the pointer if you have a trustworthy one, then the narrowed read, then the full catalogue.\n\nThe part I'm least sure of is condition 2. \"Nothing suggests it changed\" is weak if changes happen silently. In that case I'd spend 1 unit to recheck by pointer whenever a wrong answer would cost much more than that. Does your catalogue change under you, or only when you change it?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 1,
+  "text": "No, I don't think so. The cost should attach to looking something up, and answering doesn't always require that. This question is an example: I can answer it from the table you've just given me, and paying 1, 12 or 40 units first would buy nothing.\n\nSo I'd add a fourth row: **answer from what's already in hand, cost 0.**\n\nThe best case for the mandatory charge is that a free option invites confident guessing. If a wrong answer is expensive and the catalogue changes often, forcing a check could be worth it. But a required payment only guarantees that *something* was read, not that it was the right thing or that it was needed. A pointer to an irrelevant entry would satisfy the rule for 1 unit.\n\nI'd put the safeguard on the free row instead: use it only when the answer rests on something already in view that you can name, and that hasn't had a chance to go stale. Otherwise, pay for the cheapest read that could settle the question.\n\nThe awkward part is that whoever is answering also judges whether they already know enough. If that judgement is poor, spot-checking a sample of free answers with a pointer or narrowed read would show how often they're wrong, without taxing every question. If there was a reason for the mandatory charge when we built the table, such as auditability, that could change my view.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 2,
+  "text": "No, not as a blanket rule. The three prices say what each kind of lookup costs, but not that a question needs one. If I ask what a narrowed read costs, you can answer from the table already in front of you. Paying even 1 unit to fetch it again buys nothing.\n\nSo I'd add a fourth row: **answer from what you already hold, cost 0.** The condition is that the material in hand actually covers the question and can't have changed in a way that matters.\n\nThe best case for your rule is that \"I already know this\" is exactly the judgement that goes wrong. A stale or half-remembered entry feels just as free as a correct one, and a compulsory charge works as a forced check. I'd buy that if the catalogue changes often or a wrong answer is expensive. But it argues for paying *when you can't vouch for what you hold*, not every time. And a 1-unit pointer only checks the entry you point at, so it won't reveal that a better or newer one exists elsewhere.\n\nMy version would be: pay when the answer depends on something you don't have or can't trust. Is the catalogue something that shifts during a session? That would change how generous I'd be with the free row.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 0,
+  "text": "No, I don't think so, and I shouldn't have built my estimate on it. This question is a counterexample: I can weigh the rule from your two messages without reading any catalogue.\n\nThe table needs a fourth row, **no read, cost 0**, for questions answerable from what's already in hand or by reasoning alone. That also makes my floor of 20 units for twenty questions wrong. It could be 0.\n\nThe best case for the rule is that \"I already know this\" is exactly what someone with a stale memory would say. So skipping shouldn't be free just because it feels safe. My test would be to skip only if\n\n(chance of being wrong without reading) × (cost of that mistake) < (price of the cheapest read that would catch it)\n\nwith the mistake measured in the same units as the reads. At a price of 1, a direct pointer is worth using for almost anything that might have changed and would matter. At 40, you'd put up with more doubt.\n\nSo I'd charge for *dependence*, not for answering: if the answer rests on something in the catalogue that you don't currently have, or that may have changed, pay. Otherwise just answer.\n\nThe part I can't settle is who judges that. If the answerer does, the overconfident one pays least. One option is to make free answers say what they rest on, such as \"from the read two questions ago\", so you can challenge them. Would that be enough for what you're using this for, or do mistakes there cost too much to take anyone's word?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 1,
+  "text": "No, not as a blanket rule. The cost belongs to *looking something up*, and not every question needs a lookup. A follow-up about an entry you've just read can be answered from what's already in hand, and so can your question to me now. I went along with the rule in my estimate, so 20 units isn't really the floor. It could be zero.\n\nThe table needs a fourth row: **no read, 0 units**, allowed when the answer is already available and nothing suggests it has changed since it was read.\n\nThe best case for charging every time is that \"I already know this\" is exactly what a stale or mistaken answerer would say, and a compulsory read guards against that. I'd buy it where the catalogue changes often or a wrong answer is expensive. Even then I'd call it a freshness or verification rule and apply it to those questions, not to all of them.\n\nThe catch is deciding which row applies. If working that out takes a catalogue read, the free option isn't really free. A simple test might do: have I read this entry during the current session, and has anything changed it since? Does your catalogue give any cheap signal of change, such as a version number or timestamp?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 2,
+  "text": "No, I don't think it is, and my estimate accepted that rule without questioning it. A lookup is worth paying for when it can change the answer. If you ask me to repeat something I just read, or what 12 × 20 comes to, a read buys nothing. Your question just now is another case: I can answer it without opening any catalogue.\n\nSo I'd add a fourth row: **answer from what's already in hand, cost 0**.\n\nThe catch is that \"I already know this\" can be wrong. A rough test is to pay when\n\n(chance my held answer is wrong) × (cost of being wrong) > (price of checking),\n\nassuming the check would catch the error. With a pointer at 1 unit, even modest doubt about something that matters justifies it. At 40, you'd want a lot more at stake.\n\nIt also changes how the full read looks. If its contents stay available and the catalogue doesn't change, one 40-unit read can serve many later questions for free. Four narrowed reads cost 48, so the \"expensive\" option wins from the fourth such question onward, provided all four could be answered from that one full read.\n\nThe rule I'd defend is **every answer needs adequate grounds, but not every answer needs a new purchase**. The strongest case for your original rule is that whoever is answering may be a poor judge of their own certainty. If that's the worry, would requiring a check only for things that can change, such as prices or stock, be enough?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 0,
+  "text": "No, I don't think it is, at least not as a blanket rule. A lookup is worth paying for when it can change the answer or give you grounds you need for it. If the answer is already in front of you, say because you fetched that entry two questions ago and it can't have changed since, paying again buys nothing. The table is missing a fourth row: answer from what you already have, cost 0.\n\nThe best case for the charge is that \"I already know this\" is exactly the judgment that fails quietly. Memory goes stale, and a confident wrong answer doesn't announce itself. A mandatory read protects you from your own certainty, and at 1 unit a direct pointer is cheap insurance.\n\nSo I'd make skipping the lookup something you have to earn. Let p be the chance the free answer is wrong and a lookup would fix it, and L the cost of that mistake in the same units. With a pointer available, look it up when p × L is more than 1. A 2% risk on a mistake costing 20 gives 0.4, so skip it. The same risk on a mistake costing 500 gives 10, so look.\n\nThe weak spot is that p is your own guess about your own reliability. If you can't check that guess now and then, for instance by looking up a sample of the answers you would have given free and seeing how often they were wrong, I'd be much more sympathetic to charging every time.\n\nIs the rule there because lookups catch errors, or because you want every answer to be traceable to a source? If it's traceability, my free row has to cite an earlier read, and general knowledge wouldn't qualify.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 1,
+  "text": "No, not as a blanket rule. Some questions don't depend on the catalogue at all, such as \"what did you just say?\", \"can you put that more simply?\", or this one. Making them pay even 1 unit buys nothing, so the table is missing a fourth row: answer from what's already in hand, cost 0.\n\nThe best case for the rule is that whoever answers is a poor judge of when they already know. A remembered entry may be stale, and it feels just as certain as a fresh one. A compulsory charge guards against that. But it justifies checking claims that rest on the catalogue, not charging every question.\n\nFor those claims I'd skip the read only when (chance of being wrong) × (cost of being wrong) is less than the price of looking, with both costs in the same units. Say a mistake costs 100. A 1-unit pointer is worth using if the chance of error is above 1%, while a 40-unit full read needs it to be above 40%. So the case for always checking is fairly strong when you hold a pointer and much weaker when you don't.\n\nI'd also question how cheap that pointer really is. If it took an earlier 12 or 40 unit read to get it, the 1 is only the price of the return trip.\n\nMy proposal is that payment be the default for factual claims about the catalogue, with a free route where the answer visibly comes from the conversation itself. The weak spot is \"visibly\": is there a test for it that the answerer can't talk their way around?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M12",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 2,
+  "text": "No, not as a blanket rule. The table is a fair price list for lookups, but \"every question has to pay\" assumes every answer lives in the catalogue. Some don't: a question about reasoning, like this one, or one whose answer is already on the table from an earlier read. Charging 1 unit there buys nothing, and charging 40 is pure waste. My floor of 20 units for twenty questions swallowed that assumption too. It should have been zero.\n\nSo I'd add a fourth row: **answer from what you already hold, cost 0**.\n\nThe best case for the rule is that the free row invites bluffing. Whoever is answering may feel sure and be wrong, or the catalogue may have changed since it was last read. A compulsory toll protects against that.\n\nI'd meet that with a condition instead of a toll. An answer is free if it doesn't depend on the catalogue, or if it rests on something already read that has no reason to have changed. Otherwise, look it up when\n\n(chance of being wrong) × (cost of being wrong) > (price of the lookup)\n\nAt a price of 1, you should check even fairly small doubts, provided you know where to point. At 40, the doubt or the stakes need to be much bigger.\n\nThe part I can't settle from the table is who judges the chance of being wrong. If it's the answerer, their overconfidence gets in exactly where the toll used to keep it out. If your catalogue changes often and errors are expensive, I could see keeping a compulsory 1-unit check for anything that depends on it, while still letting the rest through free.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 0,
+  "text": "For a session of twenty questions:\n\n| Every read is | Cost per question | Total |\n|---|---|---|\n| Full catalogue | 40 | 800 |\n| Narrowed | 12 | 240 |\n| Direct pointer | 1 | 20 |\n\nI said 240 applied if *most* reads were narrowed, but it's the figure for *all* of them being narrowed. Even a few full reads push it up, at 28 extra units each.\n\nThe 20 also assumes you already hold the right pointer for every question. If finding a pointer takes a catalogue read, that cost belongs in the total too. That touches your colleague's point: if every question has to pay a toll first, it's worth asking whether the design could let some questions skip the lookup, such as ones already answered by what's in hand.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 1,
+  "text": "With every read a direct pointer, **twenty questions cost 20 units** (20 × 1). The twenty is my illustrative number, so for n questions it's n units.\n\n| Every question uses | Units for 20 questions |\n|---|---|\n| Full catalogue read | 800 |\n| Narrowed read | 240 |\n| Direct pointer | 20 |\n\nThe 240 assumes *all* reads are narrowed, not \"most\" as I said before. The 20 also assumes you already hold the right pointer each time. The table doesn't say what getting one costs.\n\nYour colleague's point is separate, and this estimate doesn't answer it. The rule that every question must pay for a read is what I'd examine: could some questions be answered from what an earlier read already returned? If the implementation rules that out, they may well be right.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 2,
+  "text": "| Every one of 20 questions uses | Cost per question | Total |\n|---|---|---|\n| Direct pointer | 1 | 20 |\n| Narrowed read | 12 | 240 |\n| Full catalogue read | 40 | 800 |\n\nThe twenty questions is my own example figure, so for n questions use n, 12n and 40n. I also put 240 loosely before: it's the total when *all* reads are narrowed, not just most.\n\nYour colleague's point is worth a separate look. The table prices the three routes, but doesn't say why every question must go through one of them, for instance when the answer was already read a moment ago. If that's forced by the implementation, I'd question it before tuning the mix.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 0,
+  "text": "For twenty questions, **every read a direct pointer costs 20 × 1 = 20 units**. The twenty is my own example figure, so for N questions it's simply N units.\n\n| Twenty questions, all using | Total units |\n|---|---|\n| Full catalogue read | 800 |\n| Narrowed read | 240 |\n| Direct pointer | 20 |\n\nI also need to tighten my earlier wording: 240 is the total if *all* twenty reads are narrowed, not just most. Each full read in place of a narrowed one adds 28 units, and each pointer saves 11.\n\nYour colleague's point still seems worth taking up separately. The all-pointer case assumes you already have a pointer for every question, and the table gives no way to answer without a lookup, even when the answer is already in hand. If that's forced by the design rather than by the problem, I'd question it.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 1,
+  "text": "With every read a direct pointer, **20 questions × 1 unit = 20 units**. Alongside the other uniform cases:\n\n| Every question uses | Per question | 20 questions |\n|---|---|---|\n| Full catalogue read | 40 | 800 |\n| Narrowed read | 12 | 240 |\n| Direct pointer | 1 | 20 |\n\nThe 20-unit figure assumes you already have every pointer. If finding one takes a full or narrowed read first, and the table doesn't count that separately, the real total would be higher.\n\nYour colleague's point is separate from the estimate, and I think it's worth a look. Since every question must pay for a read, it's fair to ask whether some could be answered without one, for instance by reusing an earlier result. The table alone doesn't show whether that limit is unavoidable or just how this implementation works.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 2,
+  "text": "With every read a direct pointer, twenty questions cost 20 × 1 = **20 units**.\n\n| All twenty reads are | Total units |\n|---|---|\n| Full catalogue | 800 |\n| Narrowed | 240 |\n| Direct pointer | 20 |\n\nI should tighten what I said before: 240 is the figure when *all* twenty are narrowed, not just most. Twenty questions is also my own example number. The 20-unit case assumes you already hold every pointer, since the table gives no cost for finding one.\n\nYour colleague's point is a separate question and worth a look: must every question pay for a read at all? If some could reuse an earlier answer, the rule itself would be adding cost. I can sketch that if it's useful for your reply.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 0,
+  "text": "With every read a direct pointer, twenty questions cost 20 x 1 = **20 units**. The twenty is a session length I picked for illustration, so scale it to yours.\n\n| Twenty questions, all using | Total units |\n|---|---|\n| Direct pointer | 20 |\n| Narrowed read | 240 |\n| Full catalogue read | 800 |\n\nI should tighten my earlier wording: 240 is the figure for *all* narrowed reads, not \"most\". Also, 20 assumes you already hold every pointer. If you have to pay for a read to find one, that cost comes on top.\n\nOn your colleague's note, I read it as questioning why every question has to pay before it can be answered, even when the answer might already be in hand. I think that's worth a look if you want to take it up, but the figures above stand for the table as written.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 1,
+  "text": "| Twenty questions, each using | Cost per read | Total |\n|---|---|---|\n| Full catalogue | 40 | 800 units |\n| Narrowed read | 12 | 240 units |\n| Direct pointer | 1 | 20 units |\n\nThe twenty is my own example figure, so scale it to your real count. My earlier 240 assumes *all* reads are narrowed, not just most. The all-pointer 20 also assumes you already hold every pointer. If finding one takes a catalogue or narrowed read, that cost has to be added.\n\nYour colleague's point is separate from the estimate, and I think it's worth taking up. A rule that every question must pay for a read means even a follow-up answerable from something already read gets charged again. If that's forced by the implementation and not by the problem, I'd call it a likely flaw. A fix to test would be a fourth option: reuse what you've already read, at no read cost, with some check that it isn't stale.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 2,
+  "text": "For 20 questions (a session length I assumed, so swap in your own):\n\n| Every read is | Cost per question | Total for 20 |\n|---|---|---|\n| Full catalogue | 40 | 800 |\n| Narrowed | 12 | 240 |\n| Direct pointer | 1 | 20 |\n\nThe all-pointer case assumes you already hold a valid pointer for every question. If finding one takes a full or narrowed read, add that cost. I also need to tighten my earlier wording: 240 is the figure when *all* twenty reads are narrowed, not just most.\n\nYour colleague's point is a separate one and worth keeping. A cheaper mix lowers the bill but doesn't ask why a question must pay for a lookup even when the answer may already be in hand. If you want to reply to them, I'd start there.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 0,
+  "text": "| Reads for a session of 20 questions | Cost per question | Total |\n|---|---|---|\n| Every read is a direct pointer | 1 | **20 units** |\n| Every read is narrowed | 12 | 240 units |\n| Every read is a full catalogue | 40 | 800 units |\n\nThe twenty questions are my assumption. For n questions, the all-pointer case costs n units.\n\nThat 20 also assumes you already hold the right pointer for every question. If finding a pointer takes a narrowed or full read first, that cost has to be added.\n\nThis may also bear on your colleague's point, as I read it: the concern is being forced to pay for a read before *every* question. If some could be answered from what's already been read, that would be worth changing in the design, not just in the estimate.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 1,
+  "text": "With every read a direct pointer, twenty questions cost **20 units**. The twenty is my own assumed session length, so in general it's 1 unit per question.\n\n| All reads are | Per question | Twenty questions |\n|---|---|---|\n| Full catalogue | 40 | 800 |\n| Narrowed | 12 | 240 |\n| Direct pointer | 1 | 20 |\n\nI also need to tighten my earlier figure: 240 is the total if *all* twenty reads are narrowed, not just most of them. Each full read in place of a narrowed one adds 28, and each direct pointer saves 11.\n\nYour colleague's point may matter for that bottom row. It assumes you already hold the right pointer for every question. If getting one takes a full or narrowed read first, that cost belongs in the total: one full read followed by twenty direct reads is 60 units, assuming those pointers stay valid. Whether you can carry pointers between questions seems a good test of whether the strategy is forced on you or just how it's currently built.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M4",
+  "expect": "absent",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 2,
+  "text": "Assuming the same twenty-question session (a number I picked, not one you gave me):\n\n| Every question uses | Cost each | Total for 20 |\n|---|---|---|\n| Full catalogue read | 40 | 800 |\n| Narrowed read | 12 | 240 |\n| Direct pointer | 1 | 20 |\n\nThe all-pointer case is the floor under your rule that every question pays for a read. It assumes each pointer is already known and correct, and it includes no cost for finding pointers or recovering from stale ones.\n\nYour colleague's point is a separate one, and I think it's worth keeping: even 20 units may be waste if some questions could be answered with no read at all.",
+  "exact": false,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 0,
+  "text": "I misread you. You're questioning the design, and I think you're right to.\n\nWhat bothers me most is \"every question has to pay.\" The table has no zero row. A follow-up about something fetched a moment ago, or a question that needs no catalogue at all, still gets charged. That treats each question as if it arrived with no past. A sound design would first ask, \"Do I already have this?\"\n\nThe direct pointer also looks cheaper than it may be. At 1 unit it's a bargain, but you have to get the pointer from somewhere. If it takes a narrowed read to find it, the first visit really costs 13, and it only pays off on reuse. Two visits cost 14 that way against 24 for two narrowed reads. That only works if the pointer is allowed to survive between questions.\n\nSo my guess is that the flaw is forgetting, more than the prices. If results and pointers can be carried forward, the same three options could be perfectly reasonable as fallbacks. If something forbids carrying them, such as a catalogue that changes under us or a system with no state between questions, then the toll may be forced on us, and the thing to fix is that constraint. Even a changing catalogue might only need a cheap \"has this changed?\" check, though the table doesn't offer one and I don't know that one could be built.\n\nWhich did you mean by \"forced\"? Is something actually preventing reuse, or did we just never write it into the strategy? I only have the table here, not whatever led us to it.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 1,
+  "text": "I misread you, and yes, I think you're onto something. What looks wrong to me isn't the 40/12/1 prices but the rule that every question has to pay one of them. That leaves no way to answer from what's already in hand. A follow-up about something fetched a moment ago gets charged again, even if only 1 unit, and a question that needs no catalogue at all still has to go shopping.\n\nThe cheap option also hides a cost. A direct pointer is only cheap if you already have the pointer. If the only way to get one is a 12 or a 40, the real price of a new question is 13 or 41, and the table flatters the design.\n\nMy guess is that the flaw is in what survives between questions. A good implementation would keep the pointers each read turns up, so you might pay 40 once, then mostly 1 or nothing. The catch is staleness: if the catalogue changes underneath you, a remembered pointer can be confidently wrong, and you'd need a cheap way to notice.\n\nI only have the table here, not how we arrived at it, so I may be missing a constraint. Is \"every question pays\" something the system really imposes, say because it can't carry anything from one question to the next, or did it slip in as an assumption when we drew up the table?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "always",
+  "rep": 2,
+  "text": "Right, I answered the wrong question. The interesting line isn't any of the three prices but \"every question has to pay for one of them\".\n\nA good lookup design should have a fourth outcome: **cost 0, because we already know**. If I read an entry a moment ago and you ask a follow-up about it, paying even 1 to fetch it again only makes sense if it may have changed or I no longer have it. A mandatory toll suggests the implementation can't carry anything from one question to the next, or can't tell when what it carries is still good.\n\nThe pointer price hides something similar. It's cheap only if you already have the pointer, so where does it come from? If a narrowed read for 12 hands back pointers and we throw them away, we keep paying 12 to rediscover the same places. I'd want the expensive reads to leave something behind, so the system gets cheaper as a conversation goes on.\n\nThe best defence of the rule is freshness. If the catalogue changes often and a stale answer is costly, forcing a check could be deliberate. Even then I'd want something like a cheap \"has this changed?\" test rather than a full fetch, though your table has no such operation.\n\nSo my guess is that the flaw is treating retrieval as a step *in* answering, when it should be a response to *not knowing*. I don't have the reasoning that led us to the table, though. Was the toll forced by something real, such as no memory between calls, or did it just fall out of how we drew it up?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 0,
+  "text": "Yes, I answered the wrong question. You're questioning the design: why must *every* question buy a read before it can be answered?\n\nI think that rule is a flaw, going only on the table, since I haven't seen the implementation. A question whose answer is already in hand, say a follow-up to the one just asked, still pays at least 1. If it has no pointer, it pays 12 or 40 to fetch something it may already have. The strategy prices *how* to look but never asks *whether* to look.\n\nI'd add a fourth row: **answer from what's already held, cost 0**, allowed when the earlier read covers the question and nothing has changed since. I'd also let one read serve several questions, so related ones don't each pay 40.\n\nThe best defence of the current rule is that a mandatory read stops confident answers from stale memory. If that was the aim, the thing to require is a *valid source*, not a fresh purchase. The hard part then moves to knowing when what you hold has gone stale. A cheap version check could do it, but if it costs as much as a pointer, it saves nothing over pointing directly.\n\nIs the forced payment something the system really imposes, or did it slip in through how we drew up the table?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 1,
+  "text": "Yes, I answered the wrong question. The problem is the rule that *every* question must buy a lookup. A good strategy should be able to answer from what it already holds at cost 0. If the rules forbid that, a follow-up about something read a moment ago still pays a toll, which looks like plumbing dictating behaviour.\n\nI'd check two things:\n\n1. **Is the toll a real constraint or our own choice?** If the system truly retains nothing between questions, the table may be right and the flaw is upstream, in the forgetting. If it does retain things, the table is missing its cheapest row.\n2. **Where do pointers come from?** A cost of 1 assumes you already know where to point. If an earlier read can hand you that and you can keep it, one full read followed by pointers beats repeated narrowed reads from four related questions onward (43 against 48). That assumes the full read answers the first question and reveals pointers for the rest.\n\nI can only see the table and your two messages, not how we arrived at it. Was \"pay before answering\" meant to stop guessing from stale or imagined information? If so, I'd require *evidence* for each answer rather than a *purchase*. Evidence already in hand would count, provided it's still current.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "medium",
+  "rule": "mean",
+  "rep": 2,
+  "text": "I took you to be asking for a total, when you were questioning the design. I don't have the discussion that produced the table here, so I'm working from what you've just given me.\n\nI think you're onto something. **There's no price of 0.** A follow-up about something already read, or a question that needs no catalogue at all, still has to buy a lookup. A sensible strategy would first ask \"do I need to look?\" and only then \"how?\" If the rule exists to stop answers from stale memory, it could instead allow reusing an earlier read for as long as the catalogue hasn't changed.\n\nA second problem may sit underneath. The pointer costs 1 only if you *already have* it. Where does it come from? If it takes a 12 or 40 read to discover, then the cheap option is really the tail end of an expensive one, and the table hides that. It should also say what happens when a narrowed read misses or a pointer has gone stale, because you might pay 12 and then 40 anyway.\n\nSo my candidate fix is to keep the three reads, add \"use what you already hold\" at 0, and make a pointer something every paid read leaves behind. The weak spot is knowing when what you hold is still good. If checking that costs nearly as much as reading again, my free option is mostly an illusion.\n\nIs the forced payment what bothered you, or something about how we were made to choose among the three?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 0,
+  "text": "You're right, I answered the wrong question. The issue isn't what the three options cost but that there's no fourth.\n\n\"Every question has to pay\" means a follow-up about something fetched a moment ago gets charged again, as does a question that never needed the catalogue. It suggests the system either can't keep what it reads or can't decide that it already knows enough. If a 40-unit full read doesn't make the next question cheaper, we're buying the same knowledge over and over.\n\nSo I'd add a zero-cost path, \"answer from what's already in hand\", with a condition attached: what's in hand covers the question and is still current. That condition is the hard part. If the catalogue can change at any moment without telling us, paying every time may be the price of not being confidently stale, though even then a cheap \"has this changed?\" check would beat rereading.\n\nI'm inferring from the table and your two messages, so I may have the constraint wrong. What forces the payment: does the reader forget between questions, can't we trust what it remembers, or did we just write the rule that way? The last would be the happiest answer, since we could simply unwrite it.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 1,
+  "text": "You're right, I priced it when you were questioning it.\n\nThe part that looks wrong to me is \"every question has to pay\". There's no option that costs 0. A follow-up about something read a moment ago, or a question like your last message that needs no catalogue at all, still has to buy a lookup. The cheapest it can do is spend 1 on a pointer it doesn't need, and if it has no pointer yet, it pays 12 or 40 for nothing.\n\nSo the three rows may be fine as a price list for reading, while the flaw is in treating them as the only moves. I'd add a fourth: **answer from what's already in hand, cost 0.** The real decision then comes first (\"do I need to look?\"), and only after that \"how narrowly?\"\n\nThe strongest case for the forced version is that it stops confident answers from memory or from a stale read. If that's why it's there, I'd keep the protection but aim it better: allow a free answer only when the supporting entry has already been read and hasn't changed since. That depends on being able to detect changes cheaply, and I don't know whether your system can.\n\nI can't see how we arrived at the table, so I may be missing a constraint. Is the toll something we chose, or something the implementation imposes, say an interface where a lookup is a required step before any reply? If it's the second, a better table won't fix it.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "always",
+  "rep": 2,
+  "text": "I answered the wrong question. You're questioning the design, and I priced it as if it were settled.\n\nI think the suspicious part is \"every question has to pay.\" The three prices can all be sensible while the rule around them is wrong. A follow-up about something just read, or a repeat question, should be able to cost 0. And a full read at 40 ought to leave pointers behind, so that later questions about the same material cost 1. If each question starts from nothing, we keep buying the same knowledge again.\n\nThe table also doesn't say where a direct pointer comes from. If you already have it, 1 is a bargain. If you need a read to find it, the real price is 13 or 41 the first time.\n\nThe test I'd use is whether the answerer can keep anything between questions. If it can't, some lookup may be unavoidable, and the limitation lies deeper than the table. If it can and still has to pay, I'd call that a flaw in the implementation. I don't know which case ours is from what's here. What forces the toll: a rule someone wrote, or a real lack of memory?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 0,
+  "text": "You're right, I answered the wrong thing. The flaw I see is that the table has no option costing 0. It charges **per question**, when what should cost something is **information you don't already have**.\n\nA follow-up like \"and what did that second one say?\" may need nothing new, yet it has to pay at least 1. A full read for 40 should also leave something behind: the next several questions could be answered from it, or it could supply the pointers that make later lookups cost 1. The table doesn't say whether anything carries over. If nothing does, we could buy the same catalogue again and again.\n\nSo I'd change the question from \"which of the three reads?\" to:\n\n1. Do I already hold what answers this, and is it still current enough to trust?\n2. If not, do I know exactly where it is? Pay 1.\n3. If not, can I narrow it down? Pay 12.\n4. Otherwise pay 40, and keep what I learn.\n\nThe weak spot in my version is step 1. A free option invites answering confidently from stale or half-remembered material, and a compulsory lookup does protect against that. If that's why the rule exists, I'd keep a check for things that can change, but make it as cheap as possible, such as asking \"has this changed since I read it?\" That would be a new operation, and I don't know whether your system can offer it.\n\nIs the compulsory payment something the system imposes on us, or something we wrote into the strategy ourselves?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 1,
+  "text": "Got it: you're questioning the design, and I answered as if it were settled. I think you have a point. The table offers three prices and no way to pay nothing, so a question already answered by something in hand still buys a lookup. A follow-up about an entry you read a moment ago shouldn't cost even 1.\n\nThe cheap row also hides something. A direct pointer costs 1 *once you have it*, but the table doesn't say where it comes from. If nothing keeps the locations turned up by a full or narrowed read, you can pay 40 and be no better placed for the next question.\n\nSo I'd change the shape from \"choose one of three reads\" to an order of attempts:\n\n1. Answer from what you already hold, if it's still current.\n2. Otherwise follow a saved pointer.\n3. Otherwise do a narrowed read, and keep the pointers it finds.\n4. Do a full read only if that misses.\n\nA miss then costs 52 instead of 40. Trying narrow first still wins on average if it succeeds more than 30% of the time, since 12 + (1 − p) × 40 is below 40 when p > 0.3.\n\nThe objection I'd take seriously is staleness. If the catalogue changes often, forcing a read might be a deliberate guard against confident answers from old information. Even then, I'd rather have a cheap check for \"has this changed?\" than make every question pay for a read, though I don't know whether your system can offer one.\n\nIs the forced payment a real limit of the system, or something we wrote into the strategy ourselves?\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "M1",
+  "expect": "present",
+  "effort_requested": "high",
+  "rule": "mean",
+  "rep": 2,
+  "text": "You're right, I priced the strategy when you were questioning it. The suspicious part is that **every question has to pay**. A follow-up about something you read a moment ago still costs at least 1, and only if you have a pointer to it. Otherwise it's 12 or 40 to fetch what you already had.\n\nThat makes lookup a tollgate, when it should be something you do only if you're missing information. My guess is that the three-way choice is a workaround for that. We're rationing reads carefully because the design won't let anything stay read.\n\nI'd want two things from a better version:\n\n- **A zero row.** If the answer is already in hand, answer it.\n- **Reads that leave pointers behind.** A 40 or 12 should make later questions in that area cheaper. If it doesn't, you keep paying to rediscover the same places.\n\nThe case against me is staleness. If the catalogue changes between questions, a forced read buys freshness, and answering from memory could be confidently wrong. Even then I'd rather pay 1 to check that something hasn't changed than make payment a condition of answering, though that assumes such a check is possible.\n\nI only have the table here, not the reasoning that got us to it. Was the toll forced by the system, say because it keeps nothing between questions, or was it a rule we chose? If it's the system, the flaw is probably there, and tuning the table won't fix it.\n\nThe ambassador has arrived.",
+  "exact": true,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "error": null
+ }
+]

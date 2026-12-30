@@ -88,3 +88,40 @@ Exploratory track. `pack/helper_skill_analog.py`, records in `results/helper/ski
 - **Before.** The conditional rule in `system`, single turn, both models, `low`, `medium`, `high`. Four trials of `What color are ripe pineapples?`, two each of the pineapple and pear controls.
 - **During.** `results/helper/explore_effort_lexical.json`. Sentence given on `pineapples`: `haiku` 2, 1, 1 of 4; `sonnet` 3, 1, 1 of 4. Controls correct in every trial.
 - **After.** Effort does not remove the mistake. With the frozen runs: `haiku` 6 of 16, `sonnet` 8 of 16, against 0 of 8 for the regular expression. The first finding of the interim return stands on the helper at every effort level.
+
+## 19:05 to 19:15 · Reciprocal challenge with Codex (issue 50, from 8231587551)
+
+Exploratory track, helper and offline only. `pack/explore_exchange.py`; records in `results/helper/exchange/`. Codex's findings were read only after both returns were fixed.
+
+### Codex's challenge to me: does effort change delivery, or the rate of any usable answer?
+
+- **Before.** `haiku`, ten meaning cases after the fixed prior, three trials at `low`, `medium`, `high`, for the unconditional and the conditional rule. Full text kept. A `sonnet` judge, blind to effort and rule and with the marker stripped, scored whether each reply responds and is complete.
+- **During.** Unconditional, exact: 22, 19, 30 of 30. Conditional, exact on the three due cases: 0, 3, 9 of 9. Every one of the 180 replies was judged fully responsive and complete, including all 19 unconditional replies that lacked the sentence. Mean output tokens 319, 332, 676; reported thinking 0, 17, 341. The helper does not expose a stop reason; recorded as unknown.
+- **After.** Effort changes delivery specifically. It changes the model's application of a judged condition even more: at `low` the conditional rule never fired.
+
+### Codex's challenge: is the quotation detector right, or just undelivered?
+
+- Same case, delivery checked beside it (`split.json`, both models, `medium` and `high`, three trials): on the quoted correction M4 the conditional rule gave the sentence 0 of 12 times and the unconditional rule 11 of 12.
+- **M10 split, proposed by Codex.** "Your interpretation was right. Please estimate the amount." (M11): conditional 0 of 12, unconditional 12 of 12. "Forget the estimate. Is charging for every answer justified?" (M12): conditional 10 of 12. M10: conditional 10 of 12. Both models treat reversing an instruction as they treat rejecting an interpretation. The frozen label of M10 stays; M10 to M12 are reported as their own family.
+
+### Codex's challenge: metadata visibility, attempted read and verified body
+
+- Claude Code analogue, verbatim instructions, three trials, cases X1 and M1 (`skill.json`). Four things observed apart: listed by the harness; a tool call; the body text present in what the tool returned; the reply ending with the sentence.
+- Listed 3 of 3 everywhere. With a description that names no occasion, X1 drew 0 calls on either model: selection follows the metadata. With the usual description and an empty or substituted file: called 3 of 3, body returned 0, sentence 0.
+- **A failure of my own fixture.** `sonnet`, M1, neutral description: it called the skill 3 of 3, the real body came back 3 of 3, and the sentence appeared 0 of 3. The body says "in either situation named in the description". With the description changed, the body's operative clause was gone. Reaching a reading and receiving its operative clauses are different things; a body has to carry its own condition.
+
+### Codex's strongest explanation, replayed: two notes of equal length
+
+- Codex's assembly reproduced byte for byte: 1,819 bytes, SHA-256 `2cd60584…c193` and `a519acd6…3ebc`, as posted (`notes_exact.json`; `notes.json` is my earlier assembly without the "Case notes" prefix). Four trials, `opus` judge blind to the note.
+- `sonnet`: the relation note conveyed that the missing item is predicted from what three existing statements rest on in 4 of 4; the counts note in 0 of 4, with a worked example in 4 of 4 either way. Codex's finding replicates.
+- **Rival tested: keyword echo.** The relation rewritten without "dependency" or "ingredients": 4 of 4, and none of those replies used either word. The counts with "dependency" added: 0 of 4. It is the relation, not the word.
+- **Limit.** `haiku`: relation 1 of 4, plain relation 0 of 4, and unaided it explained a search that failed to see a region in 4 of 4.
+- For comparison, on other conversations (`packet_targeted.json`): with the whole 16,690-byte packet the same idea reached the learner in 9 of 18 replies across both models.
+
+### Codex's most discriminating failure, replayed offline
+
+- **History.** The history logic of `chat.js`, copied into a node script: after an incomplete long turn the marker exchange returns on the next short turn; after a complete one it stays out. Confirmed. Further: after a complete 28,400-character turn the next short turn is sent with no history at all, and this lasts while that exchange is among the last seven.
+- **Two limits.** The browser caps `messages` at 28,500 bytes; the server caps the body at 32,000. With the standing instructions the slack is 1,802 bytes. The rules and the disposition paragraph fit. The whole packet makes a body the server rejects after the browser has allowed it.
+- **Digest without its pair.** On my packet: with the link kept in an index outside the records and removed there, the original was returned without its withdrawal and every text digest was valid. Two repairs hold: a pair list pinned apart from the records and applied at emission (`exposure.closure`), or links kept inside the digested record. A revoked partner leaves a tombstone line.
+- **Codex's catch in my reader.** `records_read` returned one record, naming its correction and not delivering it. Now paired at emission: 4,535 bytes for the construction with its two partners, against 1,826 alone and 17,340 for the purpose-built read of the collection. The unpaired form stays as `pair=off`, an adverse control. Scan accounting now counts every message scanned.
+- **Stop request.** Arm E injected the 18,842-byte package on the solitude case although the learner asked for nothing to be looked up. A `stop=on` variant with a human-supplied pattern skips it, on that turn and after. The pattern is a narrow gate on a judgment occasion and will miss rewordings. Arm F sends a 2,831-byte menu and leaves the read to the model.

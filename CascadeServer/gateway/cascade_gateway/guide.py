@@ -294,8 +294,12 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
     }
     route = query.lower().strip().replace(" ", "_")
     if not capability:
-        route = {"list_workspaces": "workspace_list", "list_my_workspaces": "workspace_list",
-                 "my_workspaces": "workspace_list", "create_a_workspace": "workspace_create",
+        # Word order, plurality and filler words must not route a workspace
+        # listing to an unrelated catalogue or a write.
+        words = contracts.words(query) - {"my", "please"}
+        if words & {"workspace", "workspaces"} and words <= {"list", "show", "workspace", "workspaces"}:
+            route = "workspace_list"
+        route = {"create_a_workspace": "workspace_create",
                  "create_a_research_workspace": "workspace_create", "publish_a_workspace": "workspace_publish",
                  "publish_workspace": "workspace_publish", "create_workspace": "workspace_create",
                  "draw_a_case": "bank_draw", "seal_bank": "bank_seal", "unseal_bank": "bank_unseal",

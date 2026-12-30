@@ -7,7 +7,9 @@ import CascadeMemory.Excursion.Confinement.ConfinedRoutes
 The path and the triangle separate the endpoint-avoiding reading of mediation from the two others.  The examples
 `C1`–`C4` show what `isBridge_iff_coarse` needs: unique crossing (`C1`), connected blocks away from the edge (`C2`), and
 connected endpoint blocks, both for uniqueness (`C3`) and for the coarse edge to be a bridge (`C4`).  In the directed
-examples `D1` and `D2` the blocks are weakly connected, which is not enough for either conclusion.
+examples `D1` and `D2` the blocks are weakly connected, which is not enough for either conclusion.  In `D3` every block
+reached from the source after deleting the coarse arc is strongly connected and the block of the target is not: the
+criterion `adjUnmediated_iff_coarse'` needs the target's block as well.
 -/
 
 namespace Cascade.Abstraction.Bridges
@@ -314,5 +316,47 @@ theorem D2_block0_not_strong : ¬ BlockStrong D2 Bridges.f3 0 := by
     (h 0 2 (by decide) (by decide))
   have : ∀ a b : Fin 3, a = 0 → InBlock D2 Bridges.f3 0 a b → b = 0 := by decide
   exact this
+
+/-! ### D3. The block of the target. Arcs 0→1, 0→2; blocks {0},{1,2}. Once the coarse arc is removed only the block of
+0 is reached, and it is strongly connected; the step is unmediated and the crossing is not unique. -/
+
+/-- The arcs 0→1 and 0→2. -/
+def D3 (a b : Fin 3) : Prop := a = 0 ∧ (b = 1 ∨ b = 2)
+
+theorem D3_reached_blocks :
+    ∀ b, ReflTransGen (DelArc (Coarse D3 Bridges.f1) (Bridges.f1 0) (Bridges.f1 1)) (Bridges.f1 0) b →
+      BlockStrong D3 Bridges.f1 b := by
+  have hf : ∀ p : Fin 3, Bridges.f1 p = Bridges.f1 0 → p = 0 := by decide
+  have hy : ∀ x y : Fin 3, D3 x y → Bridges.f1 y = Bridges.f1 1 := by
+    rintro x y ⟨-, rfl | rfl⟩ <;> decide
+  intro b hb
+  have hb0 : b = Bridges.f1 0 := by
+    induction hb with
+    | refl => rfl
+    | tail _ hstep ih =>
+      obtain ⟨⟨-, x, y, -, hy', hxy⟩, hnot⟩ := hstep
+      exact absurd ⟨ih, hy'.symm.trans (hy x y hxy)⟩ hnot
+  subst hb0
+  intro p q hp hq
+  obtain rfl := hf p hp
+  obtain rfl := hf q hq
+  exact .refl
+
+theorem D3_adjUnmediated : AdjUnmediated D3 0 1 := by
+  rw [adjUnmediated_iff_not_rtg_delArc]
+  refine ⟨by decide, ⟨rfl, Or.inl rfl⟩, fun h => ?_⟩
+  have key : ∀ x, ReflTransGen (DelArc D3 0 1) 0 x → x = 0 ∨ x = 2 := by
+    intro x hx
+    induction hx with
+    | refl => exact Or.inl rfl
+    | tail _ hstep _ =>
+      obtain ⟨⟨hx0, hc⟩, hnot⟩ := hstep
+      rcases hc with rfl | rfl
+      · exact absurd ⟨hx0, rfl⟩ hnot
+      · exact Or.inr rfl
+  rcases key 1 h with h | h <;> exact absurd h (by decide)
+
+theorem D3_not_unique : ¬ UniqueCrossing D3 Bridges.f1 0 1 :=
+  fun h => absurd (h 0 2 ⟨rfl, Or.inr rfl⟩ rfl (by decide)).2 (by decide)
 
 end Cascade.Abstraction.Bridges

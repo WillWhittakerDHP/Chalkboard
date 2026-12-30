@@ -11,9 +11,10 @@ import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
   step is unmediated, whatever the blocks (`adjUnmediated_of_coarse`).  Conversely an unmediated step between different
   blocks is the unique crossing if the two endpoint blocks are strongly connected (`uniqueCrossing_of_adjUnmediated`),
   and stays unmediated in the quotient if every block that the remaining coarse steps reach from `f u` is
-  (`coarse_adjUnmediated_of_adjUnmediated'`).  With all blocks strongly connected the two together are a criterion
-  (`adjUnmediated_iff_coarse`).  Both directions are instances of statements about overlapping regions
-  (`adjUnmediated_of_coarseO`, `coarseO_adjUnmediated_of_adjUnmediated`).
+  (`coarse_adjUnmediated_of_adjUnmediated'`).  With those blocks and the block of `v` strongly connected the two
+  together are a criterion (`adjUnmediated_iff_coarse'`; with all blocks, `adjUnmediated_iff_coarse`).  Both
+  directions are instances of statements about overlapping regions (`adjUnmediated_of_coarseO`,
+  `coarseO_adjUnmediated_of_adjUnmediated`).
 * The same for bridges of a simple graph and its simple quotient (`isBridge_iff_coarse`).  Mathlib's `IsBridge` does
   not include adjacency.
 -/
@@ -324,13 +325,20 @@ theorem coarse_adjUnmediated_of_adjUnmediated {R : V → V → Prop} {f : V → 
     (h : AdjUnmediated R u v) : AdjUnmediated (Coarse R f) (f u) (f v) :=
   coarse_adjUnmediated_of_adjUnmediated' hne (fun b _ => hall b) h
 
+theorem adjUnmediated_iff_coarse' {R : V → V → Prop} {f : V → β} {u v : V} (hne : f u ≠ f v)
+    (hconn : ∀ b, ReflTransGen (DelArc (Coarse R f) (f u) (f v)) (f u) b → BlockStrong R f b)
+    (htgt : BlockStrong R f (f v)) :
+    AdjUnmediated R u v ↔
+      AdjUnmediated (Coarse R f) (f u) (f v) ∧ UniqueCrossing R f u v :=
+  ⟨fun h => ⟨coarse_adjUnmediated_of_adjUnmediated' hne hconn h,
+      uniqueCrossing_of_adjUnmediated hne (hconn _ .refl) htgt h⟩,
+    fun ⟨h1, h2⟩ => adjUnmediated_of_coarse h1 h2⟩
+
 theorem adjUnmediated_iff_coarse {R : V → V → Prop} {f : V → β} {u v : V}
     (hne : f u ≠ f v) (hall : ∀ b, BlockStrong R f b) :
     AdjUnmediated R u v ↔
       AdjUnmediated (Coarse R f) (f u) (f v) ∧ UniqueCrossing R f u v :=
-  ⟨fun h => ⟨coarse_adjUnmediated_of_adjUnmediated hne hall h,
-      uniqueCrossing_of_adjUnmediated hne (hall _) (hall _) h⟩,
-    fun ⟨h1, h2⟩ => adjUnmediated_of_coarse h1 h2⟩
+  adjUnmediated_iff_coarse' hne (fun b _ => hall b) (hall _)
 
 /-! ## Simple-graph quotient, as the symmetric instance -/
 

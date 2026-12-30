@@ -4,7 +4,10 @@ import CascadeMemory.Withdrawal.Ledgers.EntryLedgers
 # Entry ledgers at bounded depth
 
 The status of a clause after a word of operations has a closed form in which their order is irrelevant
-(`foldl_stepAt_closed`).  Two ledgers have the same contents in force after every word of at most `h` operations exactly
+(`foldl_stepAt_closed`), and so has the ledger itself: the entries of documents not withdrawn, in their order, those of
+an accepted clause marked accepted (`runOps_act_closed`), so that two words with the same operations leave the same
+ledger (`runOps_act_congr`).
+Two ledgers have the same contents in force after every word of at most `h` operations exactly
 when the same contents can be put in force by withdrawing and accepting in at most `h` documents counted together
 (`futUpTo_iff`); at all depths together this is equality of status (`forall_futUpTo_iff`).  Two ledgers can agree at
 depth 1 and differ at depth 2 (`depth_example`).
@@ -45,6 +48,59 @@ theorem status_runOps_closed (S : State P D) (w : List (Op P D)) (p : P) (d : D)
       if Op.withdraw d ∈ w then .absent
       else if Op.accept p d ∈ w ∧ status S p d ≠ .absent then .accepted else status S p d := by
   rw [status_runOps, foldl_stepAt_closed]
+
+theorem runOps_act_closed (S : State P D) (w : List (Op P D)) :
+    runOps act S w = (S.filter fun e => decide (Op.withdraw (P := P) e.doc ∉ w)).map
+      (fun e => if Op.accept e.content e.doc ∈ w then { e with accepted := true } else e) := by
+  induction w generalizing S with
+  | nil => simp [runOps_nil]
+  | cons o w ih =>
+    rw [runOps_cons, ih]
+    cases o with
+    | withdraw d0 =>
+      simp only [act, withdraw, List.filter_filter]
+      congr 1
+      · funext e
+        simp
+      · apply List.filter_congr
+        intro e _
+        by_cases hd : e.doc = d0 <;> simp [hd]
+    | accept p0 d0 =>
+      simp only [act, accept, acceptWhere, List.filter_map, List.map_map]
+      congr 1
+      · funext e
+        rcases e with ⟨p, d, b⟩
+        by_cases hp : p = p0 <;> by_cases hd : d = d0 <;> simp [hp, hd]
+      · apply List.filter_congr
+        intro e _
+        rcases e with ⟨p, d, b⟩
+        by_cases hp : p = p0 <;> by_cases hd : d = d0 <;> simp [hp, hd]
+
+theorem runOps_act_congr (S : State P D) {w w' : List (Op P D)} (h : ∀ o, o ∈ w ↔ o ∈ w') :
+    runOps act S w = runOps act S w' := by
+  rw [runOps_act_closed, runOps_act_closed]
+  simp only [h]
+
+theorem mem_runOps_act (S : State P D) (w : List (Op P D)) (p : P) (d : D) (b : Bool) :
+    ({ content := p, doc := d, accepted := b } : Entry P D) ∈ runOps act S w ↔
+      Op.withdraw d ∉ w ∧
+        (if Op.accept p d ∈ w then
+          b = true ∧ ∃ b', ({ content := p, doc := d, accepted := b' } : Entry P D) ∈ S
+        else ({ content := p, doc := d, accepted := b } : Entry P D) ∈ S) := by
+  induction w generalizing S with
+  | nil => simp [runOps_nil]
+  | cons o w ih =>
+    rw [runOps_cons, ih]
+    cases o with
+    | withdraw d0 =>
+      simp only [act, mem_withdraw]
+      by_cases hd : d = d0
+      · subst hd
+        simp
+      · simp [hd]
+    | accept p0 d0 =>
+      simp only [act, accept, mem_acceptWhere]
+      by_cases hp : p = p0 <;> by_cases hd : d = d0 <;> simp [hp, hd]
 
 /-- `p` can be put in force by withdrawing the documents in `W` and accepting `p` in those of `A`. -/
 def reach (S : State P D) (p : P) (W A : Set D) : Prop :=

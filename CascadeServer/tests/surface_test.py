@@ -66,7 +66,7 @@ os.environ.update(env, CASCADE_ROOT=str(T / "srv"), CASCADE_GW_STATE=str(T / "gw
 (T / "gw").mkdir()
 sys.path.insert(0, str(SERVER / "gateway"))
 from starlette.testclient import TestClient  # noqa: E402
-from cascade_gateway import app as A, core as C  # noqa: E402
+from cascade_gateway import app as A, contracts as CT, core as C  # noqa: E402
 
 logging.disable(logging.CRITICAL)
 SURFACE = json.loads((SERVER / "config/surface.json").read_text())
@@ -142,6 +142,64 @@ for k, rows in listed.items():
         elif k == "tools" and e.get("parameters") != sorted(tools[name].input_schema.get("properties", {})):
             bad.append(f"{k} {name}: its parameters are {sorted(tools[name].input_schema.get('properties', {}))}")
 ok(not bad, "each entry is complete, and lists a tool's parameters", bad)
+
+# The register describes operations. The advertised hint must also cover post-dispatch effects.
+research = {n: listed["tools"][n] for n in tools.keys() - ops_tools.keys()}
+leaf_reads = {n for n, e in listed["tools"].items() if e["writes"] == "nothing"}
+ok(leaf_reads == A.LEAF_READS, "read declarations agree with operation effects", leaf_reads ^ A.LEAF_READS)
+hints = {n for n, t in tools.items() if t.annotations and t.annotations.read_only_hint}
+ok(hints == leaf_reads & CT.NO_LEADS, "MCP read-only hints exclude operations that may deliver opening leads", hints ^ (leaf_reads & CT.NO_LEADS))
+ok(set(research) == {t.name for t in asyncio.run(A.mcp.list_tools())}, "the connectors have separate names")
+
+questions = json.loads((SERVER / "tests/occasion_questions.json").read_text())
+ok(questions.keys() == research.keys(), "questions cover exactly the registered research tools", questions.keys() ^ research.keys())
+bad = []
+for name, e in sorted(research.items()):
+    fixtures = questions.get(name, [])
+    if not CT.supported(e, research) or len(fixtures) != len(e["occasion"]) or len(set(e["occasion"])) != len(e["occasion"]):
+        bad.append(f"{name}: needs a question per distinct occasion, a real research verification target, effects and a cost")
+        continue
+    for phrase, q in zip(e["occasion"], fixtures):
+        if not q.endswith("?") or not CT.score(CT.words(q), phrase)[0] or name not in CT.rank(q, research)[:3]:
+            bad.append((name, phrase, q))
+ok(not bad, f"{sum(map(len, questions.values()))} fixture questions reach their occasions and tools", bad)
+query = "Are these two definitions the same thing under different names?"
+ok(CT.rank(query, research)[:3] == ["existing", "compare_unfolded", "trace_dependencies"] and not CT.rank("Which way to the station?", research),
+   "shared need reaches alternative routes, unrelated need gets no filler")
+for key, value in (("verify", "not_offered"), ("occasion", []), ("cost", "fast"), ("writes", "unknown")):
+    mutated = {**research, "existing": {**research["existing"], key: value}}
+    ok("existing" not in CT.rank(query, mutated) and "not evidence" in A.mcp._tool_manager.get_tool("existing").description,
+       f"unsupported {key} suppresses the suggestion and preserves the direct warning")
+ok(CT.rank(query, {"existing": research["existing"]}) == [], "a hidden verification target cannot be suggested")
+route = CT.path_cost(["existing", "existing", "compare_unfolded", "lean_check"], research,
+                     arguments=[{"name": "T"}, {"files": ["T.lean"]}, {}, {"connected": True}])
+ok(route == {"calls": 4, "by_cost": {"cheap": 1, "workspace": 2, "heavy": 1}, "cost": "heavy"}
+   and CT.path_cost(["existing", "unlisted"], research)["cost"] == "unknown",
+   "a complete path counts repeated calls, variants, and the check, and preserves unknowns", route)
+reverse = CT.consumers(SURFACE)
+ok(("verify", "existing") in reverse["compare_unfolded"] and ("rest", "ws_create") in reverse["workspace_create"]
+   and ("bank", "/open") in reverse["bank_open"] and ("read_back", "bank_exposure") in reverse["bank_open"],
+   "reverse links come from declared checks, readers and aliases")
+for n, args in (("existing", {"name": "T"}), ("opening_leads", {"kind": "family"}),
+                ("bank_applications", {"count_only": True}), ("search_theorems", {"match": "words"})):
+    ok(CT.effects(n, research[n], mcp=False, arguments=args) == [CT.USAGE] and research[n]["writes"] in CT.effects(n, research[n]),
+       f"{n} distinguishes the limited REST branch from a possibly stateful operation")
+ok(CT.LEADS in CT.effects("existing", research["existing"], arguments={"name": "T"})
+   and CT.LEADS not in CT.effects("opening_leads", research["opening_leads"]), "MCP adds the conditional delivery only where possible")
+
+# A typed client and one reporting a generic dictionary, before calling an operation.
+foundation = "get_active_foundation"
+parameters = sorted(tools[foundation].input_schema["properties"])
+stale = A.tool_list(A.mcp, "test", [foundation + "(args)"])["stale_parameters"]
+ok(stale == {foundation: {"missing_from_your_client": parameters, "unknown_to_server": ["args"]}}
+   and not A.tool_list(A.mcp, "test", [foundation + "(" + ", ".join(parameters) + ")"])["stale_parameters"],
+   "a client with a generic input sees the typed server parameters", stale)
+try:
+    asyncio.run(A.mcp.call_tool(foundation, {"args": {}}))
+except C.GatewayError as exc:
+    ok("takes no args" in str(exc) and all(p in str(exc) for p in parameters), "an undeclared argument is refused with current parameters", exc)
+else:
+    ok(False, "undeclared argument should have been refused")
 
 # ----------------------------------------------------------------------------------------------- nothing planted returns
 proc = subprocess.Popen([sys.executable, "-I", "-B", str(SERVER / SERVICES["research"])], env={**os.environ, **env}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

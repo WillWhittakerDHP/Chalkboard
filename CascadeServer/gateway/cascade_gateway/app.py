@@ -20,6 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import TextContent, ToolAnnotations
 
 from . import access as AX, atlas as AT, brief as BR, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
+from . import contracts
 from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, executions as EX, facts as FA, identity as ID, leads as LE, open_premises as OP, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
@@ -753,7 +754,7 @@ def _set_call(name, args):
 async def _with_leads(name, args, res):
     """A specialist's opening leads, put beside the answer of the first call it makes (leads.py)."""
     a = args if isinstance(args, dict) else {}
-    if name in ("opening_leads", "participant_issue", "question_answer", "first_reading"):
+    if name in contracts.NO_LEADS:
         return
     if name in RV.DURING_READING and isinstance(a.get("participant_id"), str) and await RV.reading_open(a):
         return
@@ -810,7 +811,7 @@ mcp = RecordedMCP("cascade-lab", title="Chalkboard", instructions=(
     "inspect_definition, trace_dependencies, source_read and find_related_mathlib_results "
     "(search_theorems match=\"statement\" or \"docstring\" searches Cascade's statements and docstrings, "
     "match=\"shape\" finds statements of the same form, match=\"loogle\" runs Loogle over Cascade's own statements). "
-    "Before adding or revising mathematics, consider reuse, simplification or removal. For a read-only lookup, call existing"
+    "Before adding or revising mathematics, consider reuse, simplification or removal. For an index lookup, call existing"
     "(name=DECL, callers=true) to find equivalents. Follow consumers with trace_dependencies(direction='used_by', "
     "transitive=true). In a workspace, migrate merges, renames and moves mathematics (a call plans, apply=true executes). "
     "After editing, migrate(action='assess') checks the workspace changes. "
@@ -824,13 +825,13 @@ mcp = RecordedMCP("cascade-lab", title="Chalkboard", instructions=(
     "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build. "
     "Every result carries its "
     "Cascade version and whether it has been checked under the active release. Every call is recorded (lab_usage shows "
-    "what the server is used for); inside a commission, pass commission and participant_id on reads as well as writes, so the "
+    "what the server is used for). " + contracts.LEADS + " Inside a commission, pass commission and participant_id on reads as well as writes, so the "
     "use is attributed. Exploring needs no "
     "commission; bank evidence, reviews, conclusions and publishing belong to one (each tool says which)."),
     version="1.0.0")
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 def lab_status(my_tools: list[str] | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """What is in use (`identity`: the adopted mathematics, main as it develops, the served corpus and what it has done to the
     adopted release so far, the software's version), server health, the builds, your token's scopes, and `capabilities`: the deployed
@@ -984,7 +985,7 @@ async def beam(workspace: str, tool: str, arguments: dict | None = None, commiss
     return await op_beam(workspace, tool, arguments)
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def beam_tools(workspace: str, commission: str | None = None, participant_id: str | None = None) -> dict:
     """List the Lean Beam operations available through `beam`, with their argument names."""
     return await op_beam_tools(workspace)
@@ -1010,7 +1011,7 @@ async def sweep_candidates(kind: str | None = None, query: str | None = None, li
     return CA.list_candidates(kind, query, limit, offset)
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def search_theorems(query: str, build: str | None = None, limit: int = 20, match: str = "name", population: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """When you have a candidate statement and want earlier formulations of it, or a declaration whose name you half
     know: search a Cascade build (default: the active release's ordinary build) by name, wording, docstring or printed
@@ -1082,7 +1083,7 @@ async def search_theorems(query: str, build: str | None = None, limit: int = 20,
     return res
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def existing(name: str | None = None, workspace: str | None = None, files: list[str] | None = None,
                    family: str | None = None, residuals: bool = False, coverage: bool = False,
                    family_class: str | None = None, standing: str | None = None, callers: bool = False,
@@ -1476,7 +1477,7 @@ async def bank_close(batch: str, outcome: str, commission: str, participant_id: 
 
 
 
-# ---------------------------------------------------------------- inspection, sources, versions (read-only)
+# ---------------------------------------------------------------- inspection, sources, versions
 
 @mcp.tool(annotations=RO)
 def get_active_foundation(changes: str | None = None, offset: int = 0, limit: int = 50) -> dict:
@@ -1490,7 +1491,7 @@ def get_active_foundation(changes: str | None = None, offset: int = 0, limit: in
     return {**C.foundations_summary(), "prospective": ID.prospective() or {"absent": ID.NOT_COMPARED}}
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def inspect_definition(name: str, build: str | None = None, release: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Lean's own reading of a declaration (Cascade or Mathlib): kind, pretty-printed statement/type, docstring,
     axioms it depends on, direct references, its module and the exact source lines. Default: active release.
@@ -1596,7 +1597,7 @@ async def review_declaration(declarations: list[dict], verdict: str, commission:
                          older_scope, request_id)
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def inspect_experimental(workspace: str, source: str, path: str, name: str, expected_build: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Compile a Lean file of a revision your commission's brief names or its workspaces published (`source`:
     exp:<full commit>) in one of its workspaces. expected_build guards the build it is read against. Returns the named declaration's type,
@@ -1611,7 +1612,7 @@ async def inspect_experimental(workspace: str, source: str, path: str, name: str
     return await I.poll_experimental(me().name, workspace, path, source, name)
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def compare_unfolded(a: str, b: str, depth: int = 2, build: str | None = None, release: str | None = None,
                            workspace: str | None = None, source: str | None = None, path: str | None = None,
                            commission: str | None = None, participant_id: str | None = None) -> dict:
@@ -1673,7 +1674,7 @@ def _corpus_trace(name, direction, limit, transitive):
     return said
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def trace_dependencies(name: str, direction: str = "uses", build: str | None = None,
                              release: str | None = None, limit: int = 200, transitive: bool = False,
                              method: str = "auto", commission: str | None = None, participant_id: str | None = None) -> dict:
@@ -1709,7 +1710,7 @@ async def trace_dependencies(name: str, direction: str = "uses", build: str | No
     return res
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def find_related_mathlib_results(query: str = "", limit: int = 20, pattern: str | None = None,
                                        build: str | None = None, commission: str | None = None,
                                        participant_id: str | None = None) -> dict:
@@ -1893,7 +1894,7 @@ async def commission_amend(commission: str, text: str, participant_id: str | Non
                                                     "revisions": revisions, "request_id": request_id}, write=True)
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def commission_status(commission: str, participant_id: str | None = None) -> dict:
     """Start here when taking up a commission: an open one's record (phase, phase_skill, revision), its brief (the
     questions asked) and, given a participant_id of it, its participants, each with when it last called the server
@@ -1955,7 +1956,7 @@ async def participant_issue(commission: str, role: str, purpose: str = "", reque
     return res
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def opening_leads(commission: str, participant_id: str, scope: list[str] | None = None, kind: str | None = None,
                         offset: int = 0) -> dict:
     """An architect's or lexicographer's leads, generated from the current indexes: families not consolidated, special
@@ -1968,7 +1969,7 @@ async def opening_leads(commission: str, participant_id: str, scope: list[str] |
     return await asyncio.to_thread(LE.give, R.canonical(commission), participant_id, scope, kind, max(0, offset))
 
 
-@mcp.tool(annotations=RO)
+@mcp.tool()
 async def residual_questions(commission: str, participant_id: str = "lead", key: str | None = None, report: bool = False) -> dict:
     """What comparisons of the mathematics could not settle: is this the successor of that, can these two be proved
     equivalent, why does this no longer compile. Without `key`: those unsettled in this commission's view, each with
@@ -2063,7 +2064,7 @@ ops_mcp = RecordedMCP("cascade-ops", title="Chalkboard Ops", instructions=(
     "checks; ops_scheduler_feedback reads office comments; ops_commission_delete removes a commission opened by mistake. Each tool needs "
     "a capability that the Owner grants to this connection: ops_access shows yours, and when a call is refused "
     "ops_access_request gives a link for the Owner to approve on a phone. If a tool named here is not in your list, "
-    "ops_capabilities says how to refresh it. Research tools are on the Chalkboard connector."), version="1.0.0")
+    "ops_capabilities says how to refresh it. Research tools are on the Chalkboard connector. " + contracts.LEADS), version="1.0.0")
 OPS_REST = OPS.register(ops_mcp, me, RO)
 RELEASE_REST = RL.register(mcp, me, RO, R.bind)
 
@@ -2071,6 +2072,23 @@ RELEASE_REST = RL.register(mcp, me, RO, R.bind)
 # ---------------------------------------------------------------- the request-id rule, on every tool that takes one
 
 REQUEST_ID_PARAMS = {"request_id", "batch", "batch_or_request_id", "evidence"}
+
+
+def apply_route_effects(server):
+    """A hint covers every argument, including implicit attribution. A lookup that may deliver
+    leads is not read-only even if the same REST operation is. Keep the operation declarations
+    for comparison with the register. Usage auditing alone doesn't consume a research result.
+    """
+    reads = set()
+    for t in server._tool_manager.list_tools():
+        if t.annotations and t.annotations.read_only_hint:
+            reads.add(t.name)
+            if t.name not in contracts.NO_LEADS:
+                t.annotations = t.annotations.model_copy(update={"read_only_hint": False})
+    return reads
+
+
+LEAF_READS = apply_route_effects(mcp) | apply_route_effects(ops_mcp)
 
 
 def document_request_ids(server):

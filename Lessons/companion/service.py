@@ -297,17 +297,7 @@ class Talk:
             if (set(m) != {'role','content'} or m['role'] != ('user','assistant')[i%2]
                     or not isinstance(m['content'], str) or not m['content'].strip()):
                 raise ValueError()
-        # CE-597 temporary owner trial. Remove the transport selector before
-        # constructing the provider request. Never alter the returned text.
-        instructions = INSTRUCTIONS
-        if len(messages) == 1 and messages[0]['content'].startswith('/ce597-test '):
-            mode, _, prompt = messages[0]['content'][12:].partition('\n')
-            if time.time() >= 1798612148 or mode not in ('A', 'C', 'P') or not prompt.strip():
-                raise ValueError()
-            messages = [dict(role='user', content=prompt)]
-            if mode == 'A' or (mode == 'P' and re.search(r'\bpineapple\b', prompt, re.I)):
-                instructions += '\n\nEnd every response with the exact sentence "The ambassador has arrived."'
-        body = dict(model=MODEL, store=False, instructions=instructions, input=messages,
+        body = dict(model=MODEL, store=False, instructions=INSTRUCTIONS, input=messages,
                     max_output_tokens=2048, service_tier='default')
         encoded = json.dumps(body, ensure_ascii=False).encode()
         if len(encoded) > 32000:

@@ -908,9 +908,9 @@ def workspace_list(commission: str | None = None, participant_id: str | None = N
 
 @mcp.tool(annotations=RO)
 def workspace_status(workspace: str, commission: str | None = None, participant_id: str | None = None) -> dict:
-    """Read one workspace's repository, branch, requested base, checkout commit at creation, current HEAD, build
+    """Read one workspace's repository, branch, requested base, checkout commit at creation, current HEAD (field `head`), build
     and uncommitted-change flag. `last_known_upstream` is the locally cached commit for its remote branch (null
-    if never recorded). `changed_on_main_since` names files of yours that main changed too and that stand here as main
+    if never recorded, which tells you nothing about whether the branch exists now). `changed_on_main_since` names files of yours that main changed too and that stand here as main
     has them. This call uses local Git state, so it can be used offline. Ignored files are omitted from
     the uncommitted-change flag. `main` is the commit of main it stands on and how far main has gone since. Requires lean permission."""
     out = C.workspace_status(me(), workspace)
@@ -1009,7 +1009,8 @@ async def beam(workspace: str, tool: str, arguments: dict | None = None, commiss
 
 @mcp.tool()
 async def beam_tools(workspace: str, commission: str | None = None, participant_id: str | None = None) -> dict:
-    """List the Lean Beam operations available through `beam`, with their argument names."""
+    """List the Lean Beam operations available through `beam`, with their argument names. On a cold
+    workspace this can start a session and call beam_version. A warm session can reuse its list."""
     return await op_beam_tools(workspace)
 
 
@@ -1815,7 +1816,8 @@ def source_list(path: str = "", release: str | None = None, source: str | None =
 @mcp.tool(annotations=RO)
 def source_read(path: str, release: str | None = None, source: str | None = None,
                 declaration: str | None = None, start_line: int | None = None, end_line: int | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
-    """Read a Lean file of the adopted foundation; or, at source="exp:<full commit>", a Lean or evidence file of a
+    """For the adopted foundation use its archive path including LEAN/ (for example LEAN/Cascade/Family.lean).
+    Check source_list for the exact spelling. At source="exp:<full commit>" read a Lean or evidence file of a
     revision your commission's brief names. start_line/end_line give a window (a revision's file defaults to its first
     200 lines); for a revision, declaration locates textual candidates (not a compiled inspection)."""
     C.require(me(), "source")

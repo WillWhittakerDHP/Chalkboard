@@ -129,6 +129,25 @@ def procedure(key, role, phase, catalog):
     return procedures.fragment(key)
 
 
+def division(brief, as_of):
+    """An editable engineering example for a lead to adapt locally. Issues no identity or assignment."""
+    return {
+        "brief_digest": brief, "as_of": as_of,
+        "choices": ["change the question", "propose your own", "stay solo"],
+        "lead": "Confirm permission and the exact fields in scope. Keep integration and validation.",
+        "separable": "Check the order of the public fields in one disposable receipt against its contract.",
+        "independence": "Use a fresh checker who did not produce it. Withhold the proposed answer and other returns.",
+        "return": "Identify the brief digest, receipt revision and contract. Give the observed order and evidence, "
+                  "a counterexample, or a specific gap. A partial or unreadable return leaves the check open.",
+        "host": "Only the host can launch, and only within the mandate. With no launcher report zero attempts. "
+                "After refusal or interruption continue separable work solo. Never count solo work as independent.",
+        "resume": "Read commission_status and current permissions again. Compare brief_digest, revision and scope. "
+                  "Check the original launch key and current result before retry. Reuse a complete matching result. "
+                  "With an unknown launch outcome do not duplicate it. Keep changed or revoked tasks on hold.",
+        "contact": "Follow section collaboration. Outside its live Claude Code peer rules go through the lead."
+    }
+
+
 async def preview(principal, server, scope, *, commission, participant_id, need, object, capability,
                   role, phase, section, more, previous):
     C.require(principal, "memory")
@@ -157,6 +176,13 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
             key = "phase:" + record["phase"]
         if not key and not (need or capability or object):
             key = "entry" if actual == "lead" else "role:" + actual
+        if (actual == "lead" and participant_id == "lead" and record.get("phase") == "E"
+                and not any(record.get(flag) for flag in ("kind", "corpus_revision", "independent", "controlled"))
+                and record["id"].startswith("CE-")):
+            if key == "division":
+                return dict(out, state="draft", division=division(brief, as_of))
+            if key == "entry":
+                out["optional"] = "For an editable example ask for section division. Host permission is separate."
         if key and not key.startswith("map:"):
             fragment = procedure(key, actual, record.get("phase", ""), catalog)
             if not fragment:

@@ -18,6 +18,7 @@ Lab's `lean_check must_not_use` asks Lean itself the single-ban question of a wh
 the two follow the same relation and must agree where both answer."""
 import argparse
 import collections
+import hashlib
 import json
 import pathlib
 import shutil
@@ -233,13 +234,13 @@ def audit(inc, entries, bans, permit=(), outside=(), digests=None, copies=False,
             if unsure:
                 why.append(f"{len(unsure)} constants it names are not of the units read and not permitted outside ({', '.join(sorted(unsure)[:show])}): "
                            "whether they are Mathlib's and Lean's or of a unit that was not read is not known")
-            if copies:
-                dark = sorted({name[w] for w in {inc.written(i) for i in order[1:]} - {None, inc.written(v)} if content_of(w) is None})
+            if copies and members:              # the entry's own content too: a copy of what is banned is itself barred
+                dark = sorted({name[w] for w in {inc.written(i) for i in order} - {None} if content_of(w) is None})
                 if blind:
                     why.append(f"{', '.join(sorted(set(blind))[:show])}: banned, and the facts given do not say what its content is: "
                                "what has that content under another name is not looked for")
                 if dark:
-                    why.append(f"{len(dark)} declarations it rests on have no content in the facts given ({', '.join(dark[:show])}): "
+                    why.append(f"{len(dark)} declarations, of it and what it rests on, have no content in the facts given ({', '.join(dark[:show])}): "
                                "whether one of them is a copy of something banned is not read")
             if away_only:
                 why.append(f"{', '.join(away_only)}: required, outside the population and not named by anything this rests on there; whether the "
@@ -294,8 +295,42 @@ def under(directory, build):
     return inc
 
 
+def contents_of(facts, about):
+    """(the bytes of `facts`, a facts.jsonl; whether they are of the compilation an incidence is of; why not).  FACTS.json
+    beside the file says which bytes it describes and which dump they were written from, and the incidence's manifest
+    names its dump.  The bytes returned are the ones compared, so what is believed is what is read, whatever the path
+    leads to afterwards.  True or False when both say; None when one of them does not.  A FACTS.json that cannot be read, or
+    that describes another file, is a refusal whatever else it leaves out: only one that is absent, or silent, says nothing."""
+    raw, said = facts.read_bytes(), facts.parent / "FACTS.json"
+    try:
+        meta = json.loads(said.read_bytes())
+    except FileNotFoundError:
+        meta = {}
+    except (OSError, ValueError) as e:
+        return raw, False, f"{said} cannot be read ({type(e).__name__}), so nothing says what {facts.name} is"
+    if not isinstance(meta, dict) or not all(isinstance(meta.get(k) or {}, dict) for k in ("files", "dump")):
+        return raw, False, f"{said} is not in the form facts.py writes"
+    described = (meta.get("files") or {}).get(facts.name)
+    if described is not None and described != hashlib.sha256(raw).hexdigest():
+        return raw, False, f"{facts} is not the file that the FACTS.json beside it describes"
+    theirs, ours = (meta.get("dump") or {}).get("index"), (about.get("inputs") or {}).get("index")
+    if not theirs:
+        return raw, None, f"nothing beside {facts} says which compilation it was written from (FACTS.json `dump`)"
+    if described is None:
+        return raw, False, f"{said} does not describe {facts.name}"
+    if not ours:
+        return raw, None, "the incidence does not say which dump it was read from"
+    return raw, theirs == ours, None if theirs == ours else f"{facts} was written from another compilation than the incidence read here"
+
+
 def cmd_audit(a):
     apart = []
+    if a.dump and (a.dir or a.file):
+        raise Refused("--dump reads a dump of this checkout by itself: --dir names an edition, and --file is read over one")
+    # One place, found once: an edition's incidence, what it says of itself and its facts, or a dump and the facts beside
+    # it, are then read there, whatever the name leads to meanwhile.  What stands there is taken not to change.
+    a.dir = None if a.dump else pathlib.Path(a.dir or EDITION).resolve()
+    a.facts = pathlib.Path(a.facts).resolve() if a.facts else None
     if a.file:
         import tempfile
         import existing
@@ -317,29 +352,45 @@ def cmd_audit(a):
             mine = Incidence(of=records(stage / "dump"))
         finally:
             shutil.rmtree(stage, ignore_errors=True)
-        inc = over(mine, under(a.dir, mine.about.get("foundation")))
-        facts = pathlib.Path(a.dir or EDITION).parent / "facts" / "facts.jsonl"
+        beneath = under(a.dir, mine.about.get("foundation"))
+        inc, about, published = over(mine, beneath), beneath.about, True
+        facts = a.dir.parent / "facts" / "facts.jsonl"
         apart = [f"the {len(order)} files compiled now are read as they stand in this checkout, and their declarations are not compared by "
                  "content here: `existing.py file FILE` says which of them is a copy of what"]
     elif a.dump:
-        d = pathlib.Path(a.dump)
+        d = pathlib.Path(a.dump).resolve()
         inc = Incidence(of=records(d, d.parent / "incidence" / "kept"))
+        about, published = inc.about, False     # facts beside a dump are whatever was last built there
         facts = d.parent / "facts" / "facts.jsonl"
     else:
         inc = Incidence(a.dir)
-        facts = pathlib.Path(a.dir or EDITION).parent / "facts" / "facts.jsonl"       # an edition's, beside its incidence
+        about, published = inc.about, True
+        facts = a.dir.parent / "facts" / "facts.jsonl"       # an edition's, beside its incidence
     digests = None
-    if a.facts and not pathlib.Path(a.facts).is_file():
+    if a.facts and not a.facts.is_file():
         raise Refused(f"{a.facts} is not there: --facts names the facts written from the same compilation")
-    facts = pathlib.Path(a.facts) if a.facts else facts if facts.is_file() else None
+    published = published and not a.facts
+    facts = a.facts or (facts if facts.is_file() else None)
     if facts is not None:
-        seen = collections.defaultdict(set)     # by the unit it stands in: one name can be two constants of two units
-        with facts.open(encoding="utf-8") as fh:
-            for line in fh:
+        # A content says something of a constant only in the compilation it was computed in.  An edition is published
+        # whole, so facts found in its directory are its own unless they say otherwise; any other facts have to say.
+        raw, same, why = contents_of(facts, about)
+        if same is False and published:
+            raise Refused(f"the edition's facts and its incidence are of two compilations: {why}")
+        if not (same or (published and same is None)):
+            apart.append(f"no content was read: {why}")
+            if a.copies:
+                raise Refused(f"--copies needs contents from the compilation the incidence is of: {why}")
+            raw = None
+        if raw is not None:
+            seen = collections.defaultdict(set)     # by the unit it stands in: one name can be two constants of two units
+            for line in raw.split(b"\n"):          # a row ends at a line feed and nowhere else: U+2028 can stand in a string
+                if not line.strip():
+                    continue
                 r = json.loads(line)
                 if (r.get("digests") or {}).get("closure"):
                     seen[r["name"], r.get("module")].add(r["digests"]["closure"])
-        digests = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+            digests = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
     if a.file and digests:
         digests = {k: d for k, d in digests.items() if k[0] not in mine.at}       # the edition's digest of a name is not this checkout's
     if a.copies and not digests:

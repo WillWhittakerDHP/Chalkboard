@@ -26,7 +26,7 @@
                                                                      each declaration a prime, and what it rests on as the exact
                                                                      number of routes to each: the score is their sum, computed
                                                                      twice; with NAME that declaration's row; with --against a
-                                                                     list an earlier `score --out` wrote, exactly what changed
+                                                                     whole list an earlier `score --out` wrote, exactly what changed
     dependencies.py [--from WHERE] every single-use | alike | together [--at-least N] | address [--depth N]   [--in PREFIX …]
                                                                      one family of observations over every declaration, or every
                                                                      pair, of the population: all of them, counted, with what was
@@ -1677,15 +1677,22 @@ def cmd_score(g, a):
         raise Refused(f"two declarations have one prime under rule {PRIMES}: it does not serve this population")
     head = {"complete": ok, "why_not": why, "population": n, "layers": list(a.layers), "direct_only": bool(a.direct_only)}
     if a.name:
+        if a.inside or a.against:
+            raise Refused("one declaration's row is not a list: leave --in and --against out, or leave the name out")
         v = g.find(a.name)
         e, unknown = route_counts(par, v)
-        e[v] = 1                                              # the route of no step: the declaration's own prime, once
+        if (S[v] is None) != bool(unknown) or (S[v] is not None and sum(e.values()) != S[v]):
+            raise Refused(f"the two computations of the score differ for {g.names[v]}: nothing is answered")
+        if v not in unknown:
+            e[v] = 1                                          # the route of no step: the declaration's own prime, once
         rows = sorted(({"name": g.names[i], "prime": primes[i], "exponent": num(k)} for i, k in e.items()),
                       key=lambda r: (r["name"] != g.names[v], r["name"]))
         return {**head, "name": g.names[v], "prime": primes[v], "parents": len(par[v]),
                 "score": NOT_DEFINED if S[v] is None else num(S[v]), "depth": depth[v],
-                "sum_of_the_row_less_one": NOT_DEFINED if unknown or S[v] is None else num(sum(e.values()) - 1),
-                "not_defined_coordinates": len(unknown), "score_with_sets_as_one": num(T[of[v]]), "means": SCORE_MEANS, **page(rows, a)}
+                "sum_of_the_row_less_one": NOT_DEFINED if S[v] is None else num(sum(e.values()) - 1),
+                "not_defined_coordinates": len(unknown), "own_coordinate": NOT_DEFINED if v in unknown else 1,
+                "both_computations_agree": True, "compared_for": "this declaration alone",
+                "score_with_sets_as_one": num(T[of[v]]), "means": SCORE_MEANS, **page(rows, a)}
     keep = matcher(a.inside) if a.inside else None
     pop = [i for i in range(n) if keep is None or keep(g, i)]
     if not pop:
@@ -1721,31 +1728,103 @@ def cmd_score(g, a):
                       "sha256": hashlib.sha256("".join(f"{x}\t{p}\n" for x, p in sorted(zip(g.names, primes))).encode("utf-8")).hexdigest()},
            "references": sum(map(len, par)), "references_to_itself": sum(1 for i in range(n) if i in adj[i]),
            "sets_that_refer_to_each_other": len(many), "declarations_in_them": sum(map(len, many)), "sets": many[:a.show],
-           "as_one": {"units": len(units), "references_inside_a_set": inside, "references_that_became_one": merged,
-                      "sum_of_scores": num(sum(T[of[i]] for i in pop)), "largest_score": num(max(T[of[i]] for i in pop)),
-                      "deepest": max(tdepth[of[i]] for i in pop)},
+           "as_one": {"units": len(units), "units_considered": len({of[i] for i in pop}),
+                      "references_inside_a_set": inside, "references_that_became_one": merged,
+                      "sum_of_scores_over_declarations": num(sum(T[of[i]] for i in pop)),
+                      "sum_of_scores_over_units": num(sum(T[k] for k in {of[i] for i in pop})),
+                      "largest_score": num(max(T[of[i]] for i in pop)), "deepest": max(tdepth[of[i]] for i in pop)},
            "both_computations_agree": agree, "of": n, "rows_sha256": rowsha.hexdigest(),
            "row_entries": entries, "sum_of_squared_exponents": num(squares), "largest_exponent": num(largest),
            "defined": len(known), "not_defined": len(pop) - len(known), "roots": sum(1 for s in known if s == 0),
-           "sum_of_scores": num(sum(known)), "sum_of_squared_scores": num(sum(s * s for s in known)), "largest_score": num(max(known, default=0)),
+           "sum_of_scores": num(sum(known)), "sum_of_squared_scores": num(sum(s * s for s in known)), "largest_score": num(max(known)) if known else None,
            "deepest": max((depth[i] for i in pop if depth[i] is not None), default=None),
            "by_score": strata(s for s in known if s), "by_depth": dict(sorted(collections.Counter(depth[i] for i in pop if depth[i] is not None).items()))}
     res["of_population"] = res.pop("of")                      # `of` is the edition's identity in every answer
     if a.against:
+        if a.inside:
+            raise Refused("--against compares the whole population: leave --in out")
+        if not ok:
+            raise Refused("--against needs every reference read exactly, and here " + "; ".join(why)
+                          + ": a difference could be what was not read, not a change")
         res["against"] = against(g, a, par, S, depth, rows)
+    if a.out:                                                 # the list's first line says what it is a list of
+        text = "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows)
+        bound = {"list": SCORE_LIST, "of": identity(g), "layers": list(a.layers), "direct_only": bool(a.direct_only), "complete": ok,
+                 "inside": a.inside or None, "population": n, "count": len(rows), "rows_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+        bound["sha256"] = binding(bound, text)
+        path = pathlib.Path(a.out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(bound, ensure_ascii=False, sort_keys=True) + "\n" + text, encoding="utf-8")
+        return {**res, "means": SCORE_MEANS, "count": len(rows), "written": a.out, "sha256": bound["sha256"],
+                "list_rows_sha256": bound["rows_sha256"], "list": SCORE_LIST}
     return {**res, "means": SCORE_MEANS, **page(rows, a)}
+
+
+SCORE_LIST = "score-list-2"
+SCORE_HEAD = {"list": str, "of": dict, "layers": list, "direct_only": bool, "complete": bool, "inside": (list, type(None)),
+              "population": int, "count": int, "rows_sha256": str, "sha256": str}
+SCORE_ROW = {"name": str, "score": (int, str, type(None)), "depth": (int, type(None)), "parents": int, "parents_digest": str}
+
+
+def binding(head, text):
+    """One digest of what a list says it is and of its rows together: the first line without this digest, then the rows."""
+    said = {k: v for k, v in head.items() if k != "sha256"}
+    return hashlib.sha256((json.dumps(said, ensure_ascii=False, sort_keys=True) + "\n" + text).encode("utf-8")).hexdigest()
+
+
+def typed(doc, kinds):
+    """The first key a record lacks or holds as another kind of value (a truth value is not a number); None when it has all."""
+    for key, kind in kinds.items():
+        if key not in doc or not isinstance(doc[key], kind) or (isinstance(doc[key], bool) and kind is not bool):
+            return key
+    return None
+
+
+def read_score_list(a):
+    """The rows of a list `score --out` wrote, after its first line has been held against this call and its rows
+    against that line: {name: row}, and the first line."""
+    no = lambda why: Refused(f"{a.against} is not a list this comparison can read: {why}")
+    try:
+        lines = pathlib.Path(a.against).read_text(encoding="utf-8").splitlines(keepends=True)
+        head = json.loads(lines[0]) if lines else None
+    except (OSError, ValueError) as e:
+        raise no(e)
+    if not isinstance(head, dict) or head.get("list") != SCORE_LIST:
+        raise no(f"its first line does not say it is a {SCORE_LIST}")
+    lacks = typed(head, SCORE_HEAD)
+    if lacks or not isinstance(head["of"].get("digest"), str):
+        raise no(f"its first line does not say `{lacks or 'of'}` as such a list does")
+    text = "".join(lines[1:])
+    if head["inside"] is not None:
+        raise no("it lists a selection (" + ", ".join(map(str, head["inside"])) + "), not a whole population")
+    if (head["layers"], head["direct_only"]) != (list(a.layers), bool(a.direct_only)):
+        raise no(f"it reads the layers {head['layers']}, direct only {head['direct_only']}; this call reads {list(a.layers)}, {bool(a.direct_only)}")
+    if hashlib.sha256(text.encode("utf-8")).hexdigest() != head["rows_sha256"] or head["count"] != len(lines) - 1 \
+            or head["population"] != head["count"]:
+        raise no("its rows are not the ones its first line counts and digests")
+    if binding(head, text) != head["sha256"]:
+        raise no("its first line is not the one these rows were written under")
+    if not head["complete"]:
+        raise no("it was written from references that were not all read exactly: a difference from it could be what was not read, not a change")
+    old = {}
+    for k, line in enumerate(lines[1:], 2):
+        try:
+            r = json.loads(line)
+        except ValueError as e:
+            raise no(f"line {k}: {e}")
+        if not isinstance(r, dict) or typed(r, SCORE_ROW):
+            raise no(f"line {k} is not a row of scores")
+        if (r["score"] is None) != (r["depth"] is None) or (isinstance(r["score"], str) and not r["score"].isdigit()) or r["name"] in old:
+            raise no(f"line {k} is not a row of scores")
+        old[r["name"]] = r
+    return old, head
 
 
 def against(g, a, par, S, depth, rows):
     """What changed since an earlier list, what the change called into doubt, and whether repairing only that gives the
     scores a computation from nothing gives."""
-    try:
-        old = {r["name"]: r for r in map(json.loads, pathlib.Path(a.against).read_text(encoding="utf-8").splitlines())}
-    except (OSError, ValueError, KeyError, TypeError) as e:
-        raise Refused(f"{a.against} is not a list `score --out` wrote: {e}")
     new = {r["name"]: r for r in rows}
-    if len(new) != len(par):
-        raise Refused("--against compares the whole population: leave --in out")
+    old, then = read_score_list(a)
     seeds = [g.at[x] for x, r in new.items() if x not in old or (old[x]["parents"], old[x]["parents_digest"]) != (r["parents"], r["parents_digest"])]
     users = [[] for _ in par]
     for i, ps in enumerate(par):
@@ -1756,7 +1835,9 @@ def against(g, a, par, S, depth, rows):
     kept = {i: (int(s) if isinstance(s, str) else s, d) for i, (s, d) in kept.items()}
     R, rdepth, _ = scores(par, kept)                          # the old scores stand outside the doubt; inside it they are computed
     changed = [x for x, r in new.items() if x in old and (old[x]["score"], old[x]["depth"]) != (r["score"], r["depth"])]
-    return {"declarations_then": len(old), "added": len(new.keys() - old.keys()), "gone": len(old.keys() - new.keys()),
+    return {"then": {"of": then["of"], "complete": then["complete"], "rows_sha256": then["rows_sha256"], "sha256": then["sha256"]},
+            "compared": "the score and the depth of each declaration; the rows are not compared",
+            "declarations_then": len(old), "added": len(new.keys() - old.keys()), "gone": len(old.keys() - new.keys()),
             "direct_parents_changed": sum(1 for i in seeds if g.names[i] in old), "in_doubt": len(doubt),
             "score_or_depth_changed": len(changed), "changed_outside_the_doubt": sum(1 for x in changed if g.at[x] not in doubt),
             "repair_gives_what_a_clean_computation_gives": (R, rdepth) == (S, depth),
@@ -1771,9 +1852,16 @@ SCORE_MEANS = ("Each declaration is one unit with a prime of its own (rule p1: t
                "from each declaration, and `both_computations_agree` of `of_population` says for how many the two are equal; were they "
                "not all, nothing would be answered. A declaration that has no parent has score and depth 0. A reference to itself is no "
                "parent and is counted. Declarations that refer to each other, and whatever rests on them, have no finite row: their score "
-               "is `null`, `not defined`, never 0. `score_with_sets_as_one` counts each such set as one unit, which loses the references "
-               "inside it and makes one of those that lead from it to the same unit. A score is a count of routes: it says how much is "
-               "inherited and how repeatedly, not what is important")
+               "is `null`, `not defined`, never 0, and where no score is defined the largest is `null` too. `score_with_sets_as_one` "
+               "counts each such set as one unit, which loses the references inside it and makes one of those that lead from it to the "
+               "same unit; `as_one` adds those scores once for each declaration (`sum_of_scores_over_declarations`: a set of three "
+               "counts three times) and once for each unit (`sum_of_scores_over_units`). For one declaration the two computations are "
+               "compared for that declaration alone. A list written with --out begins with a line saying what it lists: the edition, "
+               "the layers, whether it is a selection, whether every reference was read exactly, how many rows, their digest, and "
+               "one digest of that line and the rows together. --against reads only a whole list of the same layers, written and "
+               "read with every reference read exactly, whose line and rows are the ones that digest binds, and compares scores and "
+               "depths, not rows; a list or a reading with something left out is refused, since a difference could then be what "
+               "was not read. A score is a count of routes: it says how much is inherited and how repeatedly, not what is important")
 
 
 BAN = ('a ban is "Name", {"any": ["A", "B"]}, {"all": ["A", "B"]} or {"to": "Name", "routes": 2} with, if wanted, '

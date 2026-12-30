@@ -22,6 +22,7 @@ from mcp.types import TextContent, ToolAnnotations
 from . import guide as GD
 from . import access as AX, atlas as AT, brief as BR, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
 from . import contracts
+from . import receipts as RC
 from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, executions as EX, facts as FA, identity as ID, leads as LE, open_premises as OP, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
@@ -51,7 +52,7 @@ def tool_scope(name: str) -> str:
                           ("atlas_accept", "lean"),
                           ("lab", "experiment"), ("python_script", "experiment"), ("experiment_", "experiment"),
                           ("job_cancel", "lean"), ("search", "inspect"), ("inspect_definition", "inspect"),
-                          ("trace_", "inspect"), ("compare_", "inspect"), ("find_related", "inspect"),
+                          ("trace_", "inspect"), ("compare_", "inspect"), ("compared", "inspect"), ("find_related", "inspect"),
                           ("get_active", "inspect"), ("landscape", "inspect"), ("development", "inspect"), ("migrate", "experiment"),
                           ("existing", "inspect"), ("opening_leads", "inspect"), ("residual_questions", "inspect"),
                           ("first_reading", "memory"), ("review_declaration", "memory"),
@@ -359,7 +360,7 @@ async def op_lab(workspace: str, args: list[str], timeout: int = 1800, check_id:
 
     async def lab(ticket):
         rec, out, err = await C.run_job(workspace, "lab", list(args), timeout=limit, ticket=ticket)
-        return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:]})
+        return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:], **RC.output(rec, out, err, 60000, 4000)})
     return await followed("lab", workspace, args, limit, lab, check_id, poll, also=args)
 
 
@@ -370,7 +371,7 @@ async def op_python(workspace: str, script: str, args: list[str] | None = None, 
 
     async def python(ticket):
         rec, out, err = await C.run_job(workspace, "python", [script, *(args or [])], timeout=limit, ticket=ticket)
-        return {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:]}
+        return {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:], **RC.output(rec, out, err, 60000, 4000)}
     return await followed("python_script", workspace, [script, *(args or [])], limit, python, check_id, poll, named=[script], also=args or ())
 
 
@@ -1027,7 +1028,13 @@ async def sweep_candidates(kind: str | None = None, query: str | None = None, li
     past those tried in Lean. `coverage` gives for each kind how many were detected, retained, reachable, tried and verified. Each candidate has a fingerprint (its kind and its
     members' statements). A lead is never a finding."""
     C.require(me(), "inspect")
-    return CA.list_candidates(kind, query, limit, offset)
+    res = CA.list_candidates(kind, query, limit, offset)
+    inputs = res.get("inputs") or {}
+    current = inputs.get("population") == "current"
+    return RC.read(res, "sweep_candidates", stamp=res.get("edition") if current else None,
+                   stage="population" if current else None, projection=kind or "all",
+                   population={"name": inputs.get("population"), "foundation": inputs.get("build_id"),
+                               "revision": inputs.get("corpus_revision")}, losses=[] if res.get("run") else ["no sweep"])
 
 
 @mcp.tool()
@@ -1085,21 +1092,25 @@ async def search_theorems(query: str, build: str | None = None, limit: int = 20,
         if population not in (None, "current"):
             raise C.GatewayError("match=\"loogle\" reads Loogle's index of the current corpus; no other population "
                                  "applies")
-        return await I.poll_loogle(me().name, query, limit, build, corpus="cascade")
+        res = await I.poll_loogle(me().name, query, limit, build, corpus="cascade")
+        return RC.read(res, "search_theorems", projection=match, population={"name": "loogle"})
     if match == "words":
         if build or population not in (None, "current"):
             raise C.GatewayError('match="words" reads the current corpus; no other population applies')
         res = await asyncio.to_thread(W.search, query, min(max(limit, 1), 100))
         CO.for_results(res)
         await OP.for_results(res)
-        return res
+        return RC.read(res, "search_theorems", stamp=res.get("population"), stage="facts", projection=match)
     res = I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match, population=population)
     if match == "name" and " " in query.strip() and isinstance(res, dict) and res.get("results") == []:
         res["next"] = 'match="name" reads names only; match="words" ranks declarations for a question in ordinary words'
     if not build and population in (None, "current"):
         CO.for_results(res)
         await OP.for_results(res)
-    return res
+    pop = res.get("population") or {}
+    current = pop.get("edition") or pop.get("name") == "current" and not NP.parse(population)[0]
+    return RC.read(res, "search_theorems", projection=match, population=pop,
+                   stamp=ED.stamp() if current else None, stage="population" if current else None)
 
 
 @mcp.tool()
@@ -1540,6 +1551,12 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
         res["structural_leads"] = leads
     if isinstance(res, dict) and not build and not release and (cons := CO.for_name(name)) is not None:
         res["consolidation"] = cons
+    item = view.pop("declaration_evidence", None) if view else None
+    res = RC.read(res, "inspect_definition", stamp=view.get("from") if view else None, stage="facts" if view else None,
+                  unit=name, projection="declaration", losses=["users incomplete"] if view and view.get("users_not_complete") else ())
+    if item:
+        res["receipt"]["declaration"] = item
+        res["receipt"]["graph"] = ED.output(ED.served()[1], "graph")
     return res
 
 
@@ -1550,7 +1567,8 @@ async def landscape(detail: str = "compact", commission: str | None = None, part
     limits, the signatures of the central constructions, every link and the glosses of all types. Open one with
     development(name)."""
     C.require(me(), "inspect")
-    return await OP.beside(await asyncio.to_thread(OR.landscape, detail))
+    res = await OP.beside(await asyncio.to_thread(OR.landscape, detail))
+    return RC.read(res, "landscape", stamp=res["from"], stage="views", projection=detail)
 
 
 @mcp.tool(annotations=RO)
@@ -1562,7 +1580,8 @@ async def development(name: str, detail: str = "budgeted", group: str | None = N
     constructions, for every statement about it in full. detail="full" gives the whole development (large)."""
     C.require(me(), "inspect")
     view = await asyncio.to_thread(OR.development, name, detail, group)
-    return view if group else await OP.beside(view, view["development"])
+    res = view if group else await OP.beside(view, view["development"])
+    return RC.read(res, "development", stamp=view["from"], stage="views", unit=name, projection=group or detail)
 
 
 @mcp.tool()
@@ -1655,7 +1674,9 @@ async def compare_unfolded(a: str, b: str, depth: int = 2, build: str | None = N
     if workspace or source or path:
         C.require(me(), "lean")
         C.require(me(), "source")
-    return await I.poll_compare(me().name, a, b, depth, build, release, workspace, source, path)
+    res = await I.poll_compare(me().name, a, b, depth, build, release, workspace, source, path)
+    return RC.read(res, "compare_unfolded", unit=[a, b], projection={"depth": depth},
+                   population={"name": "experimental" if source else "adopted", "revision": source})
 
 
 async def _unknown(name, named_build):
@@ -1687,7 +1708,8 @@ def _corpus_trace(name, direction, limit, transitive):
     def said(beside_release):
         research_only = beside_release and direction == "used_by" and f.rows[name]["tier"] == "foundation"
         rows = [r for r in found if r.get("tier") != "foundation"] if research_only else found
-        return {direction: rows[:limit], "count": len(rows), "truncated": len(rows) > limit, "complete": whole,
+        return {direction: rows[:limit], **({"count": len(rows)} if g else {"coverage": "unknown"}),
+                "truncated": len(rows) > limit, "complete": whole,
                 **({} if whole else {"why_not": why}), **({} if outside is None else {"outside_the_population": outside}), "from": stamp,
                 **({"scope": "its research users; the foundation's are in the release's answer"} if research_only else {}),
                 "note": "Written declarations only, in the foundation and the corpus; Mathlib is not listed. `in`: the layers in which "
@@ -1729,7 +1751,23 @@ async def trace_dependencies(name: str, direction: str = "uses", build: str | No
     if direction == "used_by":
         res["revision_hint"] = ("Before replacing or removing a declaration, check alternatives with existing(name=…, callers=true). "
                                 "After editing, migrate(action='assess') compares the workspace changes with its base.")
-    return res
+    projection = {"direction": direction, "transitive": transitive}
+    if "corpus" in res:
+        part = res["corpus"]
+        res["corpus"] = RC.read(part, "trace_dependencies", stamp=part.get("from"), stage="graph",
+                                unit=name, projection=projection)
+    return RC.read(res, "trace_dependencies", stamp=res.get("from"),
+                   stage="graph" if res.get("answered_from") == "corpus" else None, unit=name, projection=projection)
+
+
+@mcp.tool(annotations=RO)
+async def compared(a: dict, b: dict, mapping: dict[str, str] | None = None,
+                   commission: str | None = None, participant_id: str | None = None) -> dict:
+    """Compare two client-supplied receipts, including rules, input editions, selection and losses.
+    For declarations, mapping={old_name: new_name} gives a caller-supplied correspondence. Both sets of
+    direct users are shown when known. No input is authenticated and no permission or equivalence follows."""
+    C.require(me(), "inspect")
+    return RC.compared(a, b, mapping)
 
 
 @mcp.tool()
@@ -1937,7 +1975,8 @@ async def commission_status(commission: str, participant_id: str | None = None) 
         del res["participants"]
     if participant_id == "lead":
         try:
-            res["orientation"] = await OP.beside(await asyncio.to_thread(OR.landscape))
+            view = await OP.beside(await asyncio.to_thread(OR.landscape))
+            res["orientation"] = RC.read(view, "landscape", stamp=view["from"], stage="views", projection="compact")
         except C.GatewayError:                                       # no edition serves views: `landscape` says why
             pass
     if participant_id in (None, "lead") and (q := await Q.beside(com)):
@@ -2184,7 +2223,7 @@ REST = {
     "inspect_definition": (inspect_definition, True),
     "compare_unfolded": (compare_unfolded, True),
     "find_related_mathlib_results": (find_related_mathlib_results, True),
-    "trace_dependencies": (trace_dependencies, True),
+    "trace_dependencies": (trace_dependencies, True), "compared": (compared, True),
     "compare_versions": (lambda module_or_path, sources=None: (C.require(me(), "inspect"), I.compare_versions(module_or_path, sources))[1], False),
     "source_read": (source_read, False),
     "source_list": (lambda path="", release=None, source=None: (C.require(me(), "source"), I.source_list(path, release, source))[1], False),

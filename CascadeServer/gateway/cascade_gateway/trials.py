@@ -28,7 +28,7 @@ MAY = frozenset("""
     commission_open commission_amend commission_status commission_stop commission_close
     participant_issue question_answer guide lab_status lab_usage status
     landscape development opening_leads residual_questions inspect_definition decl_lookup search_theorems trace_dependencies existing inspect_experimental first_reading review_declaration
-    compare_unfolded compare_versions inspect_proof_goals goals evaluate_expression provenance find_related_mathlib_results
+    compared compare_unfolded compare_versions inspect_proof_goals goals evaluate_expression provenance find_related_mathlib_results
     get_active_foundation source_list source_read search fetch
     beam beam_tools lab lake lean_check lean_snippet lean_verify python python_script job_cancel experiment_with_histories
     file_edit file_list file_read file_write workspace_create workspace_list workspace_publish workspace_retire

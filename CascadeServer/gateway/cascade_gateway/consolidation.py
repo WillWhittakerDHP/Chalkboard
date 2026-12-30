@@ -19,7 +19,7 @@ from __future__ import annotations
 import asyncio
 import json
 
-from . import core as C, edition as ED
+from . import core as C, edition as ED, receipts
 
 DIR = "CascadeMemory/consolidation/index"
 SCHEMA = "CASCADE-CONSOLIDATION-INDEX-1"
@@ -36,7 +36,7 @@ def root_dir():
     """The served edition's index, or the committed one while no edition is served. A commission that works on one
     corpus revision (trials.py) gets that revision's or none."""
     d, _ = ED.served()
-    if ED.PIN.get():
+    if ED.PIN.get() or d is None and (ED.home() / "current").is_symlink():
         return (d or ED.home() / "absent") / "index"
     return d / "index" if d else C.REPO_SNAPSHOT / DIR      # an edition without one has none: the commit's is of another corpus
 
@@ -169,5 +169,8 @@ async def ask(question, args):
         raise C.GatewayError("existing.py: " + (err.decode("utf-8", "replace").strip().splitlines() or ["no answer"])[-1][:400])
     if any(ED.mark(p) != mark for p, mark in opened):
         raise C.GatewayError("the index changed while existing read it")
-    return {**doc, "population": ED.stamp() if record else {"name": "committed index", "current": False},
-            "index_output": ED.output(record, "index")}
+    stamp = ED.stamp() if record else {"name": "committed index", "current": False}
+    result = receipts.read({**doc, "population": stamp}, "existing", stamp=stamp, stage="index" if record else None,
+                           population={"name": "index" if record else "committed index"}, projection=question, script=SCRIPT)
+    result["receipt"]["inputs"] = ED.digest([result["receipt"].get("index"), question, args])
+    return result

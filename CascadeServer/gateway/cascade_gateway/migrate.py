@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from . import core as C, sync as SY
+from . import core as C, receipts, sync as SY
 
 HOME = "CascadeMemory/consolidation/"
 ACTIONS = ("consolidate", "rename", "move", "prepare", "status", "assess")
@@ -87,7 +87,7 @@ async def run(ws, action, targets=None, names=None, namespaces=None, modules=Non
             raise C.GatewayError(f"{e}. The files it compiled are kept: the same call goes on from them") from None
         raise
     said = out if len(out) <= SHOWN else out[:SHOWN // 3] + "\n…\n" + out[-2 * SHOWN // 3:]
-    doc = {"job": rec, "action": action, "changed_files": bool(apply), "said": said, **({"stderr_tail": err[-1500:]} if err.strip() else {})}
+    doc = {"job": rec, **receipts.output(rec, out, err, SHOWN, 1500), "action": action, "changed_files": bool(apply), "said": said, **({"stderr_tail": err[-1500:]} if err.strip() else {})}
     if rec["exit"] and "the build directory is in use" in out + err:
         held = [{k: t.public()[k] for k in ("job", "tool", "commission", "running_secs") if k in t.public()}
                 for t in C.ADMISSION.running.values() if t.ws == ws and t.id != rec.get("job")]

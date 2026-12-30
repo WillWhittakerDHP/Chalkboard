@@ -1611,7 +1611,12 @@ async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 
                   readings=()):
     """Run one sandboxed job once admitted (ADMISSION). `timeout` bounds the run, not the wait in the queue; a caller
     that disconnects while queued leaves the queue. Pass `ticket` (ADMISSION.ticket) to watch the job's queue state."""
-    lean_ws(ws)
+    from . import edition as ED, receipts
+    workspace = lean_ws(ws)
+    d, doc = (None, None) if workspace.get("kind") == "release" else ED.served()
+    if readings and not d:
+        raise GatewayError("no corpus edition is served for this comparison")
+    route = ("run-at", d.name, ED.digest(doc), ",".join(readings) or "-") if d else ("run",)
     t = ticket or ADMISSION.ticket(ws, profile)
     job = t.id
     await ADMISSION.acquire(t)
@@ -1620,7 +1625,8 @@ async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 
     try:
         if t.begin is not None:
             await t.begin()
-        proc = await asyncio.create_subprocess_exec(*job_cmd(*(("run-with", ",".join(readings)) if readings else ("run",)), job, ws, profile, *args),
+        source = await asyncio.to_thread(receipts.job, ws, workspace, profile, args, (d, doc))
+        proc = await asyncio.create_subprocess_exec(*job_cmd(*route, job, ws, profile, *args),
                                                     stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
                                                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         JOBS[job] = proc
@@ -1638,7 +1644,7 @@ async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 
                       "connection": t.connection, **_caller(t)}, args)
             await cancel_job(job)
             if stopped == "timeout":
-                raise GatewayError(f"job {job} ({profile}) was stopped at its {timeout:g} s limit; nothing is concluded "
+                raise GatewayError(f"job {job} ({profile}) was stopped at its {timeout:g} s limit; partial result, nothing is concluded "
                                    "from it")
             if stopped == "output":
                 raise GatewayError(f"job {job} ({profile}) was stopped: it printed more than {JOB_OUTPUT >> 20} MiB. Nothing is concluded "
@@ -1653,6 +1659,9 @@ async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 
     rec = {"job": job, "ws": ws, "profile": profile, "exit": proc.returncode, "secs": round(time.time() - t0, 2),
            "queue_secs": waited}
     _job_log(dict(rec, outcome="completed", **{"class": t.klass, "connection": t.connection}, **_caller(t)), args)
+    # The receipt accompanies this response only. The jobs log gets no new fields.
+    if source:
+        rec["receipt"] = await asyncio.to_thread(receipts.finished, source, ws, rec["exit"])
     return rec, out.decode(errors="replace"), err.decode(errors="replace")
 
 

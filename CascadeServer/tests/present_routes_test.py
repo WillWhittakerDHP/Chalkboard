@@ -27,7 +27,7 @@ IN_A_WORKSPACE = """workspace_create ws_create workspace_retire ws_retire worksp
  experiment_with_histories atlas_accept inspect_experimental job_cancel""".split()     # its commission's: present_gate_test, workspace tests
 READS = """guide lab_status status lab_usage workspace_list ws_list workspace_status file_read file_list search_theorems decl_lookup existing sweep_candidates
  bank_find bank_exposure bank_status bank_catalogue bank_applications get_active_foundation inspect_definition landscape development
- compare_unfolded trace_dependencies find_related_mathlib_results compare_versions source_list source_read search fetch retrieve_draw
+ compared compare_unfolded trace_dependencies find_related_mathlib_results compare_versions source_list source_read search fetch retrieve_draw
  inspect_sampling_provenance provenance residual_questions opening_leads library_status library_search library_read library_query library_guide
  atlas_info lesson_feedback lesson_invite""".split()
 OPS = ("ops_", "release_")

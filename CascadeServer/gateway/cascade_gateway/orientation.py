@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from . import core as C, edition as ED, facts as F
+from . import core as C, edition as ED, facts as F, receipts
 
 SHOWN = 12                      # names listed on one line of a declaration view; the rest are counted
 PASSAGE = 700                   # characters of a paragraph that cites a publication
@@ -77,7 +77,7 @@ def declaration(name):
     whole, why = f.complete
     row = lambda n: f.get(n) or {}
     limits = [n for n in users["statement"] + users["proof"] if "limit" in row(n).get("roles", ())]
-    out = {"kind": r["kind"], "statement": r.get("sig"), "value": r.get("value"), "parts": r.get("parts"), "doc": r.get("doc"),
+    out = {"declaration_evidence": receipts.declaration(r, users, whole), "kind": r["kind"], "statement": r.get("sig"), "value": r.get("value"), "parts": r.get("parts"), "doc": r.get("doc"),
            "home": f"{r['file']}:{r['line']}", "module": r["module"], "tier": r["tier"],
            "since": _since(r["tier"]),
            "file_opens": f.headers.get(r["file"]),

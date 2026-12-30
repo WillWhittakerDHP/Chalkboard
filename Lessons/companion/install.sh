@@ -22,6 +22,8 @@ systemctl restart cascade-talk
 curl -fsS --unix-socket /run/talk/app.sock http://talk.cascadelab.dev/settings | grep -q registered || die "talk setup check failed"
 [ ! -e "$fragment" ] || cmp -s "$fragment" "$src/talk.site.caddy" || die "unexpected talk fragment"
 install -D -m 640 -g "$CADDY_GROUP" "$src/talk.site.caddy" "$fragment"
+# The standalone checker resolves its domain before sourcing server.env.
+export CASCADE_APPS_DOMAIN CASCADE_HOSTNAME CASCADE_LESSONS_HOSTNAME
 if ! bash "$DEPLOY_DIR/caddy_apply.sh" check; then
   rm -f "$fragment"
   die "talk held back to preserve other applications"

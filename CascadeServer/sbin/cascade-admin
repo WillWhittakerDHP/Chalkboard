@@ -38,7 +38,8 @@ gw() { sudo -u cascade-gw env CASCADE_ROOT=/srv/cascade CASCADE_REPO_SNAPSHOT=/o
          /opt/cascade/venv/bin/python -I -c "import sys; sys.path.insert(0, '/opt/cascade/gateway'); $1" "${@:2}"; }
 case "${1:-health}" in
   health)
-    systemctl --no-pager --plain list-units 'cascade-*' caddy.service | head -20
+    # Drain a long unit list. Closing the pipe early under pipefail can lose the rest of the health report.
+    systemctl --no-pager --plain list-units 'cascade-*' caddy.service | sed -n '1,20p'
     echo; df -h /srv | tail -1; free -h | head -2; uptime
     echo; curl -fsS http://127.0.0.1:8471/healthz && echo
     # OAuth connection health, read-only, so a recurrence of clients losing access can be diagnosed without SSH:

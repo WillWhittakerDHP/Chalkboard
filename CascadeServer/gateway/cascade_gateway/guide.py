@@ -181,7 +181,7 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
             return {"safeguards": LOCKED, "state": "unavailable"}
         return visitor(need)
     if commission is None or participant_id is None:
-        return {"safeguards": LOCKED, "state": "unavailable"}
+        raise C.GatewayError("Assigned guidance requires both commission and participant_id.")
     binding = await assignment(principal, commission, participant_id)
     if binding is None:
         return {"safeguards": LOCKED, "state": "unavailable"}

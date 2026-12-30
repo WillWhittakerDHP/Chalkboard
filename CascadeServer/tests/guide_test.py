@@ -1,6 +1,7 @@
 """A clean synthetic commission. Run through both public dispatchers, including their middleware."""
 import json
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
+from types import SimpleNamespace
 
 from synthetic_lab import A, C, call, ok, root, run
 
@@ -111,6 +112,61 @@ async def main():
     changed = await ask(**LEAD, previous=known["brief_digest"])
     ok(changed["state"] == "changed" and changed["brief_digest"] != known["brief_digest"],
        "A8 a real amendment invalidates a continuation")
+
+    for agent in [LEAD, protected, who]:
+        resp = await ask(**agent, section="division")
+        ok("division" not in resp and "optional" not in resp, "A21 no division for research or a protected participant")
+    eng = {"commission": "CE-92", "participant_id": "lead"}
+    await ask("commission_open", rest=True, commission=eng["commission"], text="# Editable example")
+    before = files()
+    for rest in [False, True]:
+        draft = await ask(**eng, section="division", rest=rest)
+        part = draft["division"]
+        ok(part["choices"] == ["change the question", "propose your own", "stay solo"]
+           and part["brief_digest"] == draft["brief_digest"] and "independence" in part
+           and files() == before, "A19 editable draft with no launch or tracking")
+        ok("zero attempts" in part["host"] and "do not duplicate" in part["resume"]
+           and "open" in part["return"], "A9 A20 unresolved or duplicate handoff")
+        stale = await ask(**eng, section="division", previous="changed", rest=rest)
+        ok(stale["state"] == "changed" and "division" not in stale, "a stale brief gets no assignment")
+    current = await ask("commission_status", **eng)
+    sent = "#" * 60001 + " Final restriction forbids publication"
+    accepted, _ = await call("commission_amend", dict(commission=eng["commission"], participant_id="owner", text=sent), rest=True)
+    ok(not accepted and (await ask("commission_status", **eng))["brief"] == current["brief"],
+       "A14 oversized amendment refused whole without losing the current restriction")
+    contact = await ask(**LEAD, section="collaboration")
+    ok("live Claude Code session" in contact["text"] and "Never send a test ping" in contact["text"],
+       "A25 scope and no test ping stay together")
+
+    def description(name):
+        return A.mcp._tool_manager.get_tool(name).description
+    ok("`head`" in description("workspace_status") and "last_known_upstream" in description("workspace_status"),
+       "current and cached fields named")
+    with patch.object(A.I, "_archive") as get_archive, \
+            patch.object(A.I, "_source_for", return_value="sid"), patch.object(A.I, "sources_registry", return_value=({}, {})):
+        get_archive.return_value.__enter__.return_value.read.return_value = b"1\n2\n3"
+        token = C.ENGINEERING.set(False)
+        try:
+            direct = A.I.source_read("LEAN/Cascade/Ink.lean", start_line=2, end_line=3)
+            refused = False
+            try:
+                A.I.source_read("Cascade/Ink.lean")
+            except C.NotFound:
+                refused = True
+            ok(refused and direct["text"] == "2\n3" and "LEAN/" in description("source_read"),
+               "adopted archive path, inclusive window and unprefixed counterexample")
+        finally:
+            C.ENGINEERING.reset(token)
+    session = SimpleNamespace(tools=None)
+    async def warm(name, arguments):
+        session.tools = [{"name": "sample", "inputSchema": {"properties": {"field": {}}}}]
+    session.call = AsyncMock(side_effect=warm)
+    with patch.object(C.BEAM, "get", return_value=session):
+        cold = await A.op_beam_tools("fixture")
+        repeated = await A.op_beam_tools("fixture")
+        session.call.assert_awaited_once_with("beam_version", {})
+        ok(cold == repeated and cold["tools"][0]["arguments"] == ["field"] and "cold" in description("beam_tools"),
+           "Beam on cold and warm connections")
 
 
 run(main)

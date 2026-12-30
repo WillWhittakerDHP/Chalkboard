@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="frame-src https://talk.cascadelab.dev; object-src 'none'; base-uri 'none'">
 <title>Cascade</title>
 <style>
 * { box-sizing:border-box }
@@ -37,6 +38,15 @@ small { display:block; font-size:14px; color:#596562; font-weight:400; margin-to
   .banner { height:120px; padding:20px }
   a { padding:14px 18px; gap:12px; min-height:76px }
 }
+#companion{margin:0 0 24px;color:#526660;border:1px solid #cddbd4;border-radius:16px;background:#fffefa;overflow:hidden}
+#companion span{padding:14px 18px;font-size:.94rem}
+#companion span:not([hidden]),#companion iframe:not([hidden]){display:block}
+#companion iframe{width:100%;border:0;height:184px}
+#companion.entry iframe{height:68px}
+#companion button{background:none;border:none;color:#106756;font:inherit;min-height:44px;padding:8px 18px;cursor:pointer}
+#companion.active iframe{height:clamp(320px,70dvh,780px)}
+#companion.full{position:fixed;inset:0;z-index:5;margin:0;border-radius:0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#companion.full iframe{flex:1;min-height:0}
 </style>
 </head>
 <body>
@@ -48,6 +58,60 @@ small { display:block; font-size:14px; color:#596562; font-weight:400; margin-to
 <h1>Cascade</h1>
 </header>
 <p id="versions">Version {{ADOPTED}}<span id="next"></span></p>
+<section id="companion" aria-label="Companion" data-service="off">
+<span>Companion · Conversation unavailable</span>
+<button type="button" hidden>Back to Cascade</button>
+</section>
+<script>
+(()=>{
+  const slot=document.getElementById('companion');
+  if(slot.dataset.service!=='ready'||location.origin!=='https://cascadelab.dev')return;
+  const origin='https://talk.cascadelab.dev',mount=crypto.randomUUID();
+  const frame=document.createElement('iframe'),back=slot.querySelector('button');
+  const narrow=matchMedia('(max-width:830px)'),v=window.visualViewport;
+  frame.title='Private conversation';
+  frame.allow='clipboard-write';
+  frame.hidden=true;
+  frame.src=origin+'/#'+mount;
+  let expanded=false,anchor=0;
+  function size(){
+    const full=expanded&&narrow.matches;
+    slot.classList.toggle('full',full);
+    document.body.style.overflow=full?'hidden':'';
+    for(const child of slot.parentElement.children)if(child!==slot)child.inert=full;
+    slot.style.top=full?(v?.offsetTop||0)+'px':'';
+    slot.style.height=full?(v?.height||innerHeight)+'px':'';
+    back.textContent=full?'Back to Cascade':'Collapse';
+  }
+  function show(active){
+    if(active&&!expanded)anchor=scrollY;
+    const restore=expanded&&!active;
+    expanded=active;
+    back.hidden=!active;
+    slot.classList.toggle('active',active);
+    size();
+    if(restore)scrollTo(0,anchor);
+    if(active&&!narrow.matches)slot.scrollIntoView({block:'nearest'});
+  }
+  back.onclick=()=>{
+    show(false);
+    frame.contentWindow.postMessage({mount,action:'collapse'},origin);
+    frame.focus();
+  };
+  addEventListener('message',e=>{
+    if(e.origin!==origin||e.source!==frame.contentWindow||e.data?.mount!==mount||
+        Object.keys(e.data).length!==2||!['entry','compact','expand'].includes(e.data.action))return;
+    frame.hidden=false;
+    slot.querySelector('span').hidden=true;
+    slot.classList.toggle('entry',e.data.action==='entry');
+    show(e.data.action==='expand');
+  });
+  narrow.addEventListener('change',size);
+  v?.addEventListener('resize',size);
+  v?.addEventListener('scroll',size);
+  slot.append(frame);
+})();
+</script>
 <div class="grid">
 <nav aria-labelledby="lab">
 <div class="banner">

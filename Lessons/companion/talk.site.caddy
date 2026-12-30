@@ -1,0 +1,3 @@
+talk.cascadelab.dev {
+    reverse_proxy unix//run/talk/app.sock
+}

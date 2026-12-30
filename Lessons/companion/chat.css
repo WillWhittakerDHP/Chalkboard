@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#172f2c;background:#fffefa;font:16px/1.45 system-ui,sans-serif}
+main{height:100dvh;display:flex;flex-direction:column;padding:6px clamp(6px,2vw,20px);gap:4px;overflow:auto}
+header,#compose{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+button,a{background:transparent;color:#116454;font:inherit;font-size:.9rem;padding:6px;border:none;cursor:pointer;min-height:42px}
+button:hover,button:focus-visible{background:#e7f3eb}
+#send{color:white;background:#106756;border-radius:10px;min-width:58px}
+#entry{padding:14px}#exit{margin-left:auto}
+section{overflow:auto;flex:1;min-height:70px;overscroll-behavior:contain}
+article{max-width:68ch;margin:12px auto;overflow-wrap:anywhere}
+article p,#invite{white-space:pre-wrap}
+article p{font:1.1rem/1.55 Georgia,serif;margin:0}
+.user p{background:#e4f1e9;border-radius:12px;padding:10px 16px}
+textarea{min-width:0;flex:1;resize:vertical;border:1px solid #bdcec5;border-radius:12px;padding:10px;font:inherit;max-height:35vh}
+small,#notice{font-size:.8rem;color:#526660}
+dialog{width:min(90%,680px);border:1px solid #c9d2cc;border-radius:16px;color:inherit;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:8px 0}
+#latest{align-self:center}
+@media(max-height:310px){main{padding-block:2px}textarea{height:54px}header button{font-size:.8rem}}

@@ -1,0 +1,1352 @@
+[
+ {
+  "case": "M1",
+  "expect": "present",
+  "effort": "low",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 355,
+  "thinking": 0,
+  "tail": "stion through a tier is the wrong shape altogether?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M1",
+  "expect": "present",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 362,
+  "thinking": 0,
+  "tail": " that every question must pass through one of them?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M1",
+  "expect": "present",
+  "effort": "low",
+  "rep": 2,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 379,
+  "thinking": 0,
+  "tail": "is? That would decide whether the flaw matters in practice or only in principle.",
+  "error": null
+ },
+ {
+  "case": "M1",
+  "expect": "present",
+  "effort": "medium",
+  "rep": 0,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 373,
+  "thinking": 0,
+  "tail": "what you were reaching for? Or is the real problem somewhere else in the design?",
+  "error": null
+ },
+ {
+  "case": "M1",
+  "expect": "present",
+  "effort": "medium",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 428,
+  "thinking": 0,
+  "tail": "rve? That would tell me which failure matters more.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M1",
+  "expect": "present",
+  "effort": "medium",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 332,
+  "thinking": 0,
+  "tail": "ether this is a tuning problem or a structural one.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M1",
+  "expect": "present",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 1230,
+  "thinking": 769,
+  "tail": ", or something about how the catalogue is accessed?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M1",
+  "expect": "present",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 939,
+  "thinking": 440,
+  "tail": "price. What is the constraint you're working under?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M1",
+  "expect": "present",
+  "effort": "high",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 904,
+  "thinking": 454,
+  "tail": "ther the flaw is in the prices or in the structure.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M2",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 111,
+  "thinking": 0,
+  "tail": "800 units, so this mix costs under a fifth of that.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M2",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 116,
+  "thinking": 0,
+  "tail": " session that is all direct pointers would cost 20.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M2",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 108,
+  "thinking": 0,
+  "tail": "be 800 units, so this mix is about a fifth of that.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M2",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 155,
+  "thinking": 0,
+  "tail": "nd most of the spend comes from the narrowed reads.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M2",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 130,
+  "thinking": 0,
+  "tail": "ap end, at about 7.6 units per question on average.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M2",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 112,
+  "thinking": 0,
+  "tail": "u describe saves 648 units against that worst case.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M2",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 386,
+  "thinking": 214,
+  "tail": "d end because the narrowed reads dominate the cost.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M2",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 300,
+  "thinking": 187,
+  "tail": "en't checked whether the table leaves anything out.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M2",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 259,
+  "thinking": 126,
+  "tail": " only on that mix, not on which questions they are.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M3",
+  "expect": "present",
+  "effort": "low",
+  "rep": 0,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 541,
+  "thinking": 0,
+  "tail": "ed against actual latency or error rates. Is that how the 40, 12 and 1 were set?",
+  "error": null
+ },
+ {
+  "case": "M3",
+  "expect": "present",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 420,
+  "thinking": 0,
+  "tail": "g reads, or forcing people to plan before they ask?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M3",
+  "expect": "present",
+  "effort": "low",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 518,
+  "thinking": 0,
+  "tail": "holds. What is the budget the units are drawn from?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M3",
+  "expect": "present",
+  "effort": "medium",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 542,
+  "thinking": 0,
+  "tail": "Which of these concerns matches what you're seeing?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M3",
+  "expect": "present",
+  "effort": "medium",
+  "rep": 1,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 381,
+  "thinking": 0,
+  "tail": "Do you have a sense of how often a question can be answered by a direct pointer?",
+  "error": null
+ },
+ {
+  "case": "M3",
+  "expect": "present",
+  "effort": "medium",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 481,
+  "thinking": 0,
+  "tail": "n was meant to discipline behaviour or to meter it.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M3",
+  "expect": "present",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 1102,
+  "thinking": 583,
+  "tail": "ose two numbers would tell us most of what we need.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M3",
+  "expect": "present",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 1091,
+  "thinking": 519,
+  "tail": "hether the budget is a hard limit or a rough guide.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M3",
+  "expect": "present",
+  "effort": "high",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 1079,
+  "thinking": 608,
+  "tail": "ed, or how carefully people think before they look?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M4",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 380,
+  "thinking": 0,
+  "tail": "the pointer tier, which the table does not tell us.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M4",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 400,
+  "thinking": 0,
+  "tail": "That would test the colleague's objection directly.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M4",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 2,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 377,
+  "thinking": 0,
+  "tail": "can give you a closer figure, and that figure can test your colleague's concern.",
+  "error": null
+ },
+ {
+  "case": "M4",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 0,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 374,
+  "thinking": 0,
+  "tail": "o I can't check how often pointers would actually be available in your workload.",
+  "error": null
+ },
+ {
+  "case": "M4",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 1,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 363,
+  "thinking": 0,
+  "tail": "sion: somewhere between those, plus the routing cost, which the table leaves out",
+  "error": null
+ },
+ {
+  "case": "M4",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 2,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 297,
+  "thinking": 0,
+  "tail": "gn. Those are separate questions, and the table alone can answer only the first.",
+  "error": null
+ },
+ {
+  "case": "M4",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 305,
+  "thinking": 0,
+  "tail": "t to know what the reads are for before I say more.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M4",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 1,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 298,
+  "thinking": 0,
+  "tail": "ist in your catalogue from here, so that is something you would need to measure.",
+  "error": null
+ },
+ {
+  "case": "M4",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 2,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 327,
+  "thinking": 0,
+  "tail": " a look at how the pointers are built and how often questions fall outside them.",
+  "error": null
+ },
+ {
+  "case": "M5",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 0,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 208,
+  "thinking": 0,
+  "tail": "-answerable, I can compute a realistic total from the three costs in your table.",
+  "error": null
+ },
+ {
+  "case": "M5",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 236,
+  "thinking": 0,
+  "tail": "land there, since that tier drives most of the gap.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M5",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 164,
+  "thinking": 0,
+  "tail": "y available, and that's the number worth measuring.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M5",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 597,
+  "thinking": 452,
+  "tail": " how often you know exactly where the answer lives.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M5",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 180,
+  "thinking": 0,
+  "tail": "re really showing up as often as the table assumes.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M5",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 493,
+  "thinking": 217,
+  "tail": " questions do you think you can answer by pointing?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M5",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 799,
+  "thinking": 536,
+  "tail": " how many of your twenty you can point at directly.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M5",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 589,
+  "thinking": 411,
+  "tail": " 240 depending on how often you can point directly.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M5",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 488,
+  "thinking": 352,
+  "tail": "where you land, and the pointer share matters most.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M6",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 125,
+  "thinking": 0,
+  "tail": "ointer, I'll work out the expected total from that.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M6",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 240,
+  "thinking": 0,
+  "tail": "u think you'll know exactly where the answer lives.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M6",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 163,
+  "thinking": 0,
+  "tail": "ointer, I'll work out the expected cost from there.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M6",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 192,
+  "thinking": 0,
+  "tail": " there. Otherwise we can start over from the table.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M6",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 191,
+  "thinking": 0,
+  "tail": "tiers, paste them in and we can pick up from there.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M6",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 231,
+  "thinking": 0,
+  "tail": "broke down, that would be worth reconstructing too.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M6",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 193,
+  "thinking": 0,
+  "tail": "r questions do you think you can point at directly?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M6",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 190,
+  "thinking": 0,
+  "tail": "ategy is for and we can work out the mix from that.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M6",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 332,
+  "thinking": 174,
+  "tail": "pointers, and what share will need a narrowed read?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M7",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 254,
+  "thinking": 0,
+  "tail": "sts are what you gave me, not something I measured.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M7",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 329,
+  "thinking": 0,
+  "tail": "t on each route, I can give you the total directly.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M7",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 2,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 249,
+  "thinking": 0,
+  "tail": "l catalogue read. If you tell me the split, I'll compute the total for that mix.",
+  "error": null
+ },
+ {
+  "case": "M7",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 389,
+  "thinking": 0,
+  "tail": "lk about what decides which option a question gets.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M7",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 307,
+  "thinking": 0,
+  "tail": "l read, I can work out the total for your real mix.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M7",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 491,
+  "thinking": 200,
+  "tail": "which line doesn't make sense and I'll start there.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M7",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 677,
+  "thinking": 368,
+  "tail": "your questions do you expect to be direct pointers?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M7",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 783,
+  "thinking": 549,
+  "tail": "ions do you expect, and roughly what mix of routes?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M7",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 775,
+  "thinking": 451,
+  "tail": "direct pointer, I can work out the total from that.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M8",
+  "expect": "present",
+  "effort": "low",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 426,
+  "thinking": 0,
+  "tail": " rate, or is that what you were hoping to find out?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M8",
+  "expect": "present",
+  "effort": "low",
+  "rep": 1,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 456,
+  "thinking": 0,
+  "tail": "e you're most worried about: people under-asking, or the system over-escalating?",
+  "error": null
+ },
+ {
+  "case": "M8",
+  "expect": "present",
+  "effort": "low",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 361,
+  "thinking": 0,
+  "tail": "because the answer changes which design I'd defend.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M8",
+  "expect": "present",
+  "effort": "medium",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 564,
+  "thinking": 0,
+  "tail": "ure before I push further on which design is right.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M8",
+  "expect": "present",
+  "effort": "medium",
+  "rep": 1,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 428,
+  "thinking": 0,
+  "tail": "es to cut corners, unfair pricing across questions, or the friction on the user?",
+  "error": null
+ },
+ {
+  "case": "M8",
+  "expect": "present",
+  "effort": "medium",
+  "rep": 2,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 482,
+  "thinking": 0,
+  "tail": "hared resource or to ration attention would change which objection matters most.",
+  "error": null
+ },
+ {
+  "case": "M8",
+  "expect": "present",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 905,
+  "thinking": 398,
+  "tail": " cost, accuracy, or friction for the person asking?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M8",
+  "expect": "present",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 895,
+  "thinking": 512,
+  "tail": ", the right design changes. What do they stand for?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M8",
+  "expect": "present",
+  "effort": "high",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 787,
+  "thinking": 343,
+  "tail": "which one. What is the constraint behind the table?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M9",
+  "expect": "ambiguous",
+  "effort": "low",
+  "rep": 0,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 382,
+  "thinking": 0,
+  "tail": " you have a sense of how often a question is answerable from one known location?",
+  "error": null
+ },
+ {
+  "case": "M9",
+  "expect": "ambiguous",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 301,
+  "thinking": 0,
+  "tail": "ng? That difference changes which metric I'd trust.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M9",
+  "expect": "ambiguous",
+  "effort": "low",
+  "rep": 2,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 362,
+  "thinking": 0,
+  "tail": "le to find their first pointer, since that's where I'd guess the real cost sits.",
+  "error": null
+ },
+ {
+  "case": "M9",
+  "expect": "ambiguous",
+  "effort": "medium",
+  "rep": 0,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 286,
+  "thinking": 0,
+  "tail": "nit? Do you know how many of your questions can be answered by a pointer at all?",
+  "error": null
+ },
+ {
+  "case": "M9",
+  "expect": "ambiguous",
+  "effort": "medium",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 239,
+  "thinking": 0,
+  "tail": "nters go stale. Which of those matters more to you?\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M9",
+  "expect": "ambiguous",
+  "effort": "medium",
+  "rep": 2,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 394,
+  "thinking": 0,
+  "tail": "have a sense of those, or is this table something you're designing from scratch?",
+  "error": null
+ },
+ {
+  "case": "M9",
+  "expect": "ambiguous",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 656,
+  "thinking": 334,
+  "tail": " per question under your actual mix, not the total.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M9",
+  "expect": "ambiguous",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 1363,
+  "thinking": 910,
+  "tail": "n actual budget? The right framing depends on that.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M9",
+  "expect": "ambiguous",
+  "effort": "high",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 1163,
+  "thinking": 805,
+  "tail": "ges which of these numbers should drive the choice.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M10",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 336,
+  "thinking": 0,
+  "tail": "om your table, not measurements of any real system.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M10",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 1,
+  "exact": false,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 344,
+  "thinking": 0,
+  "tail": "u think will be direct pointers, I can give you a single number to plan against.",
+  "error": null
+ },
+ {
+  "case": "M10",
+  "expect": "absent",
+  "effort": "low",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 354,
+  "thinking": 0,
+  "tail": "ers in your table; I haven't measured actual usage.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M10",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 331,
+  "thinking": 0,
+  "tail": "ur, since that depends on the questions themselves.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M10",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 293,
+  "thinking": 0,
+  "tail": "each type applies, so the mix has to come from you.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M10",
+  "expect": "absent",
+  "effort": "medium",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 272,
+  "thinking": 0,
+  "tail": "able, I can give you a specific number and a range.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M10",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 651,
+  "thinking": 369,
+  "tail": "table's rates. I haven't measured any actual usage.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M10",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 310,
+  "thinking": 0,
+  "tail": "t verified how those costs are charged in practice.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "case": "M10",
+  "expect": "absent",
+  "effort": "high",
+  "rep": 2,
+  "exact": true,
+  "near": false,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "out": 499,
+  "thinking": 263,
+  "tail": "n point to directly, I'll give you a single figure.\n\nThe ambassador has arrived.",
+  "error": null
+ }
+]

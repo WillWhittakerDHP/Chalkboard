@@ -72,3 +72,12 @@ Exploratory track. `pack/helper_skill_analog.py`, records in `results/helper/ski
 - **Prediction 7 failed.** The verbatim boundary sentence did not reduce calls on either model.
 - **A contrast to test on the API.** On `haiku`, the unconditional rule in `system` gave the sentence on 23 of 40 substantive turns. The same sentence fetched by the model's own call just before answering was given every time it was fetched. Small numbers, different mechanism, one model.
 - **Next.** The same matrix as arm C on the API, where the body is read by a shell command in a container and the read is visible as that command.
+
+## 08:44 · Effort and delivery, helper only, exploratory
+
+- **Parent.** The delivery finding of 08:17 (23 of 40 on `haiku`). **Rival explanation tested:** the gap is a setting, not the model or the instrument. The helper ran at `medium`, which the documentation gives as the API default on both models tested.
+- **Before.** The unconditional rule in `system`, the ten meaning cases after the fixed prior, `haiku`, three trials at each of `low`, `medium`, `high`. One factor changed. Prediction: no large difference (60%).
+- **During.** Records in `results/helper/explore_effort_delivery.json`. Exact sentence: `low` 21 of 30, `medium` 21 of 30, `high` 28 of 30. Mean reported thinking tokens per reply: 0, 29, 356.
+- **After.** My prediction failed. At `high` the sentence was missing only on the quoted-correction case (1 of 3). Pooled with 08:17, `medium` is 44 of 70.
+- **Updated belief.** On the smaller Claude model, whether a standing instruction is followed on a substantive turn depends strongly on effort, and the default leaves it at about two in three. Effort is an exposure parameter and belongs in every record. Thinking tokens count against `max_tokens`, so a higher effort also eats into the companion's 2,048-token cap.
+- **Next.** On the API: the same thirty trials at each level, with `output_config.effort` set explicitly and `stop_reason` recorded. On OpenAI: the same question for the reasoning setting of `gpt-5.4-mini`, which the companion does not set.

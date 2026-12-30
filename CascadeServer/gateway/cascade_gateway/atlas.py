@@ -439,7 +439,7 @@ async def info():
 
 
 def register(mcp, me, RO):
-    @mcp.tool(annotations=RO)
+    @mcp.tool()
     async def atlas_info() -> dict:
         """The Atlas: the Lean corpus on one map, open to anyone: its URL, where its page source lives, and how to edit
         and preview it. To change how it looks: workspace_create("atlas-<name>", base="atlas"), edit Atlas/app/index.html

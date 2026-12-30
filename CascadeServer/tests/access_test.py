@@ -284,8 +284,9 @@ with TestClient(A.app, base_url=O.ISSUER) as gw:
         r = r.json()
         return r.get("result") or r
     feedback = "ops_scheduler_feedback"
-    check(A.ops_mcp._tool_manager.get_tool(feedback).annotations.read_only_hint and A.OPS.NEEDS[feedback] == "feedback",
-          "feedback is a read-only tool with its own permission")
+    check(feedback in A.LEAF_READS and not A.ops_mcp._tool_manager.get_tool(feedback).annotations.read_only_hint
+          and A.OPS.NEEDS[feedback] == "feedback",
+          "feedback needs its own permission. Its MCP route may also record a first lead")
     with patch.object(A.OPS, "_ops") as worker:
         check(rest(admin_secret, feedback)[0] == 403 and rest(tok, feedback)[0] == 403
               and "feedback:scheduler" in str(mcp(tok["access_token"], feedback)) and not worker.called,

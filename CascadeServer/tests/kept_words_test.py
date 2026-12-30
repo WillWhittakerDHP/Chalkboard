@@ -298,6 +298,9 @@ async def accepted(head):
     await do("library_register", **await records[0]())
     commit = "e53e24c"
     return {
+        "atlas_info": [bare()], "beam_tools": [inside()], "inspect_proof_goals": [inside(path=own, line=1)],
+        "lab_status": [plain(fixed=True)], "commission_status": [plain(fixed=True)], "residual_questions": [plain(fixed=True)],
+        "search_theorems": [plain(fixed=True, query="gauge")], "find_related_mathlib_results": [plain(fixed=True, query="gauge")],
         "atlas_accept": [page], "job_cancel": [bare(job="j")], "lesson_invite": [bare(action="create", label="Ken")],
         "existing": [plain(fixed=True, name="T.main"), inside(files=[own])], "lean_snippet": [inside(code="#check own")], "evaluate_expression": [inside(expression="1")],
         "bank_add": [plain(case=new_case, developed_for=["T.main"])], "bank_amend": [amend], "bank_answers": [answers], "bank_close": [close], "bank_draw": [draw], "bank_unseal": [unseal],
@@ -378,13 +381,96 @@ def changed():
     return sorted(str(f.relative_to(root)) for f in new if RECORD not in f.parents)
 
 
+async def route_effects(calls):
+    """Exercise real dispatch, stores and jobs on the synthetic host above. A marked key is
+    server-side delivery state, never proof that a client received the answer or used it.
+    """
+    def records(path):
+        return [json.loads(row) for f in path.glob("*.jsonl") for row in f.read_text().splitlines()]
+
+    by_name, in_files = [await fresh() for fresh in calls["existing"]]
+    for rest in (False, True):
+        transport = "rest" if rest else "mcp"
+        changed()
+        before = len(records(RECORD))
+        done, reply = await call("existing", by_name, rest=rest)
+        delta, usage = changed(), records(RECORD)
+        ok(done and not delta and len(usage) == before + 1 and usage[-1]["via"] == transport,
+           f"{transport} existing by name leaves only usage", (delta, reply))
+        jobs = root / "srv/state/jobs"
+        before = len(records(jobs))
+        done, reply = await call("existing", in_files, rest=rest)
+        new, delta = records(jobs)[before:], changed()
+        ok(done and len(new) == 1 and new[0]["profile"] == "python" and new[0]["job"] in reply
+           and new[0]["args"][0] == CO.SCRIPT and any(x.startswith("srv/state/jobs/") for x in delta),
+           f"{transport} existing on files creates the workspace job record", (delta, new, reply))
+
+    leads = root / "edition/leads/leads.json"
+    original = leads.read_bytes()
+    who = {"commission": by_name["commission"]}
+
+    async def architect(independent=False):
+        issued = await do("participant_issue", **who, role="architect", independent=independent)
+        part = issued["participant_id"]
+        return {**who, "participant_id": part}, LE._file(who["commission"], part)
+
+    try:
+        for count in (0, 1, 6):
+            rows = [{"kind": "family", "score": 9 - n, "text": f"fixture lead {n}", "names": [], "files": [], "key": f"key{n}"}
+                    for n in range(count)]
+            leads.write_text(json.dumps({"leads": rows}))
+            args, state = await architect()
+            first = state.read_bytes()
+            done, reply = await call("commission_status", args, rest=True)
+            ok(done and "opening_leads" not in reply and state.read_bytes() == first, f"REST status preserves {count} leads")
+            done, reply = await call("commission_status", args)
+            delivery = json.loads(state.read_bytes())
+            ok(done and "opening_leads" in reply and delivery["first"] is False and delivery["told"] == [r["key"] for r in rows]
+               and all(r["text"] in reply for r in rows), f"MCP status records the first delivery of {count} leads", (delivery, reply))
+            done, reply = await call("existing", {**args, "name": "T.main"})
+            ok(done and "opening_leads" not in reply and json.loads(state.read_bytes()) == delivery,
+               "the next direct inspection does not redeliver", reply)
+
+        args, state = await architect(True)
+        before = state.read_bytes()
+        done, first = await call("existing", {**args, "name": "T.main"})
+        allowed, direct = await call("opening_leads", args)
+        ok(done and allowed and "opening_leads" not in first and "withheld" in direct
+           and "fixture lead" not in direct and state.read_bytes() == before,
+           "independent participants get no automatic or explicit leads")
+
+        for rest in (False, True):
+            args, state = await architect()
+            changed()
+            done, listing = await call("opening_leads", {**args, "kind": "family"}, rest=rest)
+            ok(done and not changed() and rows[0]["text"] in listing, "listing one kind preserves first delivery")
+            done, reply = await call("opening_leads", args, rest=rest)
+            after = state.read_bytes()
+            delta = changed()
+            ok(done and "Generated, not judged" in reply and delta == [str(state.relative_to(root))]
+               and json.loads(after)["told"] == [r["key"] for r in rows],
+               "explicit delivery changes only lead state and usage, with its mandatory warning", (delta, reply))
+            done, retry = await call("opening_leads", args, rest=rest)
+            ok(done and "unchanged" in retry and state.read_bytes() == after,
+               "retry deduplicates keys but cannot establish receipt of a lost response")
+            done, replay = await call("opening_leads", {**args, "kind": "family"}, rest=rest)
+            ok(done and replay == listing and state.read_bytes() == after, "authorized replay by kind leaves keys alone")
+            await do("first_reading", **who, participant_id="lead", reader=args["participant_id"], declaration="T.main", request_id=rid())
+            done, reply = await call("opening_leads", {**args, "kind": "family"}, rest=rest)
+            ok(not done and "fixture lead" not in reply and state.read_bytes() == after,
+               "replay cannot cross a later first-reading lock", reply)
+    finally:
+        leads.write_bytes(original)
+
+
 async def main():
     head = places()
     names = {t.name: t.input_schema for t in await offered()}
     writes = {n for n in names if SURFACE["tools"][n]["writes"] != "nothing"}
     calls, value = await accepted(head)
-    ok(set(calls) == writes, "each tool that writes has an accepted call here, and no other", set(calls) ^ writes)
-    asks = {"find_related_mathlib_results": {"query": "gauge"}, "source_read": {"path": "CascadeMemory/A.lean", "source": "exp:" + head},
+    await route_effects(calls)
+    ok(set(calls) == writes - UNANSWERED.keys(), "every writer except the explicit refusals has an accepted call", set(calls) ^ (writes - UNANSWERED.keys()))
+    asks = {"source_read": {"path": "CascadeMemory/A.lean", "source": "exp:" + head},
             "source_list": {"path": "CascadeMemory", "source": "exp:" + head}}
     kinds = {"string": "gauge", "integer": 1, "number": 1, "boolean": False, "array": ["gauge"], "object": {}}
 
@@ -408,10 +494,10 @@ async def main():
                     said = sentence(tool, p)
                     v = said if at is None else [said] if at == "list" else {"kind": said, "name": said, said: said} if at == "object" else put(given, at, said)
                     now = await fresh()
-                    if tool not in writes:
+                    if tool not in calls:
                         changed()
                     await call(tool, {**now, p: v})
-                    if (new := changed()) and tool not in writes:
+                    if (new := changed()) and tool not in calls:
                         made.setdefault(tool, new)
         A.PRINCIPAL.reset(token)
     for store in {p.parent for p in root.rglob("HEAD") if (p.parent / "objects").is_dir()}:

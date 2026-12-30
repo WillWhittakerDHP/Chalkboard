@@ -357,9 +357,8 @@ def register(mcp, me, RO):
         return await _ops("recover", may("recover", repository), repository, word(commit, "commit"),
                           *(["--when-idle"] if when_idle else []), timeout=330)
 
-    for look in (ops_branches, ops_diagnose, ops_disk):
-        mcp.tool(annotations=RO)(look)
-    for act in (ops_branches_delete, ops_restart, ops_disk_cleanup, ops_recover):
+    mcp.tool(annotations=RO)(ops_diagnose)
+    for act in (ops_branches, ops_disk, ops_branches_delete, ops_restart, ops_disk_cleanup, ops_recover):
         mcp.tool()(act)
 
     from . import landing

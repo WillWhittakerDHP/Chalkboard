@@ -124,12 +124,13 @@ C.ENGINEERING.set(True)
 
 published_tools = {t.name: t for t in asyncio.run(A.mcp.list_tools())}
 status_tool = published_tools["workspace_status"]
-check(status_tool.input_schema.get("required") == ["workspace"] and status_tool.annotations.read_only_hint,
-      "MCP workspace_status requires one workspace and is marked read-only")
-fn, writes = A.REST["workspace_status"]
+check(status_tool.input_schema.get("required") == ["workspace"] and not status_tool.annotations.read_only_hint
+      and status_tool.name in A.LEAF_READS,
+      "workspace_status requires one workspace. Its MCP route may also record a first lead")
+fn, is_async = A.REST["workspace_status"]
 with patch.object(C, "workspace_status", return_value={"head": "fixture"}) as status:
     check(call("workspace_status", workspace="old-pin") == fn(workspace="old-pin") == {"head": "fixture"}
-          and not writes and status.call_count == 2,
+          and not is_async and status.call_count == 2,
           "MCP and read-only REST share the same workspace status operation")
 
 print(f"== {P} passed, {F} failed"); shutil.rmtree(T, ignore_errors=True); sys.exit(1 if F else 0)

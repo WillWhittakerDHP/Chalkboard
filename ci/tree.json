@@ -38,6 +38,7 @@
   "CascadeServer/sbin/cascade-reclaim-ids", "CascadeServer/sbin/cascade-scheduler", "CascadeServer/sbin/cascade-tidy",
   "Lessons/companion/README.md",
   "Lessons/companion/index.html",
+  "Lessons/companion/setup.html",
   "Lessons/companion/invitation.txt",
   "Lessons/companion/talk.site.caddy",
   "Lessons/README.md",

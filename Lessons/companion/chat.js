@@ -183,6 +183,7 @@ async function session(){
     if(version!==checking || document.hidden)return;
     if(csrf&&csrf!==s.csrf){wipe();return}
     if(!s.csrf){
+      if(!s.login) el("entry").textContent="Companion · Conversation unavailable";
       if(s.login){
         const a=document.createElement('a');
         a.href='/login';a.target='_top';a.textContent='Sign in to talk';

@@ -1,7 +1,6 @@
 [Unit]
 Description=Cascade owner conversation
 After=network-online.target
-ConditionPathExists=/etc/cascade-talk/talk.json
 
 [Service]
 User=cascade-talk
@@ -10,7 +9,6 @@ RuntimeDirectory=talk
 RuntimeDirectoryMode=0755
 StateDirectory=cascade-talk
 StateDirectoryMode=0700
-LoadCredential=talk.json:/etc/cascade-talk/talk.json
 ExecStart=/usr/bin/python3 -I /opt/cascade-talk/service.py
 ExecStartPost=/usr/bin/timeout 12 /bin/sh -c 'until test -S /run/talk/app.sock; do sleep 0.2; done'
 ExecStartPost=+/usr/bin/chgrp caddy /run/talk/app.sock

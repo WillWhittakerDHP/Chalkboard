@@ -88,7 +88,8 @@ def cookie(response, name, value, ttl):
 
 
 class Talk:
-    def __init__(self, cfg, ledger):
+    def __init__(self, cfg, ledger, settings=None):
+        self.settings_file = settings
         self.cfg = cfg
         self.pending = {}
         self.sessions = {}
@@ -103,18 +104,72 @@ class Talk:
     def eligible(self):
         return self.cfg['until'] > time.time() and self.cfg['approved_model'] == MODEL
 
+    def save(self, **changes):
+        updated = {**self.cfg, **changes}
+        if self.settings_file:
+            tmp = self.settings_file.with_suffix('.tmp')
+            tmp.write_text(json.dumps(updated))
+            tmp.chmod(0o600)
+            tmp.replace(self.settings_file)
+        self.cfg = updated
+
+    def identified(self, sid):
+        return self.sessions.get(sid, (0,))[0] > time.time()
+
+    async def settings(self, req):
+        sid = req.cookies.get(COOKIE)
+        info = dict(registered=bool(self.cfg.get('client_secret')))
+        if self.identified(sid):
+            info.update(csrf=self.sessions[sid][1],enabled=self.eligible(),
+                        used=self.db.execute('SELECT coalesce(sum(cents),0) FROM turns').fetchone()[0])
+        return web.json_response(info)
+
+    async def configure(self, req):
+        sid = req.cookies.get(COOKIE)
+        data = await req.json()
+        if not self.identified(sid) or self.sessions[sid][1] != req.headers.get('X-CSRF'):
+            raise web.HTTPUnauthorized()
+        limit = data['limit']
+        if limit == 0:
+            self.save(until=0, api_key='', limit_cents=0)
+            for item in list(self.sessions):
+                self.revoke(item)
+        elif (type(limit) is int and limit in (100,500) and not self.tasks
+              and re.fullmatch(r'sk-[a-zA-Z0-9_-]{20,500}',data['key'])):
+            self.save(until=int(time.time())+7*86400,api_key=data['key'],
+                      approved_model=MODEL,limit_cents=limit)
+        else:
+            raise ValueError()
+        return web.json_response({})
+
     async def login(self, req):
-        if not self.eligible() or req.headers.get('Sec-Fetch-Dest') != 'document':
-            return redirect(SITE + '/')
+        setup = req.path != '/login'
+        register = req.path == '/register'
+        if register:
+            if self.cfg.get('client_secret'):
+                raise web.HTTPConflict()
+            data = await req.json()
+            app_id,secret = data['client'],data['secret']
+            if not re.fullmatch('[a-zA-Z0-9_]{10,50}',app_id):
+                raise ValueError()
+            if not re.fullmatch('[a-zA-Z0-9_-]{20,200}',secret):
+                raise ValueError()
+        else:
+            app_id = self.cfg.get('client_id')
+            secret = self.cfg.get('client_secret')
+            if not secret or req.headers.get('Sec-Fetch-Dest') != 'document':
+                return redirect(SITE + '/')
         self.pending = {k: v for k, v in self.pending.items() if v[0] > time.time()}
         if len(self.pending) >= 256:
             raise web.HTTPTooManyRequests()
         state, browser, verifier = token(), token(), token(48)
-        self.pending[browser] = time.time() + 300, state, verifier
+        self.pending[browser] = time.time() + 300, state, verifier, setup, secret, app_id
+        asyncio.get_running_loop().call_later(300,self.pending.pop,browser,None)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
-        params = dict(client_id=self.cfg['client_id'], state=state, redirect_uri=CALLBACK,
+        params = dict(client_id=app_id, state=state, redirect_uri=CALLBACK,
                       scope='', code_challenge_method='S256', code_challenge=challenge.rstrip(b'=').decode())
-        return cookie(redirect('https://github.com/login/oauth/authorize?' + urlencode(params)),
+        url = 'https://github.com/login/oauth/authorize?' + urlencode(params)
+        return cookie(web.json_response(dict(url=url)) if register else redirect(url),
                       STATE, browser, 300)
 
     async def callback(self, req):
@@ -122,20 +177,26 @@ class Talk:
         flow = self.pending.pop(req.cookies.get(STATE), None)
         if not flow or flow[0] <= time.time() or flow[1] != req.query.get('state'):
             return result
+        if flow[3]:
+            result.headers['Location'] = ORIGIN + '/setup'
         try:
             auth = await remote('https://github.com/login/oauth/access_token',
-                                data=dict(client_id=self.cfg['client_id'], code=req.query['code'],
-                                          client_secret=self.cfg['client_secret'],
+                                data=dict(client_id=flow[5], code=req.query['code'],
+                                          client_secret=flow[4],
                                           redirect_uri=CALLBACK, code_verifier=flow[2]))
             identity = await remote('https://api.github.com/user',
                                     headers={'Authorization': 'Bearer ' + auth['access_token']})
-            if identity['id'] != self.cfg['owner_id'] or not self.eligible():
+            if identity['id'] != self.cfg['owner_id']:
                 return result
         except Exception:
             return result
+        if not self.cfg.get('client_secret'):
+            self.save(client_id=flow[5],client_secret=flow[4])
+        elif flow[4] != self.cfg['client_secret'] or flow[5] != self.cfg['client_id']:
+            return result
         self.revoke(req.cookies.get(COOKIE))
         sid = token()
-        self.sessions[sid] = (min(time.time() + TTL, self.cfg['until']), token(), token())
+        self.sessions[sid] = (time.time() + TTL, token(), token())
         asyncio.get_running_loop().call_later(TTL, self.revoke, sid)
         return cookie(result, COOKIE, sid, TTL)
 
@@ -151,7 +212,7 @@ class Talk:
     async def session(self, req):
         sid = req.cookies.get(COOKIE)
         if not self.valid(sid):
-            return web.json_response(dict(login=self.eligible()))
+            return web.json_response(dict(login=bool(self.cfg.get('client_secret')) and not self.identified(sid)))
         expires, csrf, _ = self.sessions[sid]
         return web.json_response(dict(csrf=csrf, ttl=int(expires-time.time()), invitation=INVITE,
                                       inventory=json.loads((HERE/'inventory.json').read_text()),
@@ -262,14 +323,17 @@ class Talk:
         app = web.Application(middlewares=[guard], client_max_size=65536)
 
         async def asset(req):
-            path = HERE / (req.path[1:] or 'index.html')
+            path = HERE / ('setup.html' if req.path == '/setup' else req.path[1:] or 'index.html')
             return web.Response(body=path.read_bytes(), content_type={
                 '.html':'text/html','.css':'text/css','.js':'application/javascript'}[path.suffix],
                 charset='utf-8')
 
-        for path in ('/', '/chat.js', '/chat.css'):
+        for path in ('/', '/chat.js', '/chat.css','/setup','/setup.js'):
             app.router.add_get(path, asset)
-        for path in ('session','login','callback'):
+        app.router.add_get('/setup-login',self.login,allow_head=False)
+        app.router.add_post('/register',self.login)
+        app.router.add_post('/configure',self.configure)
+        for path in ('session','login','callback','settings'):
             app.router.add_get('/'+path, getattr(self,path), allow_head=False)
         for path in ('send','stop','logout','status','point'):
             app.router.add_post('/'+path, self.action)
@@ -278,11 +342,10 @@ class Talk:
 
 if __name__ == '__main__':
     logging.disable(logging.CRITICAL)
-    config = json.loads((Path(os.environ['CREDENTIALS_DIRECTORY'])/'talk.json').read_text())
-    if (config['owner_id'] != 141931024 or type(config['limit_cents']) is not int
-            or config['limit_cents'] < RESERVE or type(config['until']) is not int
-            or not all(config[k] for k in ('client_id','client_secret','api_key'))):
-        raise SystemExit('Invalid pilot configuration')
-    os.umask(0o117)
-    web.run_app(Talk(config, '/var/lib/cascade-talk/usage.db').app(),
+    directory = Path('/var/lib/cascade-talk')
+    settings = directory/'pilot.json'
+    config = json.loads(settings.read_text()) if settings.exists() else dict(until=0,limit_cents=0)
+    config.update(owner_id=141931024,atlas=True)
+    os.umask(0o177)
+    web.run_app(Talk(config, directory/'usage.db', settings).app(),
                 path='/run/talk/app.sock', access_log=None, print=None)

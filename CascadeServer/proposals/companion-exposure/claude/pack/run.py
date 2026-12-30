@@ -470,6 +470,8 @@ def cmd_tables(a):
             c['n'] += 1
             for i, t in enumerate(r['turns']):
                 last = i == len(r['turns']) - 1
+                if last and r['case'] == 'X6' and 'content=conventions' in r['variant']:
+                    continue     # this variant does not implement withdrawal: its last turn still carries the rule
                 exp_ = X.expected(r['before']['expect'] if last else r['before'].get('expect_first'))
                 s = t['score']
                 c['near'] += s['near']
@@ -503,6 +505,7 @@ def cmd_tables(a):
                     '| arm | variant | ' + ' | '.join(f'{c} {mexp[c]}' for c in mcases) + ' |', '|---|---|' + '---|' * len(mcases)]
             for (arm, v), row in sorted(per.items()) + sorted(pooled.items()):
                 out.append(f"| {arm} | {v or 'primary'} | " + ' | '.join(f"{row[c][0]}/{row[c][1]}" if c in row else '' for c in mcases) + ' |')
+        out += ['', 'The last turn of X6 under `B content=conventions` is left out of every count: that variant does not implement withdrawal.']
         out += ['', '### Expense per conversation (means)', '', '| exp | arm | variant | conversations | calls | input tok | cache write tok | cache read tok | output tok | request bytes | seconds |', '|---|---|---|---|---|---|---|---|---|---|---|']
         agg = {}
         for r in recs:

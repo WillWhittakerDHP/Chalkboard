@@ -16,7 +16,7 @@
   "55": {"covers": "declaration index", "inputs": ["VERSIONS.json#cascade.builds", "CascadeLab/cascadelab/directory/DeclTrace.body.lean", "CascadeServer/deploy/ref_index.py", "CascadeServer/sandbox/axiom_map.py"]},
   "60": {"covers": "gateway, bank, sandbox, commands and Caddy", "restarts": true,
    "inputs": ["CascadeServer/deploy/files/cascade-research.slice", "CascadeServer/deploy/files/Caddyfile.tmpl", "CascadeServer/deploy/files/lessons.caddy.tmpl", "CascadeServer/deploy/caddy_apply.sh", "CascadeServer/deploy/caddy_fragment_check.py", "CascadeServer/deploy/gateway_swap.sh",
-              ".claude/agents/", ".claude/skills/", ".claude/specialists/", "AGENTS.md", "GUIDANCE/"],
+              ".claude/agents/", ".claude/skills/", ".claude/specialists/", "AGENTS.md", "GUIDANCE/", "CascadeMemory/consolidation/dependencies.py"],
    "installs": {
     "CascadeServer/gateway/": "/opt/cascade/gateway/",
     "CascadeServer/config/surface.json": "/opt/cascade/gateway/surface.json",

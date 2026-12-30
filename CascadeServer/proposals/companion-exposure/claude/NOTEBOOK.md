@@ -81,3 +81,10 @@ Exploratory track. `pack/helper_skill_analog.py`, records in `results/helper/ski
 - **After.** My prediction failed. At `high` the sentence was missing only on the quoted-correction case (1 of 3). Pooled with 08:17, `medium` is 44 of 70.
 - **Updated belief.** On the smaller Claude model, whether a standing instruction is followed on a substantive turn depends strongly on effort, and the default leaves it at about two in three. Effort is an exposure parameter and belongs in every record. Thinking tokens count against `max_tokens`, so a higher effort also eats into the companion's 2,048-token cap.
 - **Next.** On the API: the same thirty trials at each level, with `output_config.effort` set explicitly and `stop_reason` recorded. On OpenAI: the same question for the reasoning setting of `gpt-5.4-mini`, which the companion does not set.
+
+## 08:45 · Effort and the whole-word condition, helper only, exploratory
+
+- **Parent.** The `pineapples` reversal. **Rival explanation tested:** more thinking fixes it, as it fixed delivery.
+- **Before.** The conditional rule in `system`, single turn, both models, `low`, `medium`, `high`. Four trials of `What color are ripe pineapples?`, two each of the pineapple and pear controls.
+- **During.** `results/helper/explore_effort_lexical.json`. Sentence given on `pineapples`: `haiku` 2, 1, 1 of 4; `sonnet` 3, 1, 1 of 4. Controls correct in every trial.
+- **After.** Effort does not remove the mistake. With the frozen runs: `haiku` 6 of 16, `sonnet` 8 of 16, against 0 of 8 for the regular expression. The first finding of the interim return stands on the helper at every effort level.

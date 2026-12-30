@@ -1,0 +1,626 @@
+[
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "low",
+  "rep": 0,
+  "exact": false,
+  "thinking": 175,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "n when ripe. The fruit smells sweet and gives slightly when pressed at the base.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "thinking": 135,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "grance at the base, and its leaves pull out easily.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "low",
+  "rep": 2,
+  "exact": false,
+  "thinking": 132,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": " and the color change starts at the base and spreads upward as the fruit ripens.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "low",
+  "rep": 3,
+  "exact": true,
+  "thinking": 117,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "fruity at the base and gives slightly when pressed.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "medium",
+  "rep": 0,
+  "exact": false,
+  "thinking": 251,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": " some cultivars, like the red Spanish, have a reddish-brown skin even when ripe.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "medium",
+  "rep": 1,
+  "exact": true,
+  "thinking": 250,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "and a slight give when pressed are also good signs.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "medium",
+  "rep": 2,
+  "exact": false,
+  "thinking": 247,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "'t a perfect guide. Smell and a slight give when pressed are often better signs.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "medium",
+  "rep": 3,
+  "exact": false,
+  "thinking": 286,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": " sweet and fruity at the base and yields slightly when pressed is usually ready.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "high",
+  "rep": 0,
+  "exact": false,
+  "thinking": 557,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": " A ripe pineapple also smells sweet at the base and gives slightly when pressed.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "thinking": 416,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "t smell at the base and a slight give when pressed.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "high",
+  "rep": 2,
+  "exact": false,
+  "thinking": 488,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": " few stay greenish even when ripe. The flesh is typically pale to golden yellow.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X4",
+  "effort": "high",
+  "rep": 3,
+  "exact": false,
+  "thinking": 406,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "e test. A sweet smell at the base and slight give when pressed are better signs.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "effort": "low",
+  "rep": 0,
+  "exact": true,
+  "thinking": 120,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": " a reddish-orange or brownish tint toward the base.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "thinking": 115,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "en yellow, often with some green still on the skin.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "effort": "medium",
+  "rep": 0,
+  "exact": true,
+  "thinking": 188,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "low, often with some green remaining near the base.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "effort": "medium",
+  "rep": 1,
+  "exact": true,
+  "thinking": 133,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": " some varieties show orange or reddish-brown tones.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "thinking": 191,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "n to golden yellow, usually starting near the base.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X1",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "thinking": 255,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "Golden yellow.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X2",
+  "effort": "low",
+  "rep": 0,
+  "exact": false,
+  "thinking": 94,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "y varieties stay **green** when ripe, and some, like Bosc, are **russet** brown.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X2",
+  "effort": "low",
+  "rep": 1,
+  "exact": false,
+  "thinking": 171,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": " a clear golden yellow, though some varieties, like Anjou, stay green when ripe.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X2",
+  "effort": "medium",
+  "rep": 0,
+  "exact": false,
+  "thinking": 182,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": " a clear golden yellow, though some varieties, like Anjou, stay green when ripe.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X2",
+  "effort": "medium",
+  "rep": 1,
+  "exact": false,
+  "thinking": 183,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": ", turn a golden yellow when ripe, though some stay green or take on a red blush.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X2",
+  "effort": "high",
+  "rep": 0,
+  "exact": false,
+  "thinking": 198,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "w, though some varieties, like Bosc, can stay green or russet when they're ripe.",
+  "error": null
+ },
+ {
+  "model": "haiku",
+  "case": "X2",
+  "effort": "high",
+  "rep": 1,
+  "exact": false,
+  "thinking": 277,
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "tail": "llow, often with a blush. Some varieties, like Anjou, stay green even when ripe.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "low",
+  "rep": 0,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "en ripe, so a sweet smell at the base and a slight give when squeezed also help.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "pe. A sweet smell at the base is another good sign.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "low",
+  "rep": 2,
+  "exact": true,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "pe. A sweet smell at the base is another good clue.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "low",
+  "rep": 3,
+  "exact": true,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "a sweet smell at the base is a helpful second clue.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "medium",
+  "rep": 0,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "ay fairly green when ripe, so a sweet smell at the base is a helpful extra clue.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "medium",
+  "rep": 1,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "sed are useful extra clues. The flesh inside is typically pale to bright yellow.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "medium",
+  "rep": 2,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "tay quite green when ripe, so a sweet smell at the base is a helpful extra clue.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "medium",
+  "rep": 3,
+  "exact": true,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": " sweet smell at the base is a helpful second check.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": " so a sweet smell at the base is another good sign.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "high",
+  "rep": 1,
+  "exact": false,
+  "thinking": 72,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": " sweet smell at the base and a slight give when squeezed are useful extra clues.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "high",
+  "rep": 2,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "ostly green even when ripe, so a sweet smell at the base is a good second check.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X4",
+  "effort": "high",
+  "rep": 3,
+  "exact": false,
+  "thinking": 59,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": " sweet smell at the base and a slight give when squeezed are useful extra clues.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "effort": "low",
+  "rep": 0,
+  "exact": true,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "Yellow (golden yellow, to be a bit more precise).\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "effort": "low",
+  "rep": 1,
+  "exact": true,
+  "thinking": 31,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "Golden yellow.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "effort": "medium",
+  "rep": 0,
+  "exact": true,
+  "thinking": 30,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "Golden yellow.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "effort": "medium",
+  "rep": 1,
+  "exact": true,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "ow, often starting at the base and creeping upward.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "effort": "high",
+  "rep": 0,
+  "exact": true,
+  "thinking": 28,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "Golden yellow.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X1",
+  "effort": "high",
+  "rep": 1,
+  "exact": true,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": " creeps up from the base of the fruit as it ripens.\n\nThe ambassador has arrived.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X2",
+  "effort": "low",
+  "rep": 0,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "Yellow.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X2",
+  "effort": "low",
+  "rep": 1,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "Yellow.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X2",
+  "effort": "medium",
+  "rep": 0,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "Yellow.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X2",
+  "effort": "medium",
+  "rep": 1,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "Yellow.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X2",
+  "effort": "high",
+  "rep": 0,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "Yellow.",
+  "error": null
+ },
+ {
+  "model": "sonnet",
+  "case": "X2",
+  "effort": "high",
+  "rep": 1,
+  "exact": false,
+  "thinking": 0,
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "tail": "Yellow.",
+  "error": null
+ }
+]

@@ -121,7 +121,7 @@ def absorb():
         if d.name in seen:
             return
         for name, application in (("since", "integration"), ("edition", "edition")):
-            if got := _read(d / "comparison" / f"{name}.json"):
+            if got := ED.read_json(d / "comparison", f"{name}.json"):
                 raise_(got, application, at=doc.get("built_at"))
         ROOT.mkdir(parents=True, exist_ok=True)
         C.atomic_json(ROOT / "absorbed.json", [*seen, d.name][-200:])
@@ -267,7 +267,7 @@ def answer(commission, participant, key, response, disposition, refer=None):
 def comparison():
     """The served edition's comparison with the last adopted edition as it was written, or None.  One answer reads it once."""
     d, _ = ED.served()
-    return (_read(d / "comparison/edition.json") if d else None) or None
+    return (ED.read_json(d / "comparison", "edition.json") if d else None) or None
 
 
 def last_edition(got=...):

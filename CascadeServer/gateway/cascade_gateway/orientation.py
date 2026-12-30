@@ -6,10 +6,9 @@ current.
 """
 from __future__ import annotations
 
-import json
 import re
 
-from . import core as C, edition as ED, facts as F
+from . import core as C, edition as ED, facts as F, receipts
 
 SHOWN = 12                      # names listed on one line of a declaration view; the rest are counted
 PASSAGE = 700                   # characters of a paragraph that cites a publication
@@ -27,14 +26,14 @@ def landscape(detail="compact"):
     if detail not in ("compact", "extended"):
         raise C.GatewayError('detail: "compact" or "extended"')
     d = _views()
-    return {"landscape": (d / ("landscape.md" if detail == "compact" else "landscape-extended.md")).read_text(encoding="utf-8"),
+    return {"landscape": ED.artifact(d, "landscape.md" if detail == "compact" else "landscape-extended.md").decode(),
             "from": ED.stamp()}
 
 
 def development(name, detail="budgeted", group=None):
     """One generated page; `group`: the statements about one of its constructions, in full."""
     d = _views()
-    have = ED._read(d / "VIEWS.json")["developments"]
+    have = ED.read_json(d, "VIEWS.json")["developments"]
     name = str(name).split("/")[0]               # word search names parts, "Settling/Parity"
     hit = name if name in have else next((x for x in have if x.lower() == str(name).lower()), None)
     if hit is None or not NAME_RE.match(hit):
@@ -42,14 +41,14 @@ def development(name, detail="budgeted", group=None):
     if detail not in ("budgeted", "full"):
         raise C.GatewayError('detail: "budgeted" or "full"')
     if group is not None:
-        groups = json.loads((d / "developments" / f"{hit}.groups.json").read_text(encoding="utf-8"))
+        groups = ED.read_json(d, f"developments/{hit}.groups.json")
         full = [g for g in groups if g == group or g.endswith("." + group)]
         if len(full) != 1:
             raise C.NotFound(f"{hit} has {'several constructions' if full else 'no construction'} {group[:80]!r}"
                              + (": " + ", ".join(sorted(full)[:10]) if full else ""))
         text = groups[full[0]]
     else:
-        text = (d / "developments" / (f"{hit}.full.md" if detail == "full" else f"{hit}.md")).read_text(encoding="utf-8")
+        text = ED.artifact(d, f"developments/{hit}" + (".full.md" if detail == "full" else ".md")).decode()
     return {"development": hit, "view": text, "from": ED.stamp()}
 
 
@@ -78,7 +77,7 @@ def declaration(name):
     whole, why = f.complete
     row = lambda n: f.get(n) or {}
     limits = [n for n in users["statement"] + users["proof"] if "limit" in row(n).get("roles", ())]
-    out = {"kind": r["kind"], "statement": r.get("sig"), "value": r.get("value"), "parts": r.get("parts"), "doc": r.get("doc"),
+    out = {"declaration_evidence": receipts.declaration(r, users, whole), "kind": r["kind"], "statement": r.get("sig"), "value": r.get("value"), "parts": r.get("parts"), "doc": r.get("doc"),
            "home": f"{r['file']}:{r['line']}", "module": r["module"], "tier": r["tier"],
            "since": _since(r["tier"]),
            "file_opens": f.headers.get(r["file"]),

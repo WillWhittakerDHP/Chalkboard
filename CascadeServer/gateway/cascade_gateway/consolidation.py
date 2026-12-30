@@ -19,7 +19,7 @@ from __future__ import annotations
 import asyncio
 import json
 
-from . import core as C, edition as ED
+from . import core as C, edition as ED, receipts
 
 DIR = "CascadeMemory/consolidation/index"
 SCHEMA = "CASCADE-CONSOLIDATION-INDEX-1"
@@ -36,7 +36,7 @@ def root_dir():
     """The served edition's index, or the committed one while no edition is served. A commission that works on one
     corpus revision (trials.py) gets that revision's or none."""
     d, _ = ED.served()
-    if ED.PIN.get():
+    if ED.PIN.get() or d is None and (ED.home() / "current").is_symlink():
         return (d or ED.home() / "absent") / "index"
     return d / "index" if d else C.REPO_SNAPSHOT / DIR      # an edition without one has none: the commit's is of another corpus
 
@@ -47,19 +47,23 @@ def _load() -> dict:
     global _CACHE
     held, root = _CACHE, root_dir()
     try:
-        st = (root / "META.json").stat()
-        key = (str(root), st.st_mtime_ns, st.st_size)
+        (root / "META.json").stat()
+        doc = ED.record(root.parent)
+        key = (str(root), ED.output(doc, "index"), tuple((p.name, ED.mark(p)) for p in sorted(root.glob("*.json"))))
     except OSError:
         return _NONE
     if held["key"] != key:
         meta, names = None, {}
         try:
-            meta = json.loads((root / "META.json").read_text(encoding="utf-8"))
+            raw = {"META.json": (root / "META.json").read_bytes()}
+            meta = json.loads(raw["META.json"])
             if meta.get("schema") != SCHEMA:
                 raise ValueError("another format")
+            raw.update({n: (root / n).read_bytes() for n in meta["files"] if n.startswith("families.")})
+            ED.verify(root, raw, doc)
             for fname in sorted(meta["files"]):
                 if fname.startswith("families."):
-                    for fid, f in json.loads((root / fname).read_text(encoding="utf-8")).items():
+                    for fid, f in json.loads(raw[fname]).items():
                         row = {"id": fid, "class": f.get("class"),
                                "standing": (f.get("standing") or {}).get("status") or "not consolidated",
                                "survivor": (f.get("survivor") or {}).get("name"), "members": f.get("member_count")}
@@ -142,6 +146,15 @@ async def ask(question, args):
     for a in args:
         if not isinstance(a, str) or len(a) > 600 or "\0" in a:
             raise C.GatewayError("a declaration, family id or class by name")
+    record = ED.record(ix.parent)
+    def checked():
+        files = sorted(p for p in ix.rglob("*") if p.is_file())
+        key = [(p, ED.mark(p)) for p in files]
+        if record:
+            ED.verify(ix, {p.relative_to(ix): p.read_bytes() for p in files}, record)
+        return key
+
+    opened = await asyncio.to_thread(checked)
     p = await asyncio.create_subprocess_exec("/usr/bin/env", "python3", "-I", "-B", str(script), "--index", str(ix), question, *args,
                                              stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
                                              env={"PATH": "/usr/local/bin:/usr/bin:/bin", "LC_ALL": "C.UTF-8"})
@@ -154,4 +167,10 @@ async def ask(question, args):
         doc = json.loads(out)
     except ValueError:
         raise C.GatewayError("existing.py: " + (err.decode("utf-8", "replace").strip().splitlines() or ["no answer"])[-1][:400])
-    return {**doc, "population": ED.stamp()}
+    if any(ED.mark(p) != mark for p, mark in opened):
+        raise C.GatewayError("the index changed while existing read it")
+    stamp = ED.stamp() if record else {"name": "committed index", "current": False}
+    result = receipts.read({**doc, "population": stamp}, "existing", stamp=stamp, stage="index" if record else None,
+                           population={"name": "index" if record else "committed index"}, projection=question, script=SCRIPT)
+    result["receipt"]["inputs"] = ED.digest([result["receipt"].get("index"), question, args])
+    return result

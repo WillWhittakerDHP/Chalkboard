@@ -16,7 +16,7 @@ systemd unit with memory, CPU, task and wall-clock limits.
   cascade-job test-archive-drop SLOT WHEN  delete the tree an end-to-end test slot left when it was retired at WHEN;
                                            refused for any other workspace and for a slot's newest three
   cascade-job run JOBID  WS PROFILE [ARG…] run a sandboxed job; stdin/stdout/stderr are piped through
-  cascade-job run-with REV[,REV…] JOBID WS PROFILE [ARG…]   the same, with the corpus readings of these revisions mounted
+  cascade-job run-at KEY RECORD REV[,REV…]|- JOBID WS PROFILE [ARG…]  mount one edition and the specified readings
   cascade-job cancel JOBID                 stop a running job unit
   cascade-job usage WS                     bytes used by the workspace
   cascade-job id-census                    the uid/gid allocation around the workspace-user range (JSON; deploy logs it)
@@ -314,20 +314,17 @@ READINGS_RE = re.compile(r"^[0-9a-f]{40}(-[0-9a-f]{8})?(,[0-9a-f]{40}(-[0-9a-f]{
 
 
 def corpus_binds(edition=None, readings=()):
-    """What a job sees of the generated corpus: the edition served now and the one the gateway looks this check up in,
-    their reader, and the readings the gateway names for a sync. The other editions and readings are not mounted."""
+    """Mount precisely the gateway's edition. No second resolution of current at job admission."""
     home = SHARED / "corpus"
-    if not (home / "editions").is_dir():
+    if not edition:
         return []
-    current = Path(os.readlink(home / "current")).name if (home / "current").is_symlink() else None
-    keys = [k for k in dict.fromkeys((current, edition)) if k and CORPUS_KEY_RE.match(k) and (home / "editions" / k).is_dir()]
+    if not CORPUS_KEY_RE.fullmatch(edition) or not (home / "editions" / edition).is_dir():
+        die("this corpus edition is not available")
     a = ["--dir", "/lab/corpus"]
     if (home / "tool").is_dir():
         a += ["--ro-bind", str(home / "tool"), "/lab/corpus/tool"]
-    for k in keys:
-        a += ["--ro-bind", str(home / "editions" / k), f"/lab/corpus/editions/{k}"]
-    if current in keys:
-        a += ["--symlink", f"editions/{current}", "/lab/corpus/current"]
+    a += ["--ro-bind", str(home / "editions" / edition), f"/lab/corpus/editions/{edition}",
+          "--symlink", f"editions/{edition}", "/lab/corpus/current"]
     for r in readings:
         if (home / "readings" / r).exists():
             a += ["--ro-bind", str(home / "readings" / r), f"/lab/corpus/readings/{r}"]
@@ -337,10 +334,10 @@ def corpus_binds(edition=None, readings=()):
 TOOLS = "CascadeMemory/consolidation"
 
 
-def served_tools():
+def served_tools(edition):
     """The tools the served corpus was made with, over the workspace's copy of them: they read what the server keeps."""
     home = SHARED / "corpus"
-    current = home / "editions" / Path(os.readlink(home / "current")).name if (home / "current").is_symlink() else None
+    current = home / "editions" / edition if edition else None
     if current is None or not (current / "reader" / TOOLS / "sync.py").is_file():
         die("no corpus edition is served whose tools could be used")
     return ["--ro-bind", str(current / "reader" / TOOLS), f"/work/{TOOLS}"]
@@ -380,8 +377,6 @@ def bwrap_argv(ws, ident, merged, cwd, corpus=()):
         a += ["--ro-bind", str(directory), "/lab/directory"]
     if BEAM.is_dir():
         a += ["--ro-bind", str(BEAM), str(BEAM)]
-    if LOOGLE.is_dir():
-        a += ["--ro-bind", str(LOOGLE), str(LOOGLE)]
     a += corpus
     a += ["--chdir", cwd, "--clearenv",
           "--setenv", "PATH", f"{tc_bin(ident)}:{ELAN}/bin:/usr/bin:/bin", "--setenv", "ELAN_HOME", str(ELAN),
@@ -480,10 +475,15 @@ def loogle_argv(ident, merged, args):
         module = "Mathlib"
     argv = [str(binary), "--json", "--interactive", "--module", module, "--index-mode", "read",
             "--index-file", str(index), "--max-results", args[1]]
-    return argv, ["--setenv", "LEAN_PATH", ":".join(libs)]
+    # Never expose the shared root. It also holds unrelated editions and refresh worktrees.
+    paths = [binary, index]
+    if corpus:
+        paths.append(d / "lib")
+    binds = [arg for path in paths for arg in ("--ro-bind", str(path), str(path))]
+    return argv, ["--setenv", "LEAN_PATH", ":".join(libs)], binds
 
 
-def run(job, ws, profile, args, readings=()):
+def run(job, ws, profile, args, readings=(), edition=None, record=None):
     if not JOB_RE.match(job or ""):
         die("invalid job id")
     check_ws(ws)
@@ -491,6 +491,15 @@ def run(job, ws, profile, args, readings=()):
         die("unknown profile")
     if len(args) > 256 or any(len(x) > 4096 or "\0" in x for x in args):
         die("arguments too long")
+    if edition:
+        if not CORPUS_KEY_RE.fullmatch(edition):
+            die("invalid corpus edition")
+        try:
+            doc = json.loads((SHARED / "corpus/editions" / edition / "EDITION.json").read_bytes())
+        except (OSError, ValueError):
+            die("the edition named by this call is unavailable")
+        if hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest() != record:
+            die("the edition changed while this job waited")
     p, ident, merged = ensure_overlay(ws)
     env, tools = [], []
     if profile == "elab":
@@ -510,13 +519,15 @@ def run(job, ws, profile, args, readings=()):
     elif profile == "sync":
         if ident.get("kind") == "release":
             die("sync runs in a research workspace")
-        argv, cwd, tools = ["python3", "-I", "-B", f"/work/{TOOLS}/sync.py", *args], "/work", served_tools()
+        argv, cwd, tools = ["python3", "-I", "-B", f"/work/{TOOLS}/sync.py", *args], "/work", served_tools(edition)
     elif profile == "loogle":
-        (argv, env), cwd = loogle_argv(ident, merged, args), "/lab/foundation"
+        (argv, env, tools), cwd = loogle_argv(ident, merged, args), "/lab/foundation"
     else:
         argv, cwd = ["lake", *args], "/lab/foundation"
     look = args[2] if profile == "elab" and args[1:2] == ["--corpus"] and len(args) > 2 else None
-    sandbox = bwrap_argv(ws, ident, merged, cwd, corpus_binds(look, readings) + tools) + env + ["--", *argv]
+    if look and look != edition:
+        die("the check and the corpus reader name different editions")
+    sandbox = bwrap_argv(ws, ident, merged, cwd, corpus_binds(edition, readings) + tools) + env + ["--", *argv]
     L = limits(release=ident.get("kind") == "release")
     u = ws_user(ws)
     if DIRECT:
@@ -623,10 +634,12 @@ def main(a):
     if c == "ws-retire" and len(a) == 2: return ws_retire(a[1])
     if c == "test-archive-drop" and len(a) == 3: return test_archive_drop(a[1], a[2])
     if c == "run" and len(a) >= 4: return run(a[1], a[2], a[3], a[4:])
-    if c == "run-with" and len(a) >= 5:                 # the readings a sync compares, named by the gateway
-        if not READINGS_RE.match(a[1]):
-            die("run-with takes up to four readings, each a full revision or one with its build's last digits, separated by commas")
-        return run(a[2], a[3], a[4], a[5:], a[1].split(","))
+    if c == "run-at" and len(a) >= 7:
+        if not CORPUS_KEY_RE.fullmatch(a[1]) or not re.fullmatch("[0-9a-f]{64}", a[2]):
+            die("run-at takes an edition and its record digest")
+        if a[3] != "-" and not READINGS_RE.fullmatch(a[3]):
+            die("run-at takes up to four readings by revision")
+        return run(a[4], a[5], a[6], a[7:], () if a[3] == "-" else a[3].split(","), a[1], a[2])
     if c == "cancel" and len(a) == 2: return cancel(a[1])
     if c == "usage" and len(a) == 2: return usage(a[1])
     if c == "id-census" and len(a) == 1: return id_census()

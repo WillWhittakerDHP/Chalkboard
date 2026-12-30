@@ -470,7 +470,8 @@ async def main():
     calls, value = await accepted(head)
     await route_effects(calls)
     ok(set(calls) == writes - UNANSWERED.keys(), "every writer except the explicit refusals has an accepted call", set(calls) ^ (writes - UNANSWERED.keys()))
-    asks = {"source_read": {"path": "CascadeMemory/A.lean", "source": "exp:" + head},
+    asks = {"compared": {"a": {"rule": "first"}, "b": {"rule": "second"}, "mapping": {"A": "B"}},
+            "source_read": {"path": "CascadeMemory/A.lean", "source": "exp:" + head},
             "source_list": {"path": "CascadeMemory", "source": "exp:" + head}}
     kinds = {"string": "gauge", "integer": 1, "number": 1, "boolean": False, "array": ["gauge"], "object": {}}
 

@@ -12,7 +12,6 @@ reader learns nothing of a draw by comparing two. It is computed when it is aske
 from __future__ import annotations
 
 import asyncio
-import json
 import time
 
 from . import core as C, edition as ED, executions as EX, facts as F, stated as ST
@@ -72,7 +71,7 @@ def areas():
     """module -> its development, as the served views draw them."""
     d, _ = ED.served()
     try:
-        cards = json.loads((d / "views/atlas.json").read_text(encoding="utf-8"))["cards"]
+        cards = ED.read_json(d / "views", "atlas.json")["cards"]
         return {c["id"]: c["c"][0].removesuffix(" development") for c in cards}
     except (OSError, ValueError, KeyError, IndexError, TypeError):
         return {}

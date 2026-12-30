@@ -48,7 +48,10 @@ def job(root, argv):
     J.check_ws, J.ensure_overlay, J.tc_bin = lambda w: None, lambda w: ({}, ident, root / "merged"), lambda i: Path("/toolchain/bin")
     J.subprocess, J.pwd = types.SimpleNamespace(run=bwrap), types.SimpleNamespace(getpwnam=lambda u: None)
     os.environ.pop("SUDO_USER", None)
-    J.run(*argv[2:5], argv[5:], readings=argv[1].split(",")) if argv[0] == "run-with" else J.run(*argv[1:4], argv[4:])
+    if argv[0] == "run-at":
+        J.run(*argv[4:7], argv[7:], () if argv[3] == "-" else argv[3].split(","), argv[1], argv[2])
+    else:
+        J.run(*argv[1:4], argv[4:])
 
 
 if sys.argv[1:2] == ["job"]:

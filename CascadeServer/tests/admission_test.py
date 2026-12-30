@@ -158,7 +158,7 @@ async def main():
 
     # 8. a job that prints without end is stopped, and what the gateway holds of it is bounded
     kept = {k: getattr(C, k) for k in ("lean_ws", "job_cmd", "touch_ws", "cut_if_owed", "JOB_OUTPUT")}
-    C.lean_ws = C.touch_ws = C.cut_if_owed = lambda ws: None
+    C.touch_ws = C.cut_if_owed = lambda ws: None
     C.JOB_OUTPUT, C.ADMISSION = 1 << 20, C.Admission(1)
     script = ["cat"]
     C.job_cmd = lambda *a: ["sh", "-c", "exit 0"] if a[0] == "cancel" else ["sh", "-c", script[0]]

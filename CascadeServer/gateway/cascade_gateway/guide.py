@@ -196,11 +196,35 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
     if previous is not None and previous != brief:
         return dict(out, state="changed", next="Read commission_status again before continuing.")
     who = {"commission": record["id"], "participant_id": participant_id}
-    if sum(bool(v) for v in (role, phase, section, need, capability)) > 1:
-        raise C.GatewayError("Ask for one need, capability, role, phase or section at a time.")
+    if previous is not None:
+        out["brief_unchanged"] = True
+    if sum(bool(v) for v in (role or phase, section, need, capability)) > 1:
+        raise C.GatewayError("Choose one need, capability, role/phase or section.")
     try:
         catalog = procedures.catalog()
         key = (f"role:{role.lower().replace(' ', '-')}" if role else f"phase:{phase.upper()}" if phase else section)
+        if phase:
+            if role and not visible(key, actual, record.get("phase")):
+                return dict(out, state="unavailable")
+            target = phase.upper()
+            assigned = record.get("phase")
+            if target not in ("A", "B", "C", "D", "E"):
+                return dict(out, state="unavailable")
+            if target != assigned:
+                # An engineering rehearsal exposes the checked procedure only.
+                # Never alter the assignment used by tools, eligibility or maps.
+                if (assigned != "E" or not record["id"].startswith("CE-")
+                        or any(record.get(f) for f in ("kind", "corpus_revision", "independent", "controlled"))):
+                    return dict(out, state="unavailable")
+                out["preview_only"] = "Engineering rehearsal. No assignment, phase activation or grant."
+            phase_key = "entry" if target == "E" else "phase:" + target
+            context = procedure(phase_key, actual, target, catalog)
+            if not context:
+                return dict(out, state="unavailable")
+            if role:
+                out["phase_context"] = context
+            else:
+                return dict(out, state="procedure", **context)
         if need and need.lower() in (actual, "my role", "my assignment") and actual != "lead":
             key = "role:" + actual
         if need and need.lower() in ("my phase", "phase " + str(record.get("phase")).lower()):
@@ -242,10 +266,39 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
     if as_of.get("state") != "served":
         return dict(out, state="unavailable", next="Check lab_status for the assignment's edition. Do not substitute another.")
     query = need or capability or "inspect_definition"
+    # Explain the prerequisites without producing an executable template for
+    # operations whose authority cannot be inferred from the connection.
+    gates = {
+        "workspace_publish": ("publication", "Verify the assigned destination, clean inputs and independent checks."),
+        "workspace_create": ("conditions", "Use workspace=isolated with your issued identity, main and no branch override. Defer if full."),
+        "migrate": ("corpus", "Confirm remit and workspace. Self-verification and landing remain on hold."),
+        "bank_draw": ("safeguards", "Require an authorized draw and independent custody."),
+        "bank_seal": ("safeguards", "Establish custody and the authorized sealed set first."),
+        "bank_unseal": ("safeguards", "Require independent release authority before disclosure."),
+        "lesson_feedback": ("conditions", "Confirm the lessons grant and authorized audience."),
+    }
+    route = query.lower().strip().replace(" ", "_")
+    if not capability:
+        route = {"publish_workspace": "workspace_publish", "create_workspace": "workspace_create",
+                 "draw_a_case": "bank_draw", "seal_bank": "bank_seal", "unseal_bank": "bank_unseal",
+                 "read_lesson_feedback": "lesson_feedback"}.get(route, route)
+    if route in gates and (actual == "lead" or route in catalog.get("role:" + actual, {}).get("tools", [])):
+        if (route in live and (not ED.PIN.get() or route in trials.MAY)
+                and (scope(route) == "any" or C.has(principal, scope(route)))
+                and route not in present.ENGINEERING_ONLY):
+            section_name, condition = gates[route]
+            out["prerequisites"] = {"section": section_name, "condition": condition,
+                                    "authority": "Confirm independently. No action was taken."}
+            if route not in items or not contracts.supported(items[route], items):
+                return dict(out, state="conditional")
     if capability or query in items:
         matches = [query] if query in items and contracts.supported(items[query], items) else []
     else:
         matches = contracts.rank(query, items)
+        terms = contracts.words(query)
+        if terms & {"search", "find", "existing"} and terms & {"theorem", "theorems", "lemma"}:
+            if "search_theorems" in items and contracts.supported(items["search_theorems"], items):
+                matches = ["search_theorems", *(m for m in matches if m != "search_theorems")]
     if not matches:
         return dict(out, state="no match", next="No supported match here. Try a direct name or check "
                     "lab_status and commission_status with your participant identity. Silence cannot establish absence.")

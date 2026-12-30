@@ -1,7 +1,8 @@
 """Scratch (JC-3.4, inventory #46 revision 3, open item of 34-E32): the paired control of jc34_pair.py scored by looser
 evidence than equal statements: the families of the consolidation index, class by class.  A pair is two members of one
 family.  Arms: sets of declarations that rest on the same declarations (membership), and groups with the same direct
-references; orders as in jc34_pair.py.  args: LAYERS [CLASS ...] (default: every class with at least five families)"""
+references; orders as in jc34_pair.py.  args: LAYERS [half=SEED:0|1] [CLASS ...] (default: every class with at least
+five families; with half=, only the families whose members all lie in that seeded half of the subject directories)"""
 import collections
 import glob
 import json
@@ -41,9 +42,20 @@ def main():
         F.update(json.loads(pathlib.Path(f).read_text(encoding="utf-8")))
     meta = json.loads((REPO / "CascadeMemory" / "consolidation" / "index" / "META.json").read_text(encoding="utf-8"))
     classes = collections.Counter(v["class"] for v in F.values())
+    half = None
+    if len(sys.argv) > 2 and sys.argv[2].startswith("half="):      # half=SEED:0 or half=SEED:1, a seeded half of the subjects
+        import random
+        seed, which = sys.argv[2][5:].split(":")
+        subject = lambda i: ".".join((g.rows[i]["module"] or "?").split(".")[:2])
+        subjects = sorted({subject(i) for i in range(n)})
+        random.Random(seed).shuffle(subjects)
+        mine = set(subjects[int(which)::2])
+        half = {i for i in range(n) if subject(i) in mine}
+        del sys.argv[2]
     want = sys.argv[2:] or sorted(c for c, k in classes.items() if k >= 5)
     print(json.dumps({"of": D.identity(g), "layers": layers, "index_generated_at": meta.get("generated_at"), "families_in_the_index": len(F),
-                      "sets_by_membership": len(old), "groups_by_direct_references": len(new)}))
+                      "sets_by_membership": len(old), "groups_by_direct_references": len(new),
+                      "evidence_within_a_half_of_the_subjects": None if half is None else len(half)}))
     for cls in want:
         fams, absent = [], 0
         for v in F.values():
@@ -51,7 +63,7 @@ def main():
                 continue
             ms = sorted({g.at[x] for x in v.get("names") or [] if x in g.at})
             absent += len(set(v.get("names") or [])) - len(ms)
-            if len(ms) > 1:
+            if len(ms) > 1 and (half is None or all(m in half for m in ms)):
                 fams.append(ms)
         of = {m: k for k, ms in enumerate(fams) for m in ms}
         pairs = sum(len(ms) * (len(ms) - 1) // 2 for ms in fams)

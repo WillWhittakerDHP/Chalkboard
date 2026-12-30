@@ -147,6 +147,9 @@ async def main():
                and result["id"] == "role:" + role, f"Rehearsal {phase} {role}")
     for query in ({"need": "my phase"}, {"need": "my role"}, {"role": "lead"}):
         ok((await ask(**eng, **query))["id"] == "entry", "Lead orientation")
+    for wording in ("list workspace", "list workspaces", "workspace list", "show my workspaces"):
+        reply = await ask(**eng, need=wording)
+        ok(reply == await ask(**eng, capability="workspace_list"), "Workspace intent " + wording)
     day = await ask(**eng, role="lead", phase="D")
     ok("phase:A" not in day["phase_context"]["see_also"], "D cannot open A")
     migration = await ask(**eng, role="migration-assistant")

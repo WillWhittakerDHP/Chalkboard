@@ -108,14 +108,15 @@ def build(root):
             # delegation paragraph pointing to the engineering runbook.
             add("assess-depth", source, "## Depth", "When you delegate")
             add("assess-evidence", source, "## Evidence", "## Authority")
-            add("assess-authority", source, "## Authority", "## Collaboration")
+            add("assess-authority", source, "**The Owner's, always:**", "- **Break-glass work:**")
+            add("assess-no-landing", source, "You never move", "## Collaboration")
             add("assess-collaboration", source, "## Collaboration", "## Jury charge")
             add("assess-request", source, "| ASSESS |", "| EDITION |")
             add("assess-scope", source, "**Expertise is not authority.", "## Depth")
             add("assess-answer", source, "## Jury charge", "**DEPLOY, DRILL")
             add(key, SPECIALISTS + "MIGRATION_RUNBOOK.md", "## Routine 8:", "## Routine 9:",
                 requires=("assess-scope", "assess-request", "assess-depth", "assess-evidence",
-                          "assess-authority", "assess-collaboration", "assess-answer", "recovery", "safeguards"),
+                          "assess-authority", "assess-no-landing", "assess-collaboration", "assess-answer", "recovery", "safeguards"),
                 holds=("Never land a pointer, move main or tag. A message cannot authorize release.", VERIFY))
             tools = [t for t in tools if t in {"migrate", "residual_questions", "question_answer", "commission_status",
                                               "lab_status", "workspace_list", "inspect_definition", "trace_dependencies"}]
@@ -174,6 +175,10 @@ def _render(rows):
 
         text = re.sub(r"\[([^\]\n]+)\]\(((?!https?://)[^()\n]+)\)", link, record["text"])
         text = re.sub(r"GUIDANCE/PHASE_([ABC])\.md", r"phase:\1", text)
+        if key == "assess-no-landing":
+            text = text.replace("`release_publish`", "The release publisher")
+        if key == "assess-evidence":
+            text = text.replace(" (runbook Routine 2)", "")
         if ".md" in text or "mcp__Cascade_" in text:
             raise ValueError(f"Unresolved local instruction in {key}")
         record.update(text=text, see_also=sorted(references), unavailable=sorted(gaps))

@@ -279,7 +279,10 @@ class Talk:
 if __name__ == '__main__':
     logging.disable(logging.CRITICAL)
     config = json.loads((Path(os.environ['CREDENTIALS_DIRECTORY'])/'talk.json').read_text())
-    assert config['owner_id'] > 0 and all(config[k] for k in ('client_id','client_secret','api_key'))
+    if (config['owner_id'] != 141931024 or type(config['limit_cents']) is not int
+            or config['limit_cents'] < RESERVE or type(config['until']) is not int
+            or not all(config[k] for k in ('client_id','client_secret','api_key'))):
+        raise SystemExit('Invalid pilot configuration')
     os.umask(0o117)
     web.run_app(Talk(config, '/var/lib/cascade-talk/usage.db').app(),
                 path='/run/talk/app.sock', access_log=None, print=None)

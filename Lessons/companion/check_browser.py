@@ -58,4 +58,17 @@ with sync_playwright() as pw:
         frame.locator('#fresh').click()
         assert field.input_value()==''
         print(width,'passed')
+    for enabled in (True,False):
+        offline = browser.new_page(java_script_enabled=enabled)
+        def disabled(route):
+            if route.request.url == site:
+                route.fulfill(content_type='text/html',body=home)
+            else:
+                route.abort()
+        offline.route('**/*',disabled)
+        offline.goto(site)
+        assert offline.locator('iframe').count()==0
+        assert offline.locator('.grid a').count()==7
+        assert '1.1.0' in offline.locator('#versions').inner_text()
+    print('Disabled service with and without JavaScript passed')
     browser.close()

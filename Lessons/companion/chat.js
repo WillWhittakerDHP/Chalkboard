@@ -97,6 +97,8 @@ function wipe(){
   checking++;
   clearTimeout(timer);
   reset();
+  el('inventory').replaceChildren();
+  el('cost').textContent=el('invite').textContent='';
   csrf=null;
   dialog.close();
   main.hidden=true;
@@ -200,7 +202,8 @@ async function session(){
     }
     el('entry').hidden=true;
     main.hidden=false;
-    layout(open);
+    if(!open || !log.childElementCount) layout(false);
+    else signal('expand');
   }catch{
     el('entry').hidden=false;
     el('entry').textContent='Connection unavailable. ';

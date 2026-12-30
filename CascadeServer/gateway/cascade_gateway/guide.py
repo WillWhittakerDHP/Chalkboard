@@ -171,9 +171,14 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
             layer = key[4:]
             if layer.startswith("mathematics") and as_of.get("state") != "served":
                 return dict(out, state="unavailable")
-            result = await asyncio.to_thread(maps.view, principal, record, who, actual, layer, object, items, readings)
+            result = await asyncio.to_thread(maps.view, principal, record, who, actual, layer, object, items, readings,
+                                             more, [who, actual, out["phase"], brief, as_of, layer])
             if not result:
                 return dict(out, state="no match", next="Check the assignment and ask for a known section or tool.")
+            if result.get("restart"):
+                return dict(out, state="restart", next="Restart discovery with the current assignment and edition.")
+            if "more" in result:
+                out.update(not_shown=True, more=result.pop("more"))
             return dict(out, state="map", trace=result, generator=maps.VERSION)
     except (OSError, ValueError, KeyError):
         return dict(out, state="unavailable", next="Guidance is incomplete. Pause the affected action.")

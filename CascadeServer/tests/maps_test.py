@@ -183,6 +183,8 @@ class Visibility(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("other", json.dumps(trace))
             assignment["participants"].clear()
             self.assertEqual(view(), trace)
+            limited = maps.view(None, assignment, who, "critic", "collaboration", None, {}, {})
+            self.assertEqual(limited["links"], [])
 
     def test_priority(self):
         phrases = ["one two three four five", "one two three four", "one two three", "one two", "one"]
@@ -247,6 +249,17 @@ class Visibility(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await ask(need="phrase", more=first["more"]), last)
             self.assertEqual(await ask(section="map:capabilities-users", object="alpha"), reverse)
             self.assertEqual((await ask(capability="rare"))["options"], last["options"])
+            entries["rare"]["verify"] = "alpha"
+            args = dict(section="map:capabilities-users", object="alpha")
+            page = await ask(**args)
+            self.assertTrue(page["not_shown"])
+            del entries["aardvark"]
+            self.assertEqual(page, await ask(**args))
+            fourth = await ask(**args, more=page["more"])
+            self.assertEqual([v["target"] for v in fourth["trace"]["links"]], ["tool:rare"])
+            entries["beta"]["verify"] = "beta"
+            self.assertEqual((await ask(**args, more=page["more"]))["state"], "restart")
+            self.assertNotEqual(page["trace"]["view_digest"], (await ask(**args))["trace"]["view_digest"])
 
 
 class Installation(unittest.TestCase):

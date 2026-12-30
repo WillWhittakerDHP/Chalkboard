@@ -84,7 +84,22 @@ def project(items, readings, bundle=None):
     return units
 
 
-def navigate(units, key, backwards=False):
+def page(links, more, context):
+    """Check consistency over the eligible result. A cursor never establishes access."""
+    version = digest([VERSION, context, links])
+    start = 0
+    if more is not None:
+        index, _, tag = more.partition(".")
+        if (not index.isascii() or not index.isdigit() or len(index) > 6
+                or not 0 < int(index) < len(links) or tag != version):
+            return {"restart": True}
+        start = int(index)
+    end = start + 3
+    return {"links": links[start:end], "more_links": end < len(links), "view_digest": version,
+            **({"more": f"{end}.{version}"} if end < len(links) else {})}
+
+
+def navigate(units, key, backwards=False, more=None, context=None):
     if key not in units:
         return None
     node = units[key]
@@ -96,12 +111,12 @@ def navigate(units, key, backwards=False):
                   if backwards else node["edges"])
     ordered = sorted(directions, key=lambda e: (e["kind"], e["target"]))
     return {"id": key, **{k: v for k, v in node.items() if k != "edges"},
-            "links": ordered[:3], "more_links": len(ordered) > 3, "direction": "users" if backwards else "out",
+            **page(ordered, more, [context, key, backwards, node["digest"], exact]), "direction": "users" if backwards else "out",
             "plane": "mandatory procedure dependencies only", "routes": exact, "scope": "eligible procedures and contracts",
             "loss": "These links cannot confirm execution, mathematical necessity or authority."}
 
 
-def mathematics(name, backwards):
+def mathematics(name, backwards, more=None, context=None):
     f = facts.served()
     row = f.get(name)
     if not row:
@@ -110,17 +125,18 @@ def mathematics(name, backwards):
     complete, reasons = f.complete
     neighbours = f.near(name, direction)
     samples = []
-    for n in sorted(neighbours)[:3]:
+    for n in sorted(neighbours):
         layers = [k for k, bit in facts.BITS.items() if bit & neighbours[n]]
         samples.append(link(n, layers, provenance="compiled reference" if complete else "written summary",
                             condition="reference alone does not establish necessity"))
     return {"id": name, "direction": direction, "source": row.get("file"), "span": row.get("line"),
-            "digest": row.get("digests"), "links": samples, "more_links": len(neighbours) > len(samples),
+            "digest": row.get("digests"),
+            **page(samples, more, [context, name, direction, row.get("digests"), complete, reasons]),
             "complete": complete, "loss": reasons, "scope": "served declaration graph",
             "verify": "inspect_definition", "continue": "trace_dependencies"}
 
 
-def view(principal, assignment, who, role, kind, obj, items, readings):
+def view(principal, assignment, who, role, kind, obj, items, readings, more=None, context=None):
     """No job, automatic dispatch, inbox, previous conversation or cross-principal search."""
     backwards = kind.endswith("-users")
     kind = kind.removesuffix("-users")
@@ -130,16 +146,18 @@ def view(principal, assignment, who, role, kind, obj, items, readings):
             if not {"inspect_definition", "trace_dependencies"} <= items.keys() or not obj:
                 return None
             C.require(principal, "inspect")
-            return mathematics(obj, backwards)
+            return mathematics(obj, backwards, more, context)
         if kind == "collaboration":
+            links = [link(name, action) for name, action in
+                     (("commission_status", "resume"), ("workspace_list", "find current work")) if name in items]
             return {"id": who["participant_id"], "role": role, "phase": assignment["phase"],
                     "state": assignment["state"], "source": "/commission/status",
                     "span": "participant: self", "digest": digest([who, role, assignment["phase"], assignment["state"]]),
-                    "links": [link("commission_status", "resume"), link("workspace_list", "find current work")],
+                    **page(links, more, [context, who, role, assignment["phase"], assignment["state"]]),
                     "scope": "current participant", "loss": "No launch, availability, independent review or acceptance inferred."}
         if kind not in ("instructions", "capabilities"):
             return None
         key = "tool:" + obj if kind == "capabilities" and obj else obj
-        return navigate(project(items, readings, bundle), key, backwards)
+        return navigate(project(items, readings, bundle), key, backwards, more, context)
     except (KeyError, TypeError, OSError, ValueError):
         raise C.GatewayError("Cannot verify the navigation set. Pause discovery and check the current build.") from None

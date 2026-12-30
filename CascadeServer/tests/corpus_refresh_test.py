@@ -222,6 +222,37 @@ check((now.st_ino, now.st_mtime_ns, now.st_size) == (was.st_ino, was.st_mtime_ns
       "a file written again in place, the same size in the same tick, is read as it is now", (first, ED._read(one)))
 os.utime(one, ns=(was.st_atime_ns, was.st_mtime_ns - 5_000_000_000)); kept = ED._read(one); one.write_text('{"n": 3}')
 check(kept == {"n": 2} and ED._read(one) == {"n": 3} and ED._read(T / "none.json") is None, "one that has rested is parsed once, and a later change is seen")
+# A reader held up after it has the text does not keep what it read: the file's age is taken when the read begins.
+slow = T / "slow.json"
+slow.write_text('{"n": "tree"}'); was = slow.stat()
+clock, read_text = [was.st_mtime_ns + 500_000_000], Path.read_text
+
+
+def held_up(self, *a, **kw):
+    text = read_text(self, *a, **kw)
+    if self == slow and clock[0] < was.st_mtime_ns + 2_000_000_000:        # replaced under the reader, who then waits
+        slow.write_text('{"n": "done"}'); os.utime(slow, ns=(was.st_atime_ns, was.st_mtime_ns))
+        clock[0] += 2_040_000_000
+    return text
+
+
+real_ns = ED.time.time_ns
+ED.time.time_ns, Path.read_text = (lambda: clock[0]), held_up
+try:
+    stale, after = ED._read(slow), ED._read(slow)
+finally:
+    ED.time.time_ns, Path.read_text = real_ns, read_text
+now = slow.stat()
+check((now.st_ino, now.st_mtime_ns, now.st_size) == (was.st_ino, was.st_mtime_ns, was.st_size) and stale == {"n": "tree"} and after == {"n": "done"},
+      "a reader held up after reading does not leave its text to be answered later", (stale, after))
+# An earlier parse goes when the identity is another, so it cannot answer if that identity comes back.
+back = T / "back.json"
+back.write_text('{"n": 3}'); os.utime(back, ns=(was.st_atime_ns, was.st_mtime_ns - 9_000_000_000)); old = back.stat()
+kept = ED._read(back)
+back.write_text("no"); gone = ED._read(back)
+back.write_text('{"n": 4}'); os.utime(back, ns=(old.st_atime_ns, old.st_mtime_ns)); now = back.stat()
+check((now.st_ino, now.st_mtime_ns, now.st_size) == (old.st_ino, old.st_mtime_ns, old.st_size) and kept == {"n": 3} and gone is None
+      and ED._read(back) == {"n": 4}, "a parse is dropped when the file's identity changes, and does not answer when it returns", (kept, gone, ED._read(back)))
 shutil.rmtree(T, ignore_errors=True)
 print(f"\n{P} passed, {F} failed")
 sys.exit(1 if F else 0)

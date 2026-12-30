@@ -31,27 +31,39 @@ def home() -> Path:
     return Path(os.environ.get("CASCADE_CORPUS_DIR") or (C.ROOT / "shared/corpus"))
 
 
+def _identity(path):
+    st = path.stat()
+    return (st.st_ino, st.st_mtime_ns, st.st_size), st.st_mtime_ns
+
+
 def _read(path):
-    """A JSON object, parsed once per file identity; None when absent or unreadable. A file changed in the last two
-    seconds is parsed and not kept: written again in place at the same size within one tick of the clock, it would
-    have the identity of what it replaced, and the earlier text would be answered for it."""
+    """A JSON object, parsed once per file identity; None when absent or unreadable. A file changed in the two seconds
+    before this read began is parsed and neither answered from an earlier parse nor kept: written again in place at the
+    same size within one tick of the clock, it would have the identity of what it replaced. An earlier parse is dropped
+    as soon as the identity is another, and a parse is kept only if the identity is the same after the read as before."""
+    name, began = str(path), time.time_ns()
     try:
-        st = path.stat()
+        key, changed = _identity(path)
     except OSError:
+        _CACHE.pop(name, None)
         return None
-    key = (st.st_ino, st.st_mtime_ns, st.st_size)
-    hit = _CACHE.get(str(path))
-    if hit and hit[0] == key:
+    recent = began - changed < 2_000_000_000
+    hit = _CACHE.get(name)
+    if hit and (recent or hit[0] != key):
+        del _CACHE[name]
+        hit = None
+    if hit:
         return hit[1]
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
+        same = _identity(path)[0] == key
     except (OSError, ValueError):
         return None
-    if time.time_ns() - st.st_mtime_ns < 2_000_000_000:
+    if recent or not same:
         return doc
     if len(_CACHE) > 32:
         _CACHE.clear()
-    _CACHE[str(path)] = (key, doc)
+    _CACHE[name] = (key, doc)
     return doc
 
 

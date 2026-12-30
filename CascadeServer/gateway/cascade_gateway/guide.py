@@ -1,0 +1,188 @@
+"""Read-only discovery. Never invoke a suggested tool, deliver leads or record the question."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+from . import contracts, core as C, edition as ED, present, procedures, research as R, trials
+
+
+ENTRY = ("Use your commission and participant_id on every call. Read commission_status and its "
+         "safeguards before work. During a first reading use only first_reading and lab_status. "
+         "After interruption check the current brief and any earlier result before repeating a write. "
+         "If guide is missing use lab_status(my_tools=...) for refresh instructions. Direct calls remain available. "
+         "If identity, instructions or access are uncertain, pause that action and report the gap.")
+LOCKED = ("Use only lab_status and first_reading with your commission and participant_id. "
+          "Read the assigned statement alone. Record your own account with first_reading before other work. "
+          "If the assignment or access is uncertain, pause and tell the lead.")
+BOUNDARY = ("Participant IDs are supplied by the caller. The lead checks independence and the assignment. "
+            "Author versus reviewer and builder versus juror are not enforced. Do not self-review, judge "
+            "your own candidate or act on disputed landing or verification authority. A preview grants no permission.")
+# Independence, evidence or mandates which a list of tools cannot establish.
+WITHHELD = frozenset("""
+    guide commission_open commission_stop commission_amend commission_close participant_issue
+    first_reading review_declaration opening_leads question_answer workspace_publish workspace_retire
+    release_publish atlas_accept bank_unseal bank_draw bank_answers bank_apply bank_open bank_find bank_note
+    bank_amend bank_add bank_close bank_seal bank_casebook bank_flag bank_retire bank_applications
+    bank_survey lesson_invite migrate
+""".split())
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def startup(brief=None):
+    entry = {"text": ENTRY, "call": "guide(commission=..., participant_id=..., need=...)"}
+    if brief is not None:
+        entry["brief_digest"] = digest(brief)
+    return entry
+
+
+def register():
+    base = Path(__file__).resolve().parents[1]
+    path = base / "surface.json"
+    if not path.exists() and not (base / "COMMIT").exists():
+        path = base.parent / "config/surface.json"
+    return json.loads(path.read_text(encoding="utf-8"))["tools"]
+
+
+async def assignment(principal, commission, participant_id):
+    # Read the service without commission_status's question absorption, delivery or usage report.
+    if not R.is_commission_number(commission) or not isinstance(participant_id, str) or not participant_id:
+        return None
+    try:
+        cid = R.canonical(commission)
+        binding = await R.member(principal, cid, participant_id)
+        status = await R.call(principal, "/commission/status", {"commission": cid})
+        person = next((p for p in status.get("participants", ()) if p["id"] == participant_id), None)
+        record = status["commission"]
+        if (not person or person.get("first_reading_open") or binding.get("state") != "open"
+                or person["role"] != binding.get("role") or record.get("state") != "open"
+                or record["id"] != cid or not status.get("brief")
+                or record.get("corpus_revision") != ED.PIN.get()):
+            return None
+        return record, person["role"], digest(status["brief"])
+    except (C.GatewayError, OSError, KeyError, ValueError, TypeError):
+        return None
+
+
+def eligible(principal, role, catalog, live, scope):
+    allowed = None if role == "lead" else set(catalog.get("role:" + role, {}).get("tools", ()))
+    items = {}
+    for name, row in register().items():
+        if name not in live or name in WITHHELD or name in present.ENGINEERING_ONLY:
+            continue
+        if allowed is not None and name not in allowed or ED.PIN.get() and name not in trials.MAY:
+            continue
+        if scope(name) != "any" and not C.has(principal, scope(name)):
+            continue
+        if name == "inspect_experimental" and not C.has(principal, "source"):
+            continue
+        if sorted(live[name].parameters.get("properties", {})) != sorted(row.get("parameters", ())):
+            continue
+        items[name] = row
+    return items
+
+
+def option(name, items, live, obj, who):
+    entry, tool = items[name], live[name]
+    params = tool.parameters
+    takes = params.get("properties", {})
+    args = {k: v for k, v in who.items() if k in takes}
+    required = set(params.get("required", ()))
+    if name == "existing":
+        required.add("name")
+        args["callers"] = True
+    if obj:
+        target = next((k for k in ("name", "declaration", "query", "workspace", "module_or_path")
+                       if k in required and takes[k].get("type") in ("string", None)), None)
+        if target:
+            args[target] = obj
+    missing = sorted(required - args.keys())
+    check = entry["verify"]
+    path = [name, check]
+    return {"template" if missing else "do": {"tool": name, "arguments": args},
+            **({"supply": missing} if missing else {}),
+            "tells": entry["reads"], "limits": "Check coverage and exclusions in the direct result. "
+            "A match alone establishes neither equivalence nor permission to replace a declaration.",
+            "contract": tool.description, "parameters": sorted(takes), "verify": check,
+            "effects": contracts.effects(name, entry, arguments=None if missing else args),
+            "cost": contracts.cost(name, entry, args), "path_cost": contracts.path_cost(path, items)}
+
+
+def procedure(key, role, phase, catalog):
+    if key.startswith("role:") and role != "lead" and key != "role:" + role:
+        return None
+    if key.startswith(("phase:", "skill:", "start:")) and key.split(":")[1] != phase:
+        return None
+    if key.startswith("assess-") and role not in ("lead", "migration-assistant"):
+        return None
+    if key not in catalog:
+        return None
+    return procedures.fragment(key)
+
+
+async def preview(principal, server, scope, *, commission, participant_id, need, object, capability,
+                  role, phase, section, more, previous):
+    C.require(principal, "memory")
+    binding = await assignment(principal, commission, participant_id)
+    if binding is None:
+        return {"safeguards": LOCKED, "state": "unavailable"}
+    record, actual, brief = binding
+    for value in (need, object, capability, role, phase, section, more, previous):
+        if value is not None and (not isinstance(value, str) or len(value) > 2048):
+            raise C.GatewayError("Use text fields of at most 2048 characters.")
+    as_of = {k: v for k, v in ED.stamp().items()
+             if k in ("state", "edition", "revision", "foundation_build", "pinned", "current")}
+    out = {"safeguards": BOUNDARY, "as_of": as_of, "brief_digest": brief,
+           "role": actual, "phase": record.get("phase"), "options": [], "not_shown": False}
+    if previous is not None and previous != brief:
+        return dict(out, state="changed", next="Read commission_status again before continuing.")
+    who = {"commission": record["id"], "participant_id": participant_id}
+    if sum(bool(v) for v in (role, phase, section, need, capability)) > 1:
+        raise C.GatewayError("Ask for one need, capability, role, phase or section at a time.")
+    try:
+        catalog = procedures.catalog()
+        key = (f"role:{role.lower().replace(' ', '-')}" if role else f"phase:{phase.upper()}" if phase else section)
+        if need and need.lower() in (actual, "my role", "my assignment") and actual != "lead":
+            key = "role:" + actual
+        if need and need.lower() in ("my phase", "phase " + str(record.get("phase")).lower()):
+            key = "phase:" + record["phase"]
+        if not key and not (need or capability or object):
+            key = "entry" if actual == "lead" else "role:" + actual
+        if key:
+            fragment = procedure(key, actual, record.get("phase", ""), catalog)
+            if not fragment:
+                return dict(out, state="unavailable", next="Check the assignment and ask the lead for missing guidance.")
+            return {**out, "state": "procedure", "holds": fragment.get("holds", []),
+                    "mandatory": fragment.get("mandatory", []), **fragment}
+        live = {t.name: t for t in server._tool_manager.list_tools()}
+        items = eligible(principal, actual, catalog, live, scope)
+    except (OSError, ValueError, KeyError):
+        return dict(out, state="unavailable", next="Guidance is incomplete. Pause the affected action.")
+    if as_of.get("state") != "served":
+        return dict(out, state="unavailable", next="Check lab_status for the assignment's edition. Do not substitute another.")
+    query = need or capability or "inspect_definition"
+    if capability or query in items:
+        matches = [query] if query in items and contracts.supported(items[query], items) else []
+    else:
+        matches = contracts.rank(query, items)
+    if not matches:
+        return dict(out, state="no match", next="No supported match here. Try a direct name or check "
+                    "lab_status and commission_status with your participant identity. Silence cannot establish absence.")
+    # Stateless continuation. A digest is only a drift check. Every request re-establishes eligibility above.
+    version = digest([who, brief, actual, as_of, query, object,
+                      [(n, items[n], live[n].parameters, live[n].description) for n in matches]])
+    start = 0
+    if more is not None:
+        index, _, tag = more.partition(".")
+        if not index.isascii() or not index.isdigit() or len(index) > 6 or tag != version or not 0 < int(index) < len(matches):
+            return dict(out, state="restart", next="Restart discovery with the current assignment and edition.")
+        start = int(index)
+    end = start + 3
+    out["options"] = [option(n, items, live, object, who) for n in matches[start:end]]
+    if end < len(matches):
+        out.update(not_shown=True, more=f"{end}.{version}")
+    return dict(out, state="preview")

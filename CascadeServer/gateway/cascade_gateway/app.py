@@ -19,6 +19,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import TextContent, ToolAnnotations
 
+from . import guide as GD
 from . import access as AX, atlas as AT, brief as BR, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
 from . import contracts
 from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, executions as EX, facts as FA, identity as ID, leads as LE, open_premises as OP, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
@@ -45,7 +46,7 @@ def lab_label(ws=None):
 def tool_scope(name: str) -> str:
     """The permission a tool needs (as its operation checks it), for the capability report."""
     for prefix, scope in (("release_publish", "release"), ("bank_", "bank"), ("retrieve_draw", "bank"), ("inspect_sampling", "bank"),
-                          ("commission_", "memory"), ("participant_", "memory"), ("question_answer", "memory"), ("library_", "library"), ("lesson_", "lessons"), ("ops_", "ops"),
+                          ("guide", "memory"), ("commission_", "memory"), ("participant_", "memory"), ("question_answer", "memory"), ("library_", "library"), ("lesson_", "lessons"), ("ops_", "ops"),
                           ("source_", "source"), ("fetch", "inspect"), ("lab_status", "any"), ("lab_usage", "any"), ("atlas_info", "any"),
                           ("atlas_accept", "lean"),
                           ("lab", "experiment"), ("python_script", "experiment"), ("experiment_", "experiment"),
@@ -83,6 +84,8 @@ def tool_list(server, connector: str, my_tools: list[str] | None = None) -> dict
     out = {"server_commit": deployed_commit(), "tools": len(names), "offered": names,
            "tools_digest": hashlib.sha256("\n".join(names).encode()).hexdigest()[:12],
            "how_to_refresh": {k: v.format(connector) for k, v in HOW_TO_REFRESH.items()}}
+    out["contract_digest"] = GD.digest(sorted(
+        (t.name, t.parameters, t.description, bool(t.annotations and t.annotations.read_only_hint)) for t in offered))
     if my_tools is not None:
         mine, params = parse_my_tools(my_tools)
         out["missing_from_your_client"] = sorted(set(names) - set(mine))
@@ -160,7 +163,7 @@ def op_status(my_tools: list[str] | None = None, commission: str | None = None, 
     du = shutil.disk_usage(str(C.ROOT))
     load = os.getloadavg()
     mem = dict(line.split(":", 1) for line in open("/proc/meminfo").read().splitlines()[:3])
-    return {"identity": ID.identity(deployed_commit()), "cascade": C.foundations_summary(), "workspaces": len([w for w in C.list_ws() if not w.get("retired_at")]),
+    return {"entry": GD.startup(), "identity": ID.identity(deployed_commit()), "cascade": C.foundations_summary(), "workspaces": len([w for w in C.list_ws() if not w.get("retired_at")]),
             "disk_free_gb": round(du.free / 1e9, 1), "load": [round(x, 2) for x in load],
             "mem": {k: v.strip() for k, v in mem.items()}, "principal": me().name, "scopes": me().scopes,
             "structural_index": _structural_status(), **({"questions": asked} if asked else {}),
@@ -832,7 +835,7 @@ mcp = RecordedMCP("cascade-lab", title="Chalkboard", instructions=(
 
 
 @mcp.tool()
-def lab_status(my_tools: list[str] | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
+async def lab_status(my_tools: list[str] | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """What is in use (`identity`: the adopted mathematics, main as it develops, the served corpus and what it has done to the
     adopted release so far, the software's version), server health, the builds, your token's scopes, and `capabilities`: the deployed
     commit, the server's tool count and digest, and the tools your permissions don't cover. Clients cache tool lists,
@@ -840,7 +843,23 @@ def lab_status(my_tools: list[str] | None = None, commission: str | None = None,
     tools you are missing; write a tool as name(param, ...) with the parameters your client shows for it to learn
     whether its parameter list is current too (a tool can gain a parameter without changing its name). The result
     says how to refresh. For a commission's lead, `questions`: what comparisons of the mathematics left unsettled."""
-    return op_status(my_tools, commission, participant_id)
+    if isinstance(participant_id, str) and await RV.reading_open({"commission": commission, "participant_id": participant_id}):
+        return {"safeguards": GD.LOCKED}
+    return await asyncio.to_thread(op_status, my_tools, commission, participant_id)
+
+
+@mcp.tool(annotations=RO)
+async def guide(commission: str, participant_id: str, need: str | None = None, object: str | None = None,
+                capability: str | None = None, role: str | None = None, phase: str | None = None,
+                section: str | None = None, more: str | None = None, previous: str | None = None) -> dict:
+    """Preview only. Use the assigned commission and participant_id. For an open first reading use
+    first_reading or lab_status alone. Ask a short question in need, optionally give a declaration or workspace
+    name in object. Or give a capability name, your role, phase or section (safeguards, recovery, evidence,
+    conditions). Read holds and mandatory instructions first. Repeat the same query with more for alternatives.
+    Pass a previous brief_digest to check for change. No tool runs and no question is retained."""
+    return await GD.preview(me(), mcp, tool_scope, commission=commission, participant_id=participant_id, need=need,
+                            object=object, capability=capability, role=role, phase=phase, section=section,
+                            more=more, previous=previous)
 
 
 @mcp.tool(annotations=RO)
@@ -1559,7 +1578,10 @@ async def first_reading(declaration: str, commission: str, participant_id: str, 
     where that is from (`claim_source`: a declaration, a path of the repository, a full commit or a commission's number,
     or a place in a publication, "SRC-0176, Theorem 1, p. 10"); the reader is shown these only after recording."""
     C.require(me(), "memory")
-    return await RV.first_reading(me(), declaration, commission, participant_id, reader, account, claim, claim_source, request_id)
+    res = await RV.first_reading(me(), declaration, commission, participant_id, reader, account, claim, claim_source, request_id)
+    if account is None:
+        res["safeguards"] = GD.LOCKED
+    return res
 
 
 @mcp.tool()
@@ -1906,6 +1928,7 @@ async def commission_status(commission: str, participant_id: str | None = None) 
     if res["commission"]["state"] != "open":
         return res
     com = res["commission"]["id"]
+    res["entry"] = GD.startup(res.get("brief"))
     if await R.known(me(), com, participant_id):
         calls = await asyncio.to_thread(U.last_calls, 24 * 14, com)
         for p in res["participants"]:
@@ -2138,7 +2161,7 @@ document_commissions(mcp)
 # ============================================================ REST (CLI) and auth
 
 REST = {
-    "status": (op_status, False), "lab_usage": (op_usage, False),
+    "status": (lab_status, True), "guide": (guide, True), "lab_usage": (op_usage, False),
     "ws_create": (op_ws_create, True), "ws_list": (lambda commission=None: (me(), C.list_ws_page(commission, limit=C.WS_LIST_MAX, full=True)["workspaces"])[1], False),
     "workspace_list": (lambda **k: (me(), C.list_ws_page(**{x: v for x, v in k.items() if x != "participant_id"}))[1], False),
     "workspace_status": (workspace_status, False),
@@ -2200,7 +2223,7 @@ async def rest(request: Request):
         await PR.gate(name, args, PRINCIPAL.get())
         call = dict(args)
         await TR.gate(name, args)
-        await RV.gate(name, args)
+        await RV.gate("lab_status" if name == "status" else name, args)
         try:                                   # attribution fields are recorded; an operation that has no use for them
             params = pyinspect.signature(fn).parameters        # doesn't receive them
             if not any(p.kind == p.VAR_KEYWORD for p in params.values()):

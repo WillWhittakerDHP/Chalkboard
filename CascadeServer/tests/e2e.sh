@@ -78,6 +78,8 @@ commission)
   ok $? "guide resolves the engineering lead and reads the installed Architect instructions"
   m guide "{$BIND,\"previous\":\"stale\"}" | jqok 'd["ok"] and d["result"]["state"] == "changed" and not d["result"]["options"]'
   ok $? "guide requires a new brief read after drift"
+  api compared "{$BIND,\"a\":{\"rule\":\"one\"},\"b\":{\"rule\":\"two\"}}" | jqok 'd["ok"] and not d["result"]["comparable"] and d["result"]["differ"][0]["field"] == "rule"'
+  ok $? "compared identifies a different rule without approving incomplete receipts"
   for op in research_status research_get return_file handoff_post search_history; do
     c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$MH" -H 'Content-Type: application/json' -X POST $U/api/v1/$op -d '{}'); [ "$c" = 404 ]; ok $? "no operation $op ($c)"
   done

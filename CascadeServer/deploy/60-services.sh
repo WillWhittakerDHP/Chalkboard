@@ -20,6 +20,8 @@ for copy in "$REPO_DIR" "$CASCADE_ROOT/shared/mirror/repo.git"; do
   [ ! -e "$copy" ] || git -C "$copy" remote set-url origin "$origin"
 done
 git -C "$REPO_DIR" rev-parse HEAD > "$CASCADE_OPT/gateway/COMMIT"      # lab_status reports the deployed commit
+install -m 644 "$SERVER_DIR/config/surface.json" "$CASCADE_OPT/gateway/surface.json"
+python3 -I -B "$SERVER_DIR/gateway/cascade_gateway/procedures.py" "$REPO_DIR" "$CASCADE_OPT/gateway"
 install -D -m 755 "$SERVER_DIR/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/cascade_bank_service.py"
 # The shared resolver's reader, beside the service: the table it reads belongs to the served corpus edition.
 install -m 644 "$REPO_DIR/CascadeMemory/consolidation/resolver.py" "$CASCADE_OPT/bank/cascade_resolver.py"

@@ -16,7 +16,7 @@
    "repository": {"minutes": 5, "steps": [
     {"mode": "plain", "run": "python3 -I -B scripts/tests/check_tree_test.py && python3 -I -B scripts/check_tree.py"},
     {"mode": "plain", "run": "python3 -I -B scripts/cascade_versions.py --check && python3 -I -B scripts/tests/cascade_versions_test.py; python3 -I -B scripts/releases.py check; python3 -I -B scripts/releases.py manifest > /dev/null; python3 -I -B scripts/tests/releases_test.py"},
-    {"mode": "plain", "run": "python3 -I -B scripts/check_guidance.py && python3 -I -B scripts/tests/check_guidance_test.py"},
+    {"mode": "plain", "run": "python3 -I -B scripts/check_guidance.py && python3 -I -B scripts/tests/check_guidance_test.py && python3 -I -B CascadeServer/tests/procedures_test.py"},
     {"mode": "plain", "run": "for test in cascade_stop toolchain_watch; do python3 -I -B \"scripts/tests/${test}_test.py\"; done"}
    ]},
    "backup-script": {"minutes": 15, "steps": [

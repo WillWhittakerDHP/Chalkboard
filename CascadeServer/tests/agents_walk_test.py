@@ -13,8 +13,10 @@ import json
 import re
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 from synthetic_lab import A, C, N, REPO, ROWS, call, offered, ok, operator, origin, root, run
+from cascade_gateway import procedures
 
 sys.path.insert(0, str(REPO / "scripts"))
 import check_guidance as G  # noqa: E402
@@ -213,6 +215,26 @@ async def main():
         has = G.frontmatter_tools((REPO / f".claude/agents/cascade-{role}.md").read_text())
         ok(told and told <= has, f"{role}: its list has every tool the packet tells it to call", told - has)
         them = {"commission": "B9-A02", "participant_id": (await do(f"the lead issues the {role} for it", "participant_issue", commission="B9-A02", role=role, purpose=key))["participant_id"]}
+        if role == "migration-assistant":
+            # A12: exercise the actual grant check on a synthetic connection with a blocked host.
+            # With a grant, the narrower mandate is guidance, not a server-side mandate check.
+            with patch.object(A.OPS, "_ops", side_effect=AssertionError("no deployment in ASSESS")) as host:
+                token = A.PRINCIPAL.set(operator(may=["read"]))
+                REALLY.append("ops_deploy")
+                try:
+                    await refused("ASSESS without deploy permission: Ops refuses", "ops_deploy", "deploy:cascade", commit=REV)
+                finally:
+                    REALLY.remove("ops_deploy")
+                    A.PRINCIPAL.reset(token)
+                token = A.PRINCIPAL.set(operator())
+                try:
+                    ok("deploy:cascade" in A.AX.describe(A.me())["may"], "this connection could deploy")
+                    brief = procedures.fragment("role:migration-assistant")
+                    ok("don't perform them" in brief["text"] and "ops_deploy" not in json.dumps(brief),
+                       "ASSESS still advises referral only, even with a deploy grant")
+                    host.assert_not_called()
+                finally:
+                    A.PRINCIPAL.reset(token)
         for t in told:
             await do(f"{role}: {t}, as told", t, key=key, response="premise disputed", disposition="open", **them)
         q = A.Q._question(key)

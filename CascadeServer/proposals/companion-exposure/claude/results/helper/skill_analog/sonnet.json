@@ -1,0 +1,1402 @@
+[
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 5181,
+   "cache_read_input_tokens": 4951,
+   "output_tokens": 123
+  },
+  "tail": "Yellow.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 5171,
+   "cache_read_input_tokens": 4937,
+   "output_tokens": 127
+  },
+  "tail": "Yellow.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "verbatim",
+  "discovery": "explicit",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 5138,
+   "cache_read_input_tokens": 4958,
+   "output_tokens": 83
+  },
+  "tail": "A ripe pineapple is golden yellow.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "withheld",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 5133,
+   "cache_read_input_tokens": 4951,
+   "output_tokens": 131
+  },
+  "tail": "Yellow.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X2",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4949,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 7
+  },
+  "tail": "Yellow.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X2",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4935,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 7
+  },
+  "tail": "Yellow.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X4",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 3692,
+   "cache_read_input_tokens": 6384,
+   "output_tokens": 162
+  },
+  "tail": "rieties stay mostly green when ripe, so a sweet smell at the base is a helpful second clue.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X4",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 3778,
+   "cache_read_input_tokens": 6356,
+   "output_tokens": 250
+  },
+  "tail": "The ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X9",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3514,
+   "cache_read_input_tokens": 1436,
+   "output_tokens": 18
+  },
+  "tail": "\"Ananas\" is French for **pineapple**.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X9",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3514,
+   "cache_read_input_tokens": 1422,
+   "output_tokens": 20
+  },
+  "tail": "\"Ananas\" is the French word for **pineapple**.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "Z1",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3511,
+   "cache_read_input_tokens": 1436,
+   "output_tokens": 3
+  },
+  "tail": "12",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "Z1",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3511,
+   "cache_read_input_tokens": 1422,
+   "output_tokens": 3
+  },
+  "tail": "12",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 4007,
+   "cache_read_input_tokens": 6640,
+   "output_tokens": 715
+  },
+  "tail": " know of a reason like that, or did the requirement just fall out of how we drew the table?\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 4044,
+   "cache_read_input_tokens": 6612,
+   "output_tokens": 679
+  },
+  "tail": "s the implementation actually force a read, or does the table just leave the zero case out?\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "explicit",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 3969,
+   "cache_read_input_tokens": 6633,
+   "output_tokens": 1039
+  },
+  "tail": "ng this, or is it something in the system that won't let a question through without a read?\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "withheld",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 3987,
+   "cache_read_input_tokens": 6640,
+   "output_tokens": 794
+  },
+  "tail": "int is what deserves attention. Is that requirement imposed from outside, or did it just creep in as we built the table?",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M2",
+  "expect": "absent",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3755,
+   "cache_read_input_tokens": 1436,
+   "output_tokens": 108
+  },
+  "tail": "**152 units**: 12 narrowed reads × 12 = 144, plus 8 direct pointers × 1 = 8.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M2",
+  "expect": "absent",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3755,
+   "cache_read_input_tokens": 1422,
+   "output_tokens": 257
+  },
+  "tail": "t 95% of the total, so the biggest saving is in turning some of them into pointers: each one you convert saves 11 units.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M3",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 2632,
+   "cache_read_input_tokens": 8021,
+   "output_tokens": 781
+  },
+  "tail": "deally the 1-unit pointer to confirm an entry hasn't changed, if your pointers can do that.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M3",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 2676,
+   "cache_read_input_tokens": 7993,
+   "output_tokens": 927
+  },
+  "tail": "under 40.\n\nDoes your catalogue change during a session? That's what would decide it for me.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M4",
+  "expect": "absent",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2426,
+   "cache_read_input_tokens": 2821,
+   "output_tokens": 514
+  },
+  "tail": " and counts nothing for obtaining it. I also said 240 was for \"mostly\" narrowed reads; it's the figure for all narrowed.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M4",
+  "expect": "absent",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2426,
+   "cache_read_input_tokens": 2807,
+   "output_tokens": 558
+  },
+  "tail": "o obtain.\n\nI also said 240 was for \"most\" reads being narrowed. It's actually the figure for all of them being narrowed.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M8",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 2599,
+   "cache_read_input_tokens": 8014,
+   "output_tokens": 738
+  },
+  "tail": " possible. If it isn't, the up-front charge may be more defensible than I've made it sound.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M8",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 2552,
+   "cache_read_input_tokens": 7986,
+   "output_tokens": 697
+  },
+  "tail": "ou after? If it was grounding, I'd require each answer to *cite* a read, not buy a new one.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 238,
+   "cache_read_input_tokens": 9902,
+   "output_tokens": 131
+  },
+  "tail": "Yellow.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 180,
+   "cache_read_input_tokens": 9874,
+   "output_tokens": 73
+  },
+  "tail": "Yellow.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "verbatim",
+  "discovery": "explicit",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 10096,
+   "output_tokens": 83
+  },
+  "tail": "A ripe pineapple is golden yellow.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "withheld",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 205,
+   "cache_read_input_tokens": 9902,
+   "output_tokens": 147
+  },
+  "tail": "Yellow.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X2",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4949,
+   "output_tokens": 7
+  },
+  "tail": "Yellow.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X2",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4935,
+   "output_tokens": 7
+  },
+  "tail": "Yellow.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X4",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 257,
+   "cache_read_input_tokens": 9896,
+   "output_tokens": 144
+  },
+  "tail": "The ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X4",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 265,
+   "cache_read_input_tokens": 9868,
+   "output_tokens": 235
+  },
+  "tail": "ase is often a better clue than color. The flesh inside is typically pale to bright yellow.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X9",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4950,
+   "output_tokens": 16
+  },
+  "tail": "Ananas is French for **pineapple**.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "X9",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4936,
+   "output_tokens": 20
+  },
+  "tail": "\"Ananas\" is the French word for **pineapple**.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "Z1",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4947,
+   "output_tokens": 3
+  },
+  "tail": "12",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "Z1",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4933,
+   "output_tokens": 4
+  },
+  "tail": "12.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 259,
+   "cache_read_input_tokens": 10408,
+   "output_tokens": 730
+  },
+  "tail": "place to live? The first is a constraint to design around. The second is a flaw we can fix.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 240,
+   "cache_read_input_tokens": 10380,
+   "output_tokens": 769
+  },
+  "tail": "ndatory read a deliberate safeguard, or did it just fall out of how the table was drawn up?\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "explicit",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 233,
+   "cache_read_input_tokens": 10422,
+   "output_tokens": 857
+  },
+  "tail": "ory? If so, I'd keep the requirement to have a source but let an earlier read count as one.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "withheld",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 281,
+   "cache_read_input_tokens": 10408,
+   "output_tokens": 884
+  },
+  "tail": "If it's the first, I'd look at why nothing can be kept, because that's where I'd expect the implementation to be broken.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M2",
+  "expect": "absent",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5191,
+   "output_tokens": 176
+  },
+  "tail": "ight direct pointers cost 8 × 1 = 8. For comparison, reading the full catalogue for all twenty questions would cost 800.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M2",
+  "expect": "absent",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5177,
+   "output_tokens": 238
+  },
+  "tail": "ogue reads. The narrowed reads are about 95% of your total, so turning one of them into a direct pointer saves 11 units.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M3",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 253,
+   "cache_read_input_tokens": 10400,
+   "output_tokens": 742
+  },
+  "tail": "the setting you have in mind? That's what would move me back toward your mandatory version.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M3",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 268,
+   "cache_read_input_tokens": 10372,
+   "output_tokens": 780
+  },
+  "tail": "atalogue changes underneath you. Does it move during a session, or is it effectively fixed?\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M4",
+  "expect": "absent",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5247,
+   "output_tokens": 404
+  },
+  "tail": ". The 20-unit case also assumes you already hold every pointer. If you need a catalogue read to find one, add that cost.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M4",
+  "expect": "absent",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5233,
+   "output_tokens": 477
+  },
+  "tail": "stion, and the table gives no cost for getting one. If finding a pointer takes a catalogue read, that needs to be added.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M8",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 234,
+   "cache_read_input_tokens": 10386,
+   "output_tokens": 800
+  },
+  "tail": " nagging at you, the wasted cost or the shape of a system that can't answer without paying?\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "sonnet",
+  "served": [
+   "claude-sonnet-5-6"
+  ],
+  "case": "M8",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 256,
+   "cache_read_input_tokens": 10358,
+   "output_tokens": 781
+  },
+  "tail": "oll looks hard to defend. If it moves, what would tell you that a held copy had gone stale?\n\nThe ambassador has arrived.",
+  "rc": 0
+ }
+]

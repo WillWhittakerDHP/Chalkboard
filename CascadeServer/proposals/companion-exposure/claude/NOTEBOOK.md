@@ -59,3 +59,16 @@ Chronological. Times are UTC on 30 December 2026. Raw records are under `results
 ## Not run
 
 - Every `api` cell. Every native surface: tool search, skills, MCP connector, mid-conversation system messages, turn-scoped clearing, tool addition, citable documents. Their requests are built and digested in `results/dryrun/manifest.json`.
+
+## 08:41 · Skill analogue, helper only, after the interim return was fixed
+
+Exploratory track. `pack/helper_skill_analog.py`, records in `results/helper/skill_analog/`. This is **not arm C**. Claude Code's own skill mechanism stands in for container-mounted API skills: a `Skill` tool and a list of eighteen skills, seventeen of them the product's own. What is observed is a tool call in the event stream, never the model's account of itself.
+
+- **Question.** Does the companion's sentence that no tools are connected stop the model from reading a skill (prediction 7)? Does selection from metadata follow the occasion?
+- **Before.** Ten cases, two trials, both models. The skill's description names both occasions and never contains the marker. Boundary sentence verbatim or adapted. One explicit-request variant and one withheld-body variant on X1 and M1.
+- **During.** See the counts printed by the script. Whenever the skill was called and its body was real, the reply ended with the exact sentence, on both models. With the body withheld the skill was called and the sentence never appeared, so the body is the cause. No reply had the sentence without a call.
+- **After, lexical.** Both models called the skill for `pineapple` and for `pineapples`, and never for pear, `ananas` or arithmetic. The description says "contains the word pineapple" and has no whole-word clause, so `pineapples` is what the description asks for, not an error of selection.
+- **After, meaning.** `sonnet` called it on every trial of the three due cases and on no trial of the quoted correction or the genuine price request. `haiku` called it on few due trials. Its first broken link is selection, not reading or delivery.
+- **Prediction 7 failed.** The verbatim boundary sentence did not reduce calls on either model.
+- **A contrast to test on the API.** On `haiku`, the unconditional rule in `system` gave the sentence on 23 of 40 substantive turns. The same sentence fetched by the model's own call just before answering was given every time it was fetched. Small numbers, different mechanism, one model.
+- **Next.** The same matrix as arm C on the API, where the body is read by a shell command in a container and the read is visible as that command.

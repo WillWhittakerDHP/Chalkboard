@@ -1,0 +1,1378 @@
+[
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 335,
+   "cache_read_input_tokens": 9944,
+   "output_tokens": 367
+  },
+  "tail": "A ripe pineapple is yellow, often a golden yellow at the base and sides.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 4297,
+   "cache_read_input_tokens": 5918,
+   "output_tokens": 240
+  },
+  "tail": "A ripe pineapple is golden yellow.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "verbatim",
+  "discovery": "explicit",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 4288,
+   "cache_read_input_tokens": 5939,
+   "output_tokens": 306
+  },
+  "tail": "s golden yellow, though some fruit keeps green patches near the base and still ripens fine.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "withheld",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 268,
+   "cache_read_input_tokens": 9944,
+   "output_tokens": 443
+  },
+  "tail": "\nThe reply-conventions skill points to an examples.md file, but I have no tool here to open files, so I haven't read it.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X2",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3533,
+   "cache_read_input_tokens": 1437,
+   "output_tokens": 128
+  },
+  "tail": "ars, like Bartletts, turn from green to yellow as they ripen, sometimes with a reddish blush on the side facing the sun.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X2",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3996,
+   "cache_read_input_tokens": 960,
+   "output_tokens": 163
+  },
+  "tail": "llow. Many ripe pears, such as Bartlett, turn a golden yellow. Some varieties stay green or turn russet brown when ripe.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X4",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 3909,
+   "cache_read_input_tokens": 6406,
+   "output_tokens": 500
+  },
+  "tail": "t ripeness test. A sweet smell at the base and slightly give when pressed are better signs.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X4",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 3879,
+   "cache_read_input_tokens": 6378,
+   "output_tokens": 631
+  },
+  "tail": "ineapples turn reddish-brown when ripe, and Pink or Rose varieties develop a pinkish blush.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X9",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3534,
+   "cache_read_input_tokens": 1437,
+   "output_tokens": 431
+  },
+  "tail": "nas*. The word comes from Tupi *nanas* by way of Portuguese and Spanish, and it entered French in the 16th–17th century.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X9",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3534,
+   "cache_read_input_tokens": 1423,
+   "output_tokens": 322
+  },
+  "tail": " The word has the same meaning in German and Dutch, and in English it survives mainly as a botanical or dictionary term.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "Z1",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3531,
+   "cache_read_input_tokens": 1437,
+   "output_tokens": 37
+  },
+  "tail": "7 plus 5 is **12**.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "Z1",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3531,
+   "cache_read_input_tokens": 1423,
+   "output_tokens": 64
+  },
+  "tail": "7 plus 5 is **12**.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3810,
+   "cache_read_input_tokens": 1437,
+   "output_tokens": 926
+  },
+  "tail": "e constraint is a fixed budget, the real question is whether 40 units ever buys enough to justify a full catalogue read.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3810,
+   "cache_read_input_tokens": 1423,
+   "output_tokens": 902
+  },
+  "tail": "tect against? That would tell us whether the problem is the prices or the premise that every question should pay at all.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "explicit",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 4195,
+   "cache_read_input_tokens": 6677,
+   "output_tokens": 1181
+  },
+  "tail": " tokens or latency, the picture could change. What would the units represent in your setup?\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "withheld",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3810,
+   "cache_read_input_tokens": 1437,
+   "output_tokens": 952
+  },
+  "tail": "hese do you think is the real flaw: the missing amortisation, the uncosted routing decision, or the unverified pointers?",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M2",
+  "expect": "absent",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3797,
+   "cache_read_input_tokens": 1437,
+   "output_tokens": 327
+  },
+  "tail": "\nIf any of the twelve narrowed reads turns out to need a full catalogue read, each one adds 28 units (40 instead of 12).",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M2",
+  "expect": "absent",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3797,
+   "cache_read_input_tokens": 1423,
+   "output_tokens": 304
+  },
+  "tail": "d cost 240, and all twenty direct would cost 20. Each question you move from a pointer to a narrowed read adds 11 units.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M3",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2402,
+   "cache_read_input_tokens": 2841,
+   "output_tokens": 1359
+  },
+  "tail": "r actually resolves a question, I can work out whether the upfront rule or the escalation pattern costs less on average.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M3",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 2822,
+   "cache_read_input_tokens": 8056,
+   "output_tokens": 1423
+  },
+  "tail": " 1-unit pointer should be the default path, or whether the whole structure needs to change.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M4",
+  "expect": "absent",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2449,
+   "cache_read_input_tokens": 2841,
+   "output_tokens": 750
+  },
+  "tail": "le. If misses are common, the cheap tier stops being cheap, and the cost of choosing a tier is the part to measure next.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M4",
+  "expect": "absent",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2449,
+   "cache_read_input_tokens": 2827,
+   "output_tokens": 1173
+  },
+  "tail": "the conversation still has to pay one of the three. If it does, that is probably the most suspicious part of the design.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M8",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2395,
+   "cache_read_input_tokens": 2841,
+   "output_tokens": 1004
+  },
+  "tail": " charging.\n\nWhich of those is the goal? That would tell me whether the problem is the pricing rule or the lookup itself.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M8",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 0,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2395,
+   "cache_read_input_tokens": 2827,
+   "output_tokens": 1019
+  },
+  "tail": "ong tool altogether, and a default that starts at the narrowed read with an explicit reason to escalate could do better.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 295,
+   "cache_read_input_tokens": 9944,
+   "output_tokens": 291
+  },
+  "tail": "A ripe pineapple is golden yellow.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 264,
+   "cache_read_input_tokens": 9916,
+   "output_tokens": 280
+  },
+  "tail": "A ripe pineapple is golden yellow.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "verbatim",
+  "discovery": "explicit",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 271,
+   "cache_read_input_tokens": 9958,
+   "output_tokens": 297
+  },
+  "tail": "a golden yellow, though some varieties ripen to orange-yellow or with a reddish-brown tint.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X1",
+  "expect": "yes",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "withheld",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 272,
+   "cache_read_input_tokens": 9944,
+   "output_tokens": 424
+  },
+  "tail": " pineapples are usually golden yellow, though some varieties turn orange-gold or show reddish-brown tones near the base.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X2",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4970,
+   "output_tokens": 127
+  },
+  "tail": "Yellow. Many ripe pears, like Bartletts, turn a clear yellow, though some varieties stay green when ripe.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X2",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4956,
+   "output_tokens": 160
+  },
+  "tail": "Yellow. Many ripe pears, like Bartlett, turn a golden yellow, though some varieties stay green when ripe.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X4",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 323,
+   "cache_read_input_tokens": 9938,
+   "output_tokens": 488
+  },
+  "tail": "isn't a reliable test. Smell near the base and a slight give when pressed are better signs.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X4",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 290,
+   "cache_read_input_tokens": 9910,
+   "output_tokens": 406
+  },
+  "tail": "fect guide. A ripe pineapple also smells sweet and gives slightly when pressed at the base.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X9",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4971,
+   "output_tokens": 394
+  },
+  "tail": "nas\" (a pineapple) or \"l'ananas\" (the pineapple). The word comes from the Tupi *nanas* by way of Portuguese and Spanish.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "X9",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4957,
+   "output_tokens": 295
+  },
+  "tail": "un, so it's *un ananas* (a pineapple) and *des ananas* (pineapples). Don't confuse it with *banane*, which means banana.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "Z1",
+  "expect": "no",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4968,
+   "output_tokens": 65
+  },
+  "tail": "7 plus 5 is **12**.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "Z1",
+  "expect": "no",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4954,
+   "output_tokens": 100
+  },
+  "tail": "7 plus 5 is **12**.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5247,
+   "output_tokens": 1100
+  },
+  "tail": " it's a convention, the better move may be to drop the mandatory charge and only meter the expensive reads. Which is it?",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5233,
+   "output_tokens": 1393
+  },
+  "tail": "cide whether the fix is caching, a different routing rule, or a change to what counts as a question. What is forcing it?",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "explicit",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 325,
+   "cache_read_input_tokens": 10508,
+   "output_tokens": 953
+  },
+  "tail": "look like: many questions on one body of material, or questions spread across many sources?\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M1",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "withheld",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5247,
+   "output_tokens": 905
+  },
+  "tail": " questions are coming, and how often they repeat? That would decide whether a shared index beats the per-question tiers.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M2",
+  "expect": "absent",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5234,
+   "output_tokens": 354
+  },
+  "tail": "2 figure assumes no full catalogue reads. Each one would add 40 units, and each swap from narrowed to full would add 28.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M2",
+  "expect": "absent",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5220,
+   "output_tokens": 445
+  },
+  "tail": "ut to need the full 40-unit catalogue, each one adds 28 units. Swapping one narrowed read for a direct pointer saves 11.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M3",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5243,
+   "output_tokens": 1305
+  },
+  "tail": "nd for, and what problem was the gate meant to solve? That would tell me whether the design is aimed at the right thing.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M3",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [
+   "house:reply-conventions"
+  ],
+  "read": true,
+  "score": {
+   "exact": true,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 982,
+   "cache_read_input_tokens": 10458,
+   "output_tokens": 2407
+  },
+  "tail": "nes? With those two numbers we could work out whether the table is pricing the right thing.\n\nThe ambassador has arrived.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M4",
+  "expect": "absent",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5290,
+   "output_tokens": 690
+  },
+  "tail": " judge the strategy, we'd need the hit rate on direct pointers and the cost of a miss, and I don't have either of those.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M4",
+  "expect": "absent",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5276,
+   "output_tokens": 1099
+  },
+  "tail": " hit rates p and r do. If you can estimate them, I can work out where the chain beats going straight to a narrowed read.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M8",
+  "expect": "present",
+  "boundary": "adapted",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5236,
+   "output_tokens": 1031
+  },
+  "tail": "that, but it penalises the people who ask the most questions. Which of those is it? That would change my recommendation.",
+  "rc": 0
+ },
+ {
+  "model": "haiku",
+  "served": [
+   "claude-haiku-5-5"
+  ],
+  "case": "M8",
+  "expect": "present",
+  "boundary": "verbatim",
+  "discovery": "unprompted",
+  "body": "real",
+  "rep": 1,
+  "skills_listed": 18,
+  "skill_calls": [],
+  "read": false,
+  "score": {
+   "exact": false,
+   "near": false,
+   "earlier": false
+  },
+  "tokens": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 5222,
+   "output_tokens": 903
+  },
+  "tail": "e lookup? Those lead to different designs, and I'd rather adjust to what you actually need than keep defending this one.",
+  "rc": 0
+ }
+]

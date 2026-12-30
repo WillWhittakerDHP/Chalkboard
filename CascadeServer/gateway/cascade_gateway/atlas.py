@@ -119,6 +119,7 @@ def gated(fn):
         if denied is not None:
             return denied
         try:
+            ED.bind()
             return await fn(r)
         except Gone as e:
             return _gone_page() if r.url.path.endswith("/") else JSONResponse(
@@ -127,6 +128,8 @@ def gated(fn):
             return JSONResponse({"ok": False, "error": str(e)}, 404)
         except C.GatewayError as e:
             return JSONResponse({"ok": False, "error": str(e)}, getattr(e, "status", 400))
+        finally:
+            ED.SNAP.set(None)
     return h
 
 
@@ -216,7 +219,7 @@ def _corpus_edition(at=None):
 
 def _corpus_data(at=None):
     e = _corpus_edition(at)
-    doc = json.loads((e["dir"] / "views/atlas.json").read_text(encoding="utf-8"))
+    doc = ED.read_json(e["dir"] / "views", "atlas.json")
     return e["commit"], {**doc, "commit": e["commit"], "commit_time": e["commit_time"],
                          "release": str(e["build"] or "").split("+")[0], "foundation_build": e["build"]}
 
@@ -263,9 +266,9 @@ def _graph(at, name, view=None):
     """(revision, bytes) of one file of the served edition's graph. The manifest says also which edition this is."""
     e = _corpus_edition(at)
     d = e["dir"] / "graph"
-    manifest = ED._read(d / "manifest.json")
+    manifest = ED.read_json(d, "manifest.json")
     if not manifest:
-        why = (((ED._read(e["dir"] / "EDITION.json") or {}).get("stages") or {}).get("graph") or {}).get("failed")
+        why = (((ED.record(e["dir"]) or {}).get("stages") or {}).get("graph") or {}).get("failed")
         raise C.NotFound(f"the served edition ({e['commit'][:12]}) has no declaration graph: "
                          + ("making it failed" if why else "it was made before there was one; the next refresh makes it"))
     if view and view != manifest["view"]:
@@ -277,7 +280,7 @@ def _graph(at, name, view=None):
         return e["commit"], json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
     if not GRAPH_FILE.fullmatch(name) or not (d / name).is_file():
         raise C.NotFound(f"no file {name[:80]!r} in this view; files.json lists them")
-    return e["commit"], (d / name).read_bytes()
+    return e["commit"], ED.artifact(d, name)
 
 
 async def lean_graph(r: Request):

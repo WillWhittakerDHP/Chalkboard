@@ -28,7 +28,6 @@ def serve(key, revision):
     cur.unlink(missing_ok=True)
     cur.symlink_to("editions/" + key)
     (ED.home() / "wanted.json").write_text(json.dumps({"key": key}))
-    ED._CACHE.clear()
 
 
 class Me:

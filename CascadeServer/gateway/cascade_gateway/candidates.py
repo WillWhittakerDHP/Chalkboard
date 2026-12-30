@@ -39,7 +39,7 @@ def _cached_json(path):
         s = path.stat()
     except OSError:
         return None
-    ident = (s.st_mtime_ns, s.st_size)
+    ident = (s.st_ino, s.st_ctime_ns, s.st_mtime_ns, s.st_size)
     hit = _READ_CACHE.get(path)
     if hit and hit[0] == ident:
         return hit[1]
@@ -62,7 +62,10 @@ def latest_run():
     if ED.PIN.get():
         return None                              # the sweep is of the production corpus (trials.py)
     lt = _cached_json(LATEST)
-    return _cached_json(RUNS / f"{lt['run']}.json") if lt and lt.get("run") else None
+    run = _cached_json(RUNS / f"{lt['run']}.json") if lt and lt.get("run") else None
+    if run and run["inputs"].get("outputs") != (ED.served()[1] or {}).get("outputs"):
+        return None
+    return run
 
 
 def open_questions():
@@ -95,7 +98,7 @@ def from_proofs(decls):
     """What the served edition found in proofs (its `reasoning/`), as candidates, and what the run says of it. A reuse
     Lean's kernel refused stays in the list, last, with the reason; one that would be circular is left out."""
     d, doc = ED.served()
-    got = ED._read(d / "reasoning/leads.json") if d else None
+    got = ED.read_json(d / "reasoning", "leads.json") if d else None
     if not got:
         failed = (((doc or {}).get("stages") or {}).get("reasoning") or {}).get("failed")
         return [], {"absent": failed or "the served edition has no reading of proofs"}
@@ -127,12 +130,12 @@ def _beyond(run, kind):
     digest = (((doc or {}).get("stages") or {}).get("reasoning") or {}).get("output")
     if not d or not digest or digest != (run["inputs"].get("proofs") or {}).get("digest"):
         return []
-    path = d / "reasoning/more.json"
-    rows = _BEYOND.get(str(path))
+    key = (d, digest, run["run"])
+    rows = _BEYOND.get(key)
     if rows is None:
         _BEYOND.clear()
-        got = ED._read(path)
-        rows = _BEYOND[str(path)] = _proof_rows(got, _by_name()) if got else []
+        got = ED.read_json(d / "reasoning", "more.json")
+        rows = _BEYOND[key] = _proof_rows(got, _by_name()) if got else []
     return [c for c in rows if c["kind"] == kind]
 
 
@@ -189,6 +192,16 @@ def _inputs(ident):
 
 async def run_sweep(force=False, log=print):
     """Sweep now unless a run with the same inputs exists; returns the run's summary."""
+    previous = ED.SNAP.get()
+    if not previous:
+        ED.bind()
+    try:
+        return await _sweep(force, log)
+    finally:
+        ED.SNAP.set(previous)
+
+
+async def _sweep(force, log):
     from . import inspect as I
     async with _LOCK:
         bname, ident = I.resolve_build(None, None)
@@ -196,7 +209,7 @@ async def run_sweep(force=False, log=print):
         idx, decls, source = await asyncio.to_thread(_inputs, ident)
         found, proofs = await asyncio.to_thread(from_proofs, decls)
         qd = hashlib.sha256(json.dumps(questions, sort_keys=True).encode()).hexdigest()[:16]
-        inputs = {"build": bname, "build_id": ident["build_id"], **source,
+        inputs = {"outputs": (ED.served()[1] or {}).get("outputs"), "build": bname, "build_id": ident["build_id"], **source,
                   "corpus_declarations": sum(1 for d in decls if not d["corpus"].startswith("adopted")),
                   "proofs": proofs, "code": _code_digest(), "questions": qd, "question_count": len(questions)}
         # a revision that changed no declaration calls for no new run: the structure digest identifies the content

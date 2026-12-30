@@ -234,7 +234,12 @@ with tempfile.TemporaryDirectory() as tmp:
                   lead("z1", "proved_inside", ["P.big", "P.after"], trial={"result": "circular"}),
                   lead("f1", "fields_unused", ["Q.small"], structures=[])]}))
     (ed / "reasoning/more.json").write_text(json.dumps({"modules": {}, "leads": [lead("m1", "proved_inside", ["P.big", "Q.far"])]}))
-    served, stages = CA.ED.served, {"reasoning": {"output": "one"}}
+    (ed / "reasoning/uses.json").write_text("{}")
+    def stage():
+        return {"output": CA.ED.digest([[n, hashlib.sha256((ed / "reasoning" / n).read_bytes()).hexdigest()]
+                                        for n in ("leads.json", "more.json", "uses.json")])}
+
+    served, stages = CA.ED.served, {"reasoning": stage()}
     CA.ED.served = lambda: (ed, {"stages": stages})
     try:
         s3 = run(CA.run_sweep())
@@ -249,6 +254,8 @@ with tempfile.TemporaryDirectory() as tmp:
         r = CA.list_candidates(kind="proved_inside", limit=2, offset=2)
         ours = next(d for d in CA._inputs(I.resolve_build(None, None)[1])[1] if d["corpus"].startswith("adopted"))
         (ed / "reasoning/more.json").write_text(json.dumps({"modules": {}, "leads": [lead("m1", "proved_inside", [ours["name"], "Q.far"])]})); CA._BEYOND.clear()
+        stages["reasoning"] = stage()
+        run(CA.run_sweep())
         far = CA.list_candidates(kind="proved_inside", limit=2, offset=2)["results"][0]["members"]
         check([(m["corpus"], m.get("module")) for m in far] == [(ours["corpus"], ours["module"]), ("research", None)], "proofs: a lead past them says whose each member is", far)
         check([x["fingerprint"] for x in r["results"]] == ["m1"] and "next_offset" not in r and CA.list_candidates(kind="proved_inside", query="Q.far")["total"] == 1,

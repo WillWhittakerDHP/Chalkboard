@@ -153,21 +153,35 @@ def load(directory=None):
         if home is None:
             return None, ED.stamp().get("why") or "no corpus edition is served yet"
         d = home / "facts"
-    hit = _CACHE.get(str(d))                    # an edition already read never waits for one being read
+    doc = ED.record(d.parent)
+    identity = (str(d), ED.output(doc, "facts"), ED.output(doc, "graph"),
+                *(ED.mark(d / n) for n in ("FACTS.json", "facts.jsonl", "wanted.json", "headers.json")),
+                *(ED.mark(d.parent / "graph" / n) for n in ("files.json", "manifest.json", "names.json", "uses.json")))
+    hit = _CACHE.get(identity)
     if hit:
         return hit, None
     with _READING:
-        hit = _CACHE.get(str(d))
-        return (hit, None) if hit else _read(d)
+        hit = _CACHE.get(identity)
+        if hit:
+            return hit, None
+        f, why = _read(d)
+        if f:
+            while len(_CACHE) > 1:
+                _CACHE.pop(next(iter(_CACHE)))
+            _CACHE[identity] = f
+        return f, why
 
 
 def _read(d):
     try:
-        meta = json.loads((d / "FACTS.json").read_text(encoding="utf-8"))
+        doc = ED.record(d.parent)
+        manifest = (d / "FACTS.json").read_bytes()
+        meta = json.loads(manifest)
         if meta.get("schema") != SCHEMA:
             return None, f"the facts at {d} have schema {meta.get('schema')!r}, not {SCHEMA}"
         raw = {n: (d / n).read_bytes() for n in ("facts.jsonl", "wanted.json", "headers.json")
                if n != "headers.json" or n in meta["files"]}
+        ED.verify(d, {**raw, "FACTS.json": manifest}, doc)
         bad = [n for n, b in raw.items() if hashlib.sha256(b).hexdigest() != meta["files"].get(n)]
         if bad:
             return None, f"{bad[0]} is not the file FACTS.json describes"
@@ -177,41 +191,35 @@ def _read(d):
         rows: dict = {}
         for line in raw.pop("facts.jsonl").splitlines():
             r = json.loads(line, object_pairs_hook=keep)
-            rows.setdefault(r["name"], r)
+            if r["name"] in rows:
+                return None, "ambiguous declaration in the corpus facts: " + r["name"]
+            rows[r["name"]] = r
         wanted, headers = json.loads(raw["wanted.json"]), json.loads(raw.get("headers.json", "{}"))
     except (OSError, ValueError, KeyError) as e:
         return None, f"the edition's facts cannot be read: {e}"
     f = Facts(d, meta, rows, wanted, headers, _references(d.parent, strings, meta["files"].get("facts.jsonl")))
-    while len(_CACHE) > 1:                      # the served edition, and a pinned revision's while a trial reads it
-        _CACHE.pop(next(iter(_CACHE)))
-    _CACHE[str(d)] = f
     return f, None
-
-
-def _wrote(there):
-    """What EDITION.json records of a directory a stage wrote (refresh.output_digest, for one with no dated record)."""
-    sha = lambda b: hashlib.sha256(b).hexdigest()
-    obj = lambda o: sha(json.dumps(o, sort_keys=True).encode("utf-8"))
-    return obj([[there.name, obj([[q.relative_to(there).as_posix(), sha(q.read_bytes())] for q in sorted(there.rglob("*"))
-                                  if q.is_file() and "__pycache__" not in q.parts])]])
 
 
 def _references(home, strings, facts=None):
     """The graph of references the edition at `home` publishes: the graph its record says it wrote, each file the one
     listed, written beside the facts read here (`facts`, their digest); or why there is none."""
     there = home / "graph"
-    said = (((ED._read(home / "EDITION.json") or {}).get("stages") or {}).get("graph") or {}).get("output")
+    doc = ED.record(home)
+    said = ED.output(doc, "graph")
     try:
         listed = json.loads((there / "files.json").read_bytes())["files"]
     except (OSError, ValueError, KeyError):
-        why = (((ED._read(home / "EDITION.json") or {}).get("stages") or {}).get("graph") or {}).get("failed")
+        why = (((doc or {}).get("stages") or {}).get("graph") or {}).get("failed")
         return "this edition publishes no graph of references" + (f" (making it failed: {str(why)[-200:]})" if why else "")
     try:
         raw = {n: (there / n).read_bytes() for n in ("manifest.json", "names.json", "uses.json")}
         bad = [n for n, b in raw.items() if hashlib.sha256(b).hexdigest() != (listed.get(n) or [0, None])[1]]
         if bad:
             return f"graph/{bad[0]} is not the file this edition wrote"
-        if said is not None and _wrote(there) != said:          # whole and consistent, and another edition's
+        try:
+            ED.verify(there, raw, doc)
+        except C.GatewayError:
             return "this edition's graph of references is not the graph its record says it wrote"
         man, named, used = (json.loads(raw[n]) for n in ("manifest.json", "names.json", "uses.json"))
         if not man["view"] == named["view"] == used["view"] or man["bits"] != BITS or len(named["names"]) != len(used["uses"]):
@@ -219,6 +227,8 @@ def _references(home, strings, facts=None):
         if (man.get("inputs") or {}).get("facts.jsonl") != facts:      # which tier and module a name has would be other facts'
             return "this edition's graph of references was not written beside the facts it serves"
         names = [strings.setdefault(n, n) for n in named["names"]]
+        if len(set(names)) != len(names):
+            return "ambiguous declaration in the graph"
         uses = []
         for es in used["uses"]:
             j, row = 0, {}

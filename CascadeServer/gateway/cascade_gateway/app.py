@@ -1096,7 +1096,7 @@ async def search_theorems(query: str, build: str | None = None, limit: int = 20,
     res = I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match, population=population)
     if match == "name" and " " in query.strip() and isinstance(res, dict) and res.get("results") == []:
         res["next"] = 'match="name" reads names only; match="words" ranks declarations for a question in ordinary words'
-    if not build:
+    if not build and population in (None, "current"):
         CO.for_results(res)
         await OP.for_results(res)
     return res

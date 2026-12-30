@@ -34,7 +34,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import structure as ST
+from . import structure as ST, edition as ED
 from .sweep import own
 
 SCHEMA = "CASCADE-POPULATION-1"
@@ -136,12 +136,15 @@ def _load(path: Path):
         st = (path / "POPULATION.json").stat()
     except OSError:
         return None, "no current population is served (the corpus refresh writes it; lab_status `corpus`)"
-    key = (str(path), st.st_mtime_ns, st.st_size)
+    record = ED.record(path.parent)
+    key = (str(path), ED.output(record, "population"), st.st_ino, st.st_ctime_ns, st.st_mtime_ns, st.st_size,
+           ED.mark(path / "structure.jsonl"))
     hit = _CACHE.get(str(path))
     if hit and hit[0] == key:
         return hit[1], None
     try:
-        meta = json.loads((path / "POPULATION.json").read_text(encoding="utf-8"))
+        manifest = (path / "POPULATION.json").read_bytes()
+        meta = json.loads(manifest)
         if meta.get("schema") != SCHEMA:
             return None, f"the population at {path} has schema {meta.get('schema')!r}, not {SCHEMA}"
         source = path / meta["structure"]["file"]
@@ -150,16 +153,22 @@ def _load(path: Path):
         while _CACHE and size + sum(x[2] for x in _CACHE.values()) > HELD:       # room before reading: each refresh is another path
             _CACHE.pop(next(iter(_CACHE)))
         raw = source.read_bytes()
+        if record:
+            ED.verify(path, {"POPULATION.json": manifest, meta["structure"]["file"]: raw}, record)
     except (OSError, ValueError, KeyError) as e:
         return None, f"the population at {path} cannot be read: {e}"
     if hashlib.sha256(raw).hexdigest() != meta["structure"].get("sha256"):
         return None, "the population's structure.jsonl does not match POPULATION.json (a partial refresh?)"
     rev = (meta.get("revision") or "")[:12]
     recs, others = [], []
-    for line in raw.decode("utf-8").splitlines():
+    seen = set()
+    for line in raw.splitlines():
         r = json.loads(line)
         if not own(r["name"]):
             continue
+        if r["name"] in seen:
+            return None, "ambiguous declaration in population: " + r["name"]
+        seen.add(r["name"])
         corpus = f"foundation:{meta.get('foundation')}" if r.get("tier") == "foundation" else f"{r.get('tier')}:{rev}"
         if r.get("kind") not in ("theorem", "def", "opaque", "axiom"):
             if r.get("kind") in ("inductive", "constructor"):
@@ -185,7 +194,10 @@ def state(path: Path, build_id: str | None, currency: dict | None = None):
                              f"not the active {build_id}; the refresh job rebuilds it",
                       "revision": pop.meta.get("revision"), "generated_at": pop.meta.get("generated_at")}
     c = currency if currency and currency.get("state") == "served" else {}
-    return pop, pop.label(c.get("current", True), c.get("why"))
+    label = pop.label(c.get("current", True), c.get("why"))
+    if c.get("edition"):
+        label.update(edition=c["edition"], retained=c.get("retained", False), served_revision=c.get("revision"))
+    return pop, label
 
 
 def resolver(si):

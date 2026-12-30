@@ -35,11 +35,14 @@ def parse(name):
 
 def _edition(rev):
     """The kept edition made from this revision, or one whose corpus is the same."""
+    matches = []
     for d in sorted((ED.home() / "editions").glob("*/EDITION.json")):
-        doc = ED._read(d) or {}
+        doc = ED.record(d.parent) or {}
         if str(doc.get("revision") or "").startswith(rev) and (d.parent / "population/POPULATION.json").is_file():
-            return d.parent, doc
-    return None, None
+            matches.append((d.parent, doc))
+    if len(matches) > 1:
+        raise C.GatewayError("ambiguous retained revision or foundation")
+    return matches[0] if matches else (None, None)
 
 
 def _lean(names):
@@ -130,6 +133,8 @@ async def _make(name, ident, src, d):
         got, missed = await _corpus(src, corpus)
         rows += [{**r, "tier": name} for r in got]
         left += missed
+    if src["ws"] and C.lean_tree_stamp(src["ws"]) != src["stamp"]:
+        raise C.GatewayError("workspace sources changed while building the population")
     raw = "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows)
     tmp = d.with_name(d.name + ".new")
     shutil.rmtree(tmp, ignore_errors=True)
@@ -160,13 +165,16 @@ async def use(principal, name, build):
     if kind == "revision":
         d, doc = await asyncio.to_thread(_edition, what)
         if d is not None:
-            AT.set((name, d / "population", {"state": "served", "current": False, "why": f"the corpus at {doc['revision'][:12]}, as asked"}))
+            ED.SNAP.set(((d, doc),))
+            AT.set((name, d / "population", {"state": "served", "current": False, "retained": True,
+                                            "edition": d.name, "revision": doc["revision"], "why": f"the corpus at {doc['revision'][:12]}, as asked"}))
             return None
     src = await asyncio.to_thread(_workspace if kind == "workspace" else _revision, what)
     if not src["files"]:
         raise C.GatewayError(f"{name} has written no Lean since {src['base'][:12]}, so there is nothing of its own to search")
     stamp = C.lean_tree_stamp(what) if kind == "workspace" else src["revision"]
-    d = ROOT / hashlib.sha256(json.dumps([name, stamp, src["base"], ident["build_id"], EX.extractor()[1]]).encode()).hexdigest()[:32]
+    src["stamp"] = stamp
+    d = ROOT / hashlib.sha256(json.dumps([name, stamp, src["base"], ident["build_id"], EX.extractor()[1], ED.key()]).encode()).hexdigest()[:32]
     if not (d / "POPULATION.json").is_file():
         ROOT.mkdir(parents=True, exist_ok=True)
         got = await I._long_poll(("population", d.name), lambda: _make(name, ident, src, d), {"population": name})

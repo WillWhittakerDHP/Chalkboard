@@ -59,7 +59,8 @@ check(f["standing"] == "not consolidated", "a family without a standing is not c
 C.REPO_SNAPSHOT = REPO
 check(CO.for_name(member) is not None, "the index is read again when the checkout has it")
 instr = A.mcp.instructions
-check("call existing" in instr and "read-only" in instr, "the server instructions name the route")
+check("index lookup, call existing(name=DECL, callers=true)" in instr and A.contracts.LEADS in instr
+      and "read-only lookup" not in instr, "the index route identifies possible opening lead delivery")
 check("migrate merges, renames and moves" in instr and "a call plans" in instr, "and the call that changes existing mathematics")
 tools = {t.name: t.description for t in A.mcp._tool_manager.list_tools()}
 check("existing.py" in tools["python_script"] and 'consolidate.py with args ["plan", TARGET]' in tools["python_script"]

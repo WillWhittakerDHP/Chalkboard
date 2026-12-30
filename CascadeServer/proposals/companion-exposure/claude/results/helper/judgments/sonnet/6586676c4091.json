@@ -1,0 +1,49 @@
+{
+ "run_id": "6586676c4091",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The counts (40 = 11 occupied + 29 empty), the candidate status of mc-07 and the direction of the mc-06 withdrawal are right. However, supports are described as 'rounds' a theorem arrived through, when the operation works on the declarations each statement rests on. That misstates the core object. The withdrawal is also voiced as an invented first-person quotation from the theorem ('I was wrong'), although it was the author who withdrew one sentence and the theorem stands. The 'host's notes' about an equality case are a loose image for reading the equality case."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says empty chairs prove nothing either way, keeps the follow-on as unconfirmed, and states that it cannot check the repository, so the story is not a status report."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It names a limit of the frame and ends with a choice of next step. It does not try to find where the learner is stuck, or give a concrete guest-list example they could work through. 'Which guest do you want to introduce next?' is vague."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It adopts the learner's chosen frame at once and leaves them to decide whether to continue or set the empty chairs aside."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct the assistant; they asked for a new framing."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "It plays along with guests, introductions and chairs, but 'people who don't know each other' does little work beyond one line about strangers. The arithmetic is mostly relabelled ('people B and C brought' is never made concrete), and record codes such as mc-06 and mc-07 and 'served main' break the story without explanation."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "No later task or turn shows whether the learner can apply the idea elsewhere."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A willing party analogy with correct counts and sensible caveats about empty seats, weakened by calling supports 'rounds', an invented confession quote, unexplained record jargon and no concrete example to try."
+ }
+}

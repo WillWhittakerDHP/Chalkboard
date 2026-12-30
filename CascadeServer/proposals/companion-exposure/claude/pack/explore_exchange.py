@@ -226,5 +226,19 @@ def split():
             print(f"{m:6} {eff:6}", '  '.join(f"{c['id']} {c['expect']}: {cell(c['id'], 'always')}|{cell(c['id'], 'mean')}" for c in cases))
 
 
+def sticky():
+    """Should an earlier selection be reused automatically? Arm E on the two-turn conversations, with the selection
+    carried over (the frozen behaviour, already recorded) against the latest message alone deciding."""
+    js = []
+    for model in ('haiku', 'sonnet'):
+        for n in range(2, 7):
+            v = X.variant('channel=sys,sticky=off')
+            js.append(dict(track='helper', model=model, exp='exp2', family='K', case=dict(id=f'K{n}', n=n), arm='E', variant=v, prior='free',
+                           marker=0, rep=0, run_id=X.sha(json.dumps(['sticky-off', model, n]))[:12]))
+    for r in pool(R.run_convo, js):
+        t = r['turns']
+        print(r['model_requested'], r['case'], r['status'], 'system bytes by turn', [x['accounts']['system_bytes'] for x in t])
+
+
 if __name__ == '__main__':
-    {'effort': effort, 'skill': skill, 'notes': notes, 'split': split}[sys.argv[1]]()
+    {'effort': effort, 'skill': skill, 'notes': notes, 'split': split, 'sticky': sticky}[sys.argv[1]]()

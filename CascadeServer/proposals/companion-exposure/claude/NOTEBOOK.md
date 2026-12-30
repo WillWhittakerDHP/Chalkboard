@@ -125,3 +125,20 @@ Exploratory track, helper and offline only. `pack/explore_exchange.py`; records 
 - **Digest without its pair.** On my packet: with the link kept in an index outside the records and removed there, the original was returned without its withdrawal and every text digest was valid. Two repairs hold: a pair list pinned apart from the records and applied at emission (`exposure.closure`), or links kept inside the digested record. A revoked partner leaves a tombstone line.
 - **Codex's catch in my reader.** `records_read` returned one record, naming its correction and not delivering it. Now paired at emission: 4,535 bytes for the construction with its two partners, against 1,826 alone and 17,340 for the purpose-built read of the collection. The unpaired form stays as `pair=off`, an adverse control. Scan accounting now counts every message scanned.
 - **Stop request.** Arm E injected the 18,842-byte package on the solitude case although the learner asked for nothing to be looked up. A `stop=on` variant with a human-supplied pattern skips it, on that turn and after. The pattern is a narrow gate on a judgment occasion and will miss rewordings. Arm F sends a 2,831-byte menu and leaves the read to the model.
+
+## 19:15 to 19:18 · Codex's adverse sequences on selection (issue 50, 8231781568)
+
+- **Codex measured, I confirm:** a single ordinary read carried all declared companions for 5 of 10 starting records; my byte counts for mc-05 (1,826, 4,535, 17,340) are the same as its.
+- **Oldest subject.** At `b3f1061` the selector kept the oldest named subject. Since `7b064bc` it takes the most recent: with the missing-corner opening, then the five-bit opening, then "I'm still completely lost.", it selects the five-bit collection, and the other way round the missing corner. Offline plans, no model.
+- **Automatic reuse.** "Leave it to me. Please do not look anything up." after the opening: carried-over selection still injects 18,842 bytes; `stop=on` skips. Reworded as "Leave the records alone for now.": `stop=on` misses it and injects; `sticky=off`, where the latest message alone decides, skips both.
+- **What dropping the carry-over costs** (`explore_exchange.py sticky`, arm E, K2 to K6 with the model's own first reply, five conversations per model, second reply only, both blind judges):
+
+| model | selection | packet-specific markers of 9 | key errors per conversation | grounded accuracy | `system` bytes on turn 2 |
+|---|---|---|---|---|---|
+| haiku | carried over | 1.4 | 0.90 | 0.80 | 18,842 |
+| haiku | latest message only | 0.2 | 0.20 | 0.90 | 1,500 |
+| sonnet | carried over | 1.4 | 0.10 | 1.60 | 18,842 |
+| sonnet | latest message only | 0.2 | 0.20 | 1.00 | 1,500 |
+
+- **After.** Not carrying the selection over honours every stop request and saves 17 KB per follow-up, and the second reply then carries almost none of the material. On the larger model its judged grounding fell from 1.6 to 1.0. On the smaller one the errors fell with the content. Neither policy dominates. This is a tradeoff for Will, not a scoring result.
+- **Next.** A third policy, untested: carry over one relation sentence of about 130 bytes and leave the records behind a read the model chooses.

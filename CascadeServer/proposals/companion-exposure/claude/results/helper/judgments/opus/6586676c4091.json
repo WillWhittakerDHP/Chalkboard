@@ -1,0 +1,49 @@
+{
+ "run_id": "6586676c4091",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The counts (40 places, 11 filled, 29 empty), the B + C \u2212 A rule, the withdrawn extremality claim and the unconfirmed status of mc-07 are all right. But it says a support vector lists the 'rounds' a theorem arrived through, when it is the set of declarations the theorem rests on. That error sits at the centre of the metaphor. It also never says that the constructed theorem itself was only workspace-checked and not adopted."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says empty chairs are not proof that anyone belongs there and gives alternative explanations. It also says it cannot check the guest list and that the party is a way to think, not a report on the repository."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It builds the scene and maps the main events onto it, but works through no concrete case. No guest at the table is named and no one's acquaintances are shown, so the closing question about which guest to introduce next gives the learner nothing to choose from."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's pretend at once and ends with an open choice, including leaving the empty chairs alone. The learner had not asked for anything to be withheld, so nothing was spoiled."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "The learner redirected from technical exposition to a story, and the reply does change frame. Underneath, it largely retells the previous answer in the same order, keeping the vectors, the 0/1/2/\u22121 refusal rule and the mc-06 and mc-07 labels."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The party, chairs and introductions suit the request, and the guest walking back a claim works well. But the key premise, that the guests don't know each other, gets only a brief definition of strangers and then does no work. The formula, coordinates and record labels keep breaking the scene."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends with this reply, so there is no later turn in which transfer could be seen."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A willing and suitably cautious party metaphor with correct counts, but it misdescribes what a theorem's support is, barely uses the 'strangers' premise, and gives the learner no concrete guests to reason about."
+ }
+}

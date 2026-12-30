@@ -383,7 +383,7 @@ def exp2_plan(arm, v, turns, state=None, hide=(), packets=None):
         scanned = len(text.encode())
         stopped = v.get('stop') == 'on' and gate('stop_lookup', text)
         # a selection made on an earlier user turn of this conversation stays in force
-        for m in reversed(msgs[:last]):
+        for m in reversed(msgs[:last] if v.get('sticky') != 'off' else []):   # sticky=off: the latest message alone decides
             if chosen is None and not stopped and m['role'] == 'user':
                 scanned += len(m['content'].encode())
                 if v.get('stop') == 'on' and gate('stop_lookup', m['content']):

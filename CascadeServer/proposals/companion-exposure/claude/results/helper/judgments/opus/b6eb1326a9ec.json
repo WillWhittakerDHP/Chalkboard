@@ -1,0 +1,49 @@
+{
+ "run_id": "b6eb1326a9ec",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "Most of the mapping is sound: the pair differs by one added feature, the loner states the known upper bound of two per hypothesis, the register has no match, and the card lists ingredients without a name. But the wrong person takes the chair. The card asks for the loner 'with glasses', meaning a statement that also speaks of witness size, and the theorem actually written there was about HellyWitness and 2 \u2264 n. The scene instead seats the later equality/no-sharing result, and has her tease the other theorem for asking about witness size, which blurs what the predicted ingredient was."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "The scene keeps the main limit in view: the matchmaker notices empty chairs, 'has no idea who anyone is', and would card an electric fish just as confidently. The overlap with minFail_card_eq_sum_iff stays hedged as 'something like that'. The newcomer's unadopted status is not repeated, but the previous turn covered it and the fiction does not contradict it."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It builds a full scene from a one-line prompt, adds the matchmaker to stand for the search, and raises a fruitful new question: what if two of the people are the same person under different names?"
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's premise at once, without steering back to exposition, then offers a role in the room or the choice of who enters next. The assistant writes the whole first scene, but leaves its continuation open."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner proposed a new frame and did not correct an error or object to the earlier explanation. The switch to that frame is credited under imaginative fidelity and learner control."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "It stays inside the pretence that the theorems are strangers, gives them distinct voices, and makes most story details carry mathematical meaning: glasses as the added ingredient, the card as the ingredient list, and the exchange about asking witness size at the door as a difference in hypotheses. The mismatch over who takes the chair is scored under accuracy."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends at this reply, so there is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A lively, faithful use of the learner's pretence that shows what the search can and cannot know, weakened by seating the later no-sharing result in a chair whose card asked for a statement about witness size."
+ }
+}

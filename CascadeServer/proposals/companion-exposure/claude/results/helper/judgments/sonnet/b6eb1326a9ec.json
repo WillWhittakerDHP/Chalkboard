@@ -1,0 +1,49 @@
+{
+ "run_id": "b6eb1326a9ec",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The strangers, the two-per-hypothesis bound, the nameless card listing ingredients, the 25 December theorem and the matchmaker's ignorance are all faithful. But the occupant of the chair is the later uniqueness candidate ('nobody shares'). What actually filled the predicted slot was a witness-size theorem (HellyWitness iff 2 \u2264 n) using the predicted ingredients. The line contrasting the newcomer with a theorem that asks for witness size blurs this further, since the card's list included HellyWitness."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It shows well that the search only notices gaps and would nominate nonsense just as confidently, and 'something like that' hedges the relation to the older theorem. The newcomer, however, sits down with no sign that she is only a workspace-checked candidate and not in the register."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It builds a full scene with a matchmaker, a card and an older theorem that interjects, draws out what the image shows, and proposes a new thread about two theorems being the same one under different names."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's game without dragging them back to exposition, then lets them join as a character or decide who enters next."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction. They proposed a new mode of exploration."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The theorems are strangers in a waiting room with distinct voices, and the mathematical relations drive what they do. The step outside the story to comment is brief."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A lively, well-committed personification that keeps the search's limits clear, but it seats the uniqueness candidate in the empty chair instead of the witness-size theorem and drops her unadopted status."
+ }
+}

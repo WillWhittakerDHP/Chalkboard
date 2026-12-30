@@ -160,3 +160,9 @@ Exploratory track, helper and offline only. `pack/explore_exchange.py`; records 
 - **During, the smaller model.** The note alone rarely carried the idea (0 of 2 on "still lost"). Wherever the records reached it, by packet or by read, key errors came with them (3 on "still lost" with the packet; 2 on the withdrawn-claim question after a read). No error without records.
 - **After.** On the larger model the third policy gave what the whole packet gave on these three follow-ups, with 1,728 bytes standing in the instructions against 18,842, and it left a stop request alone both mechanically and by choice. On the smaller model the route does not matter: the records themselves are what it misreads.
 - **Not counted.** The analogue's own skill list and tool overhead, and the bytes of the read (the whole collection here; a paired read of one group is 4,535).
+
+## 19:50 · Codex verified the contract; one search inconsistency repaired (issue 50, 8232276411)
+
+- Codex checked `dc0119f`: 631 of 635 retained request digests equal, the eight unchecked controls equal to their earlier forms, identical ordered text from every member of a group, and the affected group withheld on all 80 of its hide and scrub checks across every route. It accepted the repair.
+- **Its remaining point.** Ordinary search still listed the titles of withheld partners. No withheld text escaped. Repaired: search now offers only what a read would deliver. Over five hides and ten queries, no search result falls outside the deliverable menu. With the contract off the original pool is kept. Dry-run requests are unchanged.
+- Codex posted the joint interim return on the issue (8232444792). Its statements about the Claude leg match my records.

@@ -375,10 +375,13 @@ def exp2_plan(arm, v, turns, state=None, hide=(), packets=None):
         got, notes = emit(pk(hit[0]), [hit[1]['id']], hide, hit[0] if contracted else None, missing)
         return '\n\n'.join([render_item(it) for it in got] + notes)
 
+    # search offers only what a read would deliver: a withheld record's title is not a choice worth making
+    pool = {it['id'] for n in names for it in emit(pk(n), [i['id'] for i in pk(n)['items']], hide, n if contracted else None, missing)[0]}
+
     def records_search(i):
         q = set(re.findall(r'[a-z]{3,}', str(i.get('query', '')).lower()))
         scored = sorted(((len(q & set(re.findall(r'[a-z]{3,}', (it['title'] + ' ' + it['text'] + ' ' + ' '.join(keywords(n))).lower()))), k, it['title'])
-                         for k, (n, it) in items.items()), reverse=True)
+                         for k, (n, it) in items.items() if k in pool), reverse=True)
         return '\n'.join(f'{k}: {t}' for s, k, t in scored[:6] if s) or 'No records match.'
 
     def finding_records(i):

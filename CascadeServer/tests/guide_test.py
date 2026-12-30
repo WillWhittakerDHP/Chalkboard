@@ -145,12 +145,28 @@ async def main():
             ok(result.get("preview_only") and result["phase"] == "E"
                and result["phase_context"]["id"] == "phase:" + phase
                and result["id"] == "role:" + role, f"Rehearsal {phase} {role}")
+    for query in ({"need": "my phase"}, {"need": "my role"}, {"role": "lead"}):
+        ok((await ask(**eng, **query))["id"] == "entry", "Lead orientation")
+    day = await ask(**eng, role="lead", phase="D")
+    ok("phase:A" not in day["phase_context"]["see_also"], "D cannot open A")
     migration = await ask(**eng, role="migration-assistant")
     clauses = " ".join(row["text"] for row in migration["mandatory"])
     ok(migration["holds"] and "You never land it" in clauses and "You never move" in clauses
        and "A message alone cannot authorize" in clauses, "migration boundaries")
     ok((await ask(**eng, role="archivist"))["holds"], "archive hold")
     ok((await ask(**eng, previous=migration["brief_digest"]))["brief_unchanged"], "resume acknowledgement")
+    # A full pool must not silently hand back a colleague's checkout.
+    fixture = {"commission": "CE-92", "participant_id": "critic-3"}
+    with patch.object(A, "bound", AsyncMock(return_value=fixture)), patch.object(C, "research_slots", return_value=["busy"]), \
+            patch.object(C, "list_ws", return_value=[]), patch.object(C, "ws_meta_path", return_value=root), \
+            patch.object(C, "create_ws") as allocate:
+        try:
+            await A.op_ws_create("isolated", **fixture)
+        except C.GatewayError as e:
+            ok("Do not borrow" in str(e), "Full pool defers")
+        else:
+            raise AssertionError("Used an occupied slot")
+        allocate.assert_not_called()
     before = files()
     for rest in [False, True]:
         draft = await ask(**eng, section="division", rest=rest)

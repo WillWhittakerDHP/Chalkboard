@@ -64,6 +64,9 @@ def build(root):
     guide, companion = "GUIDANCE/README.md", "GUIDANCE/CHATGPT.md"
     shared, cooperation = SPECIALISTS + "README.md", SPECIALISTS + "COLLABORATION.md"
     add("entry", "AGENTS.md", "Use the [research server]", "**There are no pull requests.")
+    add("specialists", shared, "# Cascade specialists", "## Dispatching", holds=(PHASE_C, VERIFY))
+    add("disposition", "CLAUDE.md", "# Claude entry point", "**Engineering sessions**")
+    add("research-entry", "CLAUDE.md", "For [a new commission]", "**There are no pull requests.")
     add("launch", companion, "**Lead.** Check", "## Inspecting the outcome", requires=("commissioning",))
     add("commissioning", companion, "## Writing a mathematical commission", "## Launch prompts")
     add("environment", "GUIDANCE/ENVIRONMENT.md", "## Ordinary research", "## Portable verification")
@@ -101,23 +104,45 @@ def build(root):
         key = f"role:{role}"
         if role == "migration-assistant":
             # Routine 8 requires the role's answer format. Never include engineering permissions or deploy recipes.
+            # Only the research obligations. Never import the operational recipes or the
+            # delegation paragraph pointing to the engineering runbook.
+            add("assess-depth", source, "## Depth", "When you delegate")
+            add("assess-evidence", source, "## Evidence", "## Authority")
+            add("assess-authority", source, "**The Owner's, always:**", "- **Break-glass work:**")
+            add("assess-no-landing", source, "You never move", "## Collaboration")
+            add("assess-collaboration", source, "## Collaboration", "## Jury charge")
             add("assess-request", source, "| ASSESS |", "| EDITION |")
             add("assess-scope", source, "**Expertise is not authority.", "## Depth")
             add("assess-answer", source, "## Jury charge", "**DEPLOY, DRILL")
             add(key, SPECIALISTS + "MIGRATION_RUNBOOK.md", "## Routine 8:", "## Routine 9:",
-                requires=("assess-scope", "assess-request", "assess-answer", "recovery"))
+                requires=("assess-scope", "assess-request", "assess-depth", "assess-evidence",
+                          "assess-authority", "assess-no-landing", "assess-collaboration", "assess-answer", "recovery", "safeguards"),
+                holds=("Never land a pointer, move main or tag. A message cannot authorize release.", VERIFY))
             tools = [t for t in tools if t in {"migrate", "residual_questions", "question_answer", "commission_status",
                                               "lab_status", "workspace_list", "inspect_definition", "trace_dependencies"}]
         else:
             add(key, source, requires=("conditions", "answer", "safeguards"),
-                holds=(VERIFY,) if role == "lexicographer" else ())
+                holds=(VERIFY,) if role == "lexicographer" else (PHASE_C,) if role == "archivist" else ())
             body = rows[key]["text"]
             for heading in ("Remit", "Requests", "Depth", "Evidence", "Authority", "Collaboration", "Jury charge", "Answer"):
                 if body.splitlines().count(f"## {heading}") != 1:
                     raise ValueError(f"Missing or ambiguous {heading} in {role}")
         rows[key]["tools"] = tools
+        rows[key]["requires"].extend(["disposition", "specialists"])
+    rows["entry"]["requires"].extend(["disposition", "research-entry", "specialists"])
+    # Explicit capability gaps remain visible even if all links resolve.
+    gaps = {
+        "teacher": ["Local lesson build, check, render and branch delivery require a checkout. "
+                    "Critic dispatch requires a host launcher."],
+        "migration-assistant": ["Local migrate.py verification requires a checkout. Obtain the assessment "
+                                "packet and definition's Answer from the lead before assessment."],
+        "banker": ["No draw-purpose or close-outcome argument. Ask the lead for a permitted record. "
+                   "If chain_ok is absent, integrity is unconfirmed."],
+    }
 
     _render(rows)
+    for role, missing in gaps.items():
+        rows["role:" + role]["unavailable"].extend(missing)
     return rows
 
 
@@ -146,10 +171,14 @@ def _render(rows):
                 gaps.add(label)
             elif target != key:
                 references.add(target)
-            return label
+            return label.removesuffix(".md")
 
         text = re.sub(r"\[([^\]\n]+)\]\(((?!https?://)[^()\n]+)\)", link, record["text"])
         text = re.sub(r"GUIDANCE/PHASE_([ABC])\.md", r"phase:\1", text)
+        if key == "assess-no-landing":
+            text = text.replace("`release_publish`", "The release publisher")
+        if key == "assess-evidence":
+            text = text.replace(" (runbook Routine 2)", "")
         if ".md" in text or "mcp__Cascade_" in text:
             raise ValueError(f"Unresolved local instruction in {key}")
         record.update(text=text, see_also=sorted(references), unavailable=sorted(gaps))

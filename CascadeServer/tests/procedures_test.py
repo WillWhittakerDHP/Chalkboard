@@ -45,12 +45,15 @@ class Procedures(unittest.TestCase):
             named = set(re.findall(r"mcp__Cascade_Lab__(\w+)", front))
             self.assertTrue(brief["tools"])
             self.assertLessEqual(set(brief["tools"]), named & set(tools))
-            self.assertFalse(brief["unavailable"])
+            if role in {"teacher", "migration-assistant", "banker"}:
+                self.assertTrue(brief["unavailable"])
+            else:
+                self.assertFalse(brief["unavailable"])
             if role != "migration-assistant":
                 self.assertEqual(named, set(brief["tools"]))
                 self.assertEqual(brief["digest"], hashlib.sha256(body.lstrip().encode()).hexdigest())
                 self.assertEqual({p["id"] for p in brief["mandatory"]},
-                                 {"answer", "conditions", "recovery", "safeguards"})
+                                 {"answer", "conditions", "recovery", "safeguards", "specialists", "disposition"})
                 self.assertIn("jury", brief["see_also"])
         self.assertIn("promotion", P.fragment("role:archivist")["see_also"])
         self.assertIn("RECONSTRUCT", P.fragment("role:teacher")["text"])

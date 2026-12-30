@@ -211,6 +211,14 @@ with tempfile.TemporaryDirectory() as tmp:
             C.git("cascade-research-3", "-c", "protocol.file.allow=always", "push", "-q", "origin", "HEAD:refs/heads/lab/b001-2")
             assert git("log", "--format=%s", "-1", "lab/b001-2") == "Add More.lean"
             assert "PLANTED-PROSE" in git("show", "lab/b001-2:sources/N/README.md"), "a commit does not delete what was left out"
+            # A branch longer than one fetch reaches resumes too: it is fetched back to the main it stands on.
+            long = tip
+            for n in range(60):
+                long = git("commit-tree", "-p", long, "-m", f"long {n}", tip + "^{tree}")
+            git("update-ref", "refs/heads/lab/b001-long", long)
+            gd = root / "long.git"
+            assert C.prepare_checkout("long", gd, C.REPO_URL, "lab/b001-long", "main", True)[:3] == (long, True, "lab/b001-long")
+            assert C.main_base("long", long, bare_dir=gd) == tip
         # Taken up again, a workspace has no file of a kind it does not publish that Git does not have: a job may have left one.
         repo = C.WS_ROOT / "cascade-research-3/repo"
         for f in ("NOTES.md", "deep/er/log.TXT", ".hidden.tex", "Unfinished.lean", "input.dat", ".lake/build/x.html"):

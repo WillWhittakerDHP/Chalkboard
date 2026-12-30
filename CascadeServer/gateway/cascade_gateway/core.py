@@ -494,7 +494,9 @@ def prepare_checkout(ws, gd, repo_url, branch, base, research, fixed_base=False,
             raise GatewayError("could not check the workspace branch at its origin; retry creation")
         if result.returncode or name == base:
             return result.returncode == 0, None
-        run("fetch", "-q", *(["--no-tags"] if one else []), "--depth=50", "origin", f"+refs/heads/{name}:refs/remotes/origin/{name}")
+        if one:
+            return True, fetch_own(ws, name, "--no-tags", bare_dir=gd)
+        run("fetch", "-q", "--depth=50", "origin", f"+refs/heads/{name}:refs/remotes/origin/{name}")
         return True, run("rev-parse", "--verify", f"refs/remotes/origin/{name}^{{commit}}").strip()
 
     # An existing branch can be resumed, but cannot override a requested historical pin.
@@ -844,6 +846,36 @@ def main_base(ws, head, bare_dir=None):
     if len(found) > 1:
         found = git("mirror", "-c", f"safe.directory={MIRROR}", "merge-base", "--independent", *found, bare_dir=MIRROR).split()
     return found[0] if found else None
+
+
+DEPTHS = (50, 400, 3200, 2147483647)      # the last is the whole history
+
+
+def fetch_own(ws, name, *options, bare_dir=None, tip=None):
+    """Fetch a branch of the origin into its tracking ref, back to the commit of main its work stands on and, when `tip`
+    is given (the commit the workspace is at), back to that commit too if the branch still holds it. Fifty commits reach
+    both for most branches; a longer one, or one that has merged a later main or a line of work begun from one, is
+    fetched further back until every line it holds ends on main, in the end whole: `main_base` tells a branch's own work from main's only when the store holds that commit, and a fast-forward
+    needs the old tip's place in the new history (`trim` cuts what lies before). Returns the branch's commit."""
+    ref, main, shallow = upstream_ref(name), on_main(), Path(bare_dir or ws_gitdir(ws)) / "shallow"
+
+    def reached():
+        if not shallow.is_file():
+            return True                                    # the whole history is here: there is no more to fetch
+        if main:
+            if not main_base(ws, ref, bare_dir=bare_dir):
+                return False
+            # A line of the branch that ends at the edge of what was fetched, on a commit that is not main's, may have a
+            # later main behind it than the one in sight: the base is known only when every such edge is on main.
+            cut = set(shallow.read_text().split())
+            if cut.intersection(git(ws, "rev-list", ref, bare_dir=bare_dir).split()) - main:
+                return False
+        return tip is None or git(ws, "rev-list", "--count", f"{ref}..{tip}", check=False, bare_dir=bare_dir).strip() == "0"
+    for depth in DEPTHS:
+        git(ws, "fetch", "-q", *options, f"--depth={depth}", "origin", f"+refs/heads/{name}:{ref}", bare_dir=bare_dir)
+        if reached():
+            break
+    return git(ws, "rev-parse", "--verify", f"{ref}^{{commit}}", bare_dir=bare_dir).strip()
 
 
 # A commission's own branches. `lab/<number>` and what hangs from it are its own; so is the branch of a workspace it has.
@@ -1880,13 +1912,15 @@ def sync_from_remote(principal, ws):
         return {"merged": False, "why": "workspace has uncommitted changes; publish or discard them first",
                 "changes": dirty.splitlines()[:50]}
     branch = m["branch"]
-    ref = upstream_ref(branch)
     head = git(ws, "rev-parse", "HEAD").strip()
     try:
-        git(ws, "fetch", "-q", "--no-tags", "--depth=50", "origin", f"+refs/heads/{branch}:{ref}")
+        upstream = fetch_own(ws, branch, "--no-tags", tip=head)
     except GatewayError as exc:
         return {"merged": False, "head": head, "why": "workspace branch could not be fetched", "detail": str(exc)}
-    upstream = git(ws, "rev-parse", "--verify", ref).strip()
+    if on_main() and not main_base(ws, upstream):
+        return {"merged": False, "head": head, "upstream": upstream,
+                "why": "the branch stands on no commit of main that this server has, so its own work could not be told from main's; "
+                       "nothing was changed"}
     try:
         detail = git(ws, "merge", "--ff-only", "--no-overwrite-ignore", upstream)
     except GatewayError as exc:

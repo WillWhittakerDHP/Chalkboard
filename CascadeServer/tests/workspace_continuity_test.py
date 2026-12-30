@@ -109,6 +109,91 @@ with tempfile.TemporaryDirectory() as tmp:
         (repo / "generated.txt").unlink()
         assert sync()["head"] == third
 
+        # A branch longer than one fetch reaches is fetched back to the commit of main it stands on, whether it grew
+        # between two synchronizations or over several.
+        def grow(count):
+            for n in range(count):
+                (author / "Long.lean").write_text(f"theorem long_{n} : True := trivial\n")
+                shell_git("add", "Long.lean", cwd=author)
+                shell_git("commit", "-q", "-m", f"long {n}", cwd=author)
+            return change("Long.lean", f"theorem long_last_{count} : True := trivial\n")
+        for count in (30, 30, 60):
+            third = grow(count)
+            assert sync()["head"] == third, count
+            assert C.main_base(ws, "HEAD") == first, "what the branch wrote is told from the main it stands on"
+            assert "Long.lean" in git(ws, "diff", "--name-only", first).split()
+
+        # A branch that merged a later main since: main is in sight within fifty commits, the commit the workspace is at
+        # is not, and the fetch goes back until it is, so that the workspace still fast-forwards.
+        grow(60)
+        later = shell_git("commit-tree", first + "^{tree}", "-p", first, "-m", "main moves", cwd=author)
+        shell_git("push", "origin", f"{later}:refs/heads/main", cwd=author)
+        shell_git("--git-dir", str(C.MIRROR), "fetch", "-q", str(origin), "+refs/heads/*:refs/heads/*", cwd=root)
+        shell_git("merge", "-q", "--no-ff", "-m", "merge main", later, cwd=author)
+        shell_git("push", "origin", f"HEAD:refs/heads/{branch}", cwd=author)
+        third = shell_git("rev-parse", "HEAD", cwd=author)
+        merged = sync()
+        assert merged["merged"] and merged["head"] == third, merged
+        assert C.main_base(ws, "HEAD") == later
+        # Past the last bounded depth the whole history is fetched: there is no length at which the base is lost.
+        with patch.object(C, "DEPTHS", (2, 3, 2147483647)):
+            third = grow(12)
+            assert sync()["head"] == third and C.main_base(ws, "HEAD") == later
+        # A branch that stands on no commit of main this server has is not merged, and nothing is said of what it wrote:
+        # the commit a workspace was made at is no evidence of where main is.
+        from cascade_gateway import named
+        assert "Long.lean" in named._workspace(ws)["files"]
+        ahead = grow(1)
+        with patch.object(C, "on_main", return_value={"0" * 40}):
+            lost = sync()
+            assert not lost["merged"] and "no commit of main" in lost["why"] and lost["head"] == third, lost
+            try:
+                named._workspace(ws)
+            except C.GatewayError as exc:
+                assert "no commit of main" in str(exc), exc
+            else:
+                raise AssertionError("what the workspace wrote was told without a base")
+        third = ahead
+        assert sync()["head"] == third
+
+        # A line of work begun from a later main and merged in: within fifty commits the workspace's own commit and the
+        # earlier main are in sight, the later main lies just beyond the other parent. The base is the later main, and
+        # what main wrote there is not the workspace's; so for a synchronization, and for a store made anew.
+        for side in (49, 60):
+            was = shell_git("rev-parse", "--abbrev-ref", "HEAD", cwd=author)
+            shell_git("checkout", "-q", "-b", f"mainline{side}", C.main_base(ws, "HEAD"), cwd=author)
+            (author / f"Main{side}.lean").write_text("theorem of_main : True := trivial\n")
+            shell_git("add", f"Main{side}.lean", cwd=author)
+            shell_git("commit", "-q", "-m", "main adds a file", cwd=author)
+            newer = shell_git("rev-parse", "HEAD", cwd=author)
+            shell_git("push", "origin", f"{newer}:refs/heads/main", cwd=author)
+            shell_git("--git-dir", str(C.MIRROR), "fetch", "-q", str(origin), "+refs/heads/*:refs/heads/*", cwd=root)
+            for k in range(side):
+                (author / f"Side{side}.lean").write_text(f"theorem side_{k} : True := trivial\n")
+                shell_git("add", f"Side{side}.lean", cwd=author)
+                shell_git("commit", "-q", "-m", f"side {k}", cwd=author)
+            shell_git("checkout", "-q", was, cwd=author)
+            shell_git("merge", "-q", "--no-ff", "-m", "merge the side line", f"mainline{side}", cwd=author)
+            shell_git("push", "origin", f"HEAD:refs/heads/{branch}", cwd=author)
+            third = shell_git("rev-parse", "HEAD", cwd=author)
+            assert sync()["head"] == third, side
+            assert C.main_base(ws, "HEAD") == newer, (side, "the later main is the base")
+            wrote = named._workspace(ws)["files"]
+            assert f"Side{side}.lean" in wrote and "Long.lean" in wrote and f"Main{side}.lean" not in wrote, (side, wrote)
+            anew = root / f"anew{side}.git"
+            shell_git("init", "-q", "--bare", str(anew), cwd=root)
+            shell_git("--git-dir", str(anew), "remote", "add", "origin", str(origin), cwd=root)
+            assert C.fetch_own("anew", branch, "--no-tags", bare_dir=anew) == third
+            assert C.main_base("anew", third, bare_dir=anew) == newer, (side, "and for a store made anew")
+        # Where the server has no copy of main, what a workspace wrote is not told from the commit it was made at.
+        with patch.object(C, "on_main", return_value=set()):
+            try:
+                named._workspace(ws)
+            except C.GatewayError as exc:
+                assert "no copy of main" in str(exc), exc
+            else:
+                raise AssertionError("what the workspace wrote was told without any main")
+
         # A failed push must leave the exact commit available to retry without creating a new one.
         (repo / "Local.lean").write_text("theorem unpublished : True := trivial\n")
         failed = publish()

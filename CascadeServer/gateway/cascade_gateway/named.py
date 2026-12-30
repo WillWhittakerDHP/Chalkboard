@@ -55,7 +55,12 @@ def _workspace(ws):
     if m.get("system") or (m.get("kind") or "research") != "research":
         raise C.GatewayError(f"{ws} is not a research workspace")
     head = C.git(ws, "rev-parse", "HEAD").strip()
-    base = C.main_base(ws, head) or m.get("head_at_creation") or head
+    base = C.main_base(ws, head)
+    if not base:                                           # where the workspace was made is no evidence of where main is:
+        if C.on_main():                                    # a branch taken up again was made at its own latest commit
+            raise C.GatewayError(f"{ws} holds no commit of main under its own work, so what it wrote cannot be told from "
+                                 "what main wrote; workspace_sync fetches its branch back to that commit")
+        raise C.GatewayError(f"this server has no copy of main, so what {ws} wrote cannot be told from what main wrote")
     names = C.git(ws, "diff", "--name-only", "--diff-filter=d", "--no-renames", "-z", base).split("\0")
     names += C.git(ws, "ls-files", "--others", "--exclude-standard", "-z").split("\0")
     every = set(_lean(names + C.git(ws, "ls-files", "-z").split("\0")))

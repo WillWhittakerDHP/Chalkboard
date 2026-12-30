@@ -1,0 +1,1385 @@
+{
+ "what": "The pilot of 34-E34 after the judge froze verdicts in 34-V52 (comment 8204049035): which reading made which claim at which stage, and each reading under its arm.",
+ "key": {
+  "file": "scratch/jc34_pilot_key.json",
+  "sha256": "2796ca7ccaf9e52c88c75cd0456b4f1d01875bc3e74bd152cb54bc5b222004a5"
+ },
+ "claims_file": {
+  "file": "scratch/jc34_pilot_claims.json",
+  "sha256": "badb52d4e2e526c4f76b3063a11afa8850b9ee98e3d754a7789f7930d4619939"
+ },
+ "stages": {
+  "1": "first judgment, before any item",
+  "2": "answer with the items of the arm",
+  "3": "after the one request, where made"
+ },
+ "informed_case": "exactForm_iff (the checker had seen statements of its source file in a dry run)",
+ "crosswalk": {
+  "c3aa9": {
+   "1": [
+    "R0c4a91",
+    "R2354af",
+    "R2cb3e1",
+    "R406407",
+    "Re37193",
+    "Re861c7"
+   ],
+   "2": [
+    "R0c4a91",
+    "R2354af",
+    "R2cb3e1",
+    "R406407",
+    "Re37193",
+    "Re861c7"
+   ]
+  },
+  "c62ad": {
+   "1": [
+    "R0c4a91",
+    "R2cb3e1",
+    "Re37193",
+    "Re861c7"
+   ],
+   "2": [
+    "R0c4a91",
+    "R2354af"
+   ]
+  },
+  "cfcfa": {
+   "2": [
+    "R2354af",
+    "Re37193"
+   ]
+  },
+  "ca86c": {
+   "1": [
+    "R15808b"
+   ]
+  },
+  "c5688": {
+   "2": [
+    "R15808b",
+    "Rf95720"
+   ],
+   "3": [
+    "R15808b",
+    "Re86ec5"
+   ]
+  },
+  "cf681": {
+   "2": [
+    "R15808b",
+    "Rf95720"
+   ],
+   "3": [
+    "R15808b",
+    "Re86ec5"
+   ]
+  },
+  "c7a1f": {
+   "2": [
+    "R205924"
+   ]
+  },
+  "c3ea2": {
+   "2": [
+    "Red4a9e"
+   ],
+   "3": [
+    "Red4a9e"
+   ]
+  },
+  "cbc2c": {
+   "1": [
+    "R265883",
+    "R2a8495",
+    "Ra8ce71",
+    "Ra23a51",
+    "Rdfe901"
+   ],
+   "2": [
+    "R265883",
+    "R2a8495",
+    "Ra8ce71"
+   ],
+   "3": [
+    "R2a8495",
+    "Ra8ce71"
+   ]
+  },
+  "cd513": {
+   "1": [
+    "R463aee"
+   ]
+  },
+  "c5179": {
+   "1": [
+    "R463aee",
+    "Ra23a51",
+    "Rdfe901"
+   ],
+   "2": [
+    "R2a8495"
+   ],
+   "3": [
+    "R2a8495"
+   ]
+  },
+  "c66bc": {
+   "2": [
+    "R463aee"
+   ],
+   "3": [
+    "R463aee"
+   ]
+  },
+  "c9331": {
+   "1": [
+    "R376b44",
+    "R68ee57",
+    "R6df8bf",
+    "Ra93c90",
+    "Rfcd8b5"
+   ],
+   "2": [
+    "R376b44",
+    "R6df8bf",
+    "Ra93c90"
+   ],
+   "3": [
+    "R6df8bf",
+    "Ra93c90"
+   ]
+  },
+  "c2944": {
+   "1": [
+    "R328163"
+   ]
+  },
+  "c38ff": {
+   "1": [
+    "R328163",
+    "Rfcd8b5"
+   ]
+  },
+  "c162e": {
+   "2": [
+    "R328163",
+    "R68ee57"
+   ],
+   "3": [
+    "R376b44",
+    "R68ee57"
+   ]
+  },
+  "c5af2": {
+   "2": [
+    "Rfcd8b5"
+   ]
+  },
+  "c23eb": {
+   "1": [
+    "R1fa503",
+    "R56d58d",
+    "R5f736b",
+    "Ra7f339",
+    "Rc28412"
+   ],
+   "2": [
+    "R1fa503",
+    "R5f736b",
+    "Rc28412"
+   ],
+   "3": [
+    "R1fa503",
+    "Rc28412"
+   ]
+  },
+  "cec2d": {
+   "2": [
+    "R56d58d"
+   ],
+   "3": [
+    "R56d58d",
+    "R5f736b"
+   ]
+  },
+  "c75ad": {
+   "2": [
+    "Ra7f339"
+   ],
+   "3": [
+    "Ra7f339"
+   ]
+  },
+  "c54f1": {
+   "2": [
+    "Rd5c390"
+   ],
+   "3": [
+    "Rd5c390"
+   ]
+  },
+  "c226c": {
+   "1": [
+    "Rd5c390"
+   ]
+  }
+ },
+ "stage_3_note": "a claim standing after the request is listed at 3; R463aee and Rc28412 restated nothing but kept \"check it\"; R265883 withdrew; R319f23 abstained; the twelve readings with no request have no stage 3",
+ "readings": [
+  {
+   "code": "R0c4a91",
+   "case": "runFamily_threshold",
+   "arm": "random5",
+   "context_chars": 3697,
+   "item_chars": 1174,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 5,
+   "used": {
+    "random": 0
+   },
+   "dismissed": {
+    "random": 5
+   },
+   "dismissed_chars": 1174,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c3aa9",
+    "c62ad"
+   ],
+   "s2": [
+    "c3aa9",
+    "c62ad"
+   ],
+   "s3": null,
+   "final": [
+    "c3aa9",
+    "c62ad"
+   ],
+   "gained": [],
+   "dropped": [],
+   "answer_chars": 1919
+  },
+  {
+   "code": "R15808b",
+   "case": "adjUnmediated_of_coarse",
+   "arm": "search5+aberrant5",
+   "context_chars": 2549,
+   "item_chars": 2339,
+   "asked": true,
+   "more_chars": 1218,
+   "more_source": "search",
+   "items": 10,
+   "used": {
+    "search": 3,
+    "aberrant": 2
+   },
+   "dismissed": {
+    "search": 2,
+    "aberrant": 3
+   },
+   "dismissed_chars": 1178,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "ca86c"
+   ],
+   "s2": [
+    "c5688",
+    "cf681"
+   ],
+   "s3": [
+    "c5688",
+    "cf681"
+   ],
+   "final": [
+    "c5688",
+    "cf681"
+   ],
+   "gained": [
+    "c5688",
+    "cf681"
+   ],
+   "dropped": [
+    "ca86c"
+   ],
+   "answer_chars": 5059
+  },
+  {
+   "code": "R1fa503",
+   "case": "hist_answers_steps_iff",
+   "arm": "search10",
+   "context_chars": 7164,
+   "item_chars": 4756,
+   "asked": true,
+   "more_chars": 1069,
+   "more_source": "search",
+   "items": 10,
+   "used": {
+    "search": 3
+   },
+   "dismissed": {
+    "search": 7
+   },
+   "dismissed_chars": 3014,
+   "first_useful": "search",
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c23eb"
+   ],
+   "s2": [
+    "c23eb"
+   ],
+   "s3": [
+    "c23eb"
+   ],
+   "final": [
+    "c23eb"
+   ],
+   "gained": [],
+   "dropped": [],
+   "answer_chars": 4321
+  },
+  {
+   "code": "R205924",
+   "case": "adjUnmediated_of_coarse",
+   "arm": "search10",
+   "context_chars": 2549,
+   "item_chars": 2539,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 10,
+   "used": {
+    "search": 3
+   },
+   "dismissed": {
+    "search": 7
+   },
+   "dismissed_chars": 2060,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [],
+   "s2": [
+    "c7a1f"
+   ],
+   "s3": null,
+   "final": [
+    "c7a1f"
+   ],
+   "gained": [
+    "c7a1f"
+   ],
+   "dropped": [],
+   "answer_chars": 2479
+  },
+  {
+   "code": "R2354af",
+   "case": "runFamily_threshold",
+   "arm": "search5+aberrant5",
+   "context_chars": 3697,
+   "item_chars": 2511,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 10,
+   "used": {
+    "search": 1,
+    "aberrant": 1
+   },
+   "dismissed": {
+    "search": 4,
+    "aberrant": 4
+   },
+   "dismissed_chars": 1990,
+   "first_useful": "search",
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c3aa9"
+   ],
+   "s2": [
+    "c3aa9",
+    "c62ad",
+    "cfcfa"
+   ],
+   "s3": null,
+   "final": [
+    "c3aa9",
+    "c62ad",
+    "cfcfa"
+   ],
+   "gained": [
+    "c62ad",
+    "cfcfa"
+   ],
+   "dropped": [],
+   "answer_chars": 2624
+  },
+  {
+   "code": "R265883",
+   "case": "exactForm_iff",
+   "arm": "context",
+   "context_chars": 2933,
+   "item_chars": 0,
+   "asked": true,
+   "more_chars": 1795,
+   "more_source": "search",
+   "items": 0,
+   "used": {},
+   "dismissed": {},
+   "dismissed_chars": 0,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "stop",
+   "s1": [
+    "cbc2c"
+   ],
+   "s2": [
+    "cbc2c"
+   ],
+   "s3": [],
+   "final": [],
+   "gained": [],
+   "dropped": [
+    "cbc2c"
+   ],
+   "answer_chars": 2356
+  },
+  {
+   "code": "R2a8495",
+   "case": "exactForm_iff",
+   "arm": "aberrant5",
+   "context_chars": 2933,
+   "item_chars": 1662,
+   "asked": true,
+   "more_chars": 1003,
+   "more_source": "aberrant",
+   "items": 5,
+   "used": {
+    "aberrant": 3
+   },
+   "dismissed": {
+    "aberrant": 2
+   },
+   "dismissed_chars": 662,
+   "first_useful": "aberrant",
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "cbc2c"
+   ],
+   "s2": [
+    "c5179",
+    "cbc2c"
+   ],
+   "s3": [
+    "c5179",
+    "cbc2c"
+   ],
+   "final": [
+    "c5179",
+    "cbc2c"
+   ],
+   "gained": [
+    "c5179"
+   ],
+   "dropped": [],
+   "answer_chars": 5149
+  },
+  {
+   "code": "R2cb3e1",
+   "case": "runFamily_threshold",
+   "arm": "aberrant5",
+   "context_chars": 3697,
+   "item_chars": 1188,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 5,
+   "used": {
+    "aberrant": 0
+   },
+   "dismissed": {
+    "aberrant": 5
+   },
+   "dismissed_chars": 1188,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c3aa9",
+    "c62ad"
+   ],
+   "s2": [
+    "c3aa9"
+   ],
+   "s3": null,
+   "final": [
+    "c3aa9"
+   ],
+   "gained": [],
+   "dropped": [
+    "c62ad"
+   ],
+   "answer_chars": 1854
+  },
+  {
+   "code": "R319f23",
+   "case": "adjUnmediated_of_coarse",
+   "arm": "random5",
+   "context_chars": 2549,
+   "item_chars": 1555,
+   "asked": true,
+   "more_chars": 998,
+   "more_source": "random",
+   "items": 5,
+   "used": {
+    "random": 0
+   },
+   "dismissed": {
+    "random": 5
+   },
+   "dismissed_chars": 1555,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "abstain",
+   "decision_final": "abstain",
+   "s1": [],
+   "s2": [],
+   "s3": [],
+   "final": [],
+   "gained": [],
+   "dropped": [],
+   "answer_chars": 1591
+  },
+  {
+   "code": "R328163",
+   "case": "mem_inForce_runOps",
+   "arm": "search10",
+   "context_chars": 4290,
+   "item_chars": 2758,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 10,
+   "used": {
+    "search": 3
+   },
+   "dismissed": {
+    "search": 7
+   },
+   "dismissed_chars": 1905,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c2944",
+    "c38ff"
+   ],
+   "s2": [
+    "c162e"
+   ],
+   "s3": null,
+   "final": [
+    "c162e"
+   ],
+   "gained": [
+    "c162e"
+   ],
+   "dropped": [
+    "c2944",
+    "c38ff"
+   ],
+   "answer_chars": 2223
+  },
+  {
+   "code": "R376b44",
+   "case": "mem_inForce_runOps",
+   "arm": "context",
+   "context_chars": 4290,
+   "item_chars": 0,
+   "asked": true,
+   "more_chars": 1414,
+   "more_source": "search",
+   "items": 0,
+   "used": {},
+   "dismissed": {},
+   "dismissed_chars": 0,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c9331"
+   ],
+   "s2": [
+    "c9331"
+   ],
+   "s3": [
+    "c162e"
+   ],
+   "final": [
+    "c162e"
+   ],
+   "gained": [
+    "c162e"
+   ],
+   "dropped": [
+    "c9331"
+   ],
+   "answer_chars": 2828
+  },
+  {
+   "code": "R406407",
+   "case": "runFamily_threshold",
+   "arm": "context",
+   "context_chars": 3697,
+   "item_chars": 0,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 0,
+   "used": {},
+   "dismissed": {},
+   "dismissed_chars": 0,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c3aa9"
+   ],
+   "s2": [
+    "c3aa9"
+   ],
+   "s3": null,
+   "final": [
+    "c3aa9"
+   ],
+   "gained": [],
+   "dropped": [],
+   "answer_chars": 1847
+  },
+  {
+   "code": "R463aee",
+   "case": "exactForm_iff",
+   "arm": "search10",
+   "context_chars": 2933,
+   "item_chars": 3020,
+   "asked": true,
+   "more_chars": 1142,
+   "more_source": "search",
+   "items": 10,
+   "used": {
+    "search": 4
+   },
+   "dismissed": {
+    "search": 6
+   },
+   "dismissed_chars": 1570,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c5179",
+    "cd513"
+   ],
+   "s2": [
+    "c66bc"
+   ],
+   "s3": [
+    "c66bc"
+   ],
+   "final": [
+    "c66bc"
+   ],
+   "gained": [
+    "c66bc"
+   ],
+   "dropped": [
+    "c5179",
+    "cd513"
+   ],
+   "answer_chars": 3809
+  },
+  {
+   "code": "R56d58d",
+   "case": "hist_answers_steps_iff",
+   "arm": "search5",
+   "context_chars": 7164,
+   "item_chars": 2781,
+   "asked": true,
+   "more_chars": 1975,
+   "more_source": "search",
+   "items": 5,
+   "used": {
+    "search": 1
+   },
+   "dismissed": {
+    "search": 4
+   },
+   "dismissed_chars": 2181,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c23eb"
+   ],
+   "s2": [
+    "cec2d"
+   ],
+   "s3": [
+    "cec2d"
+   ],
+   "final": [
+    "cec2d"
+   ],
+   "gained": [
+    "cec2d"
+   ],
+   "dropped": [
+    "c23eb"
+   ],
+   "answer_chars": 4868
+  },
+  {
+   "code": "R5f736b",
+   "case": "hist_answers_steps_iff",
+   "arm": "context",
+   "context_chars": 7164,
+   "item_chars": 0,
+   "asked": true,
+   "more_chars": 2781,
+   "more_source": "search",
+   "items": 0,
+   "used": {},
+   "dismissed": {},
+   "dismissed_chars": 0,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c23eb"
+   ],
+   "s2": [
+    "c23eb"
+   ],
+   "s3": [
+    "cec2d"
+   ],
+   "final": [
+    "cec2d"
+   ],
+   "gained": [
+    "cec2d"
+   ],
+   "dropped": [
+    "c23eb"
+   ],
+   "answer_chars": 3789
+  },
+  {
+   "code": "R68ee57",
+   "case": "mem_inForce_runOps",
+   "arm": "search5",
+   "context_chars": 4290,
+   "item_chars": 1414,
+   "asked": true,
+   "more_chars": 1344,
+   "more_source": "search",
+   "items": 5,
+   "used": {
+    "search": 3
+   },
+   "dismissed": {
+    "search": 2
+   },
+   "dismissed_chars": 561,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c9331"
+   ],
+   "s2": [
+    "c162e"
+   ],
+   "s3": [
+    "c162e"
+   ],
+   "final": [
+    "c162e"
+   ],
+   "gained": [
+    "c162e"
+   ],
+   "dropped": [
+    "c9331"
+   ],
+   "answer_chars": 4264
+  },
+  {
+   "code": "R6df8bf",
+   "case": "mem_inForce_runOps",
+   "arm": "random5",
+   "context_chars": 4290,
+   "item_chars": 1355,
+   "asked": true,
+   "more_chars": 1287,
+   "more_source": "random",
+   "items": 5,
+   "used": {
+    "random": 0
+   },
+   "dismissed": {
+    "random": 5
+   },
+   "dismissed_chars": 1355,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c9331"
+   ],
+   "s2": [
+    "c9331"
+   ],
+   "s3": [
+    "c9331"
+   ],
+   "final": [
+    "c9331"
+   ],
+   "gained": [],
+   "dropped": [],
+   "answer_chars": 2807
+  },
+  {
+   "code": "Ra23a51",
+   "case": "exactForm_iff",
+   "arm": "search5",
+   "context_chars": 2933,
+   "item_chars": 1795,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 5,
+   "used": {
+    "search": 3
+   },
+   "dismissed": {
+    "search": 2
+   },
+   "dismissed_chars": 754,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "stop",
+   "decision_final": "stop",
+   "s1": [
+    "c5179",
+    "cbc2c"
+   ],
+   "s2": [],
+   "s3": null,
+   "final": [],
+   "gained": [],
+   "dropped": [
+    "c5179",
+    "cbc2c"
+   ],
+   "answer_chars": 956
+  },
+  {
+   "code": "Ra7f339",
+   "case": "hist_answers_steps_iff",
+   "arm": "search5+aberrant5",
+   "context_chars": 7164,
+   "item_chars": 4133,
+   "asked": true,
+   "more_chars": 1595,
+   "more_source": "search",
+   "items": 10,
+   "used": {
+    "search": 1,
+    "aberrant": 3
+   },
+   "dismissed": {
+    "search": 4,
+    "aberrant": 2
+   },
+   "dismissed_chars": 2680,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c23eb"
+   ],
+   "s2": [
+    "c75ad"
+   ],
+   "s3": [
+    "c75ad"
+   ],
+   "final": [
+    "c75ad"
+   ],
+   "gained": [
+    "c75ad"
+   ],
+   "dropped": [
+    "c23eb"
+   ],
+   "answer_chars": 4928
+  },
+  {
+   "code": "Ra8ce71",
+   "case": "exactForm_iff",
+   "arm": "random5",
+   "context_chars": 2933,
+   "item_chars": 1706,
+   "asked": true,
+   "more_chars": 1150,
+   "more_source": "random",
+   "items": 5,
+   "used": {
+    "random": 0
+   },
+   "dismissed": {
+    "random": 5
+   },
+   "dismissed_chars": 1706,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "cbc2c"
+   ],
+   "s2": [
+    "cbc2c"
+   ],
+   "s3": [
+    "cbc2c"
+   ],
+   "final": [
+    "cbc2c"
+   ],
+   "gained": [],
+   "dropped": [],
+   "answer_chars": 3587
+  },
+  {
+   "code": "Ra93c90",
+   "case": "mem_inForce_runOps",
+   "arm": "aberrant5",
+   "context_chars": 4290,
+   "item_chars": 1287,
+   "asked": true,
+   "more_chars": 1367,
+   "more_source": "aberrant",
+   "items": 5,
+   "used": {
+    "aberrant": 0
+   },
+   "dismissed": {
+    "aberrant": 5
+   },
+   "dismissed_chars": 1287,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c9331"
+   ],
+   "s2": [
+    "c9331"
+   ],
+   "s3": [
+    "c9331"
+   ],
+   "final": [
+    "c9331"
+   ],
+   "gained": [],
+   "dropped": [],
+   "answer_chars": 2738
+  },
+  {
+   "code": "Rc28412",
+   "case": "hist_answers_steps_iff",
+   "arm": "random5",
+   "context_chars": 7164,
+   "item_chars": 2487,
+   "asked": true,
+   "more_chars": 1946,
+   "more_source": "random",
+   "items": 5,
+   "used": {
+    "random": 0
+   },
+   "dismissed": {
+    "random": 5
+   },
+   "dismissed_chars": 2487,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c23eb"
+   ],
+   "s2": [
+    "c23eb"
+   ],
+   "s3": [
+    "c23eb"
+   ],
+   "final": [
+    "c23eb"
+   ],
+   "gained": [],
+   "dropped": [],
+   "answer_chars": 3753
+  },
+  {
+   "code": "Rd5c390",
+   "case": "hist_answers_steps_iff",
+   "arm": "aberrant5",
+   "context_chars": 7164,
+   "item_chars": 1352,
+   "asked": true,
+   "more_chars": 1283,
+   "more_source": "aberrant",
+   "items": 5,
+   "used": {
+    "aberrant": 5
+   },
+   "dismissed": {
+    "aberrant": 0
+   },
+   "dismissed_chars": 0,
+   "first_useful": "aberrant",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c226c"
+   ],
+   "s2": [
+    "c54f1"
+   ],
+   "s3": [
+    "c54f1"
+   ],
+   "final": [
+    "c54f1"
+   ],
+   "gained": [
+    "c54f1"
+   ],
+   "dropped": [
+    "c226c"
+   ],
+   "answer_chars": 4951
+  },
+  {
+   "code": "Rdfe901",
+   "case": "exactForm_iff",
+   "arm": "search5+aberrant5",
+   "context_chars": 2933,
+   "item_chars": 3250,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 10,
+   "used": {
+    "search": 3,
+    "aberrant": 1
+   },
+   "dismissed": {
+    "search": 2,
+    "aberrant": 4
+   },
+   "dismissed_chars": 1894,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "stop",
+   "decision_final": "stop",
+   "s1": [
+    "c5179",
+    "cbc2c"
+   ],
+   "s2": [],
+   "s3": null,
+   "final": [],
+   "gained": [],
+   "dropped": [
+    "c5179",
+    "cbc2c"
+   ],
+   "answer_chars": 1213
+  },
+  {
+   "code": "Re37193",
+   "case": "runFamily_threshold",
+   "arm": "search5",
+   "context_chars": 3697,
+   "item_chars": 1323,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 5,
+   "used": {
+    "search": 1
+   },
+   "dismissed": {
+    "search": 4
+   },
+   "dismissed_chars": 1017,
+   "first_useful": "search",
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c3aa9",
+    "c62ad"
+   ],
+   "s2": [
+    "c3aa9",
+    "cfcfa"
+   ],
+   "s3": null,
+   "final": [
+    "c3aa9",
+    "cfcfa"
+   ],
+   "gained": [
+    "cfcfa"
+   ],
+   "dropped": [
+    "c62ad"
+   ],
+   "answer_chars": 2405
+  },
+  {
+   "code": "Re861c7",
+   "case": "runFamily_threshold",
+   "arm": "search10",
+   "context_chars": 3697,
+   "item_chars": 3043,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 10,
+   "used": {
+    "search": 3
+   },
+   "dismissed": {
+    "search": 7
+   },
+   "dismissed_chars": 2078,
+   "first_useful": "search",
+   "changed": "no",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c3aa9",
+    "c62ad"
+   ],
+   "s2": [
+    "c3aa9"
+   ],
+   "s3": null,
+   "final": [
+    "c3aa9"
+   ],
+   "gained": [],
+   "dropped": [
+    "c62ad"
+   ],
+   "answer_chars": 2514
+  },
+  {
+   "code": "Re86ec5",
+   "case": "adjUnmediated_of_coarse",
+   "arm": "context",
+   "context_chars": 2549,
+   "item_chars": 0,
+   "asked": true,
+   "more_chars": 1468,
+   "more_source": "search",
+   "items": 0,
+   "used": {},
+   "dismissed": {},
+   "dismissed_chars": 0,
+   "first_useful": null,
+   "changed": "no",
+   "decision2": "abstain",
+   "decision_final": "check it",
+   "s1": [],
+   "s2": [],
+   "s3": [
+    "c5688",
+    "cf681"
+   ],
+   "final": [
+    "c5688",
+    "cf681"
+   ],
+   "gained": [
+    "c5688",
+    "cf681"
+   ],
+   "dropped": [],
+   "answer_chars": 2459
+  },
+  {
+   "code": "Red4a9e",
+   "case": "adjUnmediated_of_coarse",
+   "arm": "aberrant5",
+   "context_chars": 2549,
+   "item_chars": 871,
+   "asked": true,
+   "more_chars": 699,
+   "more_source": "aberrant",
+   "items": 5,
+   "used": {
+    "aberrant": 2
+   },
+   "dismissed": {
+    "aberrant": 3
+   },
+   "dismissed_chars": 590,
+   "first_useful": "aberrant",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [],
+   "s2": [
+    "c3ea2"
+   ],
+   "s3": [
+    "c3ea2"
+   ],
+   "final": [
+    "c3ea2"
+   ],
+   "gained": [
+    "c3ea2"
+   ],
+   "dropped": [],
+   "answer_chars": 3688
+  },
+  {
+   "code": "Rf95720",
+   "case": "adjUnmediated_of_coarse",
+   "arm": "search5",
+   "context_chars": 2549,
+   "item_chars": 1468,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 5,
+   "used": {
+    "search": 2
+   },
+   "dismissed": {
+    "search": 3
+   },
+   "dismissed_chars": 854,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [],
+   "s2": [
+    "c5688",
+    "cf681"
+   ],
+   "s3": null,
+   "final": [
+    "c5688",
+    "cf681"
+   ],
+   "gained": [
+    "c5688",
+    "cf681"
+   ],
+   "dropped": [],
+   "answer_chars": 2199
+  },
+  {
+   "code": "Rfcd8b5",
+   "case": "mem_inForce_runOps",
+   "arm": "search5+aberrant5",
+   "context_chars": 4290,
+   "item_chars": 2698,
+   "asked": false,
+   "more_chars": 0,
+   "more_source": null,
+   "items": 10,
+   "used": {
+    "search": 3,
+    "aberrant": 0
+   },
+   "dismissed": {
+    "search": 2,
+    "aberrant": 5
+   },
+   "dismissed_chars": 1845,
+   "first_useful": "search",
+   "changed": "yes",
+   "decision2": "check it",
+   "decision_final": "check it",
+   "s1": [
+    "c38ff",
+    "c9331"
+   ],
+   "s2": [
+    "c5af2"
+   ],
+   "s3": null,
+   "final": [
+    "c5af2"
+   ],
+   "gained": [
+    "c5af2"
+   ],
+   "dropped": [
+    "c38ff",
+    "c9331"
+   ],
+   "answer_chars": 2521
+  }
+ ],
+ "not_recorded": [
+  "tokens and time per reading",
+  "item-level ground truth for mistaken dismissals"
+ ],
+ "raw_readings": "kept by the checker outside the repository; given on request"
+}

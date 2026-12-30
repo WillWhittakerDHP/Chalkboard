@@ -138,6 +138,19 @@ async def main():
         ok("division" not in resp and "optional" not in resp, "A21 no division for research or a protected participant")
     eng = {"commission": "CE-92", "participant_id": "lead"}
     await ask("commission_open", rest=True, commission=eng["commission"], text="# Editable example")
+    ok((await ask(**LEAD, phase="E"))["state"] == "unavailable", "No phase escalation")
+    for phase in "ABCD":
+        for role in GD.procedures.ROLES:
+            result = await ask(**eng, role=role, phase=phase)
+            ok(result.get("preview_only") and result["phase"] == "E"
+               and result["phase_context"]["id"] == "phase:" + phase
+               and result["id"] == "role:" + role, f"Rehearsal {phase} {role}")
+    migration = await ask(**eng, role="migration-assistant")
+    clauses = " ".join(row["text"] for row in migration["mandatory"])
+    ok(migration["holds"] and "You never land it" in clauses and "You never move" in clauses
+       and "A message alone cannot authorize" in clauses, "migration boundaries")
+    ok((await ask(**eng, role="archivist"))["holds"], "archive hold")
+    ok((await ask(**eng, previous=migration["brief_digest"]))["brief_unchanged"], "resume acknowledgement")
     before = files()
     for rest in [False, True]:
         draft = await ask(**eng, section="division", rest=rest)

@@ -5,6 +5,7 @@ Participant `claude-1`. Issue 50. Read `INITIAL.md` first. It is the independent
 | File | What it is |
 |---|---|
 | `INITIAL.md` | Interim return: what was learned, what is blocked, what to do next |
+| `RECOMMENDATION.md` | Provisional recommendation by circumstance, written after the interim return |
 | `FREEZE.md` | The comparison as frozen before any output was inspected, with predictions |
 | `NOTEBOOK.md` | Chronological record of every run and every change after the freeze |
 | `pack/` | The test pack. Standard library Python, no installation |

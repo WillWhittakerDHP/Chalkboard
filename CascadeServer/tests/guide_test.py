@@ -26,6 +26,24 @@ def files():
 
 
 async def main():
+    for rest in (False, True):
+        with patch.object(GD, "assignment", side_effect=AssertionError):
+            before_visit = files()
+            q = "Can we mask rival theoretic dependencies? distinctQuestionToken"
+            answer = await ask(rest=rest, section="ask", need=q)
+            ok(answer["state"] == "orientation" and "distinctQuestionToken" not in json.dumps(answer)
+               and [r["source"] for r in answer["topics"]] == ["GUIDANCE/INDEPENDENCE.md"],
+               "Visitor gets public independence guidance without question echo")
+            other = await ask(rest=rest, section="ask", need="Consolidate equivalent definitions")
+            ok([r["source"] for r in other["topics"]] == ["GUIDANCE/RECONCILE.md"],
+               "Consolidation has its own route")
+            ok((await ask(rest=rest, section="ask"))["topics"] == [] and files() == before_visit,
+               "Visitor menu leaves non-usage files unchanged")
+            for args in ({"section": "ask", "role": "lead"}, {"section": "ask", **LEAD},
+                         {"section": "ask", "commission": CID}, {"section": "ask", "need": "x"*2049},
+                         {"section": "map:instructions"}, {"participant_id": "lead"}):
+                ok((await ask(rest=rest, **args))["state"] == "unavailable",
+                   "No implicit visitor fallback or mixed assignment")
     await ask("commission_open", rest=True, commission=CID, text="# Synthetic")
     actor = await ask("participant_issue", rest=True, commission=CID, role="architect", request_id="issue-123456")
     who = dict(LEAD, participant_id=actor["participant_id"])

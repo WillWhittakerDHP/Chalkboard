@@ -80,7 +80,8 @@ def project(items, readings, bundle=None):
         units[key] = {"source": row["source"], "span": row["span"], "digest": row["digest"], "edges": edges}
     if bundle:
         for key, row in units.items():
-            row["prime"] = bundle["primes"][key]
+            # JSON clients using binary64 would round these 61-bit labels.
+            row["prime"] = str(bundle["primes"][key])
     return units
 
 

@@ -81,7 +81,9 @@ commission)
   api compared "{$BIND,\"a\":{\"rule\":\"one\"},\"b\":{\"rule\":\"two\"}}" | jqok 'd["ok"] and not d["result"]["comparable"] and d["result"]["differ"][0]["field"] == "rule"'
   ok $? "compared identifies a different rule without approving incomplete receipts"
   m guide "{$BIND,\"section\":\"map:instructions\",\"object\":\"role:architect\"}" > "$HD/navigation.json"
-  jqok 'd["ok"] and (r := d["result"])["state"] == "map" and (t := r["trace"])["id"] == "role:architect" and len(t["digest"]) == len(t["view_digest"]) == 64 and t["links"]' < "$HD/navigation.json"
+  jqok 'd["ok"] and (r := d["result"])["state"] == "map" and (t := r["trace"])["id"] == "role:architect"
+        and t["prime"] == str(json.load(open("/opt/cascade/gateway/navigation.json"))["data"]["primes"][t["id"]])
+        and len(t["digest"]) == len(t["view_digest"]) == 64 and t["links"]' < "$HD/navigation.json"
   ok $? "guide verifies the installed map and returns the scoped Architect trace" "$(show 'd.get("error")' 250 < "$HD/navigation.json")"
   show '[d["result"]["generator"], d["result"]["trace"]["digest"], d["result"]["trace"]["view_digest"]]' < "$HD/navigation.json"
   for op in research_status research_get return_file handoff_post search_history; do

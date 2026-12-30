@@ -284,6 +284,9 @@ class Installation(unittest.TestCase):
             items = {"lab_status": tools["lab_status"]}
             units = maps.project(items, catalog, bundle)
             trace = maps.navigate(units, "role:critic")
+            for key in ("role:critic", "tool:lab_status"):
+                wire = json.loads(json.dumps(maps.navigate(units, key)), parse_int=float)
+                self.assertEqual(wire["prime"], str(bundle["primes"][key]))
             self.assertEqual(trace["digest"], catalog["role:critic"]["digest"])
             self.assertEqual(trace["routes"]["exponents"],
                              {"role:critic": 1, "conditions": 1, "recovery": 1, "safeguards": 1, "answer": 1})

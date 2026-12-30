@@ -34,7 +34,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import structure as ST, edition as ED
+from . import core as C, structure as ST, edition as ED
 from .sweep import own
 
 SCHEMA = "CASCADE-POPULATION-1"
@@ -50,7 +50,11 @@ _READING = threading.Lock()
 def default_dir(edition: Path | None) -> Path:
     """Where the server reads the current population: $CASCADE_POPULATION_DIR, else the served corpus edition's
     (edition.py)."""
-    return Path(os.environ.get("CASCADE_POPULATION_DIR") or ((edition or Path("/nonexistent")) / "population"))
+    default = (edition or Path("/nonexistent")) / "population"
+    path = Path(os.environ.get("CASCADE_POPULATION_DIR") or default)
+    if edition and path.resolve() != default.resolve():
+        raise C.GatewayError("the selected population is not the population of the bound edition")
+    return default if edition else path
 
 
 def check_name(population):
@@ -115,7 +119,7 @@ class Population:
                 "foundation": m.get("foundation"), "generated_at": m.get("generated_at"),
                 "dump": (m.get("dump") or {}).get("index_sha256"),
                 "structure": {k: (m.get("structure") or {}).get(k) for k in ("records", "by_tier", "sha256")},
-                "coverage": {"units": cov.get("units"), "by_tier": cov.get("by_tier"),
+                "coverage": {"ambiguous_names_omitted": m.get("ambiguous_names_omitted", 0), "units": cov.get("units"), "by_tier": cov.get("by_tier"),
                              "left_out_count": cov.get("left_out_count", len(left)),
                              "left_out": [{k: r.get(k) for k in ("file", "state", "why", "first_error", "blocked_by")
                                            if r.get(k) is not None} for r in left[:LEFT_OUT_SHOWN]],
@@ -137,7 +141,7 @@ def _load(path: Path):
     except OSError:
         return None, "no current population is served (the corpus refresh writes it; lab_status `corpus`)"
     record = ED.record(path.parent)
-    key = (str(path), ED.output(record, "population"), st.st_ino, st.st_ctime_ns, st.st_mtime_ns, st.st_size,
+    key = (str(path), ED.output(record, "population"), ED.built_revision(record), st.st_ino, st.st_ctime_ns, st.st_mtime_ns, st.st_size,
            ED.mark(path / "structure.jsonl"))
     hit = _CACHE.get(str(path))
     if hit and hit[0] == key:
@@ -154,6 +158,8 @@ def _load(path: Path):
             _CACHE.pop(next(iter(_CACHE)))
         raw = source.read_bytes()
         if record:
+            if meta.get("revision") != ED.built_revision(record):
+                raise C.GatewayError("the population names a different build revision from its edition")
             ED.verify(path, {"POPULATION.json": manifest, meta["structure"]["file"]: raw}, record)
     except (OSError, ValueError, KeyError) as e:
         return None, f"the population at {path} cannot be read: {e}"
@@ -161,13 +167,13 @@ def _load(path: Path):
         return None, "the population's structure.jsonl does not match POPULATION.json (a partial refresh?)"
     rev = (meta.get("revision") or "")[:12]
     recs, others = [], []
-    seen = set()
+    seen, ambiguous = set(), set()
     for line in raw.splitlines():
         r = json.loads(line)
         if not own(r["name"]):
             continue
         if r["name"] in seen:
-            return None, "ambiguous declaration in population: " + r["name"]
+            ambiguous.add(r["name"])
         seen.add(r["name"])
         corpus = f"foundation:{meta.get('foundation')}" if r.get("tier") == "foundation" else f"{r.get('tier')}:{rev}"
         if r.get("kind") not in ("theorem", "def", "opaque", "axiom"):
@@ -177,6 +183,10 @@ def _load(path: Path):
             continue
         r["population"] = True
         recs.append(((corpus, r["name"]), r["stree"], r))
+    if ambiguous:
+        recs = [r for r in recs if r[0][1] not in ambiguous]
+        others = [r for r in others if r["name"] not in ambiguous]
+        meta["ambiguous_names_omitted"] = len(ambiguous)
     pop = Population(path, meta, recs, others)
     _CACHE[str(path)] = (key, pop, size)
     return pop, None
@@ -185,6 +195,11 @@ def _load(path: Path):
 def state(path: Path, build_id: str | None, currency: dict | None = None):
     """(Population | None, label). A population of another foundation build is not served (None) and the label says
     so. `currency` is the served edition's stamp (edition.stamp): whether it is the corpus head's, and why not."""
+    if (currency or {}).get("edition"):
+        d, doc = ED.served()
+        if not d or d.name != currency["edition"] or path != d / "population" or (
+                currency.get("outputs") and currency["outputs"] != doc.get("outputs")):
+            raise C.GatewayError("the population and the supplied stamp refer to different editions")
     pop, why = load(path)
     if pop is None:
         return None, {"name": "current", "state": "absent", "why": why}

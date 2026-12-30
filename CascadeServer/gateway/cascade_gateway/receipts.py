@@ -97,6 +97,8 @@ def read(res, rule, *, stamp=None, stage=None, population=None, unit=None, proje
         losses.append("result limited")
     if res.get("complete") is False:
         losses.append("incomplete coverage")
+    if (pop.get("coverage") or {}).get("ambiguous_names_omitted"):
+        losses.append("ambiguous names omitted")
     if res.get("state") in ("failed", "unavailable", "stale"):
         losses.append("reading unavailable")
     if stage and not index:
@@ -110,6 +112,8 @@ def read(res, rule, *, stamp=None, stage=None, population=None, unit=None, proje
             "losses": losses, "partial": bool(losses or excluded)}
     if res.get("answered_from"):
         item["answered_from"] = res["answered_from"]
+    if stamp.get("built_revision"):
+        item.update(built_revision=stamp["built_revision"], revision=stamp.get("revision"))
     if stamp.get("sources"):
         item["sources"] = stamp["sources"]
     if stamp.get("retained"):

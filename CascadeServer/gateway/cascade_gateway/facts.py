@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import threading
+from collections import Counter
 from functools import cached_property
 from pathlib import Path
 
@@ -32,13 +33,16 @@ _READING = threading.Lock()                  # one reader of an edition not read
 
 
 class Facts:
-    def __init__(self, path: Path, meta: dict, rows: dict, wanted: dict, headers: dict | None = None, references=None):
+    def __init__(self, path: Path, meta: dict, rows: dict, wanted: dict, headers: dict | None = None, references=None, ambiguous=()):
         self.path, self.meta, self.rows, self.wanted = path, meta, rows, wanted
+        self.ambiguous = frozenset(ambiguous)
         self.headers = headers or {}                # file -> its opening comment; none in an edition made before them
         self.references = references if isinstance(references, dict) else None       # the edition's graph, or why it has none
         self.no_references = references if isinstance(references, str) else "this edition publishes no graph of references"
 
     def get(self, name):
+        if name in self.ambiguous:
+            raise C.GatewayError("ambiguous declaration in the served corpus: " + name)
         return self.rows.get(name)
 
     @cached_property
@@ -67,12 +71,17 @@ class Facts:
 
     def near(self, name, direction):
         """{name: bits} one reference away: what `name` refers to ("uses") or what refers to it ("used_by")."""
+        self.get(name)
         g = self.references
         if g:
             i = g["at"].get(name)
             es = {} if i is None else (self._users if direction == "used_by" else g["uses"])[i]
-            return {g["names"][j]: b for j, b in es.items()}
-        return (self._users.get(name) or {}) if direction == "used_by" else self._written(name)
+            out = {g["names"][j]: b for j, b in es.items()}
+        else:
+            out = (self._users.get(name) or {}) if direction == "used_by" else self._written(name)
+        if not self.ambiguous.isdisjoint(out):
+            raise C.GatewayError("a reference has more than one declaration of that name")
+        return out
 
     def users(self, name):
         """{"statement", "proof", "generated"}: the written declarations whose meaning (statement, definition) names it,
@@ -189,15 +198,21 @@ def _read(d):
         keep = lambda pairs: {k: [strings.setdefault(x, x) if isinstance(x, str) else x for x in v]
                               if isinstance(v, list) else v for k, v in pairs}
         rows: dict = {}
+        ambiguous = set()
         for line in raw.pop("facts.jsonl").splitlines():
             r = json.loads(line, object_pairs_hook=keep)
             if r["name"] in rows:
-                return None, "ambiguous declaration in the corpus facts: " + r["name"]
+                ambiguous.add(r["name"])
             rows[r["name"]] = r
         wanted, headers = json.loads(raw["wanted.json"]), json.loads(raw.get("headers.json", "{}"))
     except (OSError, ValueError, KeyError) as e:
         return None, f"the edition's facts cannot be read: {e}"
-    f = Facts(d, meta, rows, wanted, headers, _references(d.parent, strings, meta["files"].get("facts.jsonl")))
+    graph = _references(d.parent, strings, meta["files"].get("facts.jsonl"))
+    if isinstance(graph, dict):
+        ambiguous.update(graph["ambiguous"])
+    for name in ambiguous:
+        rows.pop(name, None)
+    f = Facts(d, meta, rows, wanted, headers, graph, ambiguous)
     return f, None
 
 
@@ -227,8 +242,7 @@ def _references(home, strings, facts=None):
         if (man.get("inputs") or {}).get("facts.jsonl") != facts:      # which tier and module a name has would be other facts'
             return "this edition's graph of references was not written beside the facts it serves"
         names = [strings.setdefault(n, n) for n in named["names"]]
-        if len(set(names)) != len(names):
-            return "ambiguous declaration in the graph"
+        ambiguous = [n for n, k in Counter(names).items() if k > 1]
         uses = []
         for es in used["uses"]:
             j, row = 0, {}
@@ -244,7 +258,7 @@ def _references(home, strings, facts=None):
     why = list(man.get("why_incomplete") or ()) or ([] if whole else ["the edition's graph does not say that it is complete and exact"])
     if said is None:
         whole, why = False, why + ["the edition's record does not name the graph it wrote, so that this graph is this edition's was not checked"]
-    return {"names": names, "at": {n: i for i, n in enumerate(names)}, "uses": uses, "complete": whole, "why": why,
+    return {"names": names, "ambiguous": ambiguous, "at": {n: i for i, n in enumerate(names)}, "uses": uses, "complete": whole, "why": why,
             "view": man["view"], "outside": named.get("outside")}
 
 

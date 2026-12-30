@@ -1,6 +1,7 @@
 """Read-only discovery. Never invoke a suggested tool, deliver leads or record the question."""
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 from pathlib import Path
@@ -112,14 +113,18 @@ def option(name, items, live, obj, who):
             "cost": contracts.cost(name, entry, args), "path_cost": contracts.path_cost(path, items)}
 
 
-def procedure(key, role, phase, catalog):
+def visible(key, role, phase):
     if key.startswith("role:") and role != "lead" and key != "role:" + role:
         return None
     if key.startswith(("phase:", "skill:", "start:")) and key.split(":")[1] != phase:
         return None
     if key.startswith("assess-") and role not in ("lead", "migration-assistant"):
         return None
-    if key not in catalog:
+    return True
+
+
+def procedure(key, role, phase, catalog):
+    if not visible(key, role, phase) or key not in catalog:
         return None
     return procedures.fragment(key)
 
@@ -152,7 +157,7 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
             key = "phase:" + record["phase"]
         if not key and not (need or capability or object):
             key = "entry" if actual == "lead" else "role:" + actual
-        if key:
+        if key and not key.startswith("map:"):
             fragment = procedure(key, actual, record.get("phase", ""), catalog)
             if not fragment:
                 return dict(out, state="unavailable", next="Check the assignment and ask the lead for missing guidance.")
@@ -160,6 +165,21 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
                     "mandatory": fragment.get("mandatory", []), **fragment}
         live = {t.name: t for t in server._tool_manager.list_tools()}
         items = eligible(principal, actual, catalog, live, scope)
+        if key and key.startswith("map:"):
+            from . import maps
+            readings = {k: row for k, row in catalog.items() if visible(k, actual, out["phase"])}
+            layer = key[4:]
+            if layer.startswith("mathematics") and as_of.get("state") != "served":
+                return dict(out, state="unavailable")
+            result = await asyncio.to_thread(maps.view, principal, record, who, actual, layer, object, items, readings,
+                                             more, [who, actual, out["phase"], brief, as_of, layer])
+            if not result:
+                return dict(out, state="no match", next="Check the assignment and ask for a known section or tool.")
+            if result.get("restart"):
+                return dict(out, state="restart", next="Restart discovery with the current assignment and edition.")
+            if "more" in result:
+                out.update(not_shown=True, more=result.pop("more"))
+            return dict(out, state="map", trace=result, generator=maps.VERSION)
     except (OSError, ValueError, KeyError):
         return dict(out, state="unavailable", next="Guidance is incomplete. Pause the affected action.")
     if as_of.get("state") != "served":

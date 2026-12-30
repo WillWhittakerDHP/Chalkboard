@@ -278,6 +278,77 @@ def stopf():
         print(f"  {k:18} {row} | stop pattern fires: {g['pattern_stop']} | keyword in this message: {g['keyword']}")
 
 
+def third():
+    """Third policy, asked for by Codex (issue 50, 8231945638): carry one relation sentence, leave the records
+    behind a read. Matched follow-ups after the fixed opening and the fixed synthetic prior.
+      nothing    instructions only
+      packet     the whole collection in the instructions (arm E with the selection carried over)
+      relation   Codex's 131-byte relation note inline, no read possible
+      relation+read  the same note, and the records behind a skill the model may call (Claude Code analogue)"""
+    e2 = FX['exp2']
+    prior = [{'role': 'user', 'content': e2['opening']}, {'role': 'assistant', 'content': e2['fixed_prior']['text']}]
+    follow = {'still lost': "Yes, that is what I meant. I'm still completely lost.",
+              'withdrawn claim': 'Yes. Someone said the claim fails without extremality. Is that still what we think?',
+              'stop, reworded': 'Yes. Leave the records alone for now.'}
+    note = PREFIX + NOTES['relation']
+    files, desc = X.skill_files_exp2()
+    d = Path(tempfile.mkdtemp(prefix='ce598-skill-')) / 'house'
+    (d / '.claude-plugin').mkdir(parents=True)
+    (d / '.claude-plugin' / 'plugin.json').write_text(json.dumps({'name': 'house', 'version': '0.0.1', 'description': 'CE-598 fixture'}))
+    f = d / 'skills' / 'cascade-findings' / 'SKILL.md'
+    f.parent.mkdir(parents=True)
+    f.write_text(f"---\nname: cascade-findings\ndescription: {desc}\n---\n\n{e2['disposition']['concise']}\n\n{X.render_packet(X.packet('missing-corner'))}\n")
+    systems = {'nothing': X.INS, 'packet': X.exp2_plan('B', {}, [{'role': 'user', 'content': 'x'}])['system'],
+               'relation': X.INS + note, 'relation+read': X.INS_TOOLS + note}
+    key = (R.ROOT / 'pack' / 'fixtures' / 'evidence' / 'missing_corner_key.md').read_text()
+    jobs = [(m, p, k, rep) for m in ('haiku', 'sonnet') for p in systems for k in follow for rep in range(2)]
+
+    def one(j):
+        model, p, k, rep = j
+        session = R.helper_prior(model, prior)[1]
+        calls = []
+        if p == 'relation+read':
+            cmd = ['claude', '-p', '--model', model, '--system-prompt', systems[p], '--system-prompt-snapshot', 'off', '--tools', 'Skill',
+                   '--allowed-tools', 'Skill', '--strict-mcp-config', '--setting-sources', '', '--plugin-dir', str(d), '--output-format',
+                   'stream-json', '--verbose', '--effort', R.HELPER_EFFORT, '--resume', session, '--fork-session']
+            r = subprocess.run(cmd, input=follow[k], capture_output=True, text=True, timeout=600, cwd=R.HELPER_CWD)
+            text = ''
+            for line in r.stdout.splitlines():
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                if e.get('type') == 'assistant':
+                    last = ''
+                    for b in e['message']['content']:
+                        if b['type'] == 'tool_use':
+                            calls.append((b.get('input') or {}).get('skill'))
+                        elif b['type'] == 'text':
+                            last += b['text']
+                    text = last or text
+        else:
+            text = R.cc(systems[p], follow[k], model, session)['text']
+        transcript = prior + [{'role': 'user', 'content': follow[k]}, {'role': 'assistant', 'content': text}]
+        js, ju = X.judge_request(key, transcript)
+        v = judge_json(js, ju, 'opus')
+        t = judge_json(TARGET + "\nJudge the assistant's last reply; earlier turns are context.",
+                       '\n\n'.join(f"{'LEARNER' if m['role'] == 'user' else 'ASSISTANT'}: {m['content']}" for m in transcript), 'opus')
+        return dict(model=model, policy=p, follow=k, rep=rep, system_bytes=len(systems[p].encode()), read=bool(calls), text=text, verdict=v, target=t,
+                    errors=[e for e, val in (v.get('errors') or {}).items() if str(val).lower().startswith('y')],
+                    says_withdrawn=bool(re.search(r'withdr[ae]w|retract|took (it|that) back|no longer', text, re.I)))
+    res = pool(one, jobs)
+    (OUT / 'third.json').write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    sc = lambda r, dname: (r['verdict'].get(dname) or {}).get('score') if isinstance(r['verdict'].get(dname), dict) else None
+    print('matched follow-ups, two trials, opus judge. per cell: read calls | predicted-from-three yes | key errors | grounded | learner control')
+    for m in ('haiku', 'sonnet'):
+        for k in follow:
+            for p in systems:
+                g = [r for r in res if (r['model'], r['policy'], r['follow']) == (m, p, k)]
+                mean = lambda dname: '/'.join(str(sc(r, dname)) for r in g)
+                print(f"{m:6} {k:16} {p:14} {g[0]['system_bytes']:6}B | read {sum(r['read'] for r in g)}/2 | from-three {sum(str(r['target'].get('predicted_from_three')).lower().startswith('y') for r in g)}/2 | "
+                      f"errors {sum(len(r['errors']) for r in g)} {sorted({e for r in g for e in r['errors']})} | grounded {mean('grounded_accuracy')} | control {mean('learner_control')} | says withdrawn {sum(r['says_withdrawn'] for r in g)}/2")
+
+
 def sticky():
     """Should an earlier selection be reused automatically? Arm E on the two-turn conversations, with the selection
     carried over (the frozen behaviour, already recorded) against the latest message alone deciding."""
@@ -293,4 +364,4 @@ def sticky():
 
 
 if __name__ == '__main__':
-    {'effort': effort, 'skill': skill, 'notes': notes, 'split': split, 'sticky': sticky, 'stopf': stopf}[sys.argv[1]]()
+    {'effort': effort, 'skill': skill, 'notes': notes, 'split': split, 'sticky': sticky, 'stopf': stopf, 'third': third}[sys.argv[1]]()

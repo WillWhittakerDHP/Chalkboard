@@ -72,8 +72,12 @@ commission)
   api ws_create '{"workspace":"e2e-unbound-probe","commission":"'"$COM"'","participant_id":"critic-99"}' | jqok '(not d["ok"]) and "was not issued" in d["error"]'; ok $? "a write by an unissued participant is refused"
   # What the registry serves, and that nothing else is there to ask (config/surface.json).
   c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$TH" -H 'Content-Type: application/json' -X POST $U/api/v1/commission_status -d '{"commission":"list"}'); [ "$c" = 403 ]; ok $? "research,bank token → commissions 403 ($c)"
-  m commission_status "{\"commission\":\"$COM\",\"participant_id\":\"lead\"}" | jqok 'set(d["result"]) <= {"commission","brief","participants","questions","orientation","request_id"} and d["result"]["brief"] and all(set(p) <= {"id","role","issued_at","last_call","first_reading_open"} for p in d["result"]["participants"])'; ok $? "an open commission is its record, its brief and its participants"
+  m commission_status "{\"commission\":\"$COM\",\"participant_id\":\"lead\"}" | jqok 'set(d["result"]) <= {"commission","brief","participants","questions","orientation","request_id","entry"} and d["result"]["brief"] and len(d["result"]["entry"]["brief_digest"]) == 64 and "guide(" in d["result"]["entry"]["call"] and all(set(p) <= {"id","role","issued_at","last_call","first_reading_open"} for p in d["result"]["participants"])'; ok $? "an open commission is its record, its brief and its participants"
   m commission_status '{"commission":"list"}' | jqok 'd["ok"] and set(d["result"]) <= {"open","next"} and any(c["id"] == "'"$COM"'" for c in d["result"]["open"])'; ok $? "the open commissions and the next free numbers"
+  m guide "{$BIND,\"role\":\"architect\"}" | jqok 'd["ok"] and d["result"]["id"] == "role:architect" and d["result"]["mandatory"] and d["result"]["text"]'
+  ok $? "guide resolves the engineering lead and reads the installed Architect instructions"
+  m guide "{$BIND,\"previous\":\"stale\"}" | jqok 'd["ok"] and d["result"]["state"] == "changed" and not d["result"]["options"]'
+  ok $? "guide requires a new brief read after drift"
   for op in research_status research_get return_file handoff_post search_history; do
     c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$MH" -H 'Content-Type: application/json' -X POST $U/api/v1/$op -d '{}'); [ "$c" = 404 ]; ok $? "no operation $op ($c)"
   done

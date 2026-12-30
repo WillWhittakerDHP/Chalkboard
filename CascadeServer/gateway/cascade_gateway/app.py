@@ -856,7 +856,9 @@ async def guide(commission: str, participant_id: str, need: str | None = None, o
     """Preview only. Use the assigned commission and participant_id. For an open first reading use
     first_reading or lab_status alone. Ask a short question in need, optionally give a declaration or workspace
     name in object. Or give a capability name, your role, phase or section (safeguards, recovery, evidence,
-    conditions). Read holds and mandatory instructions first. Repeat the same query with more for alternatives.
+    conditions). For a source trace use section map:instructions with object role:architect or another section,
+    map:capabilities with a tool name, map:mathematics with a declaration or map:collaboration for your assignment.
+    Append -users for reverse links. Read holds and mandatory instructions first. Repeat the same query with more for alternatives.
     Pass a previous brief_digest to check for change. No tool runs and no question is retained."""
     return await GD.preview(me(), mcp, tool_scope, commission=commission, participant_id=participant_id, need=need,
                             object=object, capability=capability, role=role, phase=phase, section=section,

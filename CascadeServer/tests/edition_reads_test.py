@@ -141,6 +141,94 @@ class Reads(unittest.TestCase):
         receipt = RC.read({}, "search_theorems", stamp=stamp, stage="population", population=label)["receipt"]
         self.assertEqual((receipt["revision"], receipt["built_revision"]), ("pin", "M.a"))
 
+    def test_search_selection(self):
+        publish(self.a, "M.alpha")
+        self.serve(self.a)
+        ED.bind()
+        self.addCleanup(A.PRINCIPAL.reset, A.PRINCIPAL.set(C.Principal("test", "test", ["inspect"])))
+        self.enterContext(patch.object(A.I, "resolve_build", return_value=("build", {"build_id": "installed"})))
+        self.enterContext(patch.object(C, "directory_lookup", return_value={"results": []}))
+        self.enterContext(patch.object(A.OP, "for_results"))
+
+        def query(text, limit=20):
+            return asyncio.run(A.search_theorems(text, limit=limit))["receipt"]
+
+        exact, prefix = query("M.alpha"), query("M.AL")
+        self.assertEqual(exact["selection"], prefix["selection"])
+        self.assertNotIn("M.AL", json.dumps(prefix))
+        self.assertTrue(RC.compared(exact, query("M.alpha"))["comparable"])
+        self.assertFalse(RC.compared(exact, prefix)["comparable"])
+        self.assertFalse(RC.compared(exact, query("M.alpha", 10))["comparable"])
+        self.assertFalse(RC.compared(exact, query("missing"))["comparable"])
+        self.assertEqual(query("M.al", 500)["limit"], 200)
+        capped = query("M.al", 1)
+        self.assertIn("result total unknown", capped["losses"])
+        self.assertNotIn("total", capped)
+        self.assertTrue(capped["partial"])
+        old = {k: v for k, v in exact.items() if k != "query_sha256"}
+        self.assertIn("query_sha256", RC.compared(old, old)["unknown"])
+        self.assertFalse(RC.compared(old, old)["comparable"])
+
+    def test_selection_counts(self):
+        def receipt(mode, **response):
+            return RC.read(response, "search_theorems", projection=mode, query="question", limit=1,
+                           population={"coverage": {"left_out_count": 0}})["receipt"]
+
+        rows = [{"name": "one"}]
+        for mode, data in (("words", {"results": rows, "matched": 5}),
+                           ("statement", {"results": rows, "count": 5}),
+                           ("shape", {"results": rows, "count": 5}),
+                           ("related", {"counts": {"equivalent": 5}, "equivalent": rows})):
+            got = receipt(mode, **data)
+            self.assertEqual((got["selected"], got["total"]), (1, 5))
+            self.assertTrue(got["partial"])
+            self.assertIn("result limited", got["losses"])
+        got = receipt("pattern", results=rows, count=1, truncated=True)
+        self.assertNotIn("total", got)
+        self.assertIn("result limited", got["losses"])
+        self.assertFalse(receipt("pattern", results=rows, count=1, truncated=False)["partial"])
+        page = RC.read({"run": "s", "offset": 4, "total": 5, "results": rows}, "sweep_candidates",
+                       projection="all", query=None, limit=1)["receipt"]
+        self.assertEqual((page["run"], page["offset"]), ("s", 4))
+        self.assertIn("result limited", page["losses"])
+
+    def test_loogle_receipt(self):
+        self.addCleanup(A.PRINCIPAL.reset, A.PRINCIPAL.set(C.Principal("test", "test", ["inspect"])))
+        state = {"build": "B", "index_key": "indexed", "index": {"key": "indexed", "source_revision": "R",
+                                                                 "current": True, "left_out": []}}
+
+        def search(response):
+            with patch.object(A.I, "poll_loogle", return_value=response):
+                return asyncio.run(A.search_theorems("question", match="loogle", limit=100))
+
+        def poll(raw):
+            result = A.I.loogle_result(raw, state, 2)
+            return search(dict(result, state="complete", limit=2))["receipt"]
+
+        self.assertEqual(search({"state": "running"}), {"state": "running"})
+        self.assertTrue(search({"state": "unavailable"})["receipt"]["partial"])
+        empty = poll({"hits": [], "count": 0})
+        self.assertEqual((empty["index"], empty["revision"], empty["limit"]), ("indexed", "R", 2))
+        self.assertTrue(RC.compared(empty, empty)["comparable"])
+        for reason, outcome in (("heartbeats", "gave_up"), ("bad syntax", "query_error")):
+            got = poll({"error": reason})
+            self.assertEqual(got["outcome"], outcome)
+            self.assertTrue(got["partial"] and got["losses"])
+            self.assertNotIn("total", got)
+            self.assertFalse(RC.compared(got, got)["comparable"])
+        limited = poll({"hits": [{"name": "one"}, {"name": "two"}], "count": 8})
+        self.assertIn("result limited", limited["losses"])
+        one, two = (poll({"hits": [{"name": name}], "count": 1}) for name in ("one", "two"))
+        self.assertEqual([d["field"] for d in RC.compared(one, two)["differ"]], ["selection"])
+        self.assertFalse(RC.compared(one, two)["comparable"])
+        inconsistent = poll({"hits": [{"name": "one"}], "count": 0})
+        self.assertIn("result total unknown", inconsistent["losses"])
+        self.assertNotIn("total", inconsistent)
+        state["index"].update(current=False, left_out=[{"file": "missing"}])
+        stale = poll({"hits": [], "count": 0})
+        self.assertEqual(stale["exclusions"], 1)
+        self.assertTrue(stale["partial"] and stale["losses"])
+
     def test_interrupted(self):
         publish(self.a, "M.a")
         self.serve(self.a)

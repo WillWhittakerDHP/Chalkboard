@@ -1036,6 +1036,7 @@ async def sweep_candidates(kind: str | None = None, query: str | None = None, li
     current = inputs.get("population") == "current"
     return RC.read(res, "sweep_candidates", stamp=res.get("edition") if current else None,
                    stage="population" if current else None, projection=kind or "all",
+                   query=query, limit=max(1, min(int(limit or 20), 100)),
                    population={"name": inputs.get("population"), "foundation": inputs.get("build_id"),
                                "revision": inputs.get("corpus_revision")}, losses=[] if res.get("run") else ["no sweep"])
 
@@ -1096,14 +1097,16 @@ async def search_theorems(query: str, build: str | None = None, limit: int = 20,
             raise C.GatewayError("match=\"loogle\" reads Loogle's index of the current corpus; no other population "
                                  "applies")
         res = await I.poll_loogle(me().name, query, limit, build, corpus="cascade")
-        return RC.read(res, "search_theorems", projection=match, population={"name": "loogle"})
+        return RC.read(res, "search_theorems", projection=match, population={"name": "loogle"},
+                       query=query, limit=res.get("limit", limit))
     if match == "words":
         if build or population not in (None, "current"):
             raise C.GatewayError('match="words" reads the current corpus; no other population applies')
         res = await asyncio.to_thread(W.search, query, min(max(limit, 1), 100))
         CO.for_results(res)
         await OP.for_results(res)
-        return RC.read(res, "search_theorems", stamp=res.get("population"), stage="facts", projection=match)
+        return RC.read(res, "search_theorems", stamp=res.get("population"), stage="facts", projection=match,
+                       query=query, limit=min(max(limit, 1), 100))
     res = I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match, population=population)
     if match == "name" and " " in query.strip() and isinstance(res, dict) and res.get("results") == []:
         res["next"] = 'match="name" reads names only; match="words" ranks declarations for a question in ordinary words'
@@ -1113,6 +1116,7 @@ async def search_theorems(query: str, build: str | None = None, limit: int = 20,
     pop = res.get("population") or {}
     current = pop.get("edition") or pop.get("name") == "current" and not NP.parse(population)[0]
     return RC.read(res, "search_theorems", projection=match, population=pop,
+                   query=query, limit=min(max(limit, 1), 200),
                    stamp=ED.stamp() if current else None, stage="population" if current else None)
 
 

@@ -192,6 +192,7 @@ async def while_running():
     x = await call("lean_check", **v); (repo / "B.lean").write_text("b3"); y = await call("lean_check", **v); GO.touch()
     ok(b["check_id"] != a["check_id"] and (await finish("lean_verify", a, **v))["changed_while_running"] == ["B.lean"], "an import changed while lean_verify runs: a second run, and the first says so")
     ok(y["check_id"] != x["check_id"] and await refused(call("lean_check", check_id=x["check_id"], **v), "superseded"), "while lean_check runs: it is replaced, and says so")
+    await settled()  # the other verification and replacement must finish before the next fixture resets the host
 
 
 async def chosen_for_the_run():
@@ -304,8 +305,8 @@ async def over_http():
         ok(n == 1 and r["state"] == "complete" and not r["new_submission"] and again["new_submission"] and len(runs()) == 2,
            f"{how}: a client that left before the answer gets the finished result on its next call; after that, a call is a new run", (n, r, again))
     reset(); r = await ask("/api/v1/python", {"workspace": "w", "script": "x.py"}); s = await ask("/api/v1/lean_snippet", {"workspace": "w", "code": "x"})
-    ok(set(r["result"]) == {"job", "stdout", "stderr_tail"} and set(s["result"]) == {"job", "report", "stderr_tail", "build_currency"} and not K.RUNS.runs,
-       "REST without it answers as it always has", (r, s))
+    ok(set(r["result"]) == {"job", "stdout", "stderr_tail", "receipt"} and r["result"]["receipt"]["origin"] == "workspace" and set(s["result"]) == {"job", "report", "stderr_tail", "build_currency"} and not K.RUNS.runs,
+       "REST without polling returns the workspace reading and creates no check_id", (r, s))
     K.LONG_POLL = 0.15; server.should_exit = True; await task
 
 

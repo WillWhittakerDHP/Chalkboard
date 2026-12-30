@@ -230,7 +230,7 @@ def name_revision(key, rev):
     try:
         git("merge-base", "--is-ancestor", doc["revision"], rev)
     except subprocess.CalledProcessError:
-        write(f, {**doc, "revision": rev})
+        write(f, {**doc, "built_revision": doc.get("built_revision", doc["revision"]), "revision": rev})
 
 
 def keep_reading(rev, build):

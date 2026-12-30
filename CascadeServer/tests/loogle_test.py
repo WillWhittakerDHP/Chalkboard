@@ -364,7 +364,15 @@ for pkg in ("mathlib", "batteries"):
     (merged / ".lake/packages" / pkg / ".lake/build/lib/lean").mkdir(parents=True)
 (merged / ".lake/packages/notbuilt").mkdir(parents=True)
 J.LOOGLE = lb
-argv, env = J.loogle_argv(IDENT, merged, [IKEY, "7"])
+argv, env, mounts = J.loogle_argv(IDENT, merged, [IKEY, "7"])
+def mounted(args):
+    return {x for x in args if x == str(lb) or x.startswith(str(lb) + "/")}
+
+
+base = J.bwrap_argv("w", IDENT, merged, "/work")
+check(not mounted(base), "ordinary jobs have no Loogle index or build trees")
+check(mounted(J.bwrap_argv("w", IDENT, merged, "/work", mounts)) ==
+      {argv[0], str(lb / "index" / IKEY / "Mathlib.loogle-index")}, "Mathlib mount excludes all corpus indexes")
 check(argv[0] == str((lb / "x/bin/loogle").resolve()) and argv[-2:] == ["--max-results", "7"]
       and "--interactive" in argv and argv[argv.index("--module") + 1] == "Mathlib"
       and argv[argv.index("--index-mode") + 1] == "read", "profile argv: staged binary, Mathlib, read-only index, limit", argv)
@@ -407,7 +415,10 @@ cd = lb / "corpus" / CKEY
 (cd / "lib").mkdir(parents=True); (cd / "lib/CascadeLoogle.olean").write_text("")
 (cd / "CascadeLoogle.loogle-index").write_text("")
 (cd / "index.json").write_text(json.dumps({"foundation_build": CIDENT["build_id"]}))
-argv, env = J.loogle_argv(CIDENT, merged, [CKEY, "9"])
+argv, env, mounts = J.loogle_argv(CIDENT, merged, [CKEY, "9"])
+check(mounted(J.bwrap_argv("w", CIDENT, merged, "/work", mounts)) ==
+      {argv[0], str(cd / "lib"), str(cd / "CascadeLoogle.loogle-index")},
+      "corpus search mounts only its own index, modules and executable")
 lp = env[env.index("LEAN_PATH") + 1].split(":")
 check(argv[argv.index("--module") + 1] == "CascadeLoogle"
       and argv[argv.index("--index-file") + 1] == str(cd / "CascadeLoogle.loogle-index")
@@ -422,8 +433,8 @@ check(refused(lambda: J.loogle_argv(CIDENT, merged, ["corpus--../../x-0123456789
 check(refused(lambda: J.loogle_argv(CIDENT, merged, [CKEY, "9"])), "corpus profile refuses an incomplete corpus index")
 (lb / "current.json").write_text(json.dumps({"bin": "/usr/bin/env", "commit": COMMIT, "toolchain": SEL}))
 check(refused(lambda: J.loogle_argv(IDENT, merged, [IKEY, "7"])), "profile refuses a binary outside shared/loogle")
-check("loogle" in J.PROFILES and '"--ro-bind", str(LOOGLE), str(LOOGLE)' in (REPO / "CascadeServer/sbin/cascade-job").read_text(),
-      "the profile is registered and shared/loogle is bound read-only")
+check("loogle" in J.PROFILES and mounts[::3] == ["--ro-bind"] * 3 and mounts[1::3] == mounts[2::3],
+      "the registered profile mounts every selected file and module directory read-only")
 
 print("fails:", fails)
 sys.exit(1 if fails else 0)

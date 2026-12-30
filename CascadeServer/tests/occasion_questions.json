@@ -29,6 +29,7 @@
   "commission_stop": ["How do I stop this commission?"],
   "compare_unfolded": ["How can I compare the statements after they are unfolded?", "Are these two definitions the same thing under different names?"],
   "compare_versions": ["How do I compare pinned versions of this module?"],
+  "compared": ["How can I compare two receipts from different editions?"],
   "development": ["Can I open a single development to see its contents?"],
   "evaluate_expression": ["How do I evaluate this expression in Lean?"],
   "existing": ["Is this declaration already here?", "Which copies of this theorem exist?", "Are these two definitions the same thing under different names?", "Have we proved this before?", "Do these two look like the same thing?", "Can I find equivalents in my workspace files?"],

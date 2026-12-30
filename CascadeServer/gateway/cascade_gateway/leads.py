@@ -99,7 +99,7 @@ def _touches(scope):
 
 def _rows(role):
     d, _ = ED.served()
-    doc = ED._read(d / "leads" / "leads.json") if d else None
+    doc = ED.read_json(d / "leads", "leads.json") if d else None
     if doc is None:
         raise C.GatewayError("no opening leads are served: " + (ED.stamp().get("why") or "the served edition predates them"))
     out = [(r["kind"], r["score"], r["key"], r["text"], r["names"], r["files"]) for r in doc["leads"] if r["kind"] in ORDER[role]]

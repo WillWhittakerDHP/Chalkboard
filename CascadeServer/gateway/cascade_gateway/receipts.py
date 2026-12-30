@@ -77,7 +77,50 @@ def declaration(row, users, complete):
     return item
 
 
-def read(res, rule, *, stamp=None, stage=None, population=None, unit=None, projection=None, losses=(), script=None):
+def _selection(res, projection, query, limit, losses):
+    """Keep digests of the question and the ordered answer, never the question text."""
+    item = {"query_sha256": ED.digest(query), "limit": limit}
+    if res.get("run"):
+        item.update(run=res["run"], offset=res.get("offset", 0))
+        if res.get("not_looked_for"):
+            losses.append("some candidate kinds unavailable")
+    if projection == "loogle":
+        item["outcome"] = res.get("outcome")
+        if item["outcome"] not in ("matches", "no_match"):
+            losses.append("Loogle did not complete the search")
+            return item
+    if projection == "related":
+        counts = res.get("counts") or {}
+        groups = {k: res[k] for k in counts if isinstance(res.get(k), list)}
+        if not groups or groups.keys() != counts.keys() or any(
+                type(n) is not int or n < len(groups[k]) for k, n in counts.items()):
+            losses.append("result counts unknown")
+            return item
+        item.update(selection=ED.digest(groups), selected=sum(map(len, groups.values())), total=sum(counts.values()))
+    elif isinstance(res.get("results"), list):
+        rows = res["results"]
+        item.update(selection=ED.digest(rows), selected=len(rows))
+        # Pattern counts only the rows shown. Name search returns no count or extra row.
+        if projection == "pattern":
+            total = len(rows) if res.get("truncated") is False else None
+        elif projection == "name":
+            total = len(rows) if len(rows) < limit else None
+        else:
+            total = res.get("total", res.get("count", res.get("matched")))
+        if type(total) is int and total >= len(rows):
+            item["total"] = total
+    else:
+        losses.append("result selection unknown")
+        return item
+    if "total" not in item:
+        losses.append("result total unknown")
+    elif item["selected"] < item["total"] and "result limited" not in losses:
+        losses.append("result limited")
+    return item
+
+
+def read(res, rule, *, stamp=None, stage=None, population=None, unit=None, projection=None, losses=(), script=None,
+         query=None, limit=None):
     if not isinstance(res, dict) or res.get("state") in ("queued", "running"):
         return res
     stamp = stamp or {}
@@ -103,6 +146,22 @@ def read(res, rule, *, stamp=None, stage=None, population=None, unit=None, proje
         losses.append("reading unavailable")
     if stage and not index:
         losses.append("stage output not verified")
+    selection = {}
+    if limit is not None:
+        if projection == "loogle":
+            # The completed poll carries its own index, independent of the served edition.
+            meta = res.get("index") or {}
+            index = meta.get("key")
+            pop = {**pop, "revision": meta.get("source_revision")}
+            if isinstance(meta.get("left_out"), list):
+                excluded = len(meta["left_out"])
+            if not index or not pop["revision"]:
+                losses.append("Loogle index identity unknown")
+            if meta.get("current") is not True:
+                losses.append("Loogle index not confirmed current")
+        if excluded is None:
+            losses.append("population coverage unknown")
+        selection = _selection(res, projection, query, limit, losses)
     item = {"origin": "resident", "rule": rule, "projection": projection, "unit": unit,
             "foundation": pop.get("foundation") or stamp.get("foundation_build") or res.get("build_id") or res.get("build"),
             "revision": pop.get("revision") or stamp.get("revision"), "edition": stamp.get("edition"),
@@ -120,10 +179,11 @@ def read(res, rule, *, stamp=None, stage=None, population=None, unit=None, proje
         item["retained"] = True
     if script:
         item.update(script=script, executable=sha(C.REPO_SNAPSHOT / script), inputs=index)
-    if isinstance(res.get("results"), list):
+    if not selection and isinstance(res.get("results"), list):
         item["selected"] = len(res["results"])
-    if isinstance(res.get("total"), int):
+    if not selection and isinstance(res.get("total"), int):
         item["total"] = res["total"]
+    item.update(selection)
     return {**res, "receipt": {k: v for k, v in item.items() if v is not None}}
 
 
@@ -140,6 +200,8 @@ def compared(a, b, mapping=None):
             same.append(key)
         else:
             differ.append({"field": key, "a": a[key], "b": b[key]})
+    if any(r.get("rule") in ("search_theorems", "sweep_candidates") for r in (a, b)):
+        missing.extend(k for k in ("query_sha256", "limit", "selection", "total") if k not in a and k not in b)
     out = {"comparable": all(k in same for k in ("rule", "foundation", "index", "projection", "population"))
            and not missing and not differ and a.get("partial") is False and not a.get("losses"),
            "same": same, "differ": differ, "unknown": missing,

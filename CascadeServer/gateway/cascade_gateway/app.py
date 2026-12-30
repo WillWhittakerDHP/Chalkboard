@@ -201,6 +201,22 @@ async def bound(commission, participant_id, op):
 async def op_ws_create(workspace: str, commission: str | None = None, participant_id: str | None = None, base: str = "main",
                        branch: str | None = None, release: str | None = None, build: str | None = None):
     b = await bound(commission, participant_id, "workspace_create")
+    if workspace == "isolated":
+        cid, actor = b.get("commission"), b.get("participant_id")
+        if not cid or not actor or branch or base != "main":
+            raise C.GatewayError("Isolated allocation requires an assigned participant, main and no branch override.")
+        # The single gateway worker performs selection and creation without yielding.
+        branch = f"lab/{cid.lower()}/isolated-{actor}"
+        owned = [w["ws"] for w in C.list_ws() if w.get("commission") == cid
+                 and w.get("branch") == branch and w["ws"] in C.research_slots()]
+        if owned:
+            if len(owned) != 1 or C.get_ws(owned[0]).get("created_by_participant") != actor:
+                raise C.GatewayError("Ambiguous isolated workspace. Ask the lead before continuing.")
+            workspace = owned[0]
+        else:
+            workspace = next((s for s in C.research_slots() if not C.ws_meta_path(s).exists()), None)
+            if not workspace:
+                raise C.GatewayError(C.slot_advice(None))
     ws = workspace.partition(":")[0]
     held = next((m.get("commission") for m in C.list_ws() if m["ws"] == ws), None)
     ended = missing = None
@@ -857,7 +873,7 @@ async def guide(commission: str | None = None, participant_id: str | None = None
     """Preview only. Without an assignment use section="ask" and a short need for read-only guidance.
     For assigned work use the assigned commission and participant_id. For an open first reading use
     first_reading or lab_status alone. Ask a short question in need, optionally give a declaration or workspace
-    name in object. Or give a capability name, your role, phase or section (safeguards, recovery, evidence,
+    name in object. Or give a capability name, your role and/or phase, or section (safeguards, recovery, evidence,
     conditions). For a source trace use section map:instructions with object role:architect or another section,
     map:capabilities with a tool name, map:mathematics with a declaration or map:collaboration for your assignment.
     Append -users for reverse links. Read holds and mandatory instructions first. Repeat the same query with more for alternatives.
@@ -883,7 +899,9 @@ def lab_usage(days: int = 7, since: str | None = None, until: str | None = None,
 @mcp.tool()
 async def workspace_create(workspace: str, commission: str | None = None, participant_id: str | None = None, base: str = "main",
                            branch: str | None = None, release: str | None = None, build: str | None = None) -> dict:
-    """A research workspace for your commission: cascade-research, or cascade-research-2 and on while others are at
+    """Use workspace="isolated" with commission and participant_id, main and no branch override for a
+    separate participant checkout. Reuse its returned ws only. If full, defer without borrowing another slot.
+    A research workspace for your commission: cascade-research, or cascade-research-2 and on while others are at
     work. Your commission's own one is resumed with its working tree (see workspace_status before editing), without
     files of the kinds a workspace does not publish: the answer then has `resumed`, which says who made it and what is
     running in it, and a participant who wants one to itself takes another name; a stopped or closed commission's slot can be reused as soon
@@ -1968,7 +1986,7 @@ async def commission_amend(commission: str, text: str, participant_id: str | Non
 async def commission_status(commission: str, participant_id: str | None = None) -> dict:
     """Start here when taking up a commission: an open one's record (phase, phase_skill, revision), its brief (the
     questions asked) and, given a participant_id of it, its participants, each with when it last called the server
-    and any first reading it still has open. A stopped or closed commission is its number and state. commission="list" gives the open commissions and
+    and its open flag or last_recorded_reading ID for first-reading recovery. A stopped or closed commission is its number and state. commission="list" gives the open commissions and
     the next free number of each series. participant_id="lead" adds `orientation`: the compact landscape of the corpus."""
     if commission.strip().lower() == "list":
         return await R.call(me(), "/commission/list", {})

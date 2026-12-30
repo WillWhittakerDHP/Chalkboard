@@ -9,7 +9,8 @@ from pathlib import Path
 from . import contracts, core as C, edition as ED, present, procedures, research as R, trials
 
 
-ENTRY = ("Use your commission and participant_id on every call. Read commission_status and its "
+ENTRY = ('Without an assignment ask guide(section="ask", need=...) for read-only orientation. '
+         "For assigned work, use your commission and participant_id on every call. Read commission_status and its "
          "safeguards before work. During a first reading use only first_reading and lab_status. "
          "After interruption check the current brief and any earlier result before repeating a write. "
          "If guide is missing use lab_status(my_tools=...) for refresh instructions. Direct calls remain available. "
@@ -148,9 +149,39 @@ def division(brief, as_of):
     }
 
 
+def visitor(need):
+    """Static orientation only. No register, assignment, corpus or question lookup."""
+    reply = {"state": "orientation", "source": "GUIDANCE/ASK.md",
+             "limits": "Read-only guidance for uncommissioned questions. No check ran. "
+                       "No permissions granted. Assigned readers must follow their safeguards."}
+    words = contracts.words(need or "")
+    topics = []
+    if words & {"mask", "masking", "rival", "exclude", "exclusion", "independence", "dependency", "dependencies"}:
+        topics.append({"source": "GUIDANCE/INDEPENDENCE.md",
+                       "advice": "Separate visibility, imports and actual proof dependencies. Look for a "
+                                 "delivery trace and a scoped elaboration result. For authorized checks, "
+                                 "lean_check distinguishes must_not_use from must_not_import."})
+    if words & {"consolidate", "consolidation", "equivalent", "duplicate", "duplicates", "merge", "reconcile"}:
+        topics.append({"source": "GUIDANCE/RECONCILE.md",
+                       "advice": "Check which clients require each property. Try a shared weaker foundation, "
+                                 "an existing primitive or two names over one implementation. Compare imports "
+                                 "and universe requirements before sacrificing either property."})
+    reply["topics"] = topics
+    if not topics:
+        reply["next"] = "Ask about proof independence or consolidation. For other topics start at README.md."
+    return reply
+
+
 async def preview(principal, server, scope, *, commission, participant_id, need, object, capability,
                   role, phase, section, more, previous):
     C.require(principal, "memory")
+    if section == "ask":
+        if (any(v is not None for v in (commission, participant_id, object, capability, role, phase, more, previous))
+                or (need is not None and (not isinstance(need, str) or len(need) > 2048))):
+            return {"safeguards": LOCKED, "state": "unavailable"}
+        return visitor(need)
+    if commission is None or participant_id is None:
+        raise C.GatewayError("Assigned guidance requires both commission and participant_id.")
     binding = await assignment(principal, commission, participant_id)
     if binding is None:
         return {"safeguards": LOCKED, "state": "unavailable"}

@@ -1,0 +1,7 @@
+# Proof independence and exposure
+
+Ask separately what was visible, what was imported, and what the proof actually used. Hiding a search result does not establish independence. A proof can avoid a visible dependency.
+
+For evidence, look for a pinned case, a forbidden set, and the outcome of an elaborated check including indirect dependencies. A failed check should give a path. An authorized investigator can use `lean_check` with `must_not_use` to test dependence and `must_not_import` to test imports. This page performs neither check.
+
+Look for matched proof tests and scoped exclusion checks in the research record. Neither establishes that every retrieval surface hides a rival theory. Look for the actual delivery trace before claiming that.

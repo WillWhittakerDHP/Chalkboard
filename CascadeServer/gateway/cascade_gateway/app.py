@@ -807,7 +807,8 @@ class RecordedMCP(MCPServer):
 
 
 mcp = RecordedMCP("cascade-lab", title="Chalkboard", instructions=(
-    "Chalkboard, Cascade's research server. landscape shows what mathematics there is, development(name) opens "
+    "Chalkboard, Cascade's research server. Without an assignment start with guide(section=\"ask\", need=...) "
+    "for read-only guidance. For assigned work follow your safeguards. landscape shows what mathematics there is, development(name) opens "
     "one part of it and inspect_definition one declaration, all from the current corpus. For work, start with "
     "lab_status, then workspace_create (or "
     "workspace_list to resume). Edit with file_write, elaborate with lean_check, interact with Lean through "
@@ -850,10 +851,11 @@ async def lab_status(my_tools: list[str] | None = None, commission: str | None =
 
 
 @mcp.tool(annotations=RO)
-async def guide(commission: str, participant_id: str, need: str | None = None, object: str | None = None,
+async def guide(commission: str | None = None, participant_id: str | None = None, need: str | None = None, object: str | None = None,
                 capability: str | None = None, role: str | None = None, phase: str | None = None,
                 section: str | None = None, more: str | None = None, previous: str | None = None) -> dict:
-    """Preview only. Use the assigned commission and participant_id. For an open first reading use
+    """Preview only. Without an assignment use section="ask" and a short need for read-only guidance.
+    For assigned work use the assigned commission and participant_id. For an open first reading use
     first_reading or lab_status alone. Ask a short question in need, optionally give a declaration or workspace
     name in object. Or give a capability name, your role, phase or section (safeguards, recovery, evidence,
     conditions). For a source trace use section map:instructions with object role:architect or another section,

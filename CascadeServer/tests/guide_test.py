@@ -41,9 +41,11 @@ async def main():
                "Visitor menu leaves non-usage files unchanged")
             for args in ({"section": "ask", "role": "lead"}, {"section": "ask", **LEAD},
                          {"section": "ask", "commission": CID}, {"section": "ask", "need": "x"*2049},
-                         {"section": "map:instructions"}, {"participant_id": "lead"}):
+                         {"section": "ask", "participant_id": "lead"}):
                 ok((await ask(rest=rest, **args))["state"] == "unavailable",
                    "No implicit visitor fallback or mixed assignment")
+    for missing in ({"section": "map:instructions"}, {"participant_id": "lead"}, {}):
+        ok(not (await call("guide", missing))[0], "Missing identity outside visitor section refused")
     await ask("commission_open", rest=True, commission=CID, text="# Synthetic")
     actor = await ask("participant_issue", rest=True, commission=CID, role="architect", request_id="issue-123456")
     who = dict(LEAD, participant_id=actor["participant_id"])

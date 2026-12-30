@@ -294,10 +294,15 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
     }
     route = query.lower().strip().replace(" ", "_")
     if not capability:
-        route = {"publish_workspace": "workspace_publish", "create_workspace": "workspace_create",
+        route = {"list_workspaces": "workspace_list", "list_my_workspaces": "workspace_list",
+                 "my_workspaces": "workspace_list", "create_a_workspace": "workspace_create",
+                 "create_a_research_workspace": "workspace_create", "publish_a_workspace": "workspace_publish",
+                 "publish_workspace": "workspace_publish", "create_workspace": "workspace_create",
                  "draw_a_case": "bank_draw", "seal_bank": "bank_seal", "unseal_bank": "bank_unseal",
                  "read_lesson_feedback": "lesson_feedback"}.get(route, route)
-    if route in gates and (actual == "lead" or route in catalog.get("role:" + actual, {}).get("tools", [])):
+    if route in gates:
+        if actual != "lead" and route not in catalog.get("role:" + actual, {}).get("tools", []):
+            return dict(out, state="no match")
         if (route in live and (not ED.PIN.get() or route in trials.MAY)
                 and (scope(route) == "any" or C.has(principal, scope(route)))
                 and route not in present.ENGINEERING_ONLY):
@@ -306,8 +311,9 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
                                     "authority": "Confirm independently. No action was taken."}
             if route not in items or not contracts.supported(items[route], items):
                 return dict(out, state="conditional")
-            if route == "workspace_create":
-                query, object = route, "isolated"
+            query = route
+        else:
+            return dict(out, state="no match")
     if capability or query in items:
         matches = [query] if query in items and contracts.supported(items[query], items) else []
     else:

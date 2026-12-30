@@ -354,6 +354,27 @@ except C.GatewayError as e:
 AX.start("t3", "admin", dict.fromkeys(AX.BASE), "test")
 A.PRINCIPAL.set(C.Principal("t3", "admin", ["admin"], connection="t3"))
 check(asyncio.run(call("ops_status"))["ok"], "admin tokens reach the ops tools, with the permissions they were given")
+
+
+async def damaged_corpus():
+    home = Path(T, "broken-edition")
+    (home / "current").mkdir(parents=True)
+    for stages in ({}, {"facts": None}, {"graph": {"inputs": ["bad"]}}):
+        record = dict(schema=A.ED.SCHEMA, stages=stages, outputs="bad")
+        path = home / "current/EDITION.json"
+        path.write_text(json.dumps(record))
+        with patch.object(A.ED, "home", return_value=home):
+            reply = await A.ops_mcp.call_tool("ops_status", {})
+            check(not reply.is_error, "Ops status reachable with a damaged edition", reply)
+            await A.TR.gate("ops_recover", {})
+            path.write_text(json.dumps(dict(schema=A.ED.SCHEMA, revision="repaired")))
+            check(A.ED.served() == (None, None) and "stage records" in A.ED.stamp()["why"],
+                  "corrupt metadata gives a diagnostic and no fallback for the whole call")
+            await A.TR.gate("lab_status", {})
+            check(A.ED.served()[1]["revision"] == "repaired", "next call sees repair")
+
+
+asyncio.run(damaged_corpus())
 # Housekeeping and going back: who may, and what reaches cascade-ops. The store of permissions is a stand-in here.
 import types  # noqa: E402
 HELD, plan = {("read", None)}, "branches-cascade-20260101T000000Z-0011aabb"

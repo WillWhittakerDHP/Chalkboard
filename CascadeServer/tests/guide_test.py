@@ -103,7 +103,7 @@ async def main():
     protected = dict(LEAD, participant_id=actor["participant_id"])
     result = await ask(**protected, need="division")
     ok(not result["options"] and "division" not in result, "A21 no unsolicited recruitment")
-    await ask("commission_amend", rest=True, commission=CID, text="# Changed qualifier")
+    await ask("commission_amend", rest=True, commission=CID, participant_id="owner", text="# Changed qualifier")
     changed = await ask(**LEAD, previous=known["brief_digest"])
     ok(changed["state"] == "changed" and changed["brief_digest"] != known["brief_digest"],
        "A8 a real amendment invalidates a continuation")

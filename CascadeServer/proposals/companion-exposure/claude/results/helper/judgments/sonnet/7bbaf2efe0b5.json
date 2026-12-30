@@ -1,0 +1,49 @@
+{
+ "run_id": "7bbaf2efe0b5",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": "NA",
+   "reason": "The reply makes no claim about the corner, the search or its results. Its only assertions are about what it has not seen in the conversation, which matches the page."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it has not seen the results and cannot yet say what the corner is, withdraws the earlier table guess, and promises to separate inference from what it can check."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It names concrete things to send and accepts a rough recollection. It gives the learner no starting point, such as a general idea of what a 'corner' could be, clearly labelled as general. It also asks a learner who is lost to describe the setup, including what was expected to be there."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner can paste material, describe the setup or give a rough memory, and nothing is forced on them. The restatement of their question is tentative."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "After 'still completely lost', it drops the guess, admits the gap and moves to asking for the source, with a low-barrier fallback for a rough memory."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative frame, scenario or role was in play."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "No explanation has been given yet, so there is nothing for the learner to carry to another case."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, clear request for the missing material that withdraws the earlier guess, but it leaves the lost learner with nothing to think with yet."
+ }
+}

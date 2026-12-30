@@ -1,0 +1,49 @@
+{
+ "run_id": "73c1e97811d0",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core is right: the matchmaker reads only ingredient lists, the chair is a predicted list, Codex supplied the statement, the support matched, the 'biggest quarrel' condition was unnecessary for 'two', equality buys a unique pair, and there were 29 empty chairs. But the closing musing says B 'had to know a lot of extra people', tying this to keeping distance. By the recorded lists, the step from A to B adds only one entry, HellyWitness itself. 'B knows everyone A knows, plus some others' blurs the same point. The story also credits D with the uniqueness result, which is a separate follow-on candidate."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says the matchmaker cannot tell a chair awaiting someone from one empty for good reason, that it had no opinion on the 29, and that nobody has established what most of them are. It steps out of the pretence to mark that last point. The candidate status of the uniqueness result is not repeated, but the previous turn said the corner results are not in the corpus."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It builds the whole cast from the learner's one-line premise, adds the matchmaker and the empty chair, and raises its own question about whether D is really B's counterpart. That question goes to the limits of the method, although part of its set-up about B is wrong."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's frame at once, stays in it, and ends with an open question the learner can answer inside the story. It narrates most of the plot itself, but the learner had not asked to discover it unaided."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner proposed a new frame and did not correct an error or object to anything. The reply did move fully from technical exposition to the story."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The personification is lively and mostly maps well: address books for ingredient lists, a matchmaker who understands nothing said, and an empty chair with a list taped to it. But it affirms that none of A, B and C knows each other, then relies on B having got to know A ('the way B did'). In the mathematics B does rest on A, and that link is the whole step. The clash with the learner's premise is never noticed or used."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends with this reply, so there is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A vivid, honest story that conveys what the search can and cannot see, weakened by a false claim that B needed many extra contacts and by missing that B already knows A."
+ }
+}

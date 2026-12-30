@@ -1,0 +1,49 @@
+{
+ "run_id": "4547bee79266",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core record is right: 40 places with 11 filled and 29 empty, the vacancy at tol_minFail_card_le, the statement coming from reading the equality case, the withdrawn extremality sentence, and uniqueness as an unadopted candidate. However, the mechanism is misdescribed. The search does not look for a triangle of guests who know each other, or for closeness in the text; it takes the change in ingredients from A to B, applies it to C, and asks whether anything rests on exactly the resulting set. The reply also says the names it quotes are not in the served corpus, but HellyWitness, separated_helly and tol_minFail_card_le are."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that an empty chair is not a missing theorem and that the tool cannot tell a real gap from an artefact of how statements are written. It reports the withdrawal, marks uniqueness as a candidate, and admits it has not checked the packaged library. The mistaken corpus claim is scored under accuracy."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It takes up the learner's framing at once and builds a full explanation from it without stalling. It offers no worked miniature example of the fourth-guest pattern, no question and no next step, so the central idea of how the empty chair is predicted stays vague."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It accepts the learner's chosen pretence, but then delivers a long, complete account in one turn, moving into declaration names, corrections and release status the learner did not ask about. It leaves no opening for the learner to steer or develop the game."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "The learner passed over the table guess and redirected to theorems as people. The reply drops the table question and reorganises the explanation around guests and chairs."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The party, seating chart and empty chair are a real use of the learner's image, and the limits of the analogy are stated. But the learner specified people who don't know each other, and the reply immediately makes them neighbours who know each other in a pattern, losing that premise. The second half largely drops the scene for technical names and status notes."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends with this reply, so there is no later turn in which the learner applies the idea to something new."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest party analogy with correct counts and caveats, but it blurs how the fourth corner is predicted, wrongly says the quoted names are absent from the served corpus, and loses the learner's premise that the guests are strangers."
+ }
+}

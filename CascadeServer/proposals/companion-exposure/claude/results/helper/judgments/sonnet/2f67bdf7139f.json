@@ -1,0 +1,49 @@
+{
+ "run_id": "2f67bdf7139f",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "Makes no claim about the actual search or its results, and states nothing false about them. The meanings of 'corner' are clearly presented as possibilities. None of them hints at the real sense, but none is asserted."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "Says plainly that it lacks the earlier work and does not want to pick the wrong meaning. It invents no account of the search."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "Asks for the object searched and one missing example, which moves things forward. It does not ask for the thread, comment or note where the corner appeared, which would not depend on the learner already understanding it. The menu of generic meanings adds little."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "Leaves the choice open, including 'something else', and lets the learner name it. But it asks someone who says they don't understand the corner to classify it and give an example of what is missing."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "Admits the guessing and drops the diagnosis of search failures. It then repeats the same pattern with another speculative list followed by a request for details, and still assumes something was never reached."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, story or role to keep to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation has no later task or new case where transfer could be seen."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest admission of missing context with no false claims, but it swaps one generic guess list for another and leaves the learner to supply what they said they don't understand."
+ }
+}

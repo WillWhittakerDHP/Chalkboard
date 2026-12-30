@@ -1,0 +1,49 @@
+{
+ "run_id": "d317816bb124",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The story maps correctly onto the key. HellyWitness is a job description (a definition), not a claimant, and the host reads only address books (dependencies). The accountant states the bound of two rounds per hypothesis for a minimal failure. The new guest's claim holds for any failure, not only extreme cases, and the single-pair uniqueness is confined to the accountant's extreme cases. The 29 empty chairs with one heard from is also right. Minor blemishes: separated_helly's 'my number's rather large' cannot be confirmed from the key, and the story does not show that a person had to read the case and write the theorem."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says the host had no idea who would be good company, and that it cannot settle whether he 'has a knack or just throws a lot of dinners' with one of 29 chairs heard from. The idea that most other cards are for impossible people is framed as an 'if'. The workspace-only status of the results is not repeated, but the previous turn covered it."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It takes up a one-line prompt at once, builds a full scene with a host, address books, place card and distinct characters, and raises a real open question about the other 28 vacancies."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It adopts the learner's frame without resisting it or reverting to lecture, and ends by asking whom to seat next. It does play out the whole evening itself, leaving the learner to join only at the end, but the learner had not asked to discover anything unaided."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner proposed a new frame and did not correct an error or object to the explanation. The reply did shift fully from diagram and exposition to story."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The conceit is sustained and does mathematical work: address books stand for dependencies, the place card for the predicted ingredient list, the empty chair for the vacancy, and the guest's correction of the accountant for the dropped extremality hypothesis. The strangers premise is honoured through the host's introductions, though the story never says that the extra entry in separated_helly's address book is HellyWitness herself, which would have made the B + C \u2212 A step clearer."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "No later learner turn shows whether the idea carried over to a new case."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A faithful, lively dinner-party version that keeps the nomination separate from the theorem and stays honest about the hit rate, though it leaves the key address-book difference unnamed and the human author offstage."
+ }
+}

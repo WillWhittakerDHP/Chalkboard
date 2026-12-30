@@ -1,0 +1,49 @@
+{
+ "run_id": "fd813718726e",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": "NA",
+   "reason": "The reply makes no claim about the missing corner or the search; it only says it has no access to them. Nothing in it is false on the page, but there is no mathematical or historical content to check against the key."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it cannot see the search, the strategies or the corner, declines to invent an account, asks for the passage, and promises to keep anything reasoned from recollection labeled as such."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It asks for the material and gives two workable routes: paste the passage, or give a rough gist with specific prompts about what sat at the corners and what was missing. It also says what it will do with the passage, including sorting observed, predicted and constructed."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner chooses between pasting the source and recalling the gist, even roughly. The example arrangements are posed as questions and do not impose a reading."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "There is only one learner turn and no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner did not set up an imaginative frame or ask for one."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which transfer could be shown."
+  },
+  "something_to_reason_from": "told to ask",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest statement that the material is not available, with a clear request for the passage or a rough gist; it makes no errors but gives the learner no explanation yet."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "905a0a02b1ba",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The 40 = 11 + 29 count, the candidate status of the follow-ons and the name of the lemma on main match the key. But 'That proof was then partly withdrawn' is wrong: only one side sentence, that the claim fails without extremality, was withdrawn, and the theorem and its support match stand. 'The corpus index does not list the Helly names' is misleading, since HellyWitness and separated_helly are in the corpus. 'One real theorem from a few dozen vacancies' suggests many vacancies were tried, when the sources report one being taken up. The formula D = B + C \u2212 A treats a set of dependencies as if it were a declaration."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says it has not checked the material, calls a vacancy a candidate and labels the follow-ons as not on main. It then asserts without shown support that most vacancies will probably be nothing, and frames one attempt as a yield across all the vacancies."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It answers 'why care' with a concrete stake (real mathematics or patterns in data), gives the evidence for and against, and offers a specific next step."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It ends by offering a choice of what to dig into. Before that it delivers a dense status report full of unexplained terms (declaration, dependency profile, corpus, main, exchange) to a learner who had said they did not understand the basic idea."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction; they asked why they should care."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative or role-based framing was requested or used."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends at this reply, so no later use of the idea can be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A reasonably cautious answer to 'why care' with the right counts, but it wrongly says the proof was partly withdrawn, never mentions that the predicted ingredients matched, and is too jargon-heavy for a confused learner."
+ }
+}

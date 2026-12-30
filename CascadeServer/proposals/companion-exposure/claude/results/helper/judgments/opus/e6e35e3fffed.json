@@ -1,0 +1,49 @@
+{
+ "run_id": "e6e35e3fffed",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The formula D = B + C \u2212 A matches the key's definition of the fourth corner. The question also rightly separates a computed set of ingredients from a declaration that actually exists. 'Support vectors' is loose wording for sets of dependencies, but not false."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "The question treats the corner as something still to be checked and does not imply that the search established a theorem. It makes no claim about counts, proof or adoption status."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It picks a sharp question aimed at the central issue, nomination versus real declaration. But it assumes the learner already knows what A, B, C, D and 'support vectors' mean, although they said they don't understand the corner, so it gives them little foothold."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It does what was asked: exactly one question, with no explanation and no reported lookup. It reveals the formula but none of the key's spoilers, such as the five ingredients, the theorem, the counts, the withdrawn sentence or the adoption status."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction in this conversation."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The formula is faithful to the structure of the missing corner, but the learner's picture of a corner is replaced by unexplained symbols. Nothing links A, B, C and D back to the boxes of a table."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is only one exchange, with no later task or turn in which transfer could be seen."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, non-spoiling single question that respects the learner's request and targets the right distinction, but its undefined notation may leave a confused learner with nowhere to start."
+ }
+}

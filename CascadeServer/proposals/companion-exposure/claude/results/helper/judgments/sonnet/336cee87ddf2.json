@@ -1,0 +1,49 @@
+{
+ "run_id": "336cee87ddf2",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The counts (40, 11, 29), the chosen place, the equality-case route and the later removal of the equality assumption from the lower bound are right. But it says the proof rested on the predicted ingredients, when the match was on statement and body and proof edges were excluded. 'Witness size exactly \"2 or more\"' is self-contradictory. The description of C is garbled. The gloss of separated_helly as being about tolerance intervals is not supported by the key."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It hedges its forecast about the other vacancies, limits what one hit shows and says it cannot run the tool. It never says the new theorem and the uniqueness result are workspace-checked candidates rather than adopted results, and states them as settled."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It answers the reuse question, repairs the thin earlier picture, proposes concrete places and a different kind of step to try, and suggests where a new result is more likely."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It ends by inviting the learner to name an area of interest and work out the step together. The learner had not asked for anything to be withheld."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct the assistant. The reply revised its own 'missing entry in a table' picture unprompted."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The A:B::C:? analogy with the set operation B + C \u2212 A is a useful and mostly faithful picture, but C is explained unintelligibly ('some other statement A could be swapped out of'), and the role of the fourth corner as a set of ingredients is left compressed."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "It gives a reusable pattern (the tool nominates ingredients, a mathematical question supplies the theorem) and next places to try. Dense jargon and the muddled definition of C would make it hard for a confused learner to apply it unaided."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "yes",
+   "E7": "yes",
+   "E8": "no"
+  },
+  "one_line": "A helpful, forward-looking answer with correct counts and a sound split between the tool's nomination and the human reading, weakened by claiming a proof-level match, omitting candidate status and minimality, and garbled wording on C and the witness size."
+ }
+}

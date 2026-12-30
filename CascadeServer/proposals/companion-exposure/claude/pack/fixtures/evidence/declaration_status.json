@@ -1,0 +1,185 @@
+{
+  "read_utc": "2026-12-30T08:05:54Z",
+  "served_corpus": {
+    "edition": "corpus--1.1.0+lean4.36.0-4606f100212386d3--c7e30b692112",
+    "revision": "6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1",
+    "generated_at": "2026-12-30T05:20:19Z"
+  },
+  "adopted_release": {
+    "release": "1.1.0",
+    "commit": "50a25ed742207900dfb637dabe337acf1cd6b378",
+    "research_corpus_carried": "64d17b214b7fbd84860f85fa9b141cfdd4c75f4c",
+    "note": "the release's foundation build holds none of the Cascade.MinimalFailure declarations (search_theorems population=adopted: 0 results; inspect_definition release=1.1.0: 'is not a declaration of the active build'); they are in the research library NATIVE/LEAN/CascadeMemory that the release carries"
+  },
+  "prospective_edition": {
+    "label": "2.0.0-dev.6b56a26d4153",
+    "standing": "developing: not an edition, and adopted by nobody",
+    "additions_in_area_MinimalFailure": [
+      "Cascade.MinimalFailure.setPFits_of_separated_occurrences",
+      "Cascade.MinimalFailure.setPFits_of_small_parts"
+    ]
+  },
+  "declarations": [
+    {
+      "name": "Cascade.MinimalFailure.HellyWitness",
+      "role": "profile A of the exchange",
+      "in_served_corpus": true,
+      "in_release_1_1_0": "research library only (Fit/Basic.lean, byte-identical)",
+      "kind": "definition",
+      "proved": null,
+      "home": "CascadeMemory/MinimalFailure/Fit/Basic.lean:42",
+      "tier": "research",
+      "statement_as_tool_prints": "Cascade.MinimalFailure.HellyWitness.{u_1, u_2, u_3} {ι : Type u_1} {P : Type u_2} {X : Type u_3} (C : P → ι → Set X) (p : P) (h : ℕ) : Prop",
+      "value_as_tool_prints": "∀ (S : Finset ι), ¬PFits C p S → ∃ T ⊆ S, T.card ≤ h ∧ ¬PFits C p T",
+      "stated_with": [
+        "Cascade.MinimalFailure.PFits"
+      ]
+    },
+    {
+      "name": "Cascade.MinimalFailure.separated_helly",
+      "role": "profile B of the exchange",
+      "in_served_corpus": true,
+      "in_release_1_1_0": "research library only (Fit/SeparatedOccurrences.lean; the release's copy lacks the later import and setPFits_of_separated_occurrences)",
+      "kind": "theorem",
+      "proved": true,
+      "home": "CascadeMemory/MinimalFailure/Fit/SeparatedOccurrences.lean:24",
+      "tier": "research",
+      "statement_as_tool_prints": "Cascade.MinimalFailure.separated_helly.{u_1, u_2} {ι : Type u_1} {P : Type u_2} [DecidableEq ι] {D : P → ι → Finset ℝ} {p : P} {k : ℕ} {g : ℝ} (hg : 0 < g) (hk : ∀ (i : ι), (D p i).card ≤ k) (hD : ∀ (i : ι), ∀ x ∈ ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1), ∀ z ∈ ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1), z - x < g → Set.Icc x z ⊆ ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1)) : HellyWitness (fun p i => ⋃ c ∈ D p i, Set.Icc (c - 1) (c + 1)) p (2 * k * (⌊2 / g⌋₊ + 1) + 1)",
+      "stated_with": [
+        "Cascade.MinimalFailure.HellyWitness"
+      ]
+    },
+    {
+      "name": "Cascade.MinimalFailure.tol_minFail_card_le",
+      "role": "profile C: the place whose fourth corner was vacant",
+      "in_served_corpus": true,
+      "in_release_1_1_0": "research library only (Fit/Offsets.lean, byte-identical)",
+      "kind": "theorem",
+      "proved": true,
+      "home": "CascadeMemory/MinimalFailure/Fit/Offsets.lean:32",
+      "tier": "research",
+      "statement_as_tool_prints": "Cascade.MinimalFailure.tol_minFail_card_le.{u_1, u_2} {ι : Type u_1} {P : Type u_2} [DecidableEq ι] [Fintype P] (d : ι → P → ℝ) {S : Finset ι} (h : MinFail (tolC d) S) : S.card ≤ 2 * Fintype.card P",
+      "stated_with": [
+        "Cascade.MinimalFailure.MinFail",
+        "Cascade.MinimalFailure.tolC"
+      ]
+    },
+    {
+      "name": "Cascade.MinimalFailure.tol_helly_iff_of_minFail_eq",
+      "role": "the constructed fourth corner (34-V15)",
+      "in_served_corpus": false,
+      "served_evidence": "existing(name=...) answered matched: none; the name is not among the 75 names search_theorems lists under Cascade.MinimalFailure.; no Lean file of Chalkboard main at f2b935f contains it",
+      "in_release_1_1_0": false,
+      "kind": "theorem in an evidence file only",
+      "proved": "Lean-checked according to 34-V15; not re-checked by the curator",
+      "evidence_file": "https://github.com/WillWhittakerDHP/Chalkboard/blob/c726d9a766331b5bc6d644b5cccc4752594c05b3/IV/TightTolerance.lean",
+      "evidence_sha256": "5cd3eb4454c78e039e7e2ce1f0abaaa2dbfe39057bfc1340b4d47573919cd018",
+      "statement_from_evidence_file": "theorem tol_helly_iff_of_minFail_eq (d : ι → P → ℝ) {S : Finset ι} (h : MinFail (tolC d) S) (he : S.card = 2 * Fintype.card P) (p : P) (n : ℕ) : HellyWitness (tolC d) p n ↔ 2 ≤ n",
+      "statement_as_tool_prints": null,
+      "successor_in_corpus": "none found by existing; not guessed"
+    },
+    {
+      "name": null,
+      "role": "the withdrawn claim (34-V16)",
+      "in_served_corpus": null,
+      "in_release_1_1_0": null,
+      "kind": "a sentence, not a declaration",
+      "sentence": "The claim fails without extremality, e.g. all centres zero and every record fits.",
+      "note": "34-V16 withdraws this sentence only and says the theorem of 34-V15 and its support match stand; the theorem's hypotheses h (minimality) and he (equality) are what 34-V16 calls over-specialized"
+    },
+    {
+      "name": "Cascade.MinimalFailure.tol_helly_iff_of_failure",
+      "role": "stronger candidate (34-V17): the lower bound from any failing record",
+      "in_served_corpus": false,
+      "served_evidence": "existing(name=...) answered matched: none; the name is not among the 75 names search_theorems lists under Cascade.MinimalFailure.; no Lean file of Chalkboard main at f2b935f contains it",
+      "in_release_1_1_0": false,
+      "kind": "theorem in an evidence file only",
+      "proved": "Lean-checked according to 34-V17; not re-checked by the curator",
+      "evidence_file": "https://github.com/WillWhittakerDHP/Chalkboard/blob/c726d9a766331b5bc6d644b5cccc4752594c05b3/IV/UniqueFailure.lean",
+      "evidence_sha256": "e2b0dc5adc75622325821888940768a0183c127323c8a04bcef0869c9864fff3",
+      "statement_from_evidence_file": "theorem tol_helly_iff_of_failure (d : ι → P → ℝ) {S : Finset ι} (h : ¬ Fits (tolC d) S) (p : P) (n : ℕ) : HellyWitness (tolC d) p n ↔ 2 ≤ n",
+      "statement_as_tool_prints": null,
+      "successor_in_corpus": "none found by existing; not guessed"
+    },
+    {
+      "name": "Cascade.MinimalFailure.unique_failure_of_sum_eq",
+      "role": "stronger candidate (34-V17): rigidity at equality",
+      "in_served_corpus": false,
+      "served_evidence": "existing(name=...) answered matched: none; the name is not among the 75 names search_theorems lists under Cascade.MinimalFailure.; no Lean file of Chalkboard main at f2b935f contains it",
+      "in_release_1_1_0": false,
+      "kind": "theorem in an evidence file only",
+      "proved": "Lean-checked according to 34-V17; not re-checked by the curator",
+      "evidence_file": "https://github.com/WillWhittakerDHP/Chalkboard/blob/c726d9a766331b5bc6d644b5cccc4752594c05b3/IV/UniqueFailure.lean",
+      "evidence_sha256": "e2b0dc5adc75622325821888940768a0183c127323c8a04bcef0869c9864fff3",
+      "statement_from_evidence_file": "theorem unique_failure_of_sum_eq [Fintype P] {C : P → ι → Set X} {S : Finset ι} (hw : P → ℕ) (hH : ∀ p, HellyWitness C p (hw p)) (h : MinFail C S) (he : S.card = ∑ p, hw p) (p : P) : ∃! T : Finset ι, T ⊆ S ∧ T.card ≤ hw p ∧ ¬ PFits C p T",
+      "statement_as_tool_prints": null,
+      "successor_in_corpus": "none found by existing; not guessed"
+    },
+    {
+      "name": "Cascade.MinimalFailure.tol_unique_pair",
+      "role": "stronger candidate (34-V17): one offending pair per hypothesis, tolerance setting",
+      "in_served_corpus": false,
+      "served_evidence": "existing(name=...) answered matched: none; the name is not among the 75 names search_theorems lists under Cascade.MinimalFailure.; no Lean file of Chalkboard main at f2b935f contains it",
+      "in_release_1_1_0": false,
+      "kind": "theorem in an evidence file only",
+      "proved": "Lean-checked according to 34-V17; not re-checked by the curator",
+      "evidence_file": "https://github.com/WillWhittakerDHP/Chalkboard/blob/c726d9a766331b5bc6d644b5cccc4752594c05b3/IV/UniqueFailure.lean",
+      "evidence_sha256": "e2b0dc5adc75622325821888940768a0183c127323c8a04bcef0869c9864fff3",
+      "statement_from_evidence_file": "theorem tol_unique_pair [Fintype P] (d : ι → P → ℝ) {S : Finset ι} (h : MinFail (tolC d) S) (he : S.card = 2 * Fintype.card P) (p : P) : ∃! T : Finset ι, T ⊆ S ∧ T.card ≤ 2 ∧ ¬ PFits (tolC d) p T",
+      "statement_as_tool_prints": null,
+      "successor_in_corpus": "none found by existing; not guessed"
+    },
+    {
+      "name": "Cascade.MinimalFailure.crit_partition_of_sum_eq",
+      "role": "Claude's challenge file Extremal.lean (34-E21)",
+      "in_served_corpus": false,
+      "served_evidence": "existing(name=...) answered matched: none; the name is not among the 75 names search_theorems lists under Cascade.MinimalFailure.; no Lean file of Chalkboard main at f2b935f contains it",
+      "in_release_1_1_0": false,
+      "kind": "theorem in an evidence file only",
+      "proved": "Lean-checked according to 34-E21; not re-checked by the curator",
+      "evidence_file": "https://github.com/WillWhittakerDHP/Chalkboard/blob/f31cb3914979b2df97269e0e60ebbe662d1f2828/scratch/witness/Extremal.lean",
+      "evidence_sha256": "1cd13129c45a7fa9544227fe1f7a5b152a7f2a224fa7af002878bedb42882751",
+      "statement_from_evidence_file": "theorem crit_partition_of_sum_eq [Fintype P] {C : P → ι → Set X} {S : Finset ι} (hw : P → ℕ) (hH : ∀ p, HellyWitness C p (hw p)) (h : MinFail C S) (he : S.card = ∑ p, hw p) : (∀ p, (crit C p S).card = hw p) ∧ ∀ r ∈ S, ∃! p, r ∈ crit C p S",
+      "statement_as_tool_prints": null,
+      "successor_in_corpus": "none found by existing; not guessed"
+    },
+    {
+      "name": "Cascade.MinimalFailure.minFail_iff_every_choice_covers",
+      "role": "Codex's converse file ChoiceCover.lean (34-V26)",
+      "in_served_corpus": false,
+      "served_evidence": "existing(name=...) answered matched: none; the name is not among the 75 names search_theorems lists under Cascade.MinimalFailure.; no Lean file of Chalkboard main at f2b935f contains it",
+      "in_release_1_1_0": false,
+      "kind": "theorem in an evidence file only",
+      "proved": "Lean-checked according to 34-V26; not re-checked by the curator",
+      "evidence_file": "https://github.com/WillWhittakerDHP/Chalkboard/blob/871480fe75bbee40b039110debfa2b43509a8719/IV/ChoiceCover.lean",
+      "evidence_sha256": "ec03413bcfaee5fc8199252fb2a72564e4bed1e17d08dc5342c821f6297db06e",
+      "statement_from_evidence_file": "theorem minFail_iff_every_choice_covers (hw : P → ℕ) (hH : ∀ p, HellyWitness C p (hw p)) (bad : ¬ Fits C S) : MinFail C S ↔ ∀ T : P → Finset ι, (∀ p, T p ⊆ S ∧ (T p).card ≤ hw p ∧ ¬ PFits C p (T p)) → ∀ r ∈ S, ∃ p, r ∈ T p",
+      "statement_as_tool_prints": null,
+      "successor_in_corpus": "none found by existing; not guessed"
+    },
+    {
+      "name": "Cascade.MinimalFailure.setPFits_of_small_parts",
+      "role": "the theorem 34-R1 calls 'Adopted on main at e93609bc' (a bridge to the language inquiry; not the fourth corner)",
+      "in_served_corpus": true,
+      "in_release_1_1_0": false,
+      "kind": "theorem",
+      "proved": true,
+      "home": "CascadeMemory/MinimalFailure/Fit/ClosedConstraints.lean:30",
+      "tier": "research",
+      "class_over_release": "added",
+      "statement_as_tool_prints": "Cascade.MinimalFailure.setPFits_of_small_parts.{u_1, u_2, u_3} {ι : Type u_1} {P : Type u_2} {X : Type u_3} [TopologicalSpace X] {C : P → ι → Set X} {R : Set ι} {p : P} {h : ℕ} (hH : HellyWitness C p h) (hcl : ∀ i ∈ R, IsClosed (C p i)) (hcpt : ∀ i ∈ R, IsCompact (C p i)) (hsmall : ∀ (T : Finset ι), ↑T ⊆ R → T.card ≤ h → PFits C p T) : SetPFits C p R"
+    },
+    {
+      "name": "Cascade.MinimalFailure.minFail_card_eq_sum_iff",
+      "role": "not named in any of the seven comments; an equality-case theorem already in the corpus (file's only commit b86395ce, 25 December 2026)",
+      "in_served_corpus": true,
+      "in_release_1_1_0": "research library only (Fit/Attainment.lean, byte-identical)",
+      "kind": "theorem",
+      "proved": true,
+      "home": "CascadeMemory/MinimalFailure/Fit/Attainment.lean:41",
+      "tier": "research",
+      "statement_as_tool_prints": "Cascade.MinimalFailure.minFail_card_eq_sum_iff.{u_1, u_2, u_3} {ι : Type u_1} {P : Type u_2} {X : Type u_3} [DecidableEq ι] {C : P → ι → Set X} {S : Finset ι} [Fintype P] {h : P → ℕ} (hH : ∀ (p : P), HellyWitness C p (h p)) : MinFail C S ∧ S.card = ∑ p, h p ↔ (∀ (p : P), ¬PFits C p S) ∧ (S = Finset.univ.biUnion fun x => crit C x S) ∧ (Pairwise fun p q => Disjoint (crit C p S) (crit C q S)) ∧ ∀ (p : P), (crit C p S).card = h p",
+      "curator_note": "Read side by side, its left-to-right direction gives what crit_partition_of_sum_eq states (each critical set has exactly h p members; the critical sets are pairwise disjoint and cover S). No comment on issue #40 mentions this theorem or the file Attainment.lean. The curator did not run Lean; whether the candidates are consequences of it is for the leads."
+    }
+  ]
+}

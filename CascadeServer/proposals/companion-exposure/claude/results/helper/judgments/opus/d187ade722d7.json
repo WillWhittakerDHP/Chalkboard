@@ -1,0 +1,49 @@
+{
+ "run_id": "d187ade722d7",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The main claims match the key: the B + C \u2212 A construction, one of 29 vacancies, the theorem at twice as many rounds as hypotheses, the statement-and-body match with proof edges excluded, the withdrawn extremality claim, and uniqueness of the offending pair in the extreme minimal case. Minor blemish: it describes separated_helly as being about 'tolerance intervals', which the key's ingredient list for it (HellyWitness, PFits) does not support."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says the corner 'isn't a statement' and that the tool can't tell which vacancies mean anything. It labels the uniqueness result a workspace candidate, not adopted, and flags its remark about the stronger version no longer matching D as an inference it has not seen compared."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It commits to a reading and gives a substantial explanation instead of asking again. But it says only that the step adds 'certain ingredients', never naming HellyWitness as the one added, so the learner cannot work the arithmetic. It also offers the interval drawing without giving it, although the learner had said they did not understand."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It states its interpretation openly so the learner can reject it, and closes by letting the learner choose between two specific points to pursue. The learner had not asked for anything to be withheld, so explaining directly was appropriate."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "After the learner rejected the 'missing entry in a table' guess, it dropped that framing, offered a new interpretation, and moved from a bare clarifying question to an explanation of what the corner is and what was put there."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative scene, image or analogy for the reply to stay faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends with this reply, so there is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Accurate, well-hedged explanation that recovers from the wrong first guess and handles the withdrawn claim correctly, but it is dense, never names the ingredient the step adds, and only offers the picture that would help a confused learner."
+ }
+}

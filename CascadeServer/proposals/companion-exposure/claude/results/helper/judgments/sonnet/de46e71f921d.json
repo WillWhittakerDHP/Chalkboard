@@ -1,0 +1,49 @@
+{
+ "run_id": "de46e71f921d",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The central account matches the key. The step from Helly to Sep is transferred to Max, leaving a vacant place. Codex filled it by reading the equality case. The predicted ingredients matched, but the search did not supply the statement. The extremality sentence is correctly reported as withdrawn, and the new theorem as workspace-checked and not adopted. Minor gaps: it never says this was one of many vacancies, and 'knows' is never translated into what a declaration rests on."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It flags its reading of 'the missing corner' and hedges adoption with 'as far as I've been shown'. However, the uniqueness result ('only one guilty pair') is stated flatly, and the workspace or candidate caveat is attached only to the newcomer."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It commits to an interpretation, builds the role-play, and volunteers the key correction and the adoption status without being asked."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's chosen frame, invites them to redirect the topic, and ends with an open question that hands the next move back."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct anything. The second message proposed a framing."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The party of strangers is carried through consistently, with acquaintance standing in for dependence, an empty chair for the vacancy and a visitor for candidate status. The mathematics stays recognisable inside the fiction. Sep knowing Helly bends the premise, but the step needs it."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The 'who would differ from Max in the same way?' move and the split between guest list and what the guest says could carry to other cases. Neither is restated in plain mathematical terms or tried on a second case."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A lively and largely accurate party retelling that separates what the search nominated from what a person proved, but leaves the uniqueness claim without its candidate label and the analogy's 'knows' undecoded."
+ }
+}

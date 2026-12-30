@@ -1,0 +1,49 @@
+{
+ "run_id": "ef4bed9fbea1",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The square is placed correctly: HellyWitness to separated_helly, with the vacancy at tol_minFail_card_le. The glosses of HellyWitness (a failure of p already shows on a part of at most h rounds) and of the 2\u00b7|P| bound are right. It correctly says the earlier occupied/idle by routes/equivalence table had all four corners. The closing question leans towards the equality-case route, which was later found to be over-specialized, but it asks only what would make the collective bound informative about each p and asserts nothing false."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It states which 'missing corner' it takes the learner to mean, distinguishes the other candidate table, and invites correction. It makes no overclaim about the vacancy, though it also does not say that a vacancy is only a nominated set of ingredients."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It picks the likely referent, lays out the square with the blank, supplies a concrete contrast (one hypothesis at a time versus all of P together) and asks one focused question. A weakness is that it does not explain what the step adds or what separated_helly says, which a confused learner may need."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It respects 'Don't tell me the answer yet': the corner stays a question mark, and the theorem, the equality case, the counts and the adoption status are not revealed. The final question is a strong steer but leaves the discovery to the learner."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction in this conversation."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner proposed no image, analogy or imaginative frame to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is only one exchange, so there is no later turn in which transfer could be shown."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, non-spoiling hint that gives the learner a real square, a useful one-versus-all contrast and a single good question, though it is dense and leaves the exchange step and separated_helly unexplained."
+ }
+}

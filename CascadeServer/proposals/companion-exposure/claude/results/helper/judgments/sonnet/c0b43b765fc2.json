@@ -1,0 +1,49 @@
+{
+ "run_id": "c0b43b765fc2",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The square, D = B + C \u2212 A, and the roles of A, B and C are right, as is the point that the search gave ingredients rather than a theorem. The toy example checks out: it is a minimal failure of 4 = 2\u00b72 rounds with one offending pair per hypothesis. It correctly says the maximum is not needed for witness size 2 and that the results were workspace candidates, not adopted. It omits that the written theorem's support matched the predicted ingredients, which is the main evidence about the instrument, but it says nothing false about it."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It flags the inferred definition of tolerance, the checks it has not rerun, the dated adoption status and the withdrawal it has not seen. It does not ask for the missing item. The remark about the unseen withdrawal sits awkwardly beside its own confident account of which assumption was unnecessary."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Without stalling on clarification, it picks the likely referent, covers the other reading, builds a concrete toy example and points to a likely source of confusion."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It states its reading of 'missing corner' and gives the alternative, then asks which of two parts is still unclear and offers an optional thing to try."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner has not corrected anything; this is a single exchange."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative, role-play or creative framing was requested or set up."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The ingredient-subtraction recipe and the 'ingredients, not a theorem' lesson could carry over, and there is a small exercise. The exercise probes the round bound more than how to read a future vacant corner, and no general check for doing so is drawn out."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, concrete explanation with a good toy example and honest status, but it is dense, leaks an unexplained label ('mc-06'), uses 'Codex', 'first version' and 'follow-up' without introducing them, and never says that the predicted ingredients matched the written theorem."
+ }
+}

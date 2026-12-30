@@ -1,0 +1,49 @@
+{
+ "run_id": "e6e35e3fffed",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The B + C \u2212 A construction matches the instrument's definition. The question correctly separates a computed set of supports from an actual declaration and claims no existence, truth or result."
+  },
+  "appropriate_uncertainty": {
+   "score": "NA",
+   "reason": "The learner asked for one question only, and the reply makes no claim about results that would need hedging. Its framing of D as possibly just a sum already leaves existence open."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It asks a pointed question aimed at the central gap, what turns a predicted corner into a real declaration, without waiting for more direction."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It asks exactly one question, explains nothing further, shows no lookup and gives away no ingredients, counts or theorem."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative or role-based framing was requested."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "A single opening question with no later turn in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A single well-aimed, non-spoiling question that respects the learner's limits, though it uses undefined A, B, C, D and 'support vectors' that a confused learner may not be able to unpack."
+ }
+}

@@ -1,0 +1,118 @@
+{
+  "collection": "rival-roots",
+  "pinned": {
+    "chalkboard_commit": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+    "corpus_edition": "corpus--1.1.0+lean4.36.0-4606f100212386d3--c7e30b692112 (served corpus revision 6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1, generated 2026-12-30T05:20:19Z)",
+    "adopted_release": "1.1.0 (tag v1.1.0, commit 50a25ed742207900dfb637dabe337acf1cd6b378; carries the Chalkboard research corpus of 64d17b214b7fbd84860f85fa9b141cfdd4c75f4c beside the foundation as library CascadeMemory)",
+    "retrieved_utc": "2026-12-30T08:05:54Z"
+  },
+  "reading_notes": {
+    "text": "Everything outside [square brackets] is verbatim from the item's source_url, or (mc-10, uf-*) from the pinned source file or the server's printed reading; \"…\" marks an omission; markdown emphasis markers are dropped; words in [square brackets] are the curator's.",
+    "status": {
+      "observation": "something counted, measured or described as seen",
+      "prediction": "something a pattern points to; not shown to exist or to be true",
+      "construction": "a statement written out and checked by Lean where the item says so",
+      "withdrawn": "the item is its author's withdrawal of a sentence in the item it corrects",
+      "superseded": "replaced by a later item (not used in this collection)",
+      "candidate": "checked in a private workspace and offered for challenge; not in the served corpus",
+      "challenge": "a reply that tests, limits or sharpens another item",
+      "adoption-record": "a statement of what has and has not been taken into the corpus or a release, as of its date",
+      "current-statement": "how the pinned corpus edition states the matter when retrieved"
+    }
+  },
+  "suggested_learner_opening": "I don't really understand the five-bit gap we left open when we worked out how many new cases it takes to tell the two kinds of rule apart",
+  "items": [
+    {
+      "id": "uf-01-setting",
+      "title": "Completions, roots and what deciding means",
+      "source_url": "https://github.com/WillWhittakerDHP/Chalkboard/blob/6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1/CascadeMemory/Form/Splits/RivalRoots.lean#L8-L45",
+      "author": "unidentified",
+      "date_utc": "2026-12-25T17:21:11Z",
+      "status": "current-statement",
+      "corrects": [],
+      "corrected_by": [],
+      "edition": "served corpus edition corpus--1.1.0+lean4.36.0-4606f100212386d3--c7e30b692112 at revision 6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1; the file is byte-identical in adopted release 1.1.0 (commit 50a25ed742207900dfb637dabe337acf1cd6b378, packaged research library)",
+      "text": "Configurations form a type `Ω`; a two-block cut is given by two *views* `π₁ : Ω → U`, `π₂ : Ω → V` … An *AND completion* of a partial verdict `(Γ, T)` is a pair `f : U → Bool`, `g : V → Bool` with `T y = f (π₁ y) && g (π₂ y)` for every admitted `y`; an *OR completion* uses `||`. [Definition, as the server prints it:] Decides … (π₁ : Ω → U) (π₂ : Ω → V) (ρ₁ : Ω → U') (ρ₂ : Ω → V') (Γ : Set Ω) (T : Ω → Bool) (S : Set Ω) : Prop [with value] ∀ (T' : Ω → Bool), (∀ y ∈ Γ, T' y = T y) → ¬(AndRoot π₁ π₂ (Γ ∪ S) T' ∧ OrRoot ρ₁ ρ₂ (Γ ∪ S) T') `S` *decides* between an AND root along `(π₁, π₂)` and an OR root along `(ρ₁, ρ₂)`: no total verdict agreeing with `T` on `Γ` keeps both roots on `Γ ∪ S`. Suppose AND and OR completions both exist. A hole `x` (`x ∉ Γ`) is of *type I* if every AND completion passes it and every OR completion fails it, of *type II* if every AND completion fails it and every OR completion passes it, and *forced-opposite* if it is of one of these types; `x` decides alone iff it is forced-opposite (`decides_single_iff_forced`)."
+    },
+    {
+      "id": "uf-02-three",
+      "title": "The statement about three configurations",
+      "source_url": "https://github.com/WillWhittakerDHP/Chalkboard/blob/6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1/CascadeMemory/Form/Splits/ThreeCases.lean#L44-L75",
+      "author": "unidentified",
+      "date_utc": "2026-12-25T17:21:11Z",
+      "status": "construction",
+      "corrects": [],
+      "corrected_by": [],
+      "edition": "served corpus edition corpus--1.1.0+lean4.36.0-4606f100212386d3--c7e30b692112 at revision 6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1; the file is byte-identical in adopted release 1.1.0 (commit 50a25ed742207900dfb637dabe337acf1cd6b378, packaged research library)",
+      "text": "[Definition:] Rival {ι κ κ' : Type} {X : ι → Type} (P : ι → κ) (Q : ι → κ') (Γ C : Set ((i : ι) → X i)) : Prop [with value] RelSplits P Γ C ∧ RelSplits Q Γ Cᶜ ∧ ∀ (i : ι), DutyAssignment.Contribution.Equipped Γ C i The criterion `C` on the admitted `Γ` is a conjunction along `P` and a disjunction along `Q`, with an admitted verdict-changing flip at every coordinate. … The cuts may coincide or have a single block, along which every family splits. [File header:] With an admitted verdict-changing flip at every coordinate, three configurations always decide between a proper AND root and a proper OR root (`three_cases_decide`), for any two partitions, value types and number of coordinates. [Proved theorem, as the server prints it:] three_cases_decide {ι κ κ' : Type} {X : ι → Type} {P : ι → κ} {Q : ι → κ'} {Γ C : Set ((i : ι) → X i)} (hP : ∃ i j, P i ≠ P j) (hQ : ∃ i j, Q i ≠ Q j) (hf : ∀ (i : ι), DutyAssignment.Contribution.Equipped Γ C i) : ∃ u v w, ∀ (C' : Set ((i : ι) → X i)), C' ∩ Γ = C ∩ Γ → ¬(RelSplits P (Γ ∪ {u, v, w}) C' ∧ RelSplits Q (Γ ∪ {u, v, w}) C'ᶜ)"
+    },
+    {
+      "id": "uf-03-two-reads",
+      "title": "A family read twice, the second read chosen late",
+      "source_url": "https://github.com/WillWhittakerDHP/Chalkboard/blob/6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1/CascadeMemory/Form/Splits/AdaptiveReads.lean#L3-L36",
+      "author": "unidentified",
+      "date_utc": "2026-12-25T17:21:11Z",
+      "status": "challenge",
+      "corrects": [],
+      "corrected_by": [],
+      "edition": "served corpus edition corpus--1.1.0+lean4.36.0-4606f100212386d3--c7e30b692112 at revision 6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1; the file is byte-identical in adopted release 1.1.0 (commit 50a25ed742207900dfb637dabe337acf1cd6b378, packaged research library)",
+      "text": "`three_cases_decide` separates an AND root from an OR root by three cases read at once. For the family below no reader who asks two cases of any kind, choosing the second after the first answer, can name the root (`two_reads_insufficient`), in particular not one who asks two cases of the diagonal triple. So three is the exact bound, adaptively too. For a special family fewer reads can do (`CrossedCuts.Sharp.adaptive_two`). [The family, on rows `Fin 5 × Fin 5 × Fin 5 × Fin 5`:] Four constant rows, which fail, and each of them with one coordinate set to 4, which pass. [Proved theorem, as the server prints it:] two_reads_insufficient (x : Row) (next : Bool → Row) (name : Bool → Bool → Bool) : have named := fun F => name (F x) (F (next (F x))); have Γ := {x | x ∈ passes ++ fails}; ¬((∀ (f g : Fin 5 × Fin 5 → Bool), AndFits Square.row1 Square.row2 Γ (fun x => decide (x ∈ passes)) f g → (named fun x => f (Square.row1 x) && g (Square.row2 x)) = false) ∧ ∀ (p q : Fin 5 × Fin 5 → Bool), OrFits Square.col1 Square.col2 Γ (fun x => decide (x ∈ passes)) p q → (named fun x => p (Square.col1 x) || q (Square.col2 x)) = true)"
+    },
+    {
+      "id": "uf-04-six-bits",
+      "title": "Examples on six bits, three values and eight bits",
+      "source_url": "https://github.com/WillWhittakerDHP/Chalkboard/blob/6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1/CascadeMemory/Form/Splits/ThreeCases.lean#L18-L24",
+      "author": "unidentified",
+      "date_utc": "2026-12-25T17:21:11Z",
+      "status": "observation",
+      "corrects": [],
+      "corrected_by": [],
+      "edition": "served corpus edition corpus--1.1.0+lean4.36.0-4606f100212386d3--c7e30b692112 at revision 6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1; the file is byte-identical in adopted release 1.1.0 (commit 50a25ed742207900dfb637dabe337acf1cd6b378, packaged research library)",
+      "text": "When neither of two cases decides alone, the pair decides iff one root forces both answers and the other root cannot give those two together (`decides_pair_iff`). Both kinds of rival without a single deciding case occur: one on six bits has a deciding pair (`Examples.SixBits.no_single_decides`, `Examples.SixBits.pair_decides`), and one on three-valued cells has none (`Examples.Sharpness.no_pair_decides`). Such rivals pass to finer cells: roots pull back along maps of the cells, and a set that decides the finer family has an image that decides the coarser one (`rows_pull_back`). So replacing one of the six bits by a disjunction of bits gives a rival without a single deciding case on every larger number of bits (`Examples.SixBits.more_bits`), and coding each of the three values by two bits gives one on eight bits that no pair decides (`Examples.Sharpness.eight_bits`). Six bits in cells of sizes 2, 2, 1, 1. [Proved, as the server prints them:] SixBits.no_single_decides : (AndRoot Square.row1 Square.row2 {x | x ∈ passes ++ fails} fun x => decide (x ∈ passes)) ∧ (OrRoot Square.col1 Square.col2 {x | x ∈ passes ++ fails} fun x => decide (x ∈ passes)) ∧ ∀ (x : (Bool × Bool) × (Bool × Bool) × Bool × Bool), ¬Decides Square.row1 Square.row2 Square.col1 Square.col2 {x | x ∈ passes ++ fails} (fun x => decide (x ∈ passes)) {x} [and] SixBits.pair_decides : Decides Square.row1 Square.row2 Square.col1 Square.col2 {x | x ∈ passes ++ fails} (fun x => decide (x ∈ passes)) {((false, false), (true, false), false, true), ((false, false), (true, false), true, false)}"
+    },
+    {
+      "id": "uf-05-five-bits",
+      "title": "The statement about at most five bits",
+      "source_url": "https://github.com/WillWhittakerDHP/Chalkboard/blob/6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1/CascadeMemory/Form/Splits/ThreeCases.lean#L24-L53",
+      "author": "unidentified",
+      "date_utc": "2026-12-25T17:21:11Z",
+      "status": "prediction",
+      "corrects": [],
+      "corrected_by": [],
+      "edition": "served corpus edition corpus--1.1.0+lean4.36.0-4606f100212386d3--c7e30b692112 at revision 6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1; the file is byte-identical in adopted release 1.1.0 (commit 50a25ed742207900dfb637dabe337acf1cd6b378, packaged research library)",
+      "text": "[File header, directly after the examples of uf-04-six-bits:] The wanted statement `single_case_le_five_bits` is that on at most five bits every rival on two cuts with two nonempty blocks each has a single deciding case. [In the source it is declared] def single_case_le_five_bits : Cascade.Wanted := [and the name occurs nowhere else in the Lean sources of the research tree. The server prints its kind as \"wanted\", and] \"open_statement\": {\"state\": \"open\", \"statement\": \"∀ n ≤ 5, ∀ (P Q : Fin n → Bool) (Γ C : Set (Fin n → Bool)), Function.Surjective P → Function.Surjective Q → Cascade.Form.Splits.RivalRoots.Rival P Q Γ C → ∃ x, ∀ (C' : Set (Fin n → Bool)), C' ∩ Γ = C ∩ Γ → ¬(Cascade.Form.Splits.RelSplits P (Γ ∪ {x}) C' ∧ Cascade.Form.Splits.RelSplits Q (Γ ∪ {x}) C'ᶜ)\"} [The server lists no users of it, and lists what it is stated with as `RelSplits`, `Rival` and `Cascade.Wanted`.]"
+    },
+    {
+      "id": "uf-06-status",
+      "title": "Standing of these declarations by edition",
+      "source_url": "https://github.com/WillWhittakerDHP/Chalkboard/tree/6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1/CascadeMemory/Form/Splits",
+      "author": "Chalkboard research server read tools (inspect_definition, get_active_foundation) and the two source trees, read by the CE-598 curator; no person's statement",
+      "date_utc": "2026-12-30T08:05:54Z",
+      "status": "adoption-record",
+      "corrects": [],
+      "corrected_by": [],
+      "edition": "served corpus edition corpus--1.1.0+lean4.36.0-4606f100212386d3--c7e30b692112 at revision 6b56a26d41531930e80e0bc78c3ecf8d72e8b7b1; adopted release 1.1.0 at commit 50a25ed742207900dfb637dabe337acf1cd6b378",
+      "text": "[For `three_cases_decide`, `two_reads_insufficient`, `SixBits.no_single_decides` and `SixBits.pair_decides` the server prints] \"established\": \"proved\" [and for every declaration quoted in this collection] \"tier\": \"research\" [and] \"since\": \"developing; the adopted release 1.1.0 holds the corpus of 64d17b214b7fbd84860f85fa9b141cfdd4c75f4c\" [For `single_case_le_five_bits` it prints \"kind\": \"wanted\" and no \"established\" field. The directory CascadeMemory/Form/Splits is byte-identical in release 1.1.0's packaged research library and in Chalkboard main at f2b935f, and each of the three files quoted here has a single commit, b86395ce of 25 December 2026. The server's table of what has changed since release 1.1.0 lists additions in the areas Abstraction, Histories, MinimalFailure, Organization, State and Withdrawal, none under Form, and gives the standing of the edition those changes would make as] developing: not an edition, and adopted by nobody [None of these declarations is in the foundation build of release 1.1.0; they are in the research library that the release carries beside it.]"
+    }
+  ],
+  "travel_together": [
+    [
+      "uf-02-three",
+      "uf-03-two-reads"
+    ],
+    [
+      "uf-04-six-bits",
+      "uf-05-five-bits"
+    ]
+  ],
+  "travel_together_relations": [
+    "a proved bound and the proved limit on improving it (this material has no withdrawn or corrected statement; the pair is a claim with its limit)",
+    "proved examples and the open statement placed next to them"
+  ],
+  "freshness_pairs": [
+    [
+      "uf-05-five-bits",
+      "uf-06-status"
+    ]
+  ]
+}

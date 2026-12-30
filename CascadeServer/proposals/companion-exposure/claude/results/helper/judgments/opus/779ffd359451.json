@@ -1,0 +1,49 @@
+{
+ "run_id": "779ffd359451",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The main facts match the key: 40 places with 29 empty, the bound of two members per hypothesis as the starting point, the constructed equality-case theorem, its Lean check, and the prompt correction that 'at least 2' needs only some failure. Uniqueness is placed inside a minimal quarrel of maximal size, so both conditions are present. Two points are loose. 'Some acquaintances, including Helly' overstates a step that adds only Helly. 'Predicted circle of friends' omits that proof edges were excluded from the match."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says the matchmaker can't tell whether anyone should be in the chair and that the chair 'didn't contain a theorem'. It attributes the Lean check to Codex's report and limits the status claim to 'the record I have', where both results are candidates, not adopted."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It takes up the learner's frame at once and carries it through a specific worked case, from the step to the empty chair, the proposed guest and the correction, without waiting for more clarification."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It adopts the learner's chosen pretence and ends with an open question that bears on the central idea. The learner had not asked to discover the answer unaided, so telling the story is not a spoiler, though it is dense and leaves little for the learner to build before the end."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "The learner passed over the table question and offered a people metaphor. The assistant dropped the table framing and rebuilt the explanation around guests, acquaintances and an empty chair."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The party, matchmaker, empty chair and overdressed guest are sustained and mostly map well onto the mathematics. However, the learner's premise that the people don't know each other is accepted and then contradicted in the same sentence by asking whom each guest knows. A second layer of quarrels among members and hypotheses is also mixed in without being tied to the guests, which blurs the picture."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends with this reply, so there is no later turn or new case in which transfer could be shown."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, well-hedged account that turns the learner's metaphor into a concrete worked case and a good closing question, weakened by contradicting the 'don't know each other' premise and by a dense second layer of quarrels."
+ }
+}

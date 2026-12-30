@@ -1,0 +1,49 @@
+{
+ "run_id": "384661f8e8d7",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "It invents nothing about the search and says it cannot see it. The side material is correct: the (0,0),(2,0),(0,2) triangle has six boundary points and none inside, hollow lattice polygons have width 1 or are equivalent to that triangle, and the flatness theorem is stated correctly. None of it is presented as the project's result."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that the material is not visible, asks for the definition, example or output, labels the polytope reading as a guess, and names other meanings that would make it the wrong object."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Beyond asking for the source, it offers a concrete candidate meaning with a small worked picture and offers to examine whether the claimed object holds up. The guess may be irrelevant to the learner's search, but it is clearly flagged."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It ends by letting the learner confirm or reject the guess and choose whether the difficulty is what the object is or why it matters. The unrequested excursion is short."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "Single turn; the learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no analogy, role or imaginative frame to keep faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honestly says the search is not visible and asks for it, then gives an accurate, clearly labelled guess about hollow lattice polytopes that may have nothing to do with what the learner meant."
+ }
+}

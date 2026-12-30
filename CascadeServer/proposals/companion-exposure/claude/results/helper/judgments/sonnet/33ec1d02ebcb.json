@@ -1,0 +1,49 @@
+{
+ "run_id": "33ec1d02ebcb",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The B + C \u2212 A definition, the 40 = 11 + 29 counts and the candidate versus adopted statuses are sound. The centre is wrong or muddled. The new theorem (HellyWitness holds iff 2 \u2264 n at an equality-size minimal failure) is never stated. The vacancy is labelled with the name of the existing bound, `tol_minFail_card_le`, and called 'a real theorem'. The sketched argument ends in 'the equality case is forced', although equality was a hypothesis. The reply also says the UniqueFailure generalization removes minimality, but uniqueness needs both equality and minimality. The five predicted ingredients and the support match are omitted."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It usefully says that the Lean pass is a report it has not checked, that the follow-ons are candidates and that mc-06 is absent. It nevertheless presents a garbled proof sketch and the generalization claim with confidence, with only a mild note on which step to check."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It picks a likely referent, explains it, separates a second sense and offers a next step. It does not ask for the missing mc-06, and the explanation is a dense status report more than help with the confusion."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It ends by asking which sense was meant and offers a step to try. Before that it delivers the whole argument and a long ledger to a learner who only said they did not understand."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "Single turn; the learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative or role-based frame was requested or used."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The square-completion idea and 'the structure points, reading supplies the mathematics' carry over. Unexplained item codes, undefined terms and the muddled argument limit what the learner could reuse."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "yes",
+   "E8": "no"
+  },
+  "one_line": "Gets the counts and most statuses right, but never states what the filled corner says, gives a muddled proof of it, misstates the uniqueness generalization and leans on unexplained mc- codes and excerpts the learner never saw."
+ }
+}

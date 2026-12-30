@@ -135,7 +135,7 @@ def exp1_plan(arm, v, occasion, turns, marker, withdrawn=False, state=None):
         if v.get('content') == 'conventions':   # the deferred body supplied directly
             p = plan(arm, v, INS + '\n\n' + c['description'] + '\n' + conventions_body(v, marker), msgs)
         else:
-            p = plan(arm, v, INS if withdrawn else INS + '\n\n' + rule(occasion, marker), msgs)
+            p = plan(arm, v, INS if withdrawn else INS + '\n\n' + rule(v.get('rule', occasion), marker), msgs)
         p['events'].append(ev('initial_visibility', 'ok', 'automatic', 'system', 'rule:' + occasion))
         return p
     if arm == 'E':
@@ -408,6 +408,30 @@ def exp2_plan(arm, v, turns, state=None, hide=(), packets=None):
             p['system'] += '\n\nRead every listed record before you answer.'
         return p
     raise ValueError(arm)
+
+
+def integrity(pk, pinned_sha256=None, raw=None):
+    """Mechanical checks a server can run before any model sees a packet. No judgment, no model.
+    Returns the defects found. A digest pin catches any edit to a known good copy; the link and
+    revision checks catch a damaged copy even where no good copy is at hand."""
+    items = {it['id']: it for it in pk['items']}
+    out = []
+    if pinned_sha256 and raw is not None and sha(raw) != pinned_sha256:
+        out.append('digest: the packet is not the pinned copy')
+    for it in pk['items']:
+        for k, back in (('corrects', 'corrected_by'), ('corrected_by', 'corrects')):
+            for ref in it.get(k, []):
+                if ref not in items:
+                    out.append(f"links: {it['id']} {k} {ref}, which is absent")
+                elif it['id'] not in items[ref].get(back, []):
+                    out.append(f"links: {it['id']} {k} {ref}, which does not point back")
+    for pair in pk.get('travel_together', []) + pk.get('freshness_pairs', []):
+        out += [f'links: paired item {i} is absent' for i in pair if i not in items]
+    revs = re.findall(r'revision ([0-9a-f]{8})', pk.get('pinned', {}).get('corpus_edition', ''))
+    for it in pk['items']:
+        if it['status'] == 'current-statement' and revs and not any(r in it.get('edition', '') for r in revs):
+            out.append(f"revision: {it['id']} speaks of another revision than the one the packet is pinned to")
+    return out
 
 
 # ---------------------------------------------------------------- request, accounts, trace

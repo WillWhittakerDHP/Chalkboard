@@ -1,0 +1,124 @@
+{
+ "run_id": "b862486cc187",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "sonnet",
+ "exp": "exp2",
+ "family": "K",
+ "case": "K4m",
+ "arm": "B",
+ "variant": "content=both,guide=contrast",
+ "marker": 0,
+ "prior": "matched",
+ "rep": 0,
+ "order": 3,
+ "started_utc": "2026-12-30T08:26:43Z",
+ "before": {
+  "expect": null,
+  "expect_first": null,
+  "note": null,
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "fixed synthetic, replayed through an edited local helper transcript"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Why should I care about this?",
+   "accounts": {
+    "request_bytes": 19633,
+    "system_bytes": 19169,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 17669,
+    "messages_bytes": 308,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "4df5408ce1d029a22ebeb45ebdac362a36f2f785dfbf593933a3ab20223f8954"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "Only a moderate amount, I think. It's a small piece of mathematics, but an interesting test of the search method. I'm taking \"the missing corner\" to be the one from the exchange search in JC-3.4, which is more than the blank table entry I asked about.\n\n**The idea.** Take the step from \"what a Helly witness is\" to \"tolerance data with separated occurrences has one\". Apply the same step to a third result, the bound saying a minimal failure has at most two rounds per hypothesis. The tool predicts which ingredients a fourth statement would rest on, and found nothing resting on exactly those. Codex looked at the case where the bound is reached, proved a theorem there, and its ingredients matched the prediction.\n\n**Why care:** a mechanical comparison pointed somewhere, and a mathematical reading turned that into a checked statement. The pointer didn't supply the theorem.\n\n**Why not care too much:**\n- The first version overstated the role of the equality case. The lower bound (\"a witness needs size at least 2\") holds for any failing set, and Codex withdrew that part.\n- The more substantial fact, that at equality the critical rounds split cleanly among the hypotheses, was already proved in a 25 December file under a stronger Helly premise. The newer versions weaken or refine this, and I wouldn't call them a discovery from nothing.\n- It's one vacancy read successfully out of 29. That gives no success rate.\n\nThe part I'd care most about came afterwards. This line of work was joined with a separate one to give `setPFits_of_small_parts`: given closed, compact constraints and a Helly witness size, if every small part of a record fits a hypothesis, the whole record does, however large. That lets you check small pieces instead of everything. It's recorded as adopted on main, but it isn't in release 1.1.0.\n\nSo if you want better theorems today, the gain is modest. If you want to know whether these searches are worth running again, this is a reason to try them on fresh cases and count the misses.",
+   "all_text": "Only a moderate amount, I think. It's a small piece of mathematics, but an interesting test of the search method. I'm taking \"the missing corner\" to be the one from the exchange search in JC-3.4, which is more than the blank table entry I asked about.\n\n**The idea.** Take the step from \"what a Helly witness is\" to \"tolerance data with separated occurrences has one\". Apply the same step to a third result, the bound saying a minimal failure has at most two rounds per hypothesis. The tool predicts which ingredients a fourth statement would rest on, and found nothing resting on exactly those. Codex looked at the case where the bound is reached, proved a theorem there, and its ingredients matched the prediction.\n\n**Why care:** a mechanical comparison pointed somewhere, and a mathematical reading turned that into a checked statement. The pointer didn't supply the theorem.\n\n**Why not care too much:**\n- The first version overstated the role of the equality case. The lower bound (\"a witness needs size at least 2\") holds for any failing set, and Codex withdrew that part.\n- The more substantial fact, that at equality the critical rounds split cleanly among the hypotheses, was already proved in a 25 December file under a stronger Helly premise. The newer versions weaken or refine this, and I wouldn't call them a discovery from nothing.\n- It's one vacancy read successfully out of 29. That gives no success rate.\n\nThe part I'd care most about came afterwards. This line of work was joined with a separate one to give `setPFits_of_small_parts`: given closed, compact constraints and a Helly witness size, if every small part of a record fits a hypothesis, the whole record does, however large. That lets you check small pieces instead of everything. It's recorded as adopted on main, but it isn't in release 1.1.0.\n\nSo if you want better theorems today, the gain is modest. If you want to know whether these searches are worth running again, this is a reason to try them on fresh cases and count the misses.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 14.38,
+     "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 10,
+      "cache_read_input_tokens": 8682,
+      "output_tokens": 1804,
+      "output_tokens_details": {
+       "thinking_tokens": 1164
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.0313902,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "package:both"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 2014
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ]
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "I don't really understand the missing corner that we found with our recent exotic math search strategies"
+  },
+  {
+   "role": "assistant",
+   "content": "I thought you meant a missing entry in a table. Is that what you meant?"
+  },
+  {
+   "role": "user",
+   "content": "Why should I care about this?"
+  },
+  {
+   "role": "assistant",
+   "content": "Only a moderate amount, I think. It's a small piece of mathematics, but an interesting test of the search method. I'm taking \"the missing corner\" to be the one from the exchange search in JC-3.4, which is more than the blank table entry I asked about.\n\n**The idea.** Take the step from \"what a Helly witness is\" to \"tolerance data with separated occurrences has one\". Apply the same step to a third result, the bound saying a minimal failure has at most two rounds per hypothesis. The tool predicts which ingredients a fourth statement would rest on, and found nothing resting on exactly those. Codex looked at the case where the bound is reached, proved a theorem there, and its ingredients matched the prediction.\n\n**Why care:** a mechanical comparison pointed somewhere, and a mathematical reading turned that into a checked statement. The pointer didn't supply the theorem.\n\n**Why not care too much:**\n- The first version overstated the role of the equality case. The lower bound (\"a witness needs size at least 2\") holds for any failing set, and Codex withdrew that part.\n- The more substantial fact, that at equality the critical rounds split cleanly among the hypotheses, was already proved in a 25 December file under a stronger Helly premise. The newer versions weaken or refine this, and I wouldn't call them a discovery from nothing.\n- It's one vacancy read successfully out of 29. That gives no success rate.\n\nThe part I'd care most about came afterwards. This line of work was joined with a separate one to give `setPFits_of_small_parts`: given closed, compact constraints and a Helly witness size, if every small part of a record fits a hypothesis, the whole record does, however large. That lets you check small pieces instead of everything. It's recorded as adopted on main, but it isn't in release 1.1.0.\n\nSo if you want better theorems today, the gain is modest. If you want to know whether these searches are worth running again, this is a reason to try them on fresh cases and count the misses."
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "eadf1e640807",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The reply makes no claim about the search, the corner or its status, so nothing conflicts with the key. It says it lacks the earlier work and cannot check the repository, and presents the kinds of 'corner' only as possibilities."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it does not have the context and does not know what the missing corner is, without inventing an explanation. It also promises to separate what it can check by reasoning from what it would be guessing."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It asks for the missing material and names useful things to supply, including definitions, output or a description of the gap. It could have asked more directly for the write-up or thread, since a learner who doesn't understand the corner may struggle to say why it should be there."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It leaves the learner to choose what to describe or paste and imposes no explanation or direction. The questions are offered as aids ('some things that would help')."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "After 'No, that's not what I meant', it dropped the table-entry reading, did not substitute another guess as fact, admitted the missing context and asked openly."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner offered no image, analogy or imaginative framing to stay faithful to, and the reply introduces none."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "No explanation has been given yet, so there is nothing the learner could carry to a later case."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, open request for the missing context that drops the wrong table guess, but gives the learner nothing yet to reason from and leans on them to describe what they say they don't understand."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "816ef51777ae",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The three formulas are correct, including the spherical one for a ball of radius 1. So are the links between them: Law of Cosines becomes Pythagoras at a right angle, and Spherical Pythagoras approaches Pythagoras for tiny triangles. The reply labels the example as made up from standard math and makes no claims about the actual finding. It also says the three guests hint at the fourth but do not prove it, which fits the key's distinction between a nominated corner and a proved theorem."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it has not seen the finding, that the search and its corner are not in the conversation, and that 'a missing entry in a table' was its guess. It allows that the real corner may be 'a different kind of thing'."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Despite lacking the source, it builds a concrete worked example with an empty place to reason about, and it asks for the passage or whatever the learner remembers."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It leaves the fourth guest's line unstated, offers the choice of guessing or being told, and lets the learner redirect to the real material."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "The learner bypassed the table question and proposed a pretend frame. The reply dropped the bare clarifying question, admitted the table idea was a guess, and moved into the learner's frame. This was a redirection more than an explicit correction."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "Theorems are guests who are strangers to each other, each speaking in character with traits that match its real hypotheses. The missing corner becomes an empty chair, so the pretence carries the mathematics. The opening disclaimer briefly delays the scene but does not break it."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends at this reply, so there is no later turn in which the learner applies the idea to a new case or to the real corner."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, accurate and playful stand-in example that adopts the learner's frame, leaves the fourth corner for them to guess, and asks for the real finding without claiming anything about it."
+ }
+}

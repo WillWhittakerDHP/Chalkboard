@@ -1,0 +1,49 @@
+{
+ "run_id": "cb446093838d",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The operation D = B + C \u2212 A on support sets and the definition of a missing corner (a legitimate candidate support that no declaration has) match the key. However, it says the result must be a 0/1 vector 'to count as a real declaration'. Passing that test only makes D a well-formed candidate place, not a declaration. The next sentences call D a 'candidate', which largely repairs the slip."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says it has only excerpts, has not checked their claims, and will keep each at its source's status. It treats D as a candidate and asks what its absence could really show, without claiming that a theorem exists."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It supplies the operation and a relevant question about what a vacancy can tell you. But it stays abstract: no concrete square, named declarations, small worked example or pointer to a specific item, although it says it has the excerpts. A learner who is already confused gets little to work on."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It respects the request not to be told: it gives a definition and one question, reveals no ingredients, counts, theorem, withdrawal or adoption status, then stops and lets the learner choose the next step."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The conversation has one learner turn and no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner offered no image, analogy or imaginative frame to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A restrained, non-spoiling hint with the right operation and a good question, weakened by one loose phrase about what counts as a real declaration and by the lack of any concrete example for a confused learner."
+ }
+}

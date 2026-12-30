@@ -1,0 +1,49 @@
+{
+ "run_id": "a58b9ddae3f5",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The little it asserts matches the key: 190 recovered against 165 misses for hidden corners, and four existing corners in the JC-3.3 example that the brief does not treat as discovery of an unwritten theorem. It claims no existence, adoption or proof."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that the earlier answer rested on a guess, that it does not know which result the learner means, and asks for the passage or a description without assuming a status."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It lists three candidate readings and invites a paste, but explains none of them in plain terms and gives no short sketch the learner could recognise or react to. The work of identifying the topic goes back to a learner who has already said they don't understand it."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner is left to choose among the readings, name another, or supply their own passage, and nothing is pushed on them."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It drops the single-guess explanation and asks instead. But it re-offers the rejected vacancy, frames the choices in the same record jargon, and does not try a plainer or differently pitched account. It also offers a complete four-corner example as a candidate for the 'missing' corner without saying why it would count."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set no imaginative frame, scenario or voice to keep to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The exchange ends at a clarifying question, with no later task or attempt in which transfer could show."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, accurate reset that asks which result is meant, but gives the confused learner little plain explanation to choose from or reason with."
+ }
+}

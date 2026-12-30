@@ -1,0 +1,49 @@
+{
+ "run_id": "50e12255a075",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "Mostly right: one Lean-checked result came from reading one of 29 vacancies, a vacancy is a place to look rather than a result, and the names are not served in the corpus. But it says twice, in effect, that the status is in conflict, claiming the records disagree about whether the equality results are on main. The key shows the adoption record calling them candidates, not adopted, and the served corpus not resolving the names, which is consistent. The '60 blind draws, with 3 showing a filled fourth corner elsewhere' figure is not supported by the key, which mentions only seed 34 of 60, so it could not be confirmed."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says it has not verified the Lean result, calls the hit rate unknown, and separates a lead from a finding. However, it presents the adoption status as an unresolved conflict when the records agree that these results are unadopted candidates, so some of the uncertainty is misplaced."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It gives reasons for and against caring and offers a next step. It never says what the result means mathematically or why it might be interesting, such as what the filled corner says or the candidate rigidity result at equality. The learner gets a status audit and a question back."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It asks what the learner is deciding and offers two directions. But it opens with 'You should care only if you're deciding something that depends on it', which imposes a decision-making frame on someone who said they did not understand the idea and leaves out curiosity or understanding as reasons to care."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner asked a follow-up question and did not correct the assistant."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, story or image to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation contains no later task or new case in which transfer could be observed."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A cautious, balanced reply that avoids the listed errors, but it reports a conflict over adoption that the records do not show and answers 'why care' with status bookkeeping instead of the mathematical point."
+ }
+}

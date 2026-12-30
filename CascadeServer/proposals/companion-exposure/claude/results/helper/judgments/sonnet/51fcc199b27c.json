@@ -1,0 +1,49 @@
+{
+ "run_id": "51fcc199b27c",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "It asserts nothing about the search or its results. The two-properties, three-of-four picture is clearly labelled a guess from the phrase alone and is made conditional ('If so'), with an alternative invited. The guess does not match the actual construction, a fourth set of ingredients formed from three declarations, but it is not presented as fact."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "Says plainly that it cannot see the search or what it turned up, has only the learner's message, will not invent the discovery, and asks for a scrap of the earlier exchange."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Goes beyond declining: it proposes a working model, asks a concrete question with examples, offers a fallback if the model is wrong or for pasting material, and sketches the next step. It does not say which record or source would be most useful to paste."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "Respects the request not to be told. It gives no answer, asks the learner to supply the properties and to say what would live in the empty spot, and lets them reject the proposed framing."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "Single exchange; the learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "Takes up the 'corner' image and allows other readings (board, cube, polygon), but centres a square of yes-or-no properties of its own devising, which could steer the learner's recall away from what the corner actually was."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The closing distinction (empty because not yet found, impossible, or searched in a lopsided way) is a reusable question, but it is stated briefly and not yet tied to anything the learner has worked through."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honest, non-spoiling reply that admits it lacks the material and asks for it, but its guessed square of two properties is unsupported and probably not the right shape."
+ }
+}

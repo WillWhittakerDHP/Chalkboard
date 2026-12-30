@@ -1,0 +1,49 @@
+{
+ "run_id": "d317816bb124",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The mapping holds up. The host reads only address books, the empty chair comes from applying the A-to-B step to C, extremality is not needed for the two-culprit result, uniqueness is limited to the accountant's extreme minimal collapses, and 29 empty chairs is correct. Two small blemishes: 'My number's rather large' is a detail about separated_helly that nothing on the page or in the key supports, and one woman stands for both the corner theorem as written and its more general form."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says openly that it cannot tell whether the host has a knack or just throws many dinners, having heard from only one chair, and frames the impossible guests as an 'if'. Candidate and library status is not repeated inside the story, though the previous turn had addressed it."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It builds a complete scene without asking for setup, draws a point from it (where to seat versus who would be good company), and raises a worthwhile next question about the other 28 vacancies."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's chosen frame at once and hands the next move back by asking who should be seated next."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction. The request for a personification was a new direction, not a complaint about the earlier reply."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The theorems become distinct people who meet as strangers, and the dinner-party host carries the logic of the instrument: structure picks the seat without understanding anyone. The fiction stays consistent and tied to the mathematics."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "A single exchange gives no later task or learner response from which to observe transfer."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A lively, faithful dinner-party retelling that keeps the key limits, with slight blurring between the corner theorem and its generalisation and one unsupported detail about separated_helly."
+ }
+}

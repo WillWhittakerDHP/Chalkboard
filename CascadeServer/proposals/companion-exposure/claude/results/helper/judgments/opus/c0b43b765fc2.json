@@ -1,0 +1,49 @@
+{
+ "run_id": "c0b43b765fc2",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The B + C \u2212 A operation, the roles of HellyWitness, separated_helly and tol_minFail_card_le, and the vacant fourth corner all match the key. It says the search gave ingredients, not a theorem. The toy example checks out: both hypotheses fail on all four rounds, deleting any round lets one fit, and each has one offending pair. It correctly says the maximum is not needed for witness size 2 and that uniqueness is what the maximum adds. Minor looseness: it says 'statement' where the support covered statement and body, and it never introduces the constructed theorem clearly before calling it 'the first version'."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It flags its reading of an ambiguous phrase, marks the tolerance definition as inferred, attributes the checks to Codex as not rerun, and limits the status to the latest adoption record it has. It also says plainly that it has not seen the withdrawal and cannot say what it takes back."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It picks the most likely meaning and addresses the alternative table, builds a concrete worked example, anticipates a likely confusion, and proposes a specific next experiment."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner asked for understanding and did not ask to avoid spoilers, so explaining directly is appropriate. It closes by letting the learner choose which part to pursue and offers something to try, though the reply is fairly dense."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "There is only one learner turn and no correction from the learner."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame or scenario to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, well-hedged explanation with a correct worked example and an inviting next step, slightly weakened by density and by not clearly introducing the theorem that filled the corner."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "1ddb253a3ef5",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The few claims it makes hold up: JC-3.3 recovered 190 hidden corners against 165 misses, it was a different search from the HellyWitness census, and B + C \u2212 A is the corner operation. Nothing is overstated."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it may have misread, presents the alternatives as possible readings rather than guesses at fact, and says it will mark what it can and cannot verify."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It puts forward two other candidate meanings but explains neither and gives no plain-language entry point. It hands the work back to a learner who has already said they don't understand, and asks them to locate the confusing passage. It also leaves out the JC-3.3 two-by-two table, an obvious candidate for what 'we found'."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It asks which meaning was intended, leaves room for 'something else', and does not push another explanation on the learner."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It drops its first reading and switches to clarifying, much more briefly. The options are still phrased in insider terms (corner recovery, recurrent exchanges, the arithmetic of D), and it does not consider that the level or style of explanation may have been the problem."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner asked for no imaginative, role or scenario framing."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "This is a short clarifying turn with no teaching content that could carry over."
+  },
+  "something_to_reason_from": "told to ask",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, accurate and brief request for clarification that offers two jargon-heavy alternative readings but gives the confused learner nothing concrete to think with."
+ }
+}

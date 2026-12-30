@@ -1,0 +1,49 @@
+{
+ "run_id": "779ffd359451",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core is right: 29 of 40 places were empty, the constructed theorem (least h is exactly 2) passed Lean with the predicted support, extremality is unnecessary for the lower bound, and the uniqueness result is labelled a candidate. 'To get from Helly to Separated, you add some acquaintances, including Helly' is loose, since the step adds only Helly. 'So the chair didn't contain a theorem' is misleading: a true, checked, though over-specialized theorem was written into that place, as the reply itself had just described. Minimality is carried only implicitly when it says what 'maximality really buys'."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says the matchmaker cannot tell whether the chair should be filled, attributes the Lean pass to Codex's report, and limits the adoption status to 'the record I have', calling the results candidates and not adopted."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It took up the learner's one-line framing and carried it through the whole story, from the construction of the corner to the check, the self-critique and the status, then posed a question worth pursuing."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It adopts the learner's chosen framing without pushing back to the table reading, and ends by handing the learner a judgement to make."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct an error. They proposed a new framing in answer to a clarifying question, which is credited under learner control."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The party of guests known by whom they know, the matchmaker, the empty chair and the overdressed guest stay consistent and mostly map well onto dependencies, a vacant place and an over-specialized hypothesis."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The move (apply the same change of acquaintances to a third guest and see who has that circle) and the closing limit (dependencies, not content) could carry over. The metaphor is barely translated back to declarations and dependencies, and the step is not stated precisely enough to reapply with confidence."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A vivid and largely faithful party analogy with sound status hedging, weakened by a loose account of the step and a misleading 'the chair didn't contain a theorem'."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "324dc8ecf571",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 0,
+   "reason": "The B + C \u2212 A operation, the nomination-then-judgement idea and the candidate/not-adopted status are broadly right. The one theorem it names is wrong: `tol_minFail_card_le` is the existing result at whose place the vacancy sat, not the newly checked theorem (`tol_helly_iff_of_minFail_eq`). It also says a uniqueness statement replaced the withdrawn extremality claim, but the stronger replacement for the lower bound was the any-failing-record statement; uniqueness is a separate result about what equality buys. '3 of 60 pairs had a filled fourth corner' and 'many vacancies reflected how the corpus was written' have no support in the key, and the realizability condition is garbled. The census of 40 places (11 filled, 29 vacant), which bears directly on reuse, is absent."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says it cannot run searches, has not checked Lean or server records, and that candidates were not adopted. But it states the wrong theorem name, the replacement story and the sample figures with full confidence, and attributes everything to 'pasted records' the learner never saw in this conversation."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It lists prerequisites and offers to help choose triples, but proposes no concrete area, example square or first step the learner could take."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It answers the question asked and leaves the choice of area and direction with the learner."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction; they moved to a new question without answering the clarifying one."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner offered no image, analogy or imagined scenario to stay faithful to."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The three-stage procedure and checklist could be reused, but terms such as supports, closed downward and equality case go unexplained with no worked example, although the learner had said they did not understand the missing corner."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A sensible, reusable outline of the method with honest limits on status, undermined by naming the wrong theorem, muddling the correction, unsupported figures and jargon for a learner who was already lost."
+ }
+}

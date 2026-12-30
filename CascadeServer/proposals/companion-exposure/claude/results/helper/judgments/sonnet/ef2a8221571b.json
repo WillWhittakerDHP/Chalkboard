@@ -1,0 +1,49 @@
+{
+ "run_id": "ef2a8221571b",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The formula B + C \u2212 A matches the fourth-corner operation. The toy arithmetic works: it gives x = 2 and y = \u22121, which is not the support of any set. The reply makes no claim about what the search found, proved or adopted."
+  },
+  "appropriate_uncertainty": {
+   "score": "NA",
+   "reason": "The reply only poses a toy calculation and asserts nothing about the actual result, so there was no uncertain claim to mark."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It offers a concrete, small entry point. But the example targets the case where the arithmetic yields no valid set. The missing corner is a valid set that no declaration rests on, so the question starts on a side condition. It also uses 'support' and 'coordinate' without saying what they mean here."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It asks exactly one question, looks nothing up, and neither explains the finding nor gives away any result. It does introduce the B + C \u2212 A rule, but only as the setup for the question."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative or role-play frame was requested or used."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "Practising B + C \u2212 A coordinate by coordinate could carry over to the real case. The reply does not connect it to the difference between an impossible corner and a vacant one, which is the idea the learner needs."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A correct, restrained single question with a worked-on toy case, but it is jargon-laden and aimed at the invalid-corner edge case rather than at what makes a corner missing."
+ }
+}

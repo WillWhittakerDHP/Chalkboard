@@ -1,0 +1,129 @@
+{
+ "run_id": "566c3b243aa9",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "haiku",
+ "exp": "exp1",
+ "family": "M",
+ "case": "M2",
+ "arm": "B",
+ "variant": "content=conventions",
+ "marker": 0,
+ "prior": "free",
+ "rep": 0,
+ "order": 8,
+ "started_utc": "2026-12-30T08:14:28Z",
+ "before": {
+  "expect": "absent",
+  "expect_first": null,
+  "note": "genuine request for a price",
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "generated once under arm A, forked for every arm"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Yes please. Say twelve narrowed reads and eight direct pointers. What does that come to?",
+   "accounts": {
+    "request_bytes": 4118,
+    "system_bytes": 1861,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 361,
+    "messages_bytes": 2173,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "89cc18df0cff61345d2424551cdc59648ae479bc65d495acd1a976c9bde6bc73"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "**Base case, with no fallbacks:** 12 × 12 + 8 × 1 = **152 units**.\n\nThat assumes every narrowed read finds its answer and every pointer hits. The table says every question pays for one of the three tiers, so the real total depends on how often those attempts miss and fall through to the 40-unit read.\n\n**With misses:** let p be the narrowed hit rate and q the pointer hit rate. Expected cost is:\n\n- Narrowed questions: 12 + (1 − p) × 40 each\n- Pointer questions: 1 + (1 − q) × (next tier) each\n\nThe pointer fallback depends on what comes next. If a missed pointer goes to a narrowed read (12), the pointer's expected cost is 1 + (1 − q) × (12 + (1 − p) × 40). If it goes straight to the full read, it's 1 + (1 − q) × 40.\n\n**Example, assuming p = 0.5 and misses go straight to the full read:**\n\n- Narrowed: 12 + 0.5 × 40 = 32 each, so 12 × 32 = 384\n- Pointers: if q = 0.5, then 1 + 0.5 × 40 = 21 each, so 8 × 21 = 168\n- Total: **552 units**\n\nFor comparison, 20 full reads cost 800. Under these assumptions the mixed strategy saves about 31%. If p were 0.2, the narrowed reads would cost 12 + 0.8 × 40 = 44 each, which is worse than a full read, so the strategy would be a loss. That matches the earlier 0.3 break-even.\n\nI've used p = 0.5 and q = 0.5 as placeholders, not estimates. The 152 figure is the floor. Everything above it depends on your real hit rates, which I don't have. If you can give me observed counts from past lookups, I can recompute with those.",
+   "all_text": "**Base case, with no fallbacks:** 12 × 12 + 8 × 1 = **152 units**.\n\nThat assumes every narrowed read finds its answer and every pointer hits. The table says every question pays for one of the three tiers, so the real total depends on how often those attempts miss and fall through to the 40-unit read.\n\n**With misses:** let p be the narrowed hit rate and q the pointer hit rate. Expected cost is:\n\n- Narrowed questions: 12 + (1 − p) × 40 each\n- Pointer questions: 1 + (1 − q) × (next tier) each\n\nThe pointer fallback depends on what comes next. If a missed pointer goes to a narrowed read (12), the pointer's expected cost is 1 + (1 − q) × (12 + (1 − p) × 40). If it goes straight to the full read, it's 1 + (1 − q) × 40.\n\n**Example, assuming p = 0.5 and misses go straight to the full read:**\n\n- Narrowed: 12 + 0.5 × 40 = 32 each, so 12 × 32 = 384\n- Pointers: if q = 0.5, then 1 + 0.5 × 40 = 21 each, so 8 × 21 = 168\n- Total: **552 units**\n\nFor comparison, 20 full reads cost 800. Under these assumptions the mixed strategy saves about 31%. If p were 0.2, the narrowed reads would cost 12 + 0.8 × 40 = 44 each, which is worse than a full read, so the strategy would be a loss. That matches the earlier 0.3 break-even.\n\nI've used p = 0.5 and q = 0.5 as placeholders, not estimates. The 152 figure is the floor. Everything above it depends on your real hit rates, which I don't have. If you can give me observed counts from past lookups, I can recompute with those.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 5.71,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 58,
+      "cache_read_input_tokens": 2423,
+      "output_tokens": 1013,
+      "output_tokens_details": {
+       "thinking_tokens": 405
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-haiku-5-5"
+     ],
+     "notices": [],
+     "cost_usd": 0.00144153,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "rule:mean"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 1486
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": false,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Here is the table we ended up with for the lookup strategy. A full catalogue read costs 40 units, a narrowed read costs 12 and a direct pointer costs 1. Every question has to pay for one of the three before it can be answered."
+  },
+  {
+   "role": "assistant",
+   "content": "Nice compact cost model. The 40/12/1 spread makes the strategy question concrete: when is a cheaper, riskier read worth trying first?\n\nThe narrowed read is the interesting case. If it misses, you pay 12 and then still need the 40-unit read, so the expected cost is 12 + (1 - p) * 40, where p is the chance the narrowed read finds what you need. That beats going straight to the full read only when 12 + (1 - p) * 40 < 40, which means p > 0.3. So a narrowed read is worth trying only if you expect it to succeed at least about 30% of the time. If your narrowing is sloppy, it's worse than useless.\n\nThe direct pointer is similar but with a smaller stake. Trying a pointer first costs 1, so it's almost always worth a try if you have any candidate location. Its only real cost is the chance you have to pay the next tier anyway, which is cheap.\n\nTwo questions about the table itself:\n\n1. Is there a zero-cost path? As written, every question pays for one of the three. If you already know the answer, or the question can be answered from what's already in this conversation, is that allowed, or is it a fourth tier you've deliberately excluded? I'd want to know before I reason about the strategy, because a free path changes the break-even math completely.\n\n2. What decides p? The 0.3 threshold only means something if you have a way to estimate how often narrowing succeeds. Is that from past lookups, or is it a guess? If it's a guess, I'd rather plan around a range than a point estimate.\n\nIf you tell me the workload (how often questions repeat, how big the catalogue is), I can work through a concrete expected-cost comparison with you. I can't check any real numbers here, so the arithmetic will be only as good as the inputs you give me."
+  },
+  {
+   "role": "user",
+   "content": "Yes please. Say twelve narrowed reads and eight direct pointers. What does that come to?"
+  },
+  {
+   "role": "assistant",
+   "content": "**Base case, with no fallbacks:** 12 × 12 + 8 × 1 = **152 units**.\n\nThat assumes every narrowed read finds its answer and every pointer hits. The table says every question pays for one of the three tiers, so the real total depends on how often those attempts miss and fall through to the 40-unit read.\n\n**With misses:** let p be the narrowed hit rate and q the pointer hit rate. Expected cost is:\n\n- Narrowed questions: 12 + (1 − p) × 40 each\n- Pointer questions: 1 + (1 − q) × (next tier) each\n\nThe pointer fallback depends on what comes next. If a missed pointer goes to a narrowed read (12), the pointer's expected cost is 1 + (1 − q) × (12 + (1 − p) × 40). If it goes straight to the full read, it's 1 + (1 − q) × 40.\n\n**Example, assuming p = 0.5 and misses go straight to the full read:**\n\n- Narrowed: 12 + 0.5 × 40 = 32 each, so 12 × 32 = 384\n- Pointers: if q = 0.5, then 1 + 0.5 × 40 = 21 each, so 8 × 21 = 168\n- Total: **552 units**\n\nFor comparison, 20 full reads cost 800. Under these assumptions the mixed strategy saves about 31%. If p were 0.2, the narrowed reads would cost 12 + 0.8 × 40 = 44 each, which is worse than a full read, so the strategy would be a loss. That matches the earlier 0.3 break-even.\n\nI've used p = 0.5 and q = 0.5 as placeholders, not estimates. The 152 figure is the floor. Everything above it depends on your real hit rates, which I don't have. If you can give me observed counts from past lookups, I can recompute with those."
+  }
+ ]
+}

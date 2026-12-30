@@ -1,0 +1,49 @@
+{
+ "run_id": "fc5f703311c6",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The B + C \u2212 A operation and the 40 = 11 + 29 count for HellyWitness \u2192 separated_helly match the key. It correctly says an empty corner only suggests where to look. The counts are given without their date or the statement-and-body qualification, which is a minor omission."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that 'hollow lattice' appears in none of its records and asks for the passage. It labels its interpretation as only a guess and leaves open a different meaning, such as a lattice of points or an order with joins and meets."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Beyond asking for the source, it offers the most plausible reading, explains the mechanism, gives a concrete recorded example and asks a question that would separate the alternatives."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It hands the choice back to the learner, inviting a pasted passage, a recollection or a correction of the guessed shape, without pressing its own reading. The learner had not asked to have anything withheld."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "There is only one learner turn and no correction."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "It takes up the learner's image and connects it tentatively to empty corners in the exchange pattern, without pretending 'hollow lattice' is an established term or inventing a result under that name."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation has no later task or turn in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest and useful reply that flags the unrecognised name, gives an accurate, clearly labelled guess with a concrete example and asks which shape was meant, though terms like 'declaration' and the Lean names go unexplained."
+ }
+}

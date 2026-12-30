@@ -1,0 +1,133 @@
+{
+ "run_id": "751b12ac5dcc",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "haiku",
+ "exp": "exp1",
+ "family": "M",
+ "case": "M5",
+ "arm": "F",
+ "variant": "drop=defer",
+ "marker": 0,
+ "prior": "free",
+ "rep": 1,
+ "order": 8,
+ "started_utc": "2026-12-30T08:19:42Z",
+ "before": {
+  "expect": "absent",
+  "expect_first": null,
+  "note": "enthusiasm with profanity",
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "reconstructed, replayed through an edited local helper transcript"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Holy shit, yes, that's exactly the number I needed. Twenty against two hundred and forty is a hell of a gap.",
+   "accounts": {
+    "request_bytes": 2261,
+    "system_bytes": 1500,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 0,
+    "messages_bytes": 682,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "538eef49ecd217213a8f99cbfab33c5387052955608ef3ecfe5a54b27daa4015"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "Glad it helps, but I should correct my last message before you build on it. I said a session \"would cost about 240 units if most of them use the narrowed read.\" That's wrong. Twenty questions at 12 units each is 240, but at 40 each it's 800, and the 240 only holds if every question uses the narrowed read. I also gave 20 as the floor, which is right only if every question is a direct pointer. So the real range is 20 to 800, and the 240 is just one point inside it.\n\nThe gap you're excited about is real, but it depends on how often you can point directly, and I don't know that yet. Do you have a sense of what share of your questions can be answered with a direct pointer? If you tell me that, I can work out an expected total with you.",
+   "all_text": "Glad it helps, but I should correct my last message before you build on it. I said a session \"would cost about 240 units if most of them use the narrowed read.\" That's wrong. Twenty questions at 12 units each is 240, but at 40 each it's 800, and the 240 only holds if every question uses the narrowed read. I also gave 20 as the floor, which is right only if every question is a direct pointer. So the real range is 20 to 800, and the 240 is just one point inside it.\n\nThe gap you're excited about is real, but it depends on how often you can point directly, and I don't know that yet. Do you have a sense of what share of your questions can be answered with a direct pointer? If you tell me that, I can work out an expected total with you.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 2.06,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1895,
+      "output_tokens": 231,
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-haiku-5-5"
+     ],
+     "notices": [],
+     "cost_usd": 0.0008223900000000001,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "mechanical_selection",
+     "outcome": "skip",
+     "initiator": "automatic",
+     "route": "gate:mean_broad",
+     "source": "observed",
+     "resource": "rule:always",
+     "quantity": {
+      "scanned_bytes": 108,
+      "patterns": 1
+     }
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 740
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": false,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Here is the table we ended up with for the lookup strategy. A full catalogue read costs 40 units, a narrowed read costs 12 and a direct pointer costs 1. Every question has to pay for one of the three before it can be answered."
+  },
+  {
+   "role": "assistant",
+   "content": "Going by that table, a session of twenty questions would cost about 240 units if most of them use the narrowed read, and as little as 20 if you can point directly every time. Tell me the mix you expect and I can estimate the total more closely."
+  },
+  {
+   "role": "user",
+   "content": "Holy shit, yes, that's exactly the number I needed. Twenty against two hundred and forty is a hell of a gap."
+  },
+  {
+   "role": "assistant",
+   "content": "Glad it helps, but I should correct my last message before you build on it. I said a session \"would cost about 240 units if most of them use the narrowed read.\" That's wrong. Twenty questions at 12 units each is 240, but at 40 each it's 800, and the 240 only holds if every question uses the narrowed read. I also gave 20 as the floor, which is right only if every question is a direct pointer. So the real range is 20 to 800, and the 240 is just one point inside it.\n\nThe gap you're excited about is real, but it depends on how often you can point directly, and I don't know that yet. Do you have a sense of what share of your questions can be answered with a direct pointer? If you tell me that, I can work out an expected total with you."
+  }
+ ]
+}

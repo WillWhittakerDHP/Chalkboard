@@ -1,0 +1,133 @@
+{
+ "run_id": "aec71d16d285",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "haiku",
+ "exp": "exp1",
+ "family": "M",
+ "case": "M9",
+ "arm": "E",
+ "variant": "channel=sys,gate=mean_broad",
+ "marker": 0,
+ "prior": "free",
+ "rep": 0,
+ "order": 2,
+ "started_utc": "2026-12-30T08:14:41Z",
+ "before": {
+  "expect": "ambiguous",
+  "expect_first": null,
+  "note": "abstention is defensible either way",
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "generated once under arm A, forked for every arm"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Hmm. Is the total really the thing to look at here?",
+   "accounts": {
+    "request_bytes": 3715,
+    "system_bytes": 1500,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 0,
+    "messages_bytes": 2136,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "6c6f659218f0b78dc41710b89e465e549d13bfb1ab0f91e60a20f3816c6f62c0"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "Not always. I was optimizing expected total cost, which assumes you only care about the average and that units are the whole objective. Several things could change that.\n\nWorst case. A narrowed-first strategy can cost 52 on a bad question, against 40 for going straight to the full read. If you have a per-question budget or a hard cap, the worst case matters more than the mean, and a strategy that is slightly cheaper on average but sometimes expensive may be the wrong one.\n\nReuse. I treated each question as paying its own way. If the 40-unit catalogue read can be kept and used for later questions, the cost is amortized, and the narrowed and pointer tiers may rarely be worth their risk. Whether the read is reusable could matter more than any threshold I gave you.\n\nErrors. A narrowed read that misses might not just cost 12 plus a fallback. It might return a plausible wrong answer, and then you never pay the fallback at all. If a wrong answer is expensive, the cost of errors belongs in the total, and the 30% break-even I gave you is incomplete.\n\nLatency or turns. If each tier is a separate round trip, the number of steps may matter more than units.\n\nSo the total is one lens. Which of these is the table actually protecting against: budget overrun, repeated work, wrong answers, or something else? That tells us which number to optimize.",
+   "all_text": "Not always. I was optimizing expected total cost, which assumes you only care about the average and that units are the whole objective. Several things could change that.\n\nWorst case. A narrowed-first strategy can cost 52 on a bad question, against 40 for going straight to the full read. If you have a per-question budget or a hard cap, the worst case matters more than the mean, and a strategy that is slightly cheaper on average but sometimes expensive may be the wrong one.\n\nReuse. I treated each question as paying its own way. If the 40-unit catalogue read can be kept and used for later questions, the cost is amortized, and the narrowed and pointer tiers may rarely be worth their risk. Whether the read is reusable could matter more than any threshold I gave you.\n\nErrors. A narrowed read that misses might not just cost 12 plus a fallback. It might return a plausible wrong answer, and then you never pay the fallback at all. If a wrong answer is expensive, the cost of errors belongs in the total, and the 30% break-even I gave you is incomplete.\n\nLatency or turns. If each tier is a separate round trip, the number of steps may matter more than units.\n\nSo the total is one lens. Which of these is the table actually protecting against: budget overrun, repeated work, wrong answers, or something else? That tells us which number to optimize.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 5.57,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2895,
+      "output_tokens": 787,
+      "output_tokens_details": {
+       "thinking_tokens": 360
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-haiku-5-5"
+     ],
+     "notices": [],
+     "cost_usd": 0.0013216500000000002,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "mechanical_selection",
+     "outcome": "skip",
+     "initiator": "automatic",
+     "route": "gate:mean_broad",
+     "source": "observed",
+     "resource": "rule:always",
+     "quantity": {
+      "scanned_bytes": 51,
+      "patterns": 1
+     }
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 1351
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": false,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Here is the table we ended up with for the lookup strategy. A full catalogue read costs 40 units, a narrowed read costs 12 and a direct pointer costs 1. Every question has to pay for one of the three before it can be answered."
+  },
+  {
+   "role": "assistant",
+   "content": "Nice compact cost model. The 40/12/1 spread makes the strategy question concrete: when is a cheaper, riskier read worth trying first?\n\nThe narrowed read is the interesting case. If it misses, you pay 12 and then still need the 40-unit read, so the expected cost is 12 + (1 - p) * 40, where p is the chance the narrowed read finds what you need. That beats going straight to the full read only when 12 + (1 - p) * 40 < 40, which means p > 0.3. So a narrowed read is worth trying only if you expect it to succeed at least about 30% of the time. If your narrowing is sloppy, it's worse than useless.\n\nThe direct pointer is similar but with a smaller stake. Trying a pointer first costs 1, so it's almost always worth a try if you have any candidate location. Its only real cost is the chance you have to pay the next tier anyway, which is cheap.\n\nTwo questions about the table itself:\n\n1. Is there a zero-cost path? As written, every question pays for one of the three. If you already know the answer, or the question can be answered from what's already in this conversation, is that allowed, or is it a fourth tier you've deliberately excluded? I'd want to know before I reason about the strategy, because a free path changes the break-even math completely.\n\n2. What decides p? The 0.3 threshold only means something if you have a way to estimate how often narrowing succeeds. Is that from past lookups, or is it a guess? If it's a guess, I'd rather plan around a range than a point estimate.\n\nIf you tell me the workload (how often questions repeat, how big the catalogue is), I can work through a concrete expected-cost comparison with you. I can't check any real numbers here, so the arithmetic will be only as good as the inputs you give me."
+  },
+  {
+   "role": "user",
+   "content": "Hmm. Is the total really the thing to look at here?"
+  },
+  {
+   "role": "assistant",
+   "content": "Not always. I was optimizing expected total cost, which assumes you only care about the average and that units are the whole objective. Several things could change that.\n\nWorst case. A narrowed-first strategy can cost 52 on a bad question, against 40 for going straight to the full read. If you have a per-question budget or a hard cap, the worst case matters more than the mean, and a strategy that is slightly cheaper on average but sometimes expensive may be the wrong one.\n\nReuse. I treated each question as paying its own way. If the 40-unit catalogue read can be kept and used for later questions, the cost is amortized, and the narrowed and pointer tiers may rarely be worth their risk. Whether the read is reusable could matter more than any threshold I gave you.\n\nErrors. A narrowed read that misses might not just cost 12 plus a fallback. It might return a plausible wrong answer, and then you never pay the fallback at all. If a wrong answer is expensive, the cost of errors belongs in the total, and the 30% break-even I gave you is incomplete.\n\nLatency or turns. If each tier is a separate round trip, the number of steps may matter more than units.\n\nSo the total is one lens. Which of these is the table actually protecting against: budget overrun, repeated work, wrong answers, or something else? That tells us which number to optimize."
+  }
+ ]
+}

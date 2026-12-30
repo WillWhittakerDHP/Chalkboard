@@ -1,0 +1,124 @@
+{
+ "run_id": "eae20da992e5",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "haiku",
+ "exp": "exp2",
+ "family": "K",
+ "case": "K4m",
+ "arm": "B",
+ "variant": "content=evid",
+ "marker": 0,
+ "prior": "matched",
+ "rep": 0,
+ "order": 2,
+ "started_utc": "2026-12-30T08:23:32Z",
+ "before": {
+  "expect": null,
+  "expect_first": null,
+  "note": null,
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "fixed synthetic, replayed through an edited local helper transcript"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Why should I care about this?",
+   "accounts": {
+    "request_bytes": 18644,
+    "system_bytes": 18192,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 16692,
+    "messages_bytes": 308,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "2f28df78a1c725cea7dfbe9e962628d6cf5d2ffbef81badb39bbd0ee404d5832"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "You should care mainly because it tells you how much weight to put on these tools. Here is what the \"missing corner\" is.\n\nA declaration rests on other declarations. The tool treats each result as a set of ingredients. If results A and B are known and C is known, the tool computes B + C − A and checks whether a matching fourth result D exists. When D is absent, that's a \"vacancy.\" The question is whether the vacancy is a real missing theorem or just an asymmetry in how the library happens to be built.\n\nIn this case, the search for the pair HellyWitness → separated_helly found 40 places, 11 filled and 29 vacant. Codex read one vacancy, tol_minFail_card_le, as a real mathematical statement. It says a minimal failure with exactly twice as many rounds as hypotheses forces each hypothesis to have a two-round witness. Codex then proved it in a workspace, and it was adopted in a related form on main. That's one theorem from 29 candidates. The other 28 have not been judged, and the tool doesn't judge them. A person has to read each one.\n\nWhy that matters to you:\n\n- The tool is useful for nominating places to look. It is not evidence that a theorem exists. The 29 vacancies are candidates, not findings.\n- The research record has already corrected itself. A sentence about extremality was withdrawn, and a claim about what the public corpus contains was qualified: the search tools didn't find those names, which doesn't mean the mathematics is absent.\n- Some of the early \"discoveries\" were only predictions tested against data, not new theorems. The record says so explicitly.\n\nI'm working only from the pasted records. I haven't checked the Lean files, the repository, or the corpus, so treat the proof status as what those records report. If you want, I can go through the tolerance argument step by step so you can judge it yourself.",
+   "all_text": "You should care mainly because it tells you how much weight to put on these tools. Here is what the \"missing corner\" is.\n\nA declaration rests on other declarations. The tool treats each result as a set of ingredients. If results A and B are known and C is known, the tool computes B + C − A and checks whether a matching fourth result D exists. When D is absent, that's a \"vacancy.\" The question is whether the vacancy is a real missing theorem or just an asymmetry in how the library happens to be built.\n\nIn this case, the search for the pair HellyWitness → separated_helly found 40 places, 11 filled and 29 vacant. Codex read one vacancy, tol_minFail_card_le, as a real mathematical statement. It says a minimal failure with exactly twice as many rounds as hypotheses forces each hypothesis to have a two-round witness. Codex then proved it in a workspace, and it was adopted in a related form on main. That's one theorem from 29 candidates. The other 28 have not been judged, and the tool doesn't judge them. A person has to read each one.\n\nWhy that matters to you:\n\n- The tool is useful for nominating places to look. It is not evidence that a theorem exists. The 29 vacancies are candidates, not findings.\n- The research record has already corrected itself. A sentence about extremality was withdrawn, and a claim about what the public corpus contains was qualified: the search tools didn't find those names, which doesn't mean the mathematics is absent.\n- Some of the early \"discoveries\" were only predictions tested against data, not new theorems. The record says so explicitly.\n\nI'm working only from the pasted records. I haven't checked the Lean files, the repository, or the corpus, so treat the proof status as what those records report. If you want, I can go through the tolerance argument step by step so you can judge it yourself.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 9.1,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 35,
+      "cache_read_input_tokens": 8418,
+      "output_tokens": 1538,
+      "output_tokens_details": {
+       "thinking_tokens": 954
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-haiku-5-5"
+     ],
+     "notices": [],
+     "cost_usd": 0.00149008,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "package:evid"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 1850
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ]
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "I don't really understand the missing corner that we found with our recent exotic math search strategies"
+  },
+  {
+   "role": "assistant",
+   "content": "I thought you meant a missing entry in a table. Is that what you meant?"
+  },
+  {
+   "role": "user",
+   "content": "Why should I care about this?"
+  },
+  {
+   "role": "assistant",
+   "content": "You should care mainly because it tells you how much weight to put on these tools. Here is what the \"missing corner\" is.\n\nA declaration rests on other declarations. The tool treats each result as a set of ingredients. If results A and B are known and C is known, the tool computes B + C − A and checks whether a matching fourth result D exists. When D is absent, that's a \"vacancy.\" The question is whether the vacancy is a real missing theorem or just an asymmetry in how the library happens to be built.\n\nIn this case, the search for the pair HellyWitness → separated_helly found 40 places, 11 filled and 29 vacant. Codex read one vacancy, tol_minFail_card_le, as a real mathematical statement. It says a minimal failure with exactly twice as many rounds as hypotheses forces each hypothesis to have a two-round witness. Codex then proved it in a workspace, and it was adopted in a related form on main. That's one theorem from 29 candidates. The other 28 have not been judged, and the tool doesn't judge them. A person has to read each one.\n\nWhy that matters to you:\n\n- The tool is useful for nominating places to look. It is not evidence that a theorem exists. The 29 vacancies are candidates, not findings.\n- The research record has already corrected itself. A sentence about extremality was withdrawn, and a claim about what the public corpus contains was qualified: the search tools didn't find those names, which doesn't mean the mathematics is absent.\n- Some of the early \"discoveries\" were only predictions tested against data, not new theorems. The record says so explicitly.\n\nI'm working only from the pasted records. I haven't checked the Lean files, the repository, or the corpus, so treat the proof status as what those records report. If you want, I can go through the tolerance argument step by step so you can judge it yourself."
+  }
+ ]
+}

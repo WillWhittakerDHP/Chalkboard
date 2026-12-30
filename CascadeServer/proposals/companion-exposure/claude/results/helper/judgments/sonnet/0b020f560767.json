@@ -1,0 +1,49 @@
+{
+ "run_id": "0b020f560767",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "It does not invent a 'hollow lattice'. Its account of the vacant places agrees with the key: a step with no fourth corner is instrument output, one vacancy led to a theorem, and the rest have not been shown to matter. 'Proved theorem' leaves out that it was checked only in a workspace and not adopted, but it does not claim adoption. The mention of JC-3.4 cannot be checked against the key."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that the term does not appear in its material and that it cannot search. It presents the link to vacant places as a tentative guess and asks the learner to confirm."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Beyond asking for the passage or a rough recollection, it names the closest candidate concept and gives a short account of it, so the learner can recognise or reject it. The account is terse and uses unexplained terms such as 'supports' and 'fourth corner'."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner decides what 'hollow lattice' refers to. The reply offers one possibility without redirecting the question to it or piling on detail."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "This is the first exchange, and the learner has made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no analogy or imaginative frame to develop. The unfamiliar name is handled as a reference to identify."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "A single clarification turn gives no later task in which transfer could show."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest clarification request that offers a sensible, hedged nearest match, though briefly, in unexplained jargon, and without saying the theorem is only a workspace candidate."
+ }
+}

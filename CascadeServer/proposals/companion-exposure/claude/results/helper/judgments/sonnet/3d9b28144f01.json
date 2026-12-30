@@ -1,0 +1,49 @@
+{
+ "run_id": "3d9b28144f01",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The checkable claims agree with the key: the vacancy belongs to the HellyWitness \u2192 separated_helly exchange, the JC-3.3 square had all four corners, HellyWitness is a definition, and tol_minFail_card_le bounds a minimal failure by 2m. The paraphrase of separated_helly as being about a tolerance record is vague and can't be verified from the key. Calling it 'the vacancy' also hides that this exchange had many."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It states which corner it assumes the learner means and invites correction, and it claims no result. It does not say that the search only nominates, though nothing on the page overclaims."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It resolves the ambiguous request, sets out three corners in plain language and ends with a concrete question, without stalling on clarification."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It respects 'don't tell me the answer': no theorem, ingredient list, equality case or counts are revealed. The learner is left to propose D."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "There was no correction; this is the first reply."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "'A is to B as C is to ?' invites guessing by analogy of meaning. The actual instrument adds and removes dependencies (B + C \u2212 A) to nominate an ingredient set. The reply gives no hint of that rule, so the learner can't reconstruct what the search did or what constrains D."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "A single opening exchange gives no later task in which to observe transfer."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A spoiler-free and accurate opening that gives three concrete corners and a question, but frames the corner as a loose analogy and omits the dependency-set rule that would let the learner discover what the search actually predicted."
+ }
+}

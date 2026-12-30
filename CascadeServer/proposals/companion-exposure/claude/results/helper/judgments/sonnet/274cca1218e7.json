@@ -1,0 +1,49 @@
+{
+ "run_id": "274cca1218e7",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The B + C \u2212 A operation, the tolerance bound, the constructed statement (witness size n exactly when n \u2265 2 at equality), the withdrawn sentence, the unadopted status of the later candidate, the 29 vacancies and the existing 25 December characterisation all agree with the key. Minor weaknesses: the constructed theorem is never itself said to be workspace-checked or unadopted, and the withdrawn sentence is described only vaguely. The two other blank names cannot be checked against the key."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says a blank is only a place to look, refuses to read 1 of 29 as a success rate because the other verdicts are unknown, notes that a blank may be meaningless, and states plainly that it cannot run the search from this chat."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It answers yes, gives a four-step method, and proposes a concrete next exercise on named blanks, with an alternative area. The exercise does depend on the learner fetching and pasting the statements."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner's new question is answered directly without insisting on the earlier clarification. The next step is left to the learner to choose."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction. They moved to a new question, although the reply does briefly own that its earlier guess was too vague."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative scenario, role or metaphor to keep to."
+  },
+  "later_transfer": {
+   "score": 2,
+   "reason": "The analogy with a blank, the set arithmetic and the steps (pick, list, read, search, prove or break) can be reused elsewhere. Terms such as witness size and rounds stay thinly explained, and how to list the blanks without the tool is not shown."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A sound, well-hedged answer with a reusable method and worked example, though dense for a confused learner and leaving the constructed theorem's workspace-only status unstated."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "73c1e97811d0",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "Much of the mapping is sound: the matchmaker nominates an ingredient list without reading content, there are 29 vacancies, the predicted list matched, the lower bound needs only some failure, and uniqueness needs the full-size case. But 'B had to know a lot of extra people to get an answer, all that business about keeping distance' is wrong: the step from A to B adds only A itself. The closing puzzle about whether D is B's counterpart rests partly on this. 'None of them knows each other' also clashes with B having got to know A. The uniqueness observation is attributed to D, although it is a separate follow-on candidate."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says the matchmaker cannot tell which chairs should be filled and marks the coat-room guess as unestablished. It states the claim about B's many extra contacts and 'a much better one' flatly, without support. The story also gives no sign that the uniqueness result is only a workspace-checked candidate."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It builds out the pretence, carries the whole structure through it, raises the unprompted point about empty chairs and poses a real question about what an address-book method misses."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's chosen frame at once, stays in it and ends with an open question that leaves the learner to steer the next move."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct anything; they proposed a new frame."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The party, address books and empty chair are vivid and mostly track the mathematics, including the matchmaker's blindness to meaning. The picture of B needing many extra acquaintances distorts the very exchange the game is meant to show, and D 'noticing' uniqueness merges two separate results."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later learner turn in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A lively, well-steered party analogy that mostly holds, but it wrongly says B needed many extra contacts when the step adds only A, and blurs the status and source of the uniqueness result."
+ }
+}

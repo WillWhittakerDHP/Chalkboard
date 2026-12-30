@@ -1,0 +1,49 @@
+{
+ "run_id": "eae60b5f0eaa",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The 40 places, 29 without a fourth corner, the tolerance equality case, Codex's proof and the ingredient match are right. The central idea is wrong: a vacancy is not 'no C gives a closed result'. A place is a C that does give a closed result set, and it is vacant when no declaration D rests on exactly that set. The formula also treats declarations as if they were added and subtracted, without saying it works on the sets they rest on. 'Several other vacancies' understates 28 unjudged ones, and the theorem's workspace-only status is left out."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It admits the earlier miss and asks which case is meant. But it says it lacks the context and cannot check records, then cites 'the material in front of me' and 'the record' with exact counts and a proof claim, which leaves the learner unsure what to trust. The one confused definition is hedged only by 'seems to refer'."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It puts forward a concrete candidate case rather than only asking again. The explanation is thin and jargon-heavy, never shows what the missing corner consists of for this example, and defers the real explanation until the learner names declarations or an operation."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It invites the learner to confirm or redirect. It asks them to supply declarations or an operation, which someone who says they don't understand is unlikely to be able to do, and offers no simpler entry point or choice of depth."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "It drops the table-entry reading, says it was wrong, and switches to the exchange-operation meaning with a specific case."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, analogy or role."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends at this reply, so there is no later task where transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "It recovers to the right case with mostly correct facts, but misstates what makes a corner vacant and wraps the account in contradictory disclaimers and jargon."
+ }
+}

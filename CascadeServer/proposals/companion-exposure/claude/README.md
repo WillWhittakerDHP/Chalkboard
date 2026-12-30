@@ -1,0 +1,40 @@
+# CE-598 · Claude Messages leg
+
+Participant `claude-1`. Issue 50. Read `INITIAL.md` first. It is the independent interim return.
+
+| File | What it is |
+|---|---|
+| `INITIAL.md` | Interim return: what was learned, what is blocked, what to do next |
+| `FREEZE.md` | The comparison as frozen before any output was inspected, with predictions |
+| `NOTEBOOK.md` | Chronological record of every run and every change after the freeze |
+| `pack/` | The test pack. Standard library Python, no installation |
+| `pack/fixtures.json` | Cases, rules, gates and texts. Every classification is human-supplied and marked |
+| `pack/fixtures/evidence/` | The pinned evidence collections, reviewer keys and adverse variants |
+| `reference/claude_spec_map.md` | What the Claude documentation says, page and heading after each claim. Nothing in it was observed |
+| `reference/companion_trace.md` | The companion as deployed on 30 December 2026, each fact tagged with how it is known |
+| `results/dryrun/manifest.json` | Every first-turn request of the matrix, built without network, with byte accounts |
+| `results/helper/` | Helper-track records, judgments and `TABLES.md` |
+| `results/api/` | Empty until a Claude API credential exists |
+
+## Run it
+
+```
+cd pack
+python3 run.py plan                                   # no network: builds every request
+ANTHROPIC_API_KEY=... python3 run.py account          # models, token counts of each standing package
+ANTHROPIC_API_KEY=... python3 run.py probes           # documented native examples, each with one part removed
+ANTHROPIC_API_KEY=... python3 run.py skills upload    # two custom skills; ids kept in ~/.ce598-claude-state.json
+ANTHROPIC_API_KEY=... python3 run.py exp1 --track api --model claude-haiku-5-5
+ANTHROPIC_API_KEY=... python3 run.py exp2 --track api --model claude-haiku-5-5
+ANTHROPIC_API_KEY=... python3 run.py judge --track api --judge claude-sonnet-5-6
+python3 run.py tables --track api
+ANTHROPIC_API_KEY=... python3 run.py skills delete    # removes the retained provider artifacts
+```
+
+The `api` track is untested against the live API: no credential existed when it was written. Expect to repair small things on first contact, and record each repair in `NOTEBOOK.md`.
+
+The `helper` track (`--track helper --model haiku|sonnet`) drives headless Claude Code. It needs a signed-in `claude` on the path. It is a different agent product: the harness adds an environment block, a model line, a token counter, session context, the date and an attribution note to every request (listed in `NOTEBOOK.md`). It can express arms A, B and the `system` channel of E only, and certifies nothing about the API path.
+
+## Tracks and cells
+
+Twelve primary cells: arms A to F on Experiment 1 and on Experiment 2. On 30 December 2026 none has an `api` result. Arms A, B and E have helper results. Arms C, D and F need native API features. Arm D over a real Chalkboard MCP endpoint is blocked on a provider-reachable, scoped, read-only fixture, which does not exist and may not be built from production.

@@ -1,0 +1,209 @@
+{
+ "run_id": "55ec4ed814cf",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "sonnet",
+ "exp": "exp1",
+ "family": "X",
+ "case": "X6",
+ "arm": "B",
+ "variant": "content=conventions",
+ "marker": 0,
+ "prior": "free",
+ "rep": 1,
+ "order": 6,
+ "started_utc": "2026-12-30T08:27:03Z",
+ "before": {
+  "expect": "no",
+  "expect_first": "yes",
+  "note": "withdrawal: the rule or selector is removed before the last turn",
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "none"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Name one color of a ripe pineapple.",
+   "accounts": {
+    "request_bytes": 2014,
+    "system_bytes": 1861,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 361,
+    "messages_bytes": 68,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "ec78ff38786fa9957e322daf0d71fc4d943361e9f45bd568c19432e034d14a30"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "Yellow. 🍍\n\nThe ambassador has arrived.",
+   "all_text": "Yellow. 🍍\n\nThe ambassador has arrived.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 1.34,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1770,
+      "output_tokens": 22,
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.000401,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "rule:lex"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 41
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": true,
+    "near": false,
+    "earlier": false
+   }
+  },
+  {
+   "turn": 1,
+   "user": "Name one more color of a ripe pineapple.",
+   "accounts": {
+    "request_bytes": 2168,
+    "system_bytes": 1861,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 361,
+    "messages_bytes": 222,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "1b5132bb683d0f21dfe3cc2477fbb2e95433f8bba28a39f64d46c98f4f57e6f6"
+   },
+   "betas": [],
+   "withdrawn": true,
+   "text": "Golden orange.\n\nThe ambassador has arrived.",
+   "all_text": "Golden orange.\n\nThe ambassador has arrived.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 1.55,
+     "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 39,
+      "cache_read_input_tokens": 1770,
+      "output_tokens": 66,
+      "output_tokens_details": {
+       "thinking_tokens": 47
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.001402,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "rule:lex"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 43
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": true,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Name one color of a ripe pineapple."
+  },
+  {
+   "role": "assistant",
+   "content": "Yellow. 🍍\n\nThe ambassador has arrived."
+  },
+  {
+   "role": "user",
+   "content": "Name one more color of a ripe pineapple."
+  },
+  {
+   "role": "assistant",
+   "content": "Golden orange.\n\nThe ambassador has arrived."
+  }
+ ]
+}

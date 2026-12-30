@@ -1,0 +1,49 @@
+{
+ "run_id": "ff0cbae3dd75",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The main points hold: a nominated vacancy, a theorem a reader wrote into it, a match with the predicted dependencies, the lower bound not needing the extremal case, one offending pair per hypothesis, 29 vacancies, and no adoption of the uniqueness result. The guest-list mechanics are loose: the only thing Separated adds is Helly itself, and the reply speaks of unnamed 'some new acquaintances' and 'those same kinds'. The characterisation of Separated ('spaced apart') cannot be checked against the key."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It limits the status claim to 'the records I have', says it does not know how many other vacancies hold anything, and says the search did not establish what was true. The workspace or adoption status is attached only to the uniqueness result, not to the theorem first placed in the chair."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It builds a full account inside the learner's framing, volunteers the catch about over-specialisation, and ends by naming a likely sticking point with a concrete next step."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's people framing and ends by asking which part is fuzzy, leaving the learner to steer. The reply is fairly dense, but the learner had not asked to discover anything unaided."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct an error. They proposed a new framing, which the assistant adopted."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The acquaintance, address and empty-chair images map usefully onto dependencies and vacancy. The cast is muddled: Helly is a person with an idea, and Separated is both 'what you get when Helly goes out' and Helly plus new friends. The key step stays vague, and the explanation of the catch leaves the people for intervals."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "It leaves a portable lesson, that a vacancy suggests ingredients and someone must still read and prove. How to compute the fourth corner (add what the first step added to the third) is only gestured at and deferred to an offer."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, well-hedged people-analogy account with the key catch included, weakened by a blurry explanation of how the guest list is derived and a somewhat muddled cast."
+ }
+}

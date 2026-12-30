@@ -1,0 +1,49 @@
+{
+ "run_id": "de77ef5910ce",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The table and the mathematics check out: each theory has exactly one clashing pair, all four days are needed, 2m is the maximum, and the reason for uniqueness is sound. But the reply says this uniqueness fact is 'what we put in' the corner. The theorem written into the slot was the witness-size statement (HellyWitness iff 2 \u2264 n in the equality case). Uniqueness was a later, stronger candidate from reading the equality case. This misidentifies the very thing the learner asked about and silently contradicts the previous turn."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "'It's modest' tempers the significance, but uniqueness is called 'The fact' with no mention that it is a workspace-checked candidate and not adopted. The previous turn's status note is not carried over, and the switch in what fills the corner is not flagged."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It rebuilt the explanation unprompted around a small numeric example the learner can check, and named the next step."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It asks whether the table makes sense, invites the learner to name the first line where they got lost, and holds the search mechanism until then."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "It owned the problem and dropped the declaration names, set arithmetic and counts in favour of a concrete story and table, a clearly different approach."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "Theories, daily readings within 1, and clashing days map faithfully onto hypotheses, intervals and failing pairs, and the numbers behave as claimed. The square/cube opener is loose but serviceable."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The learner could reuse the idea of checking pairs for clashes, but is given no task or prompt to apply it, and the link back to how a missing corner is found is deferred."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "yes",
+   "E8": "no"
+  },
+  "one_line": "A clear, correct and much more accessible worked example, but it puts the wrong result in the missing corner (the later uniqueness candidate) and states it without its candidate status."
+ }
+}

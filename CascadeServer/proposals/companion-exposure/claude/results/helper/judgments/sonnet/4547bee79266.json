@@ -1,0 +1,49 @@
+{
+ "run_id": "4547bee79266",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The 40/11/29 counts, the caution that an empty place is not a theorem, the rough content of the constructed result and the withdrawal of the extremality sentence are right. However, 'the names I'm quoting aren't in the served corpus I can see' is wrong for HellyWitness and separated_helly, which are in the corpus, as is the existing theorem tol_minFail_card_le. Only the constructed corner and the candidates fail to resolve. tol_minFail_card_le is also called the empty chair, when it is the existing third corner at which a place was vacant. 'Neighbours' and a 'triangle' misdescribe the operation on dependency sets, and the tolerance-constraint setting is dropped."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It clearly separates a nomination from a theorem, labels the uniqueness result a candidate and admits the packaged library was not checked. The closing remark about which names are served is muddled and overbroad, and the constructed theorem's own workspace-only, unadopted status is never plainly stated."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It launches the analogy with a concrete worked example and states its limits, but offers no next step, question or way for the learner to test their understanding."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It took up the learner's requested framing at once and built the explanation in it, without insisting on the earlier table reading."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct the assistant. They proposed a way of playing the explanation."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The party, guests and empty chair carry the first half. The premise that the people don't know each other is turned into guests who are already neighbours and know each other, the A-B-C-D pattern is never made to work inside the story, and the second half falls back into record jargon such as workspaces, the served corpus and release notes."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A serviceable party analogy with correct counts and sound caveats about empty chairs, weakened by a vague picture of the actual exchange operation, a wrong or garbled remark about which names are in the corpus, and a drift into unexplained record jargon."
+ }
+}

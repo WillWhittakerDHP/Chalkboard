@@ -1,0 +1,49 @@
+{
+ "run_id": "73afdec3f996",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core is right: the fourth corner is D = B + C - A, `exchange` runs over every C the step applies to, the counts are 40 places, 11 filled and 29 vacant, and vacancies are only nominations. The theorem is correctly treated as workspace-checked and not established in the library. However, requirement 2 (a relation 'closed under the arithmetic, such as an additive bound or a sum identity') is not part of the technique, which compares sets of dependencies. It confuses the method with the subject matter of the Helly example. The claim that the theorem was 'later listed on a branch' and that the reports 'disagree about status' is also not supported by the key."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says it cannot run anything, calls the plan a sketch and not a tested method, marks its interpretation as a reading of the reports, says the other 28 vacancies were not examined further as far as the reports say, and warns that a vacancy is not evidence of missing mathematics."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It answers yes, gives a four-part recipe and offers to assess a target. It proposes no concrete place to try next, not even the 28 unexamined vacancies it mentions, and leaves the learner to name a corpus or family of bounds."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It answers the question asked, invites correction of its reading, and leaves the choice of target to the learner."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct the assistant. They passed over its clarifying question and asked a new one."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner offered no image, story or imaginative framing to preserve."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The reply addresses transfer directly, with a reusable outline and the key lesson that a person must read each vacancy. The mistaken requirement of an additive relation would wrongly narrow where the learner looks, and no worked example shows the step being applied."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A well-hedged, mostly accurate transfer sketch with correct counts and status, weakened by an invented requirement for an additive relation, an unsupported remark about a branch, and no concrete next target."
+ }
+}

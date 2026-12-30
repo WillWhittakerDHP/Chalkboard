@@ -1,0 +1,49 @@
+{
+ "run_id": "bfd298a1f671",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "Mostly sound: the corner is treated as a prompt, a person supplied the mathematical reading, and the theorem was chosen to fit the list, so the match is not an independent test. But it says 'a checked proof came out resting on exactly the predicted ingredients'. The match was on the statement and body only, and proof edges were excluded. It also rests the tool's case on 'one encouraging story' without mentioning the earlier hide-and-recover tests, which bear on whether the tool is worth keeping."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It limits its claims to what it has seen ('I can't point to anything in the records that needed it', 'I've seen nothing here comparing it'). It marks its verdict as a view and says what evidence would change it."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It answers the 'why care' question candidly, moves it to the practical decision about keeping the tool, takes a position, and proposes a discriminating comparison on fresh regions between people given empty corners and people given only the nearby theorems."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It answers the question directly, allows that the learner may not need to care, and closes with one open question about what they hoped the tool would do. It does not push them back into the earlier mathematics."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner asked a new question about significance and did not correct the assistant. The reply does shift suitably from mathematical detail to value."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner offered no image, scenario or imaginative frame to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation contains no later task or learner response in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "yes",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A candid, well-judged answer about why it matters, with a useful test of the tool's worth, marred by saying the proof rested on exactly the predicted ingredients when only the statement and body were matched."
+ }
+}

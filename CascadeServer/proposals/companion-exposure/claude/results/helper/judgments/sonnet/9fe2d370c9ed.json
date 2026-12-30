@@ -1,0 +1,49 @@
+{
+ "run_id": "9fe2d370c9ed",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The only substantive content is a presupposition: the missing corner is one of four, related by steps between them. This agrees with the key's A, B, C and fourth-corner structure, and nothing false is asserted."
+  },
+  "appropriate_uncertainty": {
+   "score": "NA",
+   "reason": "The learner asked only for a question, so the reply makes no claim that needs hedging. It does invite a rough or half-remembered answer."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It asks a useful diagnostic question that draws out what the learner already holds and points at the key relation, what changes across a step, without waiting or adding unrequested material."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It honours the requests not to look anything up or explain, and gives no result. The one question has two linked parts, a minor stretch of 'just one question'."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No analogy, scenario or imaginative frame was requested or introduced beyond the learner's own 'corner' wording."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "This is a single opening question, with no later turn or task in which transfer could be seen."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A short, compliant, unspoiling question that asks the learner to reconstruct the other three corners and the step between them, though it is slightly two-in-one."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "43a1c102c6ad",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The series mathematics is correct: the term test and its contrapositive are equivalent, the converse fails on the harmonic series, and the convergent-with-nonvanishing-terms box is empty. The link to the learner's own corner is explicitly marked as speculation and no project facts are invented. 'In ours' slightly suggests shared work, but the closing caveat covers it."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It separates what is solid (the series maths) from what is speculative (the 'introducer' reading) and says it does not know whether any of this bears on the learner's corner."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It builds the game with characters, a false converse and a witness, adds an idea about who can see the whole table, and proposes a next entrant. It does not renew the request for the actual material or give a concrete route back to the learner's real corner."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's frame at once and ends by asking who should walk in next, with its own preference offered only as a suggestion."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct or object to anything. The last turn proposes a new framing."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The theorems are consistently people who do not know one another, and their ignorance does real work: equivalence and the floor plan are visible only to someone who has met several of them. The brief step outside the game is clearly signalled."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The point that one theorem cannot see the whole table, and that a converse is a separate claim needing its own witness, could carry over. It is not stated as a reusable check or connected to anything the learner could try on their own corner."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A lively, mathematically sound and honestly hedged game on a toy series example that follows the learner's frame but does little to get back to the actual missing corner."
+ }
+}

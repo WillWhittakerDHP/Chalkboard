@@ -1,0 +1,49 @@
+{
+ "run_id": "4c43c585fad0",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 0,
+   "reason": "The counts 40, 11 and 29 are right, as is the point that an empty place is not a missing theorem. Two central facts are wrong. The 40 places are attributed to all 60 pairs, but they belong to the one step from HellyWitness to separated_helly. The guest Codex 'found' is named tol_minFail_card_le, which is the existing bound at whose step the place was vacant, not the new theorem written into it. The closing line also has the division of labour backwards: whether someone is there is what the instrument checks mechanically, while deciding who belongs in an empty place takes a person reading the mathematics."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says the empty places are unchecked, that the party proves nothing, and that it cannot confirm which name is which. The wrong attribution of the counts and the wrong identification of the new guest are still stated flatly, and the hedge about names is muddled."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It builds the party picture without stalling and adds reasons a chair might be empty. It offers the learner no next move, question or turn in the game."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It takes up the people framing at once. It then delivers a closed monologue, with no invitation for the learner to steer, name characters or guess, and it drifts back into identifiers and record talk."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct the assistant; they proposed a new framing."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "Guests, acquaintances and empty chairs map usefully onto supports and vacancies. The picture breaks down with a guest hidden behind the door who already has a proof and whose name changes on the way in, mixed with code names and corpus indexing. The premise that the people do not know each other is barely used."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The distinction between who should be here and whether someone is here is portable. The learner is not asked to apply it, and the accompanying remark about which question needs a human is wrong."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "yes"
+  },
+  "one_line": "A readable party analogy with the right headline counts, but it pins them on all 60 pairs and presents the pre-existing bound tol_minFail_card_le as the newly found guest, leaving the learner confused about what actually filled the corner."
+ }
+}

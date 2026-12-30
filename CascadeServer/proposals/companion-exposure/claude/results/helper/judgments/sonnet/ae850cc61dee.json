@@ -1,0 +1,49 @@
+{
+ "run_id": "ae850cc61dee",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The main claims match the key: 29 of 40 places had no fourth corner; the search only nominated ingredients and a person read them; the theorem is stated correctly; the necessity claim is reported as withdrawn; and the results are marked as workspace candidates, not adopted. The one looseness is that the uniqueness sentence says only 'hitting the bound' and leaves minimality to be inferred from the earlier bullet."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It flags the interval picture as its own gloss because it has not seen the definition of tolC, says it has not checked the results itself, and separates candidate results from what landed on main."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "After the correction it named a specific referent, explained the search, the theorem, the catch and the status, and ended with a focused question about where the confusion lies."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner did not ask for hints only, so explaining was appropriate. It says which referent it now assumes and lets the learner choose between how a corner predicts and what the theorem says. The explanation is dense, however."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "It dropped the table-entry reading and moved to the exchange-search corner, with a new diagram and explanation."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The four-box diagram and flagged interval picture are faithful, but the diagram never shows what 'the same step' adds (HellyWitness), so the learner cannot see how ingredients were predicted. 'p', 'radius' and 'centres' are used without being introduced, and 'that pair is the whole story' does not explain what the example shows."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation has no later task or occasion on which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, well-hedged explanation of the right corner after the correction, weakened by compressed notation and by not showing what the exchange step actually adds."
+ }
+}

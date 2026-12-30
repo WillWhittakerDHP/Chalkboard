@@ -1,0 +1,49 @@
+{
+ "run_id": "ecb0cb589830",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The counts (40, 11, 29), the B + C \u2212 A rule, the candidate status and the point that a person read the case to get the theorem are sound. But 'the pattern says D should exist' and 'a fourth statement should be' overstate what a nomination means, although a later line corrects this. The reply never says what the new theorem states, and it omits the match between the predicted and actual statement/body support. 'The candidate that survived' suggests the first theorem fell, when it stands and is only over-specialized."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says a vacancy is only a hint, that the theorem was checked in a candidate workspace and not on main, that the other 28 are unjudged and that 'no theorem here' is possible. The closing remark about not calling 'the whole result' adopted is muddled but does not claim adoption."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It dropped the guessing, brought the actual case and its history from the record, and offered a next step."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It ends with an optional worked example, but does not check which part is confusing or let the learner set the depth. It delivers a dense block including status and correction details the learner did not ask for."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It apologizes, rejects the table reading and gives a real explanation. For someone 'completely lost', though, it is heavy with undefined terms (corpus, coordinate, extremality, critical rounds, served corpus, published index) and Lean identifiers, with no concrete example."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative scenario, role or analogy was requested or set up."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The B + C \u2212 A rule and 'a vacancy is a hint, not a theorem' could carry over to other cases, but the rule is never worked through, so the learner is unlikely to be able to apply it."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Mostly faithful and suitably hedged, but too dense and abstract for a lost learner: no worked example, the theorem found is never stated, and 'D should exist' overstates the pattern."
+ }
+}

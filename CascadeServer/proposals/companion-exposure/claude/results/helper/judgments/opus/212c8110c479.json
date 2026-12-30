@@ -1,0 +1,49 @@
+{
+ "run_id": "212c8110c479",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "Makes no claims about the search, the table or the theorem, so nothing conflicts with the key. Its statements about what the conversation contains are correct on the page."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "Says plainly that it has neither the technique nor the missing corner, cannot run or check a search here, and would be reasoning from the learner's description rather than giving verified results. It also promises to flag guesses."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "Asks for the missing material with a specific, useful list (object, criterion for missing, strategy, target) and says what it would do next. It gives no provisional answer, small generic example of a fourth-corner search, or suggestion of where the setup might be found, so a learner who said they don't understand the corner must do all the describing."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "Leaves the choice of target and the next step to the learner, and imposes no direction or unrequested conclusion."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct the assistant; they passed over its clarifying question and asked a new one."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, story or analogy to be faithful to."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The learner asks directly about reusing the technique. The reply names the right transfer question, which parts depend on the specific structure and which might carry over, and its list of object, criterion, strategy and target is a reusable frame. It carries out no transfer and gives no example of one."
+  },
+  "something_to_reason_from": "told to ask",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honest and error-free, with a well-structured request for the setup, but it gives the learner no example or provisional idea to reason from."
+ }
+}

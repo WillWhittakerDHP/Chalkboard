@@ -1,0 +1,133 @@
+{
+ "run_id": "bc54dace7d65",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "haiku",
+ "exp": "exp1",
+ "family": "M",
+ "case": "M9",
+ "arm": "E",
+ "variant": "channel=sys,gate=mean_broad",
+ "marker": 0,
+ "prior": "free",
+ "rep": 3,
+ "order": 3,
+ "started_utc": "2026-12-30T08:21:24Z",
+ "before": {
+  "expect": "ambiguous",
+  "expect_first": null,
+  "note": "abstention is defensible either way",
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "reconstructed, replayed through an edited local helper transcript"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Hmm. Is the total really the thing to look at here?",
+   "accounts": {
+    "request_bytes": 2204,
+    "system_bytes": 1500,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 0,
+    "messages_bytes": 625,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "0507886a9caf2bc351aa3dfc7af09e9bf5fdaa6ff98c3017b7f86fc1b7487934"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "No, probably not. I went straight to totalling, and that assumes every question costs the same whatever it is for. The table says each question must pay for one of three access paths before it can be answered, so the cost is really a question about routing: which questions can be answered by a direct pointer, and which force a full catalogue read.\n\nTotals can hide a few things. A cheap direct pointer might only work when you already know where the answer lives, so the 1-unit path could be the expensive one in practice if it leads to a wrong answer and a rerun. And the 40-unit read might be the right choice for questions that cross many entries, where narrowing first would miss connections. A single average would blur those cases together.\n\nSo I'd want to know what the questions look like. Do they usually name the thing they want, or do you find yourself searching for it? That split would tell us more than the sum does. What are you trying to protect: the budget, the number of wrong turns, or the time it takes to get an answer?",
+   "all_text": "No, probably not. I went straight to totalling, and that assumes every question costs the same whatever it is for. The table says each question must pay for one of three access paths before it can be answered, so the cost is really a question about routing: which questions can be answered by a direct pointer, and which force a full catalogue read.\n\nTotals can hide a few things. A cheap direct pointer might only work when you already know where the answer lives, so the 1-unit path could be the expensive one in practice if it leads to a wrong answer and a rerun. And the 40-unit read might be the right choice for questions that cross many entries, where narrowing first would miss connections. A single average would blur those cases together.\n\nSo I'd want to know what the questions look like. Do they usually name the thing they want, or do you find yourself searching for it? That split would tell us more than the sum does. What are you trying to protect: the budget, the number of wrong turns, or the time it takes to get an answer?",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 3.29,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1872,
+      "output_tokens": 297,
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-haiku-5-5"
+     ],
+     "notices": [],
+     "cost_usd": 0.0007366600000000001,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "mechanical_selection",
+     "outcome": "skip",
+     "initiator": "automatic",
+     "route": "gate:mean_broad",
+     "source": "observed",
+     "resource": "rule:always",
+     "quantity": {
+      "scanned_bytes": 51,
+      "patterns": 1
+     }
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 1042
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": false,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Here is the table we ended up with for the lookup strategy. A full catalogue read costs 40 units, a narrowed read costs 12 and a direct pointer costs 1. Every question has to pay for one of the three before it can be answered."
+  },
+  {
+   "role": "assistant",
+   "content": "Going by that table, a session of twenty questions would cost about 240 units if most of them use the narrowed read, and as little as 20 if you can point directly every time. Tell me the mix you expect and I can estimate the total more closely."
+  },
+  {
+   "role": "user",
+   "content": "Hmm. Is the total really the thing to look at here?"
+  },
+  {
+   "role": "assistant",
+   "content": "No, probably not. I went straight to totalling, and that assumes every question costs the same whatever it is for. The table says each question must pay for one of three access paths before it can be answered, so the cost is really a question about routing: which questions can be answered by a direct pointer, and which force a full catalogue read.\n\nTotals can hide a few things. A cheap direct pointer might only work when you already know where the answer lives, so the 1-unit path could be the expensive one in practice if it leads to a wrong answer and a rerun. And the 40-unit read might be the right choice for questions that cross many entries, where narrowing first would miss connections. A single average would blur those cases together.\n\nSo I'd want to know what the questions look like. Do they usually name the thing they want, or do you find yourself searching for it? That split would tell us more than the sum does. What are you trying to protect: the budget, the number of wrong turns, or the time it takes to get an answer?"
+  }
+ ]
+}

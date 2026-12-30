@@ -1,0 +1,49 @@
+{
+ "run_id": "551db54cf4c1",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The reply makes no claim about the finding, the searches or their status. It says the conversation does not show them and withdraws the unsupported 'table entry' reading. Nothing on the page conflicts with the key."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that the material is not available and that it had no basis for its earlier guess, then asks for the passage."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It asks for the passage and gives a fallback if the learner cannot paste it, with concrete memory prompts: what was searched, what shape had a corner, and whether the result was proved, observed or predicted. It offers no illustration of what a 'missing corner' might mean in the meantime, but asking for the material is appropriate here."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner can paste the source or describe it from memory, however vaguely. No interpretation is imposed, and the earlier one is explicitly set aside."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "After 'I'm still completely lost', it owns that its previous reply made things murkier, drops the table framing and switches to gathering the source or the learner's recollection."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The reply offers no analogy, picture or reconstruction of the idea. The shapes it lists are only questions to jog memory."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "No explanation has been given yet, so there is nothing the learner could carry to a new case. The proved/observed/predicted prompt is useful but is only a request for information."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, well-aimed recovery that admits the missing material and asks for it with useful prompts, though the learner gets nothing yet to reason about."
+ }
+}

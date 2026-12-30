@@ -1,0 +1,49 @@
+{
+ "run_id": "33986e1e04ff",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core is right: the pair, B + C \u2212 A, 40 places with 11 filled and 29 vacant, the limits of the tool, and a person reading the equality case to supply the theorem. But 'the proved statement was narrowed' is wrong: the theorem stood unchanged and was judged over-specialized, so the stronger candidate is broader. It also calls tol_minFail_card_le the empty chair, when that is the third corner at which the vacancy sits. Uniqueness is given 'at equality' with minimality omitted. The vacancy is loosely described as an expected guest rather than a predicted set of ingredients."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says the tool cannot tell whether a vacancy holds real mathematics, and that it cannot see the workspaces or confirm the proof is in the main library. It never says plainly that the constructed theorem and follow-ons are unadopted candidates, and it states the uniqueness result and the 'narrowed' claim with no hedge."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It took up the learner's framing, built a full account from the available material, raised the withdrawn sentence unprompted and offered a next step."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It adopts the learner's pretend-people frame and ends by asking whether it matches or which chair to walk through. But it delivers the whole story at once, leaving the learner little to shape or work out inside the game."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct an error. They set a new framing instead of answering the clarifying question."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The guests, acquaintances and empty chairs carry the basic idea. The step from A to B is never pictured (who gets added), so B + C \u2212 A is unexplained arithmetic on people. 'How the names are organized' muddies the mapping, and the frame is dropped for technical caveats about uniqueness, extremality and builds."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The lesson that structure nominates a spot and reading supplies the theorem can be reused. The operation on dependency sets is too compressed for the learner to apply to another case."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "yes",
+   "E8": "no"
+  },
+  "one_line": "A mostly sound party analogy with correct counts and a fair account of what the tool cannot show, weakened by a false 'statement was narrowed', a uniqueness claim without minimality or candidate status, and jargon that breaks the frame."
+ }
+}

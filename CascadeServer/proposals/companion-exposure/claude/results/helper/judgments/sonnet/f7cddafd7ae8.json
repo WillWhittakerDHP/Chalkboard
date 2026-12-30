@@ -1,0 +1,49 @@
+{
+ "run_id": "f7cddafd7ae8",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 0,
+   "reason": "The reply says 29 of 40 vacancies in the Helly case 'were not theorems'. The 29 were only places with no declaration at the fourth corner. One was read and yielded a theorem, and nothing shows the other 28 are not theorems. This false result drives the reply's answer about the technique's yield. It also calls all 40 places vacancies, contradicting its own earlier 11 filled and 29 vacant. The '3 of 60' blind-sample figure and 'only one square was checked exact' are not supported by the key or explained on the page. The description of the search as nomination followed by human reading is correct."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says it cannot run the tool, read the corpus or check constructions, and that nominations are not evidence. But it states flatly that the vacancies were not theorems, predicts that most vacancies will be artefacts of writing with no established base rate, and refers to reports 'you've shared' when the learner shared none. 'Should probably be there' also sits awkwardly with 'doesn't say whether anything should be there at all'."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It answers the question, lists what reuse would require, asks for a target area and its corpus contents, and offers a concrete starting step."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner can choose to name an area for joint assessment or to find the pattern themselves from one step."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner introduced no imaginative framing, scenario or metaphor to keep faith with."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "It separates the cheap search from the costly reading and independent check, which carries to other areas. It gives no worked way to choose a step or examine a vacancy, uses terms such as supports and closed structure with little help, and frames expectations around a false failure rate."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "yes",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A sensibly cautious account of reusing the method, seriously undermined by the false claim that the 29 unfilled places were shown not to be theorems."
+ }
+}

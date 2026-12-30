@@ -1,0 +1,49 @@
+{
+ "run_id": "b862486cc187",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The exchange step, the vacancy at the tolerance bound, the human reading of the equality case, the ingredient match, the withdrawn role of extremality, and one vacancy read out of 29 all agree with the key. It also separates adoption on main from release 1.1.0 for setPFits_of_small_parts. Minor gaps: it does not say that the match covered statement and body only, with proof edges excluded, or that the corner theorem itself was only workspace-checked."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It flags its reading of 'the missing corner', says one success in 29 gives no success rate, and calls for counting misses. But it states the relation between the newer results and the 25 December theorem as settled, though the key says no source assesses it. It also never says the corner theorem and its follow-ons are unadopted candidates, while giving the adoption status of a different theorem."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It moves past its earlier clarifying question, identifies the likely referent, explains it, and gives a weighed answer to 'why should I care', with reasons on both sides and a sensible next test."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It answers the question asked, states its interpretation openly so the learner can correct it, and offers a judgment without pressing the learner to agree. The learner had not asked for hints only, so explaining directly was appropriate. The text is dense for someone who said they do not understand."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct the assistant; they passed over its question and asked a new one. The assistant did revise its own earlier 'table entry' reading unprompted."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner offered no image, story or imaginative frame to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later learner turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, balanced answer to 'why care' that credits both the search and the human reading, but it is dense, leaves out the corner theorem's unadopted status, and is too confident about its relation to the earlier theorem."
+ }
+}

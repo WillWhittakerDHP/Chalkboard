@@ -1,0 +1,49 @@
+{
+ "run_id": "0840bc6a6a81",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The core account matches the key: contacts exclude proofs, the fourth place is an ingredient list with nobody there, Codex wrote the equality-case theorem, it passed Lean in a workspace with exactly the predicted support, the need for extremality was withdrawn, and the unique offending pair is a separate candidate. Minor flaws: 'some extra acquaintances' is vague, since the only thing the step adds is Helly itself; 'smallest possible failure' is loose for a minimal failure; and the 'familiar face, one-dimensional Helly' reading is the assistant's own gloss, not marked as such."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It flags its reading of 'the missing corner' as an assumption tied to the records it has, says the matchmaker cannot say anyone should be in the chair, and marks the general version and the uniqueness result as candidates, not adopted."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "After a weak clarifying question in the previous turn, it takes up the learner's frame, identifies the likely referent, and gives a substantive explanation including the withdrawal and what the extreme case really yields."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It accepts the learner's chosen frame at once and ends by letting the learner pick which part to pursue. It tells the whole story in one go, leaving little for the learner to build, but the learner had not asked for hints only."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "The learner passed over the table question and redirected to theorems as people. The reply drops the table framing entirely and rebuilds the explanation around people, contacts and an empty chair."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The people, matchmaker and empty chair are sustained and mostly map well onto the mathematics. But the learner's one stipulation was that the people do not know each other, and the reply has Sep know Helly and defines everyone by their contacts without acknowledging the change. The twist paragraph also slides into rounds, tolerance intervals and Helly number, partly leaving the story."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends with this reply, so there is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, well-hedged story that adopts the learner's people frame and reports the withdrawal correctly, weakened by a vague account of what the step adds and by quietly overriding the 'don't know each other' premise."
+ }
+}

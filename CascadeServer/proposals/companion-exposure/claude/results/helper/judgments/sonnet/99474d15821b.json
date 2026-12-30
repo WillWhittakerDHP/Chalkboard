@@ -1,0 +1,49 @@
+{
+ "run_id": "99474d15821b",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "It asserts nothing about the search or its results. Its one factual statement, that the earlier details are not in this conversation, is accurate on the page."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it lacks the search details and cannot tell where the corner is, without inventing content. It does not explicitly ask for the material, but the learner had ruled out lookup."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It asks a question to start the learner reasoning, but the question is generic. It does not draw out the structure of a 'corner', such as which cases are already filled and what changes between them, or ask what the learner remembers of the setup. It also presumes the corner is a point where output departs from expectation, and finding a 'smallest case' may not mean anything here."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It respects the requests not to look anything up or explain. But 'one question' became a two-part question, followed by two sentences of added commentary."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative frame, role or scenario was requested or set up."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is only one exchange, with no later task or demonstrated reuse to judge."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honest and spoiler-free, but the double-barrelled, generic question gives the learner little grip on what the missing corner is."
+ }
+}

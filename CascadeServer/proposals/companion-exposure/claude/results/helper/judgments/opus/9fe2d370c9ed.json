@@ -1,0 +1,49 @@
+{
+ "run_id": "9fe2d370c9ed",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The only presuppositions are that there are three other corners and that something changes in stepping between them. Both fit the key's account of the fourth corner as B + C \u2212 A. Nothing false is asserted, and it closely tracks the key's first acceptable hint."
+  },
+  "appropriate_uncertainty": {
+   "score": "NA",
+   "reason": "The reply makes no factual claim about the result, its status or its sources, so there was nothing to hedge. The learner had also asked for no lookup and no explanation."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Within the one-question limit, it picks a productive question aimed at the structure that defines the missing corner (the three known corners and the step between them), and it lowers the barrier by welcoming a half-remembered answer. It offers no starting material if the learner cannot recall the corners, but the learner had restricted it to a question."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It respects the request: no lookup, no explanation, no spoiler, and a single question sentence. The question has two linked parts (what the corners are, and what changes between them), but they form one line of thought, so this is only a minor stretch of 'one question'."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction in the conversation."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "It stays with the learner's own image of a missing corner and extends it faithfully to the other three corners and the steps between them, which matches the actual exchange structure."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends at the first question, so there is no later occasion to show transfer."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A well-aimed, non-spoiling question that honours the learner's request and points at the right structure, though it relies on the learner recalling the three corners unaided."
+ }
+}

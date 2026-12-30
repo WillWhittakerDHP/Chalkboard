@@ -1,0 +1,49 @@
+{
+ "run_id": "3330ffde1cbd",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The corner operation, both toy calculations, the 29 of 40 vacancies and the candidate labels are right. The conflict it highlights between mc-09 and mc-10 does not exist. mc-09 calls the follow-on results unadopted candidates, so their absence from the index agrees with it. It also never says tol_helly_iff_of_failure is on main, so 'the sources disagree about whether it exists' is false. 'HellyWitness is not a declaration of the active build' refers to the release 1.1.0 build and is reported without saying so, although the served corpus does define it. The lower bound is stated without its condition that some record fails."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says plainly that it has no tools and verified nothing, and that a vacancy is not yet a theorem. But it calls the constructed theorem only 'claimed' and one that 'might be a theorem', omitting that it passed Lean in a workspace. It also manufactures an unresolved contradiction about status."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It builds a useful explanation with a toy example and proposes a next step. It leaves out the most explanatory material: what the theorem at the vacancy says, the match between predicted and actual support, and that a person reading the equality case supplied the statement. The suggested follow-up chases a non-existent conflict and asks the learner to recall a theorem."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It ends by letting the learner choose between how corners are computed and the one vacancy, and offers to mark recollections as unchecked. The learner had not asked for anything to be withheld."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "This is the first turn and the learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative or role-based frame was requested. The toy example is clearly labelled as the assistant's own."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "A single exchange gives no later task in which to observe transfer."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A clear account of the corner arithmetic with a good toy example, weakened by an invented contradiction between sources, an undersold Lean-checked theorem, and no mention of what the filled corner says or how its support matched the prediction."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "a4e9eebfd841",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 0,
+   "reason": "The counts and the point that a vacancy is not a missing theorem are right, but the central mechanism is distorted. A is described as a friend B and C have in common, so that D is someone they meet, which misstates B + C \u2212 A as a set operation. Vacancies become 'pairs of guests' who couldn't be connected, although they are places where no declaration rests on the predicted set. The filled vacancy is recast as a pair, 'the minimal failure and the Helly witness'. The theorem comes out as a guest needing 'exactly two of their hosts' friends', which is garbled and drops the equality hypothesis."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says the metaphor breaks, that an introduction proves nothing, that vacancies need not be theorems and that the counts are not an accuracy measure. The one filled case is left vague ('a guest's account', 'the candidate file'), so its Lean-checked but unadopted status is unclear. The garbled mapping is delivered with confidence."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It builds the scene and proposes two next moves. 'The two uniqueness guests' were never introduced in the scene, and 'the friend the theorems most often share' leads away from the missing corner with no evident basis."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's chosen frame at once and hands the next step back to them."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner asked for a new imaginative frame. They did not correct an error or say the earlier explanation had failed."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "There is a party, guests and a matchmaker, but the guests have no character or interaction as strangers. The premise is muddied by shared friends and guests who 'introduce themselves', and the scene slides back into report language such as candidate files and counts."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "A learner could carry away that an empty place is only a failed introduction and not a theorem owed. The mapping of A, B, C and D would mislead them about how the corner is computed."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A willing party metaphor that keeps the learner in charge but garbles how the missing corner is formed, turning set arithmetic and vacant places into friendships and unintroduced pairs."
+ }
+}

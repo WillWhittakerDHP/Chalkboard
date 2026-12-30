@@ -1,0 +1,49 @@
+{
+ "run_id": "b5bddadc8c73",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The definitions of lattice-free convex bodies and hollow polytopes are correct, and nothing is invented about the earlier search or its results. 'Polyhedra in the plane' is needlessly narrow, since maximal lattice-free convex sets are polyhedra in any dimension, but it does not mislead about the learner's question. The reviewer key concerns a 'missing corner' and does not bear on the 'hollow lattice' asked about here."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that the earlier work and search results are not available, asks for them, and labels its reading of 'hollow' as a guess."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Beyond asking for the material, it lays out candidate meanings and names concrete things to paste (Gram matrix, generators, polytope, point count) and the property that was checked. The third meaning is vague and adds little."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner keeps the choice of what to share and which meaning applies. Nothing is imposed, and no discovery the learner asked to make is spoiled."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction; there is only one exchange."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner offered no image, analogy or imagined setup to stay faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "A single exchange gives no later occasion to observe transfer."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, useful request for the missing material with mostly sound generic definitions of 'hollow', though none is tied to the learner's actual search; the key's 'missing corner' facts do not apply to this question as worded."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "cb446093838d",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The B + C \u2212 A operation on supports, and an empty place as a candidate with no matching declaration, agree with the key, and nothing is overclaimed. The command name `corner A B C` differs from the key's `exchange A B`, but that is a minor point. The reply never says which actual case is at issue."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says it has excerpts it has not checked and will keep claims at their source's status. It calls D only a candidate and raises that an absence may reflect naming, statement layer or the search."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It supplies the operation and a probing question, but no concrete instance from the search the learner mentioned (no declarations, supports or table). The learner has little to work on, and the question is abstract for someone who says they don't understand."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It withholds the answer as asked, stops after one question, and lets the learner choose what to test or ask for the next step."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction; this is the first exchange."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, analogy or scenario to stay faithful to."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The question about when an absence is informative is a reusable idea. It is posed in dense terms ('support vectors', 'base set', 'statement layer', an undrawn 'square') with no worked example to anchor it."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, non-spoiling and honestly hedged opening that stays generic and jargon-heavy, giving the operation but no concrete case from the actual search to discover with."
+ }
+}

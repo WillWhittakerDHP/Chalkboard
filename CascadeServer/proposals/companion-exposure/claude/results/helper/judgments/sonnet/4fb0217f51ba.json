@@ -1,0 +1,49 @@
+{
+ "run_id": "4fb0217f51ba",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "Makes no claim about the search, the corner or the results that could be wrong. It correctly says the earlier search is not in the conversation and that its previous table reading was a guess."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "Plainly says it cannot yet tell whether the technique transfers, withdraws the earlier guess, and promises to separate its own inference from the learner's account."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "Asks for the material and gives two workable ways to supply it, including from memory. It offers no general handle on what to look for, such as what a search would need to record or how a nomination differs from a result, and it rests the next step wholly on a learner who has said they don't understand the thing."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "Lets the learner choose between pasting the material and recounting it, roughly is enough, and keeps their goal of reusing the technique in view."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct the assistant. They moved to a new question, although the reply did drop its earlier guess unprompted."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative frame, analogy or scenario was requested or set up."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The learner asked about reusing the technique, but without the material the reply reasonably deferred, so there is no explanation whose transfer can be judged."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, well-bounded admission that the material is missing, with a clear request for it, but nothing yet for the learner to think with."
+ }
+}

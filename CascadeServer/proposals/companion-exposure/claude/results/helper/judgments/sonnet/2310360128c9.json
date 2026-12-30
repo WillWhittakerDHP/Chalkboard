@@ -1,0 +1,49 @@
+{
+ "run_id": "2310360128c9",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 0,
+   "reason": "The B+C\u2212A toy example, the 40/11/29 counts and the converse counterexample are right, but central points are wrong. It says the command ran over 60 seeded pairs and produced the 40 places; 60 was the blind draw from which one pair was chosen. It garbles the theorem as 'a Helly witness of size exactly 2 if and only if 2 \u2264 n'. It says Codex withdrew the extremality premise 'a minute later', when what was withdrawn, 18 seconds later, was the sentence that the claim fails without extremality. It ties rigidity to a statement that 'dropped minimality altogether'. It treats two different theorems as one renamed declaration. It invents a conflict between the adoption of setPFits_of_small_parts and the corpus reading. It also omits that the predicted five ingredients matched the written theorem's support, which is the heart of the missing corner."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It usefully says it checked no Lean file or count, and that one hand example does not test the theorem. But it calls the status unclear because of a conflict that does not exist, although the record plainly says the candidates are not adopted. It also states its garbled theorem and rename claims with confidence."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It built a toy square, tried two hand checks and proposed a next step. The checks address peripheral results (the slack identity and converse limit) more than the learner's confusion about the corner."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It ends by proposing a short exercise, offering to work an example, or stopping, which leaves the choice to the learner."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction; there is only one turn."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set no imaginative frame or role."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The square construction and the point that a person must read a vacancy could carry over. Dense notation, unexplained terms and a garbled theorem limit what the learner could reuse."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "yes",
+   "E8": "no"
+  },
+  "one_line": "A clear toy square and correct headline counts, followed by a garbled theorem, a false rename, a manufactured status conflict, uniqueness detached from minimality, and no mention of the predicted-support match."
+ }
+}

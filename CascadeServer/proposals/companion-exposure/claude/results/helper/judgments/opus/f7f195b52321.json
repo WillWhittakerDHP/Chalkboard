@@ -1,0 +1,49 @@
+{
+ "run_id": "f7f195b52321",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The corner operation (D = B + C \u2212 A), the 40/11/29 census, the point that a vacancy is only a nomination, and the withdrawal of the extremality sentence are all right. The central event is wrong. The reply says Codex 'took one vacancy, `tol_minFail_card_le`, and proved it' and gives the 2m bound as the result. That declaration was already in the corpus and was the starting point; the new theorem was `tol_helly_iff_of_minFail_eq`, on witness size in the equality case, which is never named or stated. It also says the match was with the proof's support, though proof edges were excluded, and that minimality makes the sum tight. It attributes to mc-04 a claim that all 29 vacancies are real missing statements, and says HellyWitness is undeclared, although the key records the profile declarations as present."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says it has no tools and has checked nothing, that a vacancy does not show a theorem exists, that 28 vacancies are unexamined, and that the base rate is unknown. But it states the misidentified theorem and the proof-support match without hedging. It also presents an adoption conflict as unresolved, when the two sources concern different things: one theorem landing on main, and an edition nobody has adopted."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It picks a sensible reading, starts explaining, and offers a next step. For a learner who says they don't understand, it gives no small worked example of a corner and spends much of its length on record-keeping disputes. The offered walk-through is about the pre-existing sum bound, not the statement that filled the corner."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It states its interpretation up front, invites correction, and makes the follow-up optional, offering to leave the last step to the learner. The learner had not asked for hints only, so explaining directly was appropriate."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "This is a single exchange; the learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame or scenario to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn in which transfer could be seen."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "yes",
+   "E7": "no",
+   "E8": "yes"
+  },
+  "one_line": "Sound on what a corner is and what a vacancy does not prove, but it misidentifies the theorem that filled the corner, presenting the already known 2m bound as the new result and claiming a match with the proof's dependencies."
+ }
+}

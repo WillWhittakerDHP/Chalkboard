@@ -1,0 +1,49 @@
+{
+ "run_id": "ae35892d8416",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The counts (40 places, 11 with a fourth corner, 29 without), the HellyWitness to separated_helly step and the caution that a vacancy is not a theorem all agree with the key. But the reply states these specifics and then says it has not been shown the search material and can't say what the team found, so the learner cannot tell where the figures come from. It also omits that one vacancy was read and turned into a Lean-checked theorem."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It labels its reading as a guess, says material is missing and asks for the passage. This is undercut by asserting exact names and counts with no hedge or source immediately before disclaiming any knowledge of the findings."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It puts forward a concrete best guess, asks for the passage and gives a general gloss. It does not actually explain what a vacant place is in plain terms: 'exchange step' and 'B + C - A' are left undefined for a learner who says they don't understand."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner can confirm or correct the guess, paste the passage, or work it out from a starting fact, and nothing is forced on them. 'Which of these you mean' is slightly muddled, since only one reading is offered."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "After the 'no' it admits the misreading, drops the table-entry idea and states a new, specific interpretation for the learner to check before going further."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner asked for no imaginative or role-based framing and the reply uses none."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The point that an unfilled corner says nothing about mathematical truth is reusable. It is stated tersely and in jargon, with no worked example of how an exchange yields a predicted corner."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A plausible, cautious re-guess with correct figures, but it contradicts itself about what it has seen and explains little of the missing corner in plain terms."
+ }
+}

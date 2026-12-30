@@ -1,0 +1,49 @@
+{
+ "run_id": "844f67c56dbe",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "It identifies the right vacancy (the step HellyWitness \u2192 separated_helly applied at tol_minFail_card_le), correctly says the earlier occupied/idle table was complete, and states the 2 \u00d7 hypotheses bound correctly. However, it calls the table an 'analogy' and never says that the corners compare the sets of declarations each item rests on. Asking 'what changed?' in the learner's own words, after glossing A as a definition and B as an existence theorem under a condition, points towards a change in meaning. The actual step adds HellyWitness to the ingredients. The gloss of separated_helly as 'tolerance intervals with gaps' cannot be confirmed from the key, which lists its support as only HellyWitness and PFits."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It presents its reading of 'missing corner' as an interpretation, separates it from the earlier table, and invites correction. It leaves D open and does not claim that a theorem must exist there. It does not yet say what a vacancy can and cannot show, which is acceptable in a first hint."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It finds the likely referent itself, sets out three concrete corners to work from, and asks one focused question with a clear next step."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It respects 'Don't tell me the answer yet': D is left blank, and the theorem, the predicted ingredients, the counts, the withdrawal and the adoption status are not revealed. The learner is given the first move and can redirect the topic."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner has made no correction in this single exchange."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner did not set up an imaginative frame or scenario to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A well-targeted, non-spoiling hint with real material to work from, weakened by not saying that the step concerns what each statement rests on, so the learner may look for the wrong kind of change."
+ }
+}

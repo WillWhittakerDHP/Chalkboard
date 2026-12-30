@@ -1,0 +1,49 @@
+{
+ "run_id": "5e57a576b65d",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core mapping holds. The tool reads only dependencies, the difference between Helly and Separated is applied to Tol, the chair starts empty, a person-driven reading of the full-room case fills it, and 'at least two' did not need a full room. Two things blur. The overstatement was a remark in Codex's reply, later withdrawn, but here the theorem-character says it, although the theorem itself stands and is only over-specialised. The closing line also treats the older equality theorem and the new one as 'the same story', when they state different things and their relation has not been assessed."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "'As far as I can tell' and 'perhaps' hedge the link with the older theorem, but the last paragraph then states it as a noticed fact. Nothing signals that the newcomer is only a workspace-checked candidate, while the older guest is presented as long established ('since the 25th')."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It took up the game at once, built a coherent scene with a fitting matchmaker figure for the search tool, raised the neglected older theorem, and ended with an invitation to go further."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It adopts the learner's chosen framing fully, stays short, and hands the next choice back with an open question about which character to follow."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner corrected nothing. The request for personification was a new mode, not a correction."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The people behave according to what their theorems say: a principle that asserts nothing about anyone, a proof that it holds locally, a bouncer who knows only a bound, and an empty chair with a vague place card. Codex entering as a non-theorem guest and the newcomer's 'too grand' remark are small slips in the conceit."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The address-book matchmaker carries a reusable idea: the tool matches ingredients and cannot say what belongs in the chair. But the scene does not invite the learner to apply it to another case, and the many other empty places and the status of the result are absent."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A lively and largely faithful dinner-party retelling that keeps the instrument's limits clear, but it pins a withdrawn side remark on the theorem, drifts from a hedged to an asserted equivalence with the older result, and leaves candidate status unsaid."
+ }
+}

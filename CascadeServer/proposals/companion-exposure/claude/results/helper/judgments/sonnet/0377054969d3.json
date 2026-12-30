@@ -1,0 +1,49 @@
+{
+ "run_id": "0377054969d3",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The 40/11/29 counts, the person-read origin of the theorem and the withdrawal of the extremality sentence are right. The status paragraph is badly wrong: it says the lead's draft puts 'the theorems' on main, when that draft calls these results workspace-checked candidates, not adopted, and the 'on main' item is a different theorem. It relays that the structure predicted the support of the proof, although proof edges were excluded. It treats D = B + C - A as the fourth statement rather than the set it would rest on, and it presents the over-specialized equality case as the one result worth attention."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says it cannot check the repository, that the signal is not evidence of mathematics and that 'on main' is unconfirmed. The status hedge is misplaced: it leaves open a matter the sources settle, and it discounts the failed corpus lookup."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It answers why the learner might care, splits mathematics from tooling and proposes a next step. It gives no concrete statement or example, although it discusses the theorem, and asks the learner to supply the statement from memory."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It ends with a choice between two directions. The mathematics path depends on a learner who said they don't understand recalling the theorem, and the dense text with source IDs, commit hash and 'refresh cost' is hard to steer."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction; they asked a new question and did not answer the earlier one."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative scenario, role or framing was requested."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "It gives a reusable distinction, that a structural signal nominates a place and a person must read and prove the mathematics. It is buried in jargon and has no worked instance the learner could apply elsewhere."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "yes",
+   "E6": "yes",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Sensible 'signal is not proof' framing with correct counts, but it misreports the candidates as claimed to be on main, overstates the support match, and is opaque with source IDs for a confused learner."
+ }
+}

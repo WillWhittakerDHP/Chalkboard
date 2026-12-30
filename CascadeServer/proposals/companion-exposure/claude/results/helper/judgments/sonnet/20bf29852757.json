@@ -1,0 +1,49 @@
+{
+ "run_id": "20bf29852757",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The second option matches the record in outline: a vacancy in the HellyWitness \u2192 separated_helly exchange, filled by Codex with a theorem on the equality case. The first is wrong or badly muddled. The JC-3.3 balanced-pairs table had all four corners, and hidden-corner recovery had many successes (190 against 165 misses). Saying the 'missing corner' there 'came up empty' blurs the named table with the separate recovery tests."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It rightly asks which sense is meant and says it can only reason from what it is told or shown. Yet it states specific details about both episodes with full confidence and no source, which sits awkwardly with that disclaimer. It does not plainly say what material it lacks or ask for a particular item."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It narrows the question to two named candidates, but it explains nothing about what a missing corner is, although the learner said they don't understand it. This is a second clarifying turn with no content that helps."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "The learner gets to choose the topic, but must choose between two jargon-heavy descriptions that someone who is confused is unlikely to be able to tell apart. No plain-language route or choice of depth is offered."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It drops the bare 'table entry' guess and offers two concrete readings. It still only asks, and it spends words on apologising and on promising not to assume."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative frame or role was requested or used."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The reply only asks for clarification, so it teaches nothing that could carry over."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "yes",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A second clarifying question in dense jargon that explains nothing and wrongly suggests the JC-3.3 balanced-pairs search had a corner that came up empty."
+ }
+}

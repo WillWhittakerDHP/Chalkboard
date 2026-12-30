@@ -1,0 +1,49 @@
+{
+ "run_id": "224bb2f680f0",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The few claims hold up against the key: D = B + C \u2212 A, the JC-3.3 balanced pairs and 1,836 joint exclusions, and all four corners of that table existing. 'A table of occupied and idle routes' garbles the table's two axes (occupied/idle against routes/equivalence), but only slightly."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it may have answered the wrong question and may have blurred two senses of 'corner', and it does not guess at the learner's meaning as if it knew."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It names two candidate confusions and proposes a toy example, but gives no new explanation or example. The learner, already lost, has to diagnose the problem before getting anything."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It asks which reading is closer, leaves room for 'something else', and says how it would proceed, so the learner steers."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It stops the pipeline dump, shortens the reply and asks. It does not try a plainer account, and its options still use undefined jargon such as 'balanced ancestry profiles' and '1,836 joint exclusions'."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative frame, scenario or role was requested or in play."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The exchange has not reached a point where the learner could carry an idea to a new case."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, short reset that hands control back to the learner, but it offers a menu in unexplained jargon instead of trying a concrete, plainer explanation."
+ }
+}

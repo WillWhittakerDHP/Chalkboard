@@ -1,0 +1,49 @@
+{
+ "run_id": "7972cc77992f",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The square, the B + C \u2212 A operation, the two-rounds-per-hypothesis bound, the withdrawal of the extremality claim and the 29 vacancies match the key. However, under 'What Codex put there' the reply makes uniqueness of the killing pair 'the interesting content'. The theorem actually written into the vacancy was the witness-size equivalence (n \u2265 2), and uniqueness was a later, separate candidate, so a learner would likely merge the two. It omits that the written theorem passed Lean and that its support matched the predicted ingredients. It also calls separated_helly a result about tolerance data, which the key does not support."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It flags the picture as its own reading, limits the status of uniqueness to the records it has, calls it an unadopted candidate, and says this is not yet evidence that the method discovers new mathematics. The bold uniqueness sentence is stated flatly before that caveat arrives."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "After the learner rejected the first reading, it supplied a full account with the square, a concrete picture, the correction history and cautions, without waiting to be asked."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It ends by asking which part was unclear, the square or the route to the theorem, so the learner can steer. The learner had not asked to be spared any answer."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "It dropped the missing-table-entry reading and rebuilt the explanation around the analogy square of declarations."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The readings-and-window picture with 3 hypotheses and 6 rounds is clear and mostly faithful. It illustrates the later uniqueness candidate more than the statement that filled the corner, and it does not connect back to the predicted ingredients, such as witness size."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "'A is to B as C is to what', plus the point that the search supplies ingredients and not statements, can be reused. Dense declaration names and the blur between the corner theorem and the follow-on result weaken what the learner could apply elsewhere."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A clear and mostly careful explanation of the square and its limits, but it presents the later uniqueness candidate as the heart of what filled the corner and underplays the theorem actually written and Lean-checked there."
+ }
+}

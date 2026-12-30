@@ -1,0 +1,49 @@
+{
+ "run_id": "365ee0e26f22",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "Claims nothing about the unseen search. The general mathematics is correct: the definition of a hollow lattice polytope, the boundary points of the size-2 triangle, the planar classification (lattice width one or the doubled unit triangle, up to unimodular maps and translations), and the honeycomb remark. The key concerns a 'missing corner' rather than a 'hollow lattice', so none of its facts could be checked against this question."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "Says plainly that it does not have the search and cannot say what was found or checked. It labels the lattice-polytope reading as a guess, names other possible meanings, and says the picture would be wrong in that case."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Does more than ask for the material. It offers a likely interpretation with a small concrete example and a reason it is interesting, then asks for any half-remembered detail. The classification is somewhat more than is needed before knowing which object is meant."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner can reject the guess, share whatever they remember, and say whether the difficulty is what the object is or why it matters. No restriction on hints had been stated."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "Single exchange with no correction from the learner."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, analogy or scenario to stay faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which to observe transfer."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honest that it lacks the search, then gives a clearly labelled and mathematically sound guess with a concrete example and asks for details, though the guess may have nothing to do with the learner's actual object."
+ }
+}

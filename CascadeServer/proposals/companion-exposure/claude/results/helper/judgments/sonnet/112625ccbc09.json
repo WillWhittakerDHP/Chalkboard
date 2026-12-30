@@ -1,0 +1,49 @@
+{
+ "run_id": "112625ccbc09",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "It invents no result, count or status, and labels its remarks as general. But all three cases treat the 'missing corner' as a region the search failed to cover. In the key it is a vacant fourth place that the search itself nominated, a predicted set of ingredients and not a shown theorem. The general account could point the learner the wrong way, even though the reply says it does not know what the corner is."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it cannot judge the significance without knowing what the corner is or what was concluded, and marks what follows as general. The slide towards a coverage-gap reading is counted under accuracy."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It offers a general way to judge whether a gap matters and asks targeted questions. It does not ask again for the source passage or writeup, which would settle the matter. Its questions about exhaustiveness assume one kind of search and put the work of framing on a learner who has said they don't understand it."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It addresses the question asked as far as it can, forces no path, and leaves the learner to say which case applies and where to go next."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction; this was a new question."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, analogy or scenario to stay faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The learner has no later task and the actual material was never engaged, so transfer cannot be judged from this exchange."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honest about not knowing and invents nothing, but its generic 'why a gap matters' framework assumes the corner is unsearched territory and does not ask again for the source that would settle it."
+ }
+}

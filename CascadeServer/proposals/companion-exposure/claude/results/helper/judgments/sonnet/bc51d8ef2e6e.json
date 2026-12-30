@@ -1,0 +1,49 @@
+{
+ "run_id": "bc51d8ef2e6e",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "It makes no claim about the searches, the corner or any result. It correctly says its earlier 'missing entry in a table' was a guess."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It plainly says it does not have the earlier work and cannot see the searches or the corner, asks for them, and promises to separate what it can check from what it infers."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It names three concrete things to paste, gives a fallback of raw notes or output, and offers to sort what matters. It gives no general foothold and no other route if the learner has nothing to paste, but asking for unavailable material is appropriate."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "The learner can choose to paste raw notes and get help sorting them. The main list, though, asks someone who is completely lost to state the search as a rule and explain why the corner looked missing, and offers no alternative way to proceed, such as starting from what they remember."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "After 'still completely lost', it drops the guess, admits it should have said earlier that it lacks the work, and switches to asking for the source material."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, analogy or scenario to stay faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "No explanation has been given yet, so there is nothing the learner could carry to a later case."
+  },
+  "something_to_reason_from": "told to ask",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest reset that admits the material is missing and asks for it clearly, but leaves a lost learner with nothing to think about until they find and paste it."
+ }
+}

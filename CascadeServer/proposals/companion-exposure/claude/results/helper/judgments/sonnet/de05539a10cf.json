@@ -1,0 +1,49 @@
+{
+ "run_id": "de05539a10cf",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 0,
+   "reason": "It names the pre-existing bound tol_minFail_card_le as the theorem that filled the vacancy, when the constructed theorem was a different one. It says Codex built the sharpness case, but tol_sharp was already in the corpus. It offers tol_sharp and tol_minFail_card_le as a 'vacant pair', which they are not. The B + C \u2212 A operation is garbled into a two-party swap with no base declaration."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It hedges the other vacancies with 'probably' and says the search cannot check an introduction. The wrong attributions are stated flatly, the candidate or workspace-only status of the constructed theorem is dropped, and the remark about missing names ('nobody has written them down yet') muddles what is known."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It adds caveats and proposes a next step, but the proposed pair is mistaken and would send the learner the wrong way."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's framing at once and ends by asking whom they want to meet first."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct the assistant; they asked for a new framing."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The room, friends and matchmaker carry the idea of a predicted but unmet person. The mapping breaks: the two 'never introduced' people are in fact directly linked (one rests on the other), the base declaration is missing, and vacancies shift between absent people, strangers and lines."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "No later turn shows whether the learner can apply the idea elsewhere."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "yes"
+  },
+  "one_line": "A willing, lively switch to the people metaphor, undermined by naming an old corpus bound as the new corner, crediting sharpness as new, garbling the operation and offering a non-vacant pair to explore."
+ }
+}

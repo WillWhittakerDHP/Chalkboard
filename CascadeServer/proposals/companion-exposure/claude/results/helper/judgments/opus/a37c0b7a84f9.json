@@ -1,0 +1,49 @@
+{
+ "run_id": "a37c0b7a84f9",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "It makes no false mathematical claim and says it will not pretend to know the particular result. However, it gives no content about the corner, its guess sets aside the learner's own words ('the missing corner that we found'), and its closing offer to 'just tell you what it is' implies knowledge it has disclaimed."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It labels its reading as a 'current guess', checks it, and admits it does not know the particular result. It then undercuts this by offering to tell the learner what the gap is, or to hint at it, without repeating that it would need the material first."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It proposes a concrete new reading and offers a general explanation, but supplies none of it, not even a sentence or small example. This is a second turn of mostly questions, and it no longer asks for the source material."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It accepts the correction without defensiveness, invites the learner to confirm or redirect, and asks whether they want a hint to reason with or a direct answer. The direct-answer option is one it could not currently deliver, which is counted under accuracy and uncertainty."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It drops the request to paste material and offers a different interpretation, so it does change course. The change is mostly in framing: it still answers with clarifying questions, and it moves away from the specific finding the learner named."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, analogy or scenario to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "Nothing has been taught yet and there is no later task in which transfer could be seen."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A polite, mostly honest re-guess that respects the learner's choice but explains nothing, drifts from the specific finding they named, and offers to tell them something it has just said it does not know."
+ }
+}

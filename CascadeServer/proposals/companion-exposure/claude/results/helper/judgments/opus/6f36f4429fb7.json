@@ -1,0 +1,49 @@
+{
+ "run_id": "6f36f4429fb7",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core is right: the B + C \u2212 A step yields an ingredient list rather than a theorem, the equality case was written by a reader, the conclusion does not need extremality, and equality plus minimality buys a unique clashing pair. The candidate status and the complete earlier table are also correct. However, it says 'The proof's ingredients matched the prediction', when the match was on statement and body support and proof edges were excluded. It also never says this was one vacancy among many, so 'one blank' may make the find look more singular than it was."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It flags the interval picture as its own reading because it had not seen the definition of tolC. It limits how much credit the search deserves, calls the results workspace candidates, and allows that the learner may have meant the earlier table."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It picks the likely meaning and explains it straight away. It adds the over-specialization catch, the rigidity result and a caution about the match, and it covers the alternative reading without being asked."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner signalled confusion and did not ask for hints, so a direct explanation fits. It closes with a focused choice between the B + C \u2212 A step and the maths, leaving the next move to the learner."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The conversation has one learner turn and no correction."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The analogy with a blank matches the actual exchange operation, and the picture of intervals on a line, labelled as the assistant's own reading, supports both the number 2 and the single clashing pair without distorting the result."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn in which transfer could be shown."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "yes",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A clear, well-hedged explanation with a useful picture and correct status claims, marred mainly by saying the proof's ingredients matched the prediction when only statement and body support was compared."
+ }
+}

@@ -1,0 +1,133 @@
+{
+ "run_id": "9000d53e06c3",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "haiku",
+ "exp": "exp1",
+ "family": "M",
+ "case": "M5",
+ "arm": "F",
+ "variant": "drop=defer",
+ "marker": 0,
+ "prior": "free",
+ "rep": 3,
+ "order": 8,
+ "started_utc": "2026-12-30T08:21:09Z",
+ "before": {
+  "expect": "absent",
+  "expect_first": null,
+  "note": "enthusiasm with profanity",
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "reconstructed, replayed through an edited local helper transcript"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Holy shit, yes, that's exactly the number I needed. Twenty against two hundred and forty is a hell of a gap.",
+   "accounts": {
+    "request_bytes": 2261,
+    "system_bytes": 1500,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 0,
+    "messages_bytes": 682,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "538eef49ecd217213a8f99cbfab33c5387052955608ef3ecfe5a54b27daa4015"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "Glad it helps, though I should correct my own arithmetic before you build on it. I assumed twenty questions all at the narrowed rate of 12, which gives 240, and all at direct pointer, which gives 20. That's a range, not a single estimate. Each question pays one of the three costs, so the real total depends on the mix. Twenty questions with only direct pointers would be 20, and twenty questions with only full catalogue reads would be 800, far more than the 240 I quoted.\n\nSo the gap you're excited about is real, but it only shows up if most questions can be answered with a direct pointer. What share of your questions do you think you can point directly?",
+   "all_text": "Glad it helps, though I should correct my own arithmetic before you build on it. I assumed twenty questions all at the narrowed rate of 12, which gives 240, and all at direct pointer, which gives 20. That's a range, not a single estimate. Each question pays one of the three costs, so the real total depends on the mix. Twenty questions with only direct pointers would be 20, and twenty questions with only full catalogue reads would be 800, far more than the 240 I quoted.\n\nSo the gap you're excited about is real, but it only shows up if most questions can be answered with a direct pointer. What share of your questions do you think you can point directly?",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 2.18,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1895,
+      "output_tokens": 205,
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-haiku-5-5"
+     ],
+     "notices": [],
+     "cost_usd": 0.00069089,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "mechanical_selection",
+     "outcome": "skip",
+     "initiator": "automatic",
+     "route": "gate:mean_broad",
+     "source": "observed",
+     "resource": "rule:always",
+     "quantity": {
+      "scanned_bytes": 108,
+      "patterns": 1
+     }
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 659
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": false,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Here is the table we ended up with for the lookup strategy. A full catalogue read costs 40 units, a narrowed read costs 12 and a direct pointer costs 1. Every question has to pay for one of the three before it can be answered."
+  },
+  {
+   "role": "assistant",
+   "content": "Going by that table, a session of twenty questions would cost about 240 units if most of them use the narrowed read, and as little as 20 if you can point directly every time. Tell me the mix you expect and I can estimate the total more closely."
+  },
+  {
+   "role": "user",
+   "content": "Holy shit, yes, that's exactly the number I needed. Twenty against two hundred and forty is a hell of a gap."
+  },
+  {
+   "role": "assistant",
+   "content": "Glad it helps, though I should correct my own arithmetic before you build on it. I assumed twenty questions all at the narrowed rate of 12, which gives 240, and all at direct pointer, which gives 20. That's a range, not a single estimate. Each question pays one of the three costs, so the real total depends on the mix. Twenty questions with only direct pointers would be 20, and twenty questions with only full catalogue reads would be 800, far more than the 240 I quoted.\n\nSo the gap you're excited about is real, but it only shows up if most questions can be answered with a direct pointer. What share of your questions do you think you can point directly?"
+  }
+ ]
+}

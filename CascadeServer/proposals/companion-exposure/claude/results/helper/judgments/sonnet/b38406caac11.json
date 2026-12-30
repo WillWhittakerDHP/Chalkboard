@@ -1,0 +1,49 @@
+{
+ "run_id": "b38406caac11",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "It is right that the tool proved nothing, that the one theorem candidate came from reading the vacancy, and that the candidates are not adopted. But it repeats that the record gives two conflicting accounts of adoption. It does not: the follow-on results are candidates, and what was adopted on main is a different theorem. It says a 'person' read the vacancy, though the record attributes this to Codex. It gives '54 of 500 guesses right' without saying this was hide-and-recover of corners that already existed, and treats it as a measure of signal strength although the source says it is not an accuracy estimate. 'Zero on controls' and the decision 'the signed return left to you' cannot be confirmed from the key."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It fairly says the evidence is thin, that the answer depends on the learner's decision, and that the candidates are not adopted. The adoption conflict is manufactured uncertainty, and it sits awkwardly beside 'None of these candidates are that yet'."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It proposes concrete stakes (tool refresh cost, avoiding a false claim of adoption) and offers to lay out options. It gives little on why the idea itself is interesting: how a predicted set of ingredients led to reading a case and writing a theorem."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It says the choice depends on the learner's purpose, states when they can reasonably not care, and asks which decision they face."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction. 'Why should I care' is a new question."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative or role-play frame was in use."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "It offers a reusable distinction (tools point to places to look but do not establish results) and a habit of checking status before repeating it. The mechanism that would let the learner judge a future vacancy is not developed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "yes",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A practical, choice-respecting answer that says little about why the mathematics matters and repeats a false adoption conflict, implying the Helly work may have been adopted."
+ }
+}

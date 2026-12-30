@@ -1,0 +1,49 @@
+{
+ "run_id": "1b9c06787b9d",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "Makes no claim about the search, its results or the corpus. The calculus table is correct and labelled as an illustration rather than a recollection, and so is the note that differentiability everywhere forces continuity. The picture of a missing corner as a box lacking an example is generic and may not match how the project built its corners, but it is offered conditionally ('If it was the... kind')."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "Says plainly that it cannot see the earlier conversation, does not know which corner or strategies are meant, and will not reconstruct them as if remembered. It asks for the passage."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Asks for the passage, accepts a garbled version, offers to check whether the corner holds up, supplies a worked illustration and ends with a concrete question about the two features. It could also have asked for names of declarations, a link or a thread, but the next step is clear."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "Leaves the learner to decide what to paste and whether the illustration resembles their case. It does not push a lesson or a conclusion about their material."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "Single exchange; the learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, scenario or voice to keep to."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The distinction between an empty box forbidden by a theorem and one not yet filled is reusable. It is shown only on an unrelated calculus example and does not reach what a structural search can or cannot establish about a vacancy."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honest that the material is unavailable, asks for it and gives a correct, clearly labelled generic 2\u00d72 illustration, though it cannot address the actual corner."
+ }
+}

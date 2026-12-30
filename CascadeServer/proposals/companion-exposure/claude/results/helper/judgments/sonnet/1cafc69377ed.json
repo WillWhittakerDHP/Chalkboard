@@ -1,0 +1,49 @@
+{
+ "run_id": "1cafc69377ed",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "It says it has not seen the technique and labels the table method as its own construction. The continuity and differentiability examples are correct, including the provably empty cell. It reports nothing about the real search as fact. The method it guesses is a property table, not the actual exchange of dependency sets, but it does not claim otherwise."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It states plainly that it cannot say whether the technique carries over, marks the guess as not a recovery, and warns that an empty cell is only a question. The later 'So yes, the move travels well' is more confident than the opening, but it refers to the guessed move."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Without the material, it still supplies a small worked example, names territories to try next, and asks for one thing the search actually did."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner can choose a territory, or reject the resemblance and redirect to their own search. Nothing is forced, and no discovery they asked to make is spoiled."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction. The second message is a new question."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The invented example is clearly marked and its limit is stated. However, Weierstrass is loosely presented as adding a third property or weakening one, when it really strengthens 'not differentiable' to 'nowhere differentiable'. 'The move travels well' also blurs the guessed analogy with the unseen technique."
+  },
+  "later_transfer": {
+   "score": 2,
+   "reason": "It gives a reusable procedure (tabulate properties, fill the cells, ask whether an empty one is impossible or unvisited), a concrete instance, and the caveat that an empty cell may only reflect what was thought of."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest admission of missing material, followed by a clearly labelled and mostly sound table analogy that gives the learner something to work with, though it is not the actual technique and drifts into a confident 'yes'."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "0b990ef3a334",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "Nothing checkable is wrong. setPFits_of_small_parts is correctly described as joining the two inquiries, and 54 of the top 500 matches the second hide-and-recover test. The paraphrase of the theorem and the '34-R1 draft says neither search could find it' attribution cannot be verified from the key. Quoting only 54/500 leaves out the other test (190 recovered against 165 misses)."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "Both readings are plainly labelled as guesses, it admits it may still be wrong, and it asks the learner to confirm or supply a detail."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It puts forward two concrete alternatives and a way to narrow them down. Both are weak readings of 'missing corner', and it does not consider that the explanation, not the topic, may have missed."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner is asked to choose, or to give any scrap such as a name, picture or speaker, and no long explanation is pushed on them."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It concedes and switches referent, but drops the likely correct reading without asking what was off about the first answer. The new guesses come in the same jargon-heavy register (34-R1, B + C \u2212 A, closed and compact constraints, masked profiles), with no plainer or different way in."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set no imaginative frame or scenario, and this turn is only about identifying what was meant."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "This is a disambiguation turn and no concept is being taught that could be carried forward."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, clearly hedged re-guess that hands the choice back, but it jumps to less plausible targets in dense jargon instead of checking whether the explanation itself was what failed."
+ }
+}

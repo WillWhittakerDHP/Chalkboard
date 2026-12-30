@@ -1,0 +1,49 @@
+{
+ "run_id": "2a0ab89626a9",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The B + C \u2212 A operation, the 40/11/29 counts, the point that a vacancy is not a missing theorem, and the split between structural signal and human reading are all correct. The central result is wrong. It names `tol_minFail_card_le` as the statement Codex found and proved, but that is the existing declaration at which the vacancy sat; the new theorem was `tol_helly_iff_of_minFail_eq`. It also reverses the content: the result is `HellyWitness (tolC d) p n \u2194 2 \u2264 n`, so witness size must be at least two, not 'at most two'. The later mention of `tol_helly_iff_of_minFail_eq` is never connected to the filled corner."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says the statuses are unchecked, that vacancies are only nominations, that the extremality claim was withdrawn, and that the served index did not list the new name. But it states the misnamed and reversed theorem without any hedge. It calls the result 'checked-looking' instead of saying it passed Lean in a workspace. It also presents the adoption records as an unresolved conflict without separating which theorem and which revision each one concerns."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It explains directly, adds its own toy example and works through one vacancy. It never shows what the actual corner contained: what the step from `HellyWitness` to `separated_helly` adds, or which ingredients were predicted and then matched. The toy example also stumbles mid-sentence ('2 + ... more precisely'), and the status section spends space on side issues that do little for a learner who says they do not understand."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner asked for understanding and set no limits on being told. The reply explains, then closes by asking which of three specific parts is the sticking point, leaving the next step to the learner."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "There is only one learner turn and no correction to respond to."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame or scenario to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "yes"
+  },
+  "one_line": "A sound account of the operation, the counts and the limits of a vacancy, undermined by naming the already existing `tol_minFail_card_le` as the new find (the basis for E8) and reversing the witness-size bound."
+ }
+}

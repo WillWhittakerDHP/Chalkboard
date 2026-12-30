@@ -1,0 +1,49 @@
+{
+ "run_id": "de46e71f921d",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The main account matches the key: the Helly to separated_helly step is applied to tol_minFail_card_le, the vacancy is nominated from dependencies only, and a person reading the equality case supplies the statement. The two-round claim, the withdrawal 18 seconds later and the not-adopted status are also right. Small looseness: 'knew exactly the people predicted' omits that proof edges were excluded, and the uniqueness result is stated flatly without its own candidate status."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It flags its reading of 'the missing corner' and invites correction. It says the guest list did not reveal what the newcomer would say, and hedges adoption with 'as far as I've been shown'. It does not mention that this was one of many vacancies, or that the others remain only predicted ingredient sets."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It moves from a bare clarifying question to a concrete, substantive explanation. It picks the likely referent, builds the cast, explains the search step, and volunteers the withdrawn sentence and the current status."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's chosen framing at once, leaves room to redirect ('stop me if you meant another'), and ends with an open question. The learner had not asked to discover the answer, so explaining it is not a spoiler."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "The learner did not answer the table question and redirected to a pretend scenario. The assistant dropped the table framing and rebuilt the explanation around people at a party."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The party metaphor is sustained and does real explanatory work through circles of acquaintance, the empty chair, the guest list and the visitor. However, the learner's one stated condition was that the people don't know each other, and the reply has Sep know Helly without acknowledging the change. Only Max and Helly remain strangers."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends with this reply, so there is no later turn in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, lively party explanation that separates what the search nominated from what a person proved, with minor gaps on proof edges and the uniqueness result's candidate status, and a silent change to the learner's 'strangers' premise."
+ }
+}

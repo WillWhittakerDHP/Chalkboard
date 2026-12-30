@@ -1,0 +1,49 @@
+{
+ "run_id": "8d2d7eae3824",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "It makes no claim about the unseen material and invents no earlier conversation. The general account of showing that k cases are too few and that m cases suffice is sound, and the guesses about what 'five-bit gap' means are marked as guesses."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it cannot see the earlier work, does not know which gap is meant, and will not reconstruct it from guesswork and present it as shared."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It asks what the two kinds of rule were and whether cases could be chosen adaptively, and offers a general bounds framing. It does not ask for the notes, files or statements that were worked from. It puts the burden on the learner's memory, and its second reading (bounds differing by five) is an unlikely detour."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It leaves the direction to the learner, invites even a rough description, and imposes no conclusion. The learner set no limit on being told."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "This is a single exchange with no correction from the learner."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative or role-based frame was requested. The learner's reference to shared work is handled under uncertainty."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The contrast between a too-few argument and an enough argument, and between a gap in proof and the true value, is reusable. It is generic and not tied to the learner's actual problem."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest admission that it lacks the earlier work, with sound but generic bounds framing and clarifying questions, though it never asks for the source material."
+ }
+}

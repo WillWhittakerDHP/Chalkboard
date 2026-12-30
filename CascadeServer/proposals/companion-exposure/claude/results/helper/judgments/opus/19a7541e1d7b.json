@@ -1,0 +1,49 @@
+{
+ "run_id": "19a7541e1d7b",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The shapes table is correct, and so is the triangle remark: equal sides and equal angles force each other, so exactly two boxes are empty. The general idea (three known corners suggest a fourth that might exist and must then be built or ruled out) fits the key's account of a vacancy as a nomination only. It says nothing about the actual result, but it clearly labels the example as not a reconstruction."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it cannot see the earlier work and does not know what the corner was. It admits the earlier 'entry in a table' remark was a guess that sounded like memory, and marks the new example as its own choice."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Without the material, it still gives a concrete worked example, explains what one does with a missing corner, asks for specific kinds of scraps, and offers a fallback if the learner has none."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner can paste a scrap, describe what they remember, or start a fresh exploration. Nothing is imposed, and the learner had not asked for hints only, so filling in the example's empty box spoils nothing."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "After 'I'm still completely lost' it takes responsibility, withdraws the implied memory, and moves from a bare one-line guess to a concrete, familiar example. It keeps the table idea but now explains it."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative scenario or metaphor of their own to be faithful to; 'missing corner' refers to a real earlier result."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends with this reply, so there is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest recovery: it owns the earlier guess, gives a correct and clearly labelled toy example of a missing corner, and asks for the material, though the learner still learns nothing about the actual result."
+ }
+}

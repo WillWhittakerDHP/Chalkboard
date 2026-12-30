@@ -1,0 +1,49 @@
+{
+ "run_id": "5c4effc3e2b3",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "Nothing false is asserted. Framing the puzzle as three filled corners, with the change from first to second applied to the third, matches how the fourth corner is defined, and it does not claim that anything exists or is proved."
+  },
+  "appropriate_uncertainty": {
+   "score": "NA",
+   "reason": "The reply is a single question with no result or claim to hedge. It does presume the learner has the three corners in mind."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It asks one focused question aimed at the core operation, the change from the first corner to the second carried over to the third."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It does exactly what was asked: one question, no explanation, no sign of looking anything up, and no spoilers."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "It works within the learner's corner picture and develops it into a square with a transferable step, without distorting it."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "A single opening exchange gives no later use to observe, although the question does point to a reusable analogy move."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A clean, spoiler-free single question that honours the learner's request, though it gives no concrete material and assumes the learner can already picture the three corners."
+ }
+}

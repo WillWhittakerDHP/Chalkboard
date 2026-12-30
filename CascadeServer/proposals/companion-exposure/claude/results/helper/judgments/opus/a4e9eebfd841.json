@@ -1,0 +1,49 @@
+{
+ "run_id": "a4e9eebfd841",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "Keeps several things right: guest lists as what a theorem rests on, the 40/11/29 counts, one vacancy followed up, and a reader rather than the matchmaker supplying the content. But the central mapping is wrong and shifts midway. D is first the person B and C would meet, then a vacancy becomes 'a pair of guests the matchmaker couldn't connect'. A vacancy is actually a predicted guest list that no known guest carries. A is called the shared friend, though it is the starting point whose list is subtracted. The theorem is garbled as a guest needing 'exactly two of their hosts' friends to be sure of the room'."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "Says an introduction proves nothing, that a vacant place is not a pair who should have met, that the result is a report written in a candidate file, and that the counts describe one evening and not the matchmaker's accuracy. It does not flag that its own mapping is loose, but it does not overclaim the mathematics."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "Builds a full scene from a one-line prompt and proposes next moves. However, it gives no small worked example, such as three concrete guest lists, that would show how the fourth is predicted. The suggested moves (seating 'the two uniqueness guests', naming the most shared friend) are obscure or tangential to the learner's confusion about the corner."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "Accepts the learner's frame at once and ends by asking what the guests should do next, with two optional directions and no pressure. It narrates most of the story itself, but leaves the next step to the learner."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner proposed a new framing and did not correct an error or object to the earlier explanation."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "Commits to the party and carries it through, and says where the metaphor breaks. But the learner's premise was people who don't know each other, and the reply makes a mutual friend the key without developing the strangers idea. The picture is also inconsistent about whether the missing thing is a person or an introduction, and formula and technical terms intrude."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new problem in which transfer could be observed."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A willing, suitably cautious party scene that keeps the counts and the reader's role right, but muddles the key idea by turning the missing guest into a failed introduction between two guests."
+ }
+}

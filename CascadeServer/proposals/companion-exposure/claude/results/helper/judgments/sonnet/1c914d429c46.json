@@ -1,0 +1,49 @@
+{
+ "run_id": "1c914d429c46",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The main claims match the key. Three cases always suffice; six bits has a deciding pair but no single case; eight bits has no deciding pair; the five-bit statement is open; a single case decides exactly when it is forced-opposite; and the two-reads failure is on four coordinates with five values each. The added inference that only exactly five needs checking is labelled as the assistant's own, and the padding argument holds up."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says it does not remember the earlier work, calls the statement neither proved nor refuted, marks its own inference, says the six-bit example tells nothing about five, and admits it has no explanation of why five and six should differ."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It worked from the material without stalling on the missing memory, rebuilt the setup, located the gap, explained what a deciding case is, headed off the confusion between five values and five bits, and ended with a focused question."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner did not ask to discover it unaided. The reply explains, then asks which of two sticking points to take up, leaving the next step to the learner, though it delivers a lot before asking."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction; this is the opening turn."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no story, role or picture to stay faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is only one exchange, so there is no later task on the page where transfer could show."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Accurate and candid account that correctly places the open gap at one deciding case on five bits or fewer, though it is dense and uses some unexplained terms (research tier, rows, camps, cells) for a learner who says they are lost."
+ }
+}

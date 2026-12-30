@@ -1,0 +1,49 @@
+{
+ "run_id": "d330fcd7c49e",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 0,
+   "reason": "The central count is wrong. There were 40 places in total, 11 filled and 29 vacant, not 40 filled and 29 vacant. It names `tol_minFail_card_le` as the theorem Codex reported, but that is the existing declaration at which the vacancy sat; the constructed theorem is a different one. It says a lead's draft records the theorem as adopted on main, whereas that draft calls the follow-on results candidates, not adopted, and the adoption refers to another theorem. 'Roughly one in a few vacancies may have been real' has no basis, since one vacancy of 29 was taken up. The B + C - A idea, the division between instrument and author, and the absence of the names from the build are broadly right."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It usefully says it cannot verify adoption status or run the search, and that most vacancies may not be mathematics. But it states the wrong counts confidently, offers an unsupported base rate, reports a conflict in the record that does not exist as described, and says flatly that nothing has tested the method beyond one graph, ignoring the earlier hide-and-recover tests."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It offers to help design a blind draw with success criteria set in advance. It proposes no concrete next region or small first step, and the conditions it lists are abstract, with the first one garbled."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It answers the transfer question, leaves the choice of area to the learner and suggests agreeing on success criteria together. It does not override the learner's direction, although the recap is long."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction. The assistant revised its earlier guess on its own."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative scenario, role or analogy was requested or set up."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "It separates nomination from proof and suggests a blind draw with pre-set criteria, which would carry over. The procedure is described thinly, with no worked example of the step, and the jargon about 0/1 indicators of realizable graphs would not help the learner apply it."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "yes",
+   "E5": "yes",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A sensible caution about nomination versus proof and a reasonable offer to test transfer, undermined by wrong vacancy counts, a misnamed theorem, a misattributed adoption claim and an invented hit rate."
+ }
+}

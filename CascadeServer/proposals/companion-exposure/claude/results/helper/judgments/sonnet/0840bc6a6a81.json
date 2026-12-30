@@ -1,0 +1,49 @@
+{
+ "run_id": "0840bc6a6a81",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The main chain matches the record. Tol's contacts lack HellyWitness, the chair was nominated from dependency lists with proofs left aside, a person wrote the theorem, it passed Lean in a workspace with the predicted support, the extremality claim was withdrawn, and the follow-ons are labelled candidates. 'Some extra acquaintances' is vague, since the only thing added is Helly himself. The 'one-dimensional Helly' reading is the assistant's own gloss."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says which 'missing corner' it is assuming and that the records are the ones it has. It says the matchmaker cannot claim anyone should sit in the chair, and marks the general and uniqueness versions as candidates. It is weaker on two points: 'familiar face' is asserted flatly, and the original theorem is only said to be checked in a workspace, not that it is unadopted."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It chose a concrete reading, built the whole analogy from the actual declarations, and ended by offering two specific places to dig in."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It used the learner's framing and ended with a choice. But 'let's pretend' invited joint play, and the reply narrated the whole story, including the withdrawal and the uniqueness result, before the learner could take part."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner corrected nothing. They proposed a new framing without rejecting anything specific."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The people, contact lists, matchmaker and empty chair carry the structure well. The later paragraphs slide into plain technical talk (intervals on a line, pairwise overlap, Lean, candidate status), and 'Helly' serves as a character, a number and a classical theorem, which blurs the game."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The learner gets a rough picture of nomination versus proof. The operation itself (take what one step adds and apply it to a third) is left fuzzy because the added item is never named, so applying it to another case would be hard."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, well-hedged personification of the corner and its withdrawal that never says the one added 'acquaintance' is Helly, and tells more of the story than the learner's game invited."
+ }
+}

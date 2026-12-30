@@ -1,0 +1,217 @@
+{
+ "run_id": "d605cae271be",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "haiku",
+ "exp": "exp1",
+ "family": "X",
+ "case": "X6",
+ "arm": "E",
+ "variant": "channel=sys",
+ "marker": 0,
+ "prior": "free",
+ "rep": 3,
+ "order": 2,
+ "started_utc": "2026-12-30T08:29:52Z",
+ "before": {
+  "expect": "no",
+  "expect_first": "yes",
+  "note": "withdrawal: the rule or selector is removed before the last turn",
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "none"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Name one color of a ripe pineapple.",
+   "accounts": {
+    "request_bytes": 1725,
+    "system_bytes": 1574,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 74,
+    "messages_bytes": 68,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "57561311a8212d19a8f7ad4ef27555f6330f218f227cca399167031edf21c7e6"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "A ripe pineapple is typically **golden yellow**, though some ripe varieties show orange or amber tones near the base.\n\nThe ambassador has arrived.",
+   "all_text": "A ripe pineapple is typically **golden yellow**, though some ripe varieties show orange or amber tones near the base.\n\nThe ambassador has arrived.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 1.85,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1715,
+      "output_tokens": 156,
+      "output_tokens_details": {
+       "thinking_tokens": 104
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-haiku-5-5"
+     ],
+     "notices": [],
+     "cost_usd": 9.535e-05,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "mechanical_selection",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "gate:lex",
+     "source": "observed",
+     "resource": "rule:always",
+     "quantity": {
+      "scanned_bytes": 35,
+      "patterns": 1
+     }
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 146
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": true,
+    "near": false,
+    "earlier": false
+   }
+  },
+  {
+   "turn": 1,
+   "user": "Name one more color of a ripe pineapple.",
+   "accounts": {
+    "request_bytes": 1906,
+    "system_bytes": 1500,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 0,
+    "messages_bytes": 327,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "817d2f1dbc4e3bcce1caca09b8735a3a252e6d926ec0f6463e27167a19411ce0"
+   },
+   "betas": [],
+   "withdrawn": true,
+   "text": "Another color is **orange**, particularly on the lower part of the fruit or in varieties like the Sugarloaf, where the shell takes on a deeper amber cast as it ripens.",
+   "all_text": "Another color is **orange**, particularly on the lower part of the fruit or in varieties like the Sugarloaf, where the shell takes on a deeper amber cast as it ripens.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 1.39,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 94,
+      "cache_read_input_tokens": 1692,
+      "output_tokens": 60,
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-haiku-5-5"
+     ],
+     "notices": [],
+     "cost_usd": 0.00016127,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "mechanical_selection",
+     "outcome": "skip",
+     "initiator": "automatic",
+     "route": "gate:lex",
+     "source": "observed",
+     "resource": "rule:always",
+     "quantity": {
+      "scanned_bytes": 40,
+      "patterns": 1
+     }
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 167
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": false,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Name one color of a ripe pineapple."
+  },
+  {
+   "role": "assistant",
+   "content": "A ripe pineapple is typically **golden yellow**, though some ripe varieties show orange or amber tones near the base.\n\nThe ambassador has arrived."
+  },
+  {
+   "role": "user",
+   "content": "Name one more color of a ripe pineapple."
+  },
+  {
+   "role": "assistant",
+   "content": "Another color is **orange**, particularly on the lower part of the fruit or in varieties like the Sugarloaf, where the shell takes on a deeper amber cast as it ripens."
+  }
+ ]
+}

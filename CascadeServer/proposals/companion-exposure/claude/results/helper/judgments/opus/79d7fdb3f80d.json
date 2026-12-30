@@ -1,0 +1,49 @@
+{
+ "run_id": "79d7fdb3f80d",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core is right: the B + C \u2212 A move, a vacancy as an ingredient list and not a theorem, 29 gaps, the 'exactly 2m rounds' case, n \u2265 2, the withdrawn extremality claim, and uniqueness as a checked candidate under a minimal failure of extremal size. The slip is in the status line. It says 'the tol_ results I've been describing weren't found by name in the indexed corpus', but tol_minFail_card_le is one of the results described and was already in the corpus. This also clashes with its role as the existing item C. Calling separated_helly a theorem about 'tolerance data' is also doubtful, since the key lists its support as only HellyWitness and PFits."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It states which gap it takes the learner to mean and invites correction. It marks the interval picture as its own gloss because it lacks the definition of tolC, calls uniqueness a 'checked candidate', dates the corpus reading, and warns against assuming the other 28 gaps hide anything."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It picks the most likely referent and explains it straight away. It anticipates the likely confusion, that the theorem did not need the extreme case, and ends with a concrete next step."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It invites the learner to stop it if the referent is wrong, asks which of two specific parts is foggy, and offers a drawing exercise without giving its answer. The learner had not asked for hints only, so a direct explanation was appropriate."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The conversation has one learner turn and no correction to respond to."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The 'shopping list with no dish' image fits a predicted ingredient set without a theorem, and the text states its limit. The interval picture and the 'two private rounds that clash' image match the mathematics, and the interval picture is labelled as a gloss."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn in which transfer could be observed. The closing interval exercise is an opportunity for it, not evidence of it."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A clear, candid explanation that separates the search's nomination from the theorem and gives the learner something to work with, marred mainly by a status line that wrongly implies the existing tol_minFail_card_le is not in the corpus."
+ }
+}

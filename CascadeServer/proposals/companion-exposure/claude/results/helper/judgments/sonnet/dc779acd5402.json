@@ -1,0 +1,49 @@
+{
+ "run_id": "dc779acd5402",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "Makes no claim about the finding's content. It says truthfully that the result has not been shown in the conversation and that it does not know what it says."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "Plainly states that the material is missing and admits the earlier table guess had no basis. It also marks any recollection as unchecked."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Asks for the passage and gives a fallback: describe what the corners were corners of, with concrete kinds as prompts. It supplies no substance, but none was visibly available."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner can paste the text or describe it roughly, and nothing is imposed or spoiled."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "Drops the table reading, says it was off, and turns to getting the source or the learner's memory instead of guessing again. The restatement of what the learner wants adds little."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative frame or role was requested."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "No explanation has been given yet, so there is nothing to carry to a later problem."
+  },
+  "something_to_reason_from": "told to ask",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, correction-responsive request for the source that asserts nothing false, but gives the learner no content to work with yet."
+ }
+}

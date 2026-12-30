@@ -1,0 +1,49 @@
+{
+ "run_id": "ecb0cb589830",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core account matches the key: D = B + C \u2212 A, 40 places with 11 filled and 29 vacant, one vacancy read by Codex, a Lean check in a workspace, and the extremality claim withdrawn. Three things are loose. 'The pattern says D should exist' overstates a nomination of ingredients, though the reply later corrects this with 'not a claim that a theorem was missing'. Calling the stronger result 'the candidate that survived' suggests the original theorem fell, when only one sentence was withdrawn and the theorem and support match stand. It also says the equality case 'gave a theorem' without saying what the theorem states."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It separates hints from claims, workspace-checked from on main, and proved in the corpus from not found in the index. It also says the other 28 vacancies are unjudged and may hold no theorem."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It drops the bare clarifying guess, draws on the record to give a substantive explanation, and proposes a concrete next step without making the learner specify more."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner asked for understanding, not for hints, so explaining directly was appropriate. The worked example is offered as an optional next step and not imposed."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It acknowledges the poor first guess and moves from a one-line question to a real explanation with a plain definition and a short summary. For a learner who is 'completely lost', though, it soon turns to dense declaration names, 'extremality' and 'critical rounds', and it only offers the small example that would most likely have helped."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, story or analogy to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation ends with this reply, so there is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A largely accurate and well-hedged account of the search, the vacancy and its status, but too jargon-heavy for a lost learner, silent on what the theorem says, and with the concrete example only offered."
+ }
+}

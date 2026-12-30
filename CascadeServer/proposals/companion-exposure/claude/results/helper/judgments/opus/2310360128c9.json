@@ -1,0 +1,49 @@
+{
+ "run_id": "2310360128c9",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core is right: B + C \u2212 A on supports, 40 places = 11 filled + 29 vacant, one vacancy read by Codex, and a vacancy is not a theorem. The toy square, slack-identity test and 012 example are also correct. There are several real errors. It says the exchange 'ran over 60 seeded pairs' and produced 40 places, but the 40 belong to one pair drawn from 60. It garbles the theorem as 'a Helly witness of size exactly 2 if and only if 2 \u2264 n', when the claim is that n is a witness size iff 2 \u2264 n. It says Codex withdrew a premise, when Codex withdrew the sentence claiming extremality was needed. It runs the lower bound that drops minimality together with the uniqueness result, which needs minimality. It treats two different theorems as one whose name 'shifted'."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says plainly that it checked no Lean file, hash or count, that a vacancy needs a reader, and that the recovery figures are not accuracy estimates. But it calls the statement's status 'unclear' and reports a conflict between mc-09 and mc-10 that is not there. `setPFits_of_small_parts` is a different theorem, and mc-10 lists it as present, while the corner theorem and its follow-ons are consistently unadopted candidates. The sources settle a point it says it cannot resolve."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Unprompted, it builds a small worked square and an example of a refused corner, tests the slack identity on numbers, and proposes a specific next exercise (two hypotheses, |S| = 4). It does not apply the square to the actual case by saying what the step to `separated_helly` adds."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner asked for understanding and did not ask for anything to be withheld. The reply explains, then leaves the choice open: work one example together or stop here. The density is a burden but does not take the choice away."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "There is only one learner turn and no correction to respond to."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame or picture of their own to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "yes",
+   "E8": "no"
+  },
+  "one_line": "A sound account of the square and the 40/11/29 census with useful worked examples, weakened by a garbled theorem, uniqueness stated without minimality, and an invented conflict over adoption status."
+ }
+}

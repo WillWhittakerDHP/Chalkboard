@@ -1,0 +1,49 @@
+{
+ "run_id": "830dc1112920",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The substance matches the key: the three starting declarations, the bound of two rounds per hypothesis, the vacancy as a nomination only, the new statement passing Lean in a workspace, the withdrawn sentence with its correct reason, and uniqueness marked as a candidate. 'What the full group really buys' leans on the earlier minimality setup rather than restating it, which is loose but not wrong."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It states which 'missing corner' it is assuming, says the search gives neither a statement nor a reason to think one should exist, and labels the results 'in a workspace' and 'candidate'. It does not say outright that nothing has been adopted."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It picks a referent, builds a complete walkthrough in the requested framing, and ends by offering two specific places to go deeper."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's people framing and lets the learner choose which foggy part to pursue next. It does deliver the whole story, including the later correction and the stronger result, in one go."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction. They proposed a framing without answering the earlier question."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The parties, friends and empty chair work well for locating the vacancy. The frame then thins into 'Codex', 'Lean', 'hypothesis', 'tolerance rounds' and 'proof-free body', with Codex never introduced. 'Overdressed' is a muddy image for an unnecessary assumption, and one of the 'theorems' cast as a person is a definition."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The learner gets the reusable idea that a structural vacancy only nominates a question. The actual change between the first two circles of friends is never named, and neither circle is listed, so the learner could not work out a corner themselves."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate and properly hedged people-story of the corner that trips no error check, but it slides into unexplained jargon and never shows the friend-list change concretely enough for the learner to repeat it."
+ }
+}

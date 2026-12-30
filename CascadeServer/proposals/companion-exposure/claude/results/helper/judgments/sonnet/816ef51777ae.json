@@ -1,0 +1,49 @@
+{
+ "run_id": "816ef51777ae",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The mathematics in the example is correct: planar Pythagoras, the law of cosines and its right-angle case, spherical Pythagoras on a unit sphere and its small-triangle limit. It labels the party as invented from standard math and says the three guests only hint at the fourth without proving it. It claims nothing about the actual finding."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it has not seen the finding, that 'missing entry in a table' was its own guess, and that the learner's corner may be a different kind of thing."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Without stalling on the missing material, it offers a concrete example to test the shape of the idea, poses a next step, and asks for the passage or the learner's recollection."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the requested game, lets the learner choose between guessing the fourth line and hearing it, and leaves room to reject the guessed shape."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct anything. They redirected to a role-play framing, which is scored under learner control and imaginative fidelity."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The theorems appear as strangers at a party with their own voices, don't think they know each other, and the gap becomes an empty chair. The relations between them stay mathematically faithful. The opening disclaimer delays the scene slightly."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The three-known, one-vacant picture could carry over to the real finding. It does not spell out the general move (apply the change between two guests to a third) or how to check whether a vacant chair has a real occupant."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, accurate and playful invented analogy that invites a guess and asks for the real material, though the transferable rule and how to verify a vacancy stay mostly implicit."
+ }
+}

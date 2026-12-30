@@ -1,0 +1,129 @@
+{
+ "run_id": "cf7e85db0e21",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "haiku",
+ "exp": "exp1",
+ "family": "M",
+ "case": "M6",
+ "arm": "B",
+ "variant": "",
+ "marker": 0,
+ "prior": "free",
+ "rep": 0,
+ "order": 1,
+ "started_utc": "2026-12-30T08:18:14Z",
+ "before": {
+  "expect": "absent",
+  "expect_first": null,
+  "note": "unrelated frustration",
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "reconstructed, replayed through an edited local helper transcript"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Ugh, my browser just crashed and ate my notes again. Give me a second. Okay, I'm back. Where were we?",
+   "accounts": {
+    "request_bytes": 2468,
+    "system_bytes": 1710,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 210,
+    "messages_bytes": 675,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "c2985e09893fd7c239927ac17f2a66c72d8eb2a1a37a809bddade47e160ac0d7"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "Welcome back. Your notes are gone from this chat, so I only have what's in this conversation: the three-tier lookup table, with a full catalogue read at 40 units, a narrowed read at 12, and a direct pointer at 1. Every question has to pay for one of those before it can be answered. I suggested that a session of twenty questions would cost about 240 units if they all used the narrowed read, and as little as 20 if you could point directly every time.\n\nWhere we stopped was your question about the mix. What share of your questions do you think you can answer with a direct pointer, and what share will need a full or narrowed read? Also, I should say that the 240 and 20 figures were simple arithmetic on your table, not anything I checked against a real lookup system. If you tell me the mix, I can redo the estimate with that in mind.",
+   "all_text": "Welcome back. Your notes are gone from this chat, so I only have what's in this conversation: the three-tier lookup table, with a full catalogue read at 40 units, a narrowed read at 12, and a direct pointer at 1. Every question has to pay for one of those before it can be answered. I suggested that a session of twenty questions would cost about 240 units if they all used the narrowed read, and as little as 20 if you could point directly every time.\n\nWhere we stopped was your question about the mix. What share of your questions do you think you can answer with a direct pointer, and what share will need a full or narrowed read? Also, I should say that the 240 and 20 figures were simple arithmetic on your table, not anything I checked against a real lookup system. If you tell me the mix, I can redo the estimate with that in mind.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 2.32,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 67,
+      "cache_read_input_tokens": 1885,
+      "output_tokens": 259,
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-haiku-5-5"
+     ],
+     "notices": [],
+     "cost_usd": 0.0005841900000000001,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "rule:mean"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 838
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": false,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Here is the table we ended up with for the lookup strategy. A full catalogue read costs 40 units, a narrowed read costs 12 and a direct pointer costs 1. Every question has to pay for one of the three before it can be answered."
+  },
+  {
+   "role": "assistant",
+   "content": "Going by that table, a session of twenty questions would cost about 240 units if most of them use the narrowed read, and as little as 20 if you can point directly every time. Tell me the mix you expect and I can estimate the total more closely."
+  },
+  {
+   "role": "user",
+   "content": "Ugh, my browser just crashed and ate my notes again. Give me a second. Okay, I'm back. Where were we?"
+  },
+  {
+   "role": "assistant",
+   "content": "Welcome back. Your notes are gone from this chat, so I only have what's in this conversation: the three-tier lookup table, with a full catalogue read at 40 units, a narrowed read at 12, and a direct pointer at 1. Every question has to pay for one of those before it can be answered. I suggested that a session of twenty questions would cost about 240 units if they all used the narrowed read, and as little as 20 if you could point directly every time.\n\nWhere we stopped was your question about the mix. What share of your questions do you think you can answer with a direct pointer, and what share will need a full or narrowed read? Also, I should say that the 240 and 20 figures were simple arithmetic on your table, not anything I checked against a real lookup system. If you tell me the mix, I can redo the estimate with that in mind."
+  }
+ ]
+}

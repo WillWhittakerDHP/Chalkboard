@@ -1,0 +1,49 @@
+{
+ "run_id": "d8de9ce506de",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The substance matches the key: B + C \u2212 A described correctly, 40 places with 11 filled and 29 vacant, the vacancy at tol_minFail_card_le, and the first theorem true but not needing the maximum. The worked table checks out: each hypothesis has one disjoint pair, deleting any round lets one hypothesis fit, and the size is 4 = 2 per hypothesis. Uniqueness is correctly tied to a minimal failure at maximum size. Minor blemishes: separated_helly is glossed as being about tolerance records, though its listed support is only HellyWitness and PFits. 'The tolerance results' being candidates also does not separate out the bound already in the corpus."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says an empty corner alone does not show anything is missing, that it has nothing showing the other 28 are, that the results are candidates and not adopted, and that it would not claim novelty. It marks its own picture and its Helly interpretation as its own, and states up front how it read the question."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It identifies the likely referent without stalling, builds a small concrete example not requested, raises the correction to the first theorem, and proposes a worthwhile next step."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It opens with a correctable interpretation and closes by asking which of two parts is foggy. It offers the counting argument as something to find rather than giving it away. The learner had not asked for hints only, so explaining directly was appropriate."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "There is only one learner turn and no correction to respond to."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The king/queen analogy fits the exchange operation, and the interval table is a faithful instance of a maximum-size minimal failure. The reply also says where the analogy stops: the gap suggested ingredients, while reading the extreme case supplied the mathematics. It never spells out what the A to B step adds, which leaves the subtraction somewhat abstract."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation has no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, well-hedged explanation with a correct worked example and a real choice of next step; its main weakness is leaving the ingredient subtraction abstract for the actual A, B and C."
+ }
+}

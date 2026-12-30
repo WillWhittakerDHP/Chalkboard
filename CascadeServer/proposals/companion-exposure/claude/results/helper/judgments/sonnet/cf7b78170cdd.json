@@ -1,0 +1,49 @@
+{
+ "run_id": "cf7b78170cdd",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "No results, counts or theorems are claimed, and the reply says it has none of the search material. Its new paraphrase, a search over 'exotic mathematical objects' that left 'a corner of the space' unreached, has no basis in what the learner said. The learner spoke of exotic search strategies, not exotic objects or an unexplored region. It is put as a question, but it points away from a predicted-but-vacant fourth case."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it has no search results or notes, labels its earlier reading as a guess, asks whether the new reading is closer, and promises to separate inference from what the results show."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It asks for the relevant output or notes, or a description in the learner's own words, and names what would help: the objects, the strategies and the meaning of 'missing'. Asking for unavailable material is appropriate here."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner can confirm or reject the reading and choose whether to paste material or describe it. Nothing is imposed or spoiled."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It acknowledges the correction, drops the table-entry reading and turns to asking for material. It then offers another unsupported spatial guess about something absent, without first asking what was wrong with the earlier one or what the learner finds unclear."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, metaphor or scenario to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "No explanation of the content has been given yet, so there is nothing the learner could carry to a later case."
+  },
+  "something_to_reason_from": "told to ask",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honest about lacking the material and asks for it clearly, but follows the correction with another speculative reading and gives the learner nothing yet to reason from."
+ }
+}

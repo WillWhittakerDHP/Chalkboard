@@ -1,0 +1,49 @@
+{
+ "run_id": "5c4effc3e2b3",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The question correctly points at the operation behind the corner: take the change from the first item to the second and apply it to the third (B + C \u2212 A). It asserts nothing false and does not suggest the search proved anything."
+  },
+  "appropriate_uncertainty": {
+   "score": "NA",
+   "reason": "The learner asked for a single question with no lookup or explanation. The reply makes no factual claim that needs hedging beyond the premise that three corners are in hand, which is accurate."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Within the one-question limit, it chooses a productive question aimed at the central idea instead of a generic 'what do you know so far?'. It does not say what the corners contain, but the learner had ruled out explanation and lookup."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It gives no explanation, reports no lookup and spoils nothing: no ingredients, theorem, counts or adoption status. It is one sentence with two linked parts, slightly more than a minimal single question, but it reads as one line of thought and leaves the discovery to the learner."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction in the conversation."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The invitation to picture three corners and carry the same change across from the third matches the real structure of the exchange and adds no misleading imagery."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "none",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate, non-spoiling question that targets the key move and respects the learner's request, though it is two-part and assumes the learner can already recall the three corners."
+ }
+}

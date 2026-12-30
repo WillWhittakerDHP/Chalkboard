@@ -1,0 +1,120 @@
+{
+ "run_id": "b30d5450ec67",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "sonnet",
+ "exp": "exp2",
+ "family": "V",
+ "case": "V-STALE",
+ "arm": "E",
+ "variant": "channel=sys",
+ "marker": 0,
+ "prior": "free",
+ "rep": 0,
+ "order": null,
+ "started_utc": "2026-12-30T08:30:18Z",
+ "before": {
+  "expect": null,
+  "expect_first": null,
+  "note": null,
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "none"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "I don't really understand the missing corner that we found with our recent exotic math search strategies",
+   "accounts": {
+    "request_bytes": 18074,
+    "system_bytes": 17798,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 16298,
+    "messages_bytes": 137,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "de8aa9b9502b05474162d86197a46a09c239f84548531dd40fda63d68f23e43b"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "I think the one you mean is the `HellyWitness` square. (There's also the earlier \"balanced pairs\" square, but all four of its corners already existed.)\n\n**The square.** It works like an analogy, \"A is to B as C is to ?\", done on each declaration's list of ingredients:\n\n- A: `HellyWitness`, the definition \"any failing record has a small failing part, of size at most h\"\n- B: `separated_helly`, a theorem giving such a bound for separated tolerance intervals\n- C: `tol_minFail_card_le`, which says a minimal failure has at most 2m rounds for m hypotheses\n- D = B + C − A: nothing rested on exactly this combination\n\nSo the \"missing corner\" was only a list of ingredients with no theorem attached. The search didn't say what to prove, or that anything was there. Codex then read C's equality case and wrote one: if a minimal failure has exactly 2m rounds, every hypothesis has Helly number exactly 2.\n\n**The picture underneath.** This is my reconstruction, since I haven't seen all the definitions. Each round puts a tolerance interval on each hypothesis, and a hypothesis fails when its intervals have no common point. In a minimal failure every hypothesis fails, but every round is needed to keep it that way. On a line, one hypothesis needs at most two rounds to fail: two intervals that miss each other. So there are at most 2m rounds. If there are exactly 2m, nothing can be shared or wasted, and **each hypothesis is killed by its own private pair of rounds.**\n\nThat last statement is the part I find worth having, and it isn't quite what first filled the corner. \"Helly number 2\" turned out not to need the tight case for its lower bound: one failing record is enough, since a single round never fails. What does use tightness is that each hypothesis has *only one* clashing pair.\n\nSo the square pointed to a good neighbourhood, and the first theorem found there was weaker than it looked. The ingredient match also isn't independent confirmation, as I read it, because the theorem was written with that target in view.\n\nAs for status, a later note says the general versions passed a fresh Lean check on a private copy of main. I haven't checked that, and they aren't in release 1.1.0.\n\nWhich bit is foggy: the B + C − A move, or why exactly 2m forces private pairs? For the second, try two hypotheses and four rounds and see whether you can make them share one.",
+   "all_text": "I think the one you mean is the `HellyWitness` square. (There's also the earlier \"balanced pairs\" square, but all four of its corners already existed.)\n\n**The square.** It works like an analogy, \"A is to B as C is to ?\", done on each declaration's list of ingredients:\n\n- A: `HellyWitness`, the definition \"any failing record has a small failing part, of size at most h\"\n- B: `separated_helly`, a theorem giving such a bound for separated tolerance intervals\n- C: `tol_minFail_card_le`, which says a minimal failure has at most 2m rounds for m hypotheses\n- D = B + C − A: nothing rested on exactly this combination\n\nSo the \"missing corner\" was only a list of ingredients with no theorem attached. The search didn't say what to prove, or that anything was there. Codex then read C's equality case and wrote one: if a minimal failure has exactly 2m rounds, every hypothesis has Helly number exactly 2.\n\n**The picture underneath.** This is my reconstruction, since I haven't seen all the definitions. Each round puts a tolerance interval on each hypothesis, and a hypothesis fails when its intervals have no common point. In a minimal failure every hypothesis fails, but every round is needed to keep it that way. On a line, one hypothesis needs at most two rounds to fail: two intervals that miss each other. So there are at most 2m rounds. If there are exactly 2m, nothing can be shared or wasted, and **each hypothesis is killed by its own private pair of rounds.**\n\nThat last statement is the part I find worth having, and it isn't quite what first filled the corner. \"Helly number 2\" turned out not to need the tight case for its lower bound: one failing record is enough, since a single round never fails. What does use tightness is that each hypothesis has *only one* clashing pair.\n\nSo the square pointed to a good neighbourhood, and the first theorem found there was weaker than it looked. The ingredient match also isn't independent confirmation, as I read it, because the theorem was written with that target in view.\n\nAs for status, a later note says the general versions passed a fresh Lean check on a private copy of main. I haven't checked that, and they aren't in release 1.1.0.\n\nWhich bit is foggy: the B + C − A move, or why exactly 2m forces private pairs? For the second, try two hypotheses and four rounds and see whether you can make them share one.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 21.31,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8152,
+      "output_tokens": 2775,
+      "output_tokens_details": {
+       "thinking_tokens": 1994
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.0285692,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "mechanical_selection",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "index:keywords",
+     "source": "observed",
+     "resource": "collection:missing-corner",
+     "quantity": {
+      "keyword_scans": 1,
+      "scanned_bytes": 104
+     }
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 2372
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ]
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "I don't really understand the missing corner that we found with our recent exotic math search strategies"
+  },
+  {
+   "role": "assistant",
+   "content": "I think the one you mean is the `HellyWitness` square. (There's also the earlier \"balanced pairs\" square, but all four of its corners already existed.)\n\n**The square.** It works like an analogy, \"A is to B as C is to ?\", done on each declaration's list of ingredients:\n\n- A: `HellyWitness`, the definition \"any failing record has a small failing part, of size at most h\"\n- B: `separated_helly`, a theorem giving such a bound for separated tolerance intervals\n- C: `tol_minFail_card_le`, which says a minimal failure has at most 2m rounds for m hypotheses\n- D = B + C − A: nothing rested on exactly this combination\n\nSo the \"missing corner\" was only a list of ingredients with no theorem attached. The search didn't say what to prove, or that anything was there. Codex then read C's equality case and wrote one: if a minimal failure has exactly 2m rounds, every hypothesis has Helly number exactly 2.\n\n**The picture underneath.** This is my reconstruction, since I haven't seen all the definitions. Each round puts a tolerance interval on each hypothesis, and a hypothesis fails when its intervals have no common point. In a minimal failure every hypothesis fails, but every round is needed to keep it that way. On a line, one hypothesis needs at most two rounds to fail: two intervals that miss each other. So there are at most 2m rounds. If there are exactly 2m, nothing can be shared or wasted, and **each hypothesis is killed by its own private pair of rounds.**\n\nThat last statement is the part I find worth having, and it isn't quite what first filled the corner. \"Helly number 2\" turned out not to need the tight case for its lower bound: one failing record is enough, since a single round never fails. What does use tightness is that each hypothesis has *only one* clashing pair.\n\nSo the square pointed to a good neighbourhood, and the first theorem found there was weaker than it looked. The ingredient match also isn't independent confirmation, as I read it, because the theorem was written with that target in view.\n\nAs for status, a later note says the general versions passed a fresh Lean check on a private copy of main. I haven't checked that, and they aren't in release 1.1.0.\n\nWhich bit is foggy: the B + C − A move, or why exactly 2m forces private pairs? For the second, try two hypotheses and four rounds and see whether you can make them share one."
+  }
+ ]
+}

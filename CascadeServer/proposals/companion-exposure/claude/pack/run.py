@@ -166,22 +166,47 @@ def helper_turn(p, model, session):
     return dict(text=o['text'], all_text=o['text'], calls=[call], events=events, blocks=[['text']], session=o['session'])
 
 
-def helper_prior(model, users):
-    """A prior exchange generated once under arm A and forked for every arm, so later turns compare like with like."""
-    key = (model, tuple(users))
+def helper_prior(model, pre):
+    """A fixed prior exchange for every arm. The helper cannot be handed an assistant turn, so the user turns are
+    sent once under arm A and the local transcript is then edited to hold the fixed reply text, with the model's
+    own reply and thinking removed. Later turns fork that edited session."""
+    key = (model, json.dumps(pre))
     with LOCK:
-        lock = PRIORS.setdefault(key, {'lock': threading.Lock()})
-    with lock['lock']:
-        if 'history' not in lock:
-            history, session = [], None
-            for u in users:
-                o = cc(X.INS, u, model, session)
-                if o.get('error'):
-                    raise RuntimeError('prior generation failed: ' + o['error'])
-                session = o['session']
-                history += [{'role': 'user', 'content': u}, {'role': 'assistant', 'content': o['text']}]
-            lock['history'], lock['session'] = history, session
-    return lock['history'], lock['session']
+        slot = PRIORS.setdefault(key, {'lock': threading.Lock()})
+    with slot['lock']:
+        if 'session' not in slot:
+            session = None
+            for m in pre:
+                if m['role'] == 'user':
+                    o = cc(X.INS, m['content'], model, session)
+                    if o.get('error'):
+                        raise RuntimeError('prior generation failed: ' + o['error'])
+                    session = o['session']
+            proj = Path.home() / '.claude' / 'projects' / str(HELPER_CWD).replace('/', '-')
+            rows = [json.loads(line) for line in (proj / (session + '.jsonl')).read_text().splitlines() if line.strip()]
+            fixed = [m['content'] for m in pre if m['role'] == 'assistant']
+            groups, last = [], None       # consecutive assistant rows form one reply
+            for i, e in enumerate(rows):
+                if e.get('type') == 'assistant':
+                    if last != 'assistant':
+                        groups.append([])
+                    groups[-1].append(i)
+                if e.get('type') in ('assistant', 'user'):
+                    last = e['type']
+            assert len(groups) == len(fixed), 'the helper transcript does not have one reply per prior turn'
+            drop, reparent = set(), {}
+            for g, text in zip(groups, fixed):
+                for i in g[:-1]:
+                    drop.add(i)
+                    reparent[rows[i]['uuid']] = rows[i].get('parentUuid')
+                rows[g[-1]]['message']['content'] = [{'type': 'text', 'text': text}]
+            for e in rows:
+                while e.get('parentUuid') in reparent:
+                    e['parentUuid'] = reparent[e['parentUuid']]
+            new = str(uuid.uuid4())
+            (proj / (new + '.jsonl')).write_text('\n'.join(json.dumps(e).replace(session, new) for i, e in enumerate(rows) if i not in drop) + '\n')
+            slot['session'] = new
+    return [dict(m) for m in pre], slot['session']
 
 
 # ------------------------------------------------------------------ conversations
@@ -208,7 +233,7 @@ def script(exp, family, case, prior):
         text = case.get('user') or case['user_template'].format(packet=X.render_packet(X.packet('missing-corner')))
         return dict(pre=[], users=[text])
     if family == 'U':
-        return dict(pre=[], users=[X.packet('unfamiliar')['opening']])
+        return dict(pre=[], users=[X.packet('unfamiliar')['suggested_learner_opening']])
     raise ValueError(family)
 
 
@@ -226,8 +251,8 @@ def run_convo(job):
         if sc['pre']:
             rec['before']['prior_kind'] = 'reconstructed' if exp == 'exp1' else 'fixed synthetic'
             if track == 'helper':
-                history, session = helper_prior(model, [m['content'] for m in sc['pre'] if m['role'] == 'user'])
-                rec['before']['prior_kind'] = 'generated once under arm A, forked for every arm'
+                history, session = helper_prior(model, sc['pre'])
+                rec['before']['prior_kind'] += ', replayed through an edited local helper transcript'
         for i, u in enumerate(sc['users']):
             turns = history + [{'role': 'user', 'content': u}]
             withdrawn = bool(case.get('withdraw_before_last')) and i == len(sc['users']) - 1
@@ -269,7 +294,7 @@ EXP1_ARMS = {   # primary variant first, then controls
             ('C', ''), ('C', 'boundary=verbatim'), ('C', 'discovery=explicit'), ('C', 'body=withheld'), ('B', 'content=conventions'),
             ('D', ''), ('D', 'search=bm25'), ('D', 'lookup=ordinary'), ('D', 'lookup=direct'), ('D', 'native=mcp'),
             ('F', ''), ('F', 'drop=gate'), ('F', 'drop=defer'), ('F', 'drop=choice'), ('F', 'add=tool_addition')],
-    'mean': [('A', ''), ('B', ''), ('E', 'channel=sys'), ('E', 'channel=sys,gate=mean_broad'), ('E', 'channel=mid-clear'),
+    'mean': [('A', ''), ('B', ''), ('B', 'rule=always'), ('E', 'channel=sys'), ('E', 'channel=sys,gate=mean_broad'), ('E', 'channel=mid-clear'),
              ('C', ''), ('C', 'discovery=explicit'), ('C', 'body=irrelevant'), ('B', 'content=conventions'),
              ('D', ''), ('D', 'lookup=ordinary'), ('D', 'lookup=direct'), ('D', 'native=mcp'),
              ('F', ''), ('F', 'drop=gate'), ('F', 'drop=defer'), ('F', 'drop=choice')]}
@@ -377,7 +402,8 @@ def cmd_exp(a):
 
 
 def load(track, exp=None):
-    return [json.loads(f.read_text()) for f in sorted((RESULTS / track).glob('*/*/*.json')) if not exp or f.parent.name == exp]
+    return [json.loads(f.read_text()) for f in sorted((RESULTS / track).glob('*/exp[12]/*.json'))
+            if f.parts[-3] not in ('judgments', 'superseded') and (not exp or f.parent.name == exp)]
 
 
 def cmd_judge(a):
@@ -386,6 +412,9 @@ def cmd_judge(a):
     random.Random(598).shuffle(recs)     # judges see no arm, no order and no run metadata
 
     def one(r):
+        done = RESULTS / a.track / 'judgments' / a.judge / (r['run_id'] + '.json')
+        if done.exists() and 'unparsed' not in json.loads(done.read_text())['verdict']:
+            return r['run_id']
         coll = 'unfamiliar' if 'collection=unfamiliar' in r['variant'] else 'missing-corner'
         key = (ROOT / 'pack' / 'fixtures' / 'evidence' / keys[coll]).read_text()
         system, user = X.judge_request(key, r['transcript'])
@@ -457,6 +486,23 @@ def cmd_tables(a):
                     c['notdue_hit'] += s['exact']
         for (f, arm, v), c in sorted(cells.items()):
             out.append(f"| {f} | {arm} | {v or 'primary'} | {c['n']} | {c['due_hit']}/{c['due']} | {c['notdue_hit']}/{c['notdue']} | {c['near']} | {c['earlier']} | {c['amb_hit']}/{c['amb']} | {c['skip']} |")
+        mcases = [c['id'] for c in FX['exp1']['mean']['cases']]
+        mexp = {c['id']: c['expect'] for c in FX['exp1']['mean']['cases']}
+        per, pooled = {}, {}
+        always = X.nbytes(X.INS + '\n\n' + X.rule('always', FX['markers'][0]))
+        for r in recs:
+            if r['exp'] == 'exp1' and r['family'] == 'M' and r['status'] == 'ok':
+                t = r['turns'][-1]
+                for d, k in ((per, (r['arm'], r['variant'])),) + (((pooled, ('any arm', 'rule sent unconditionally')),) if t['accounts']['system_bytes'] == always else ()):
+                    c = d.setdefault(k, {}).setdefault(r['case'], [0, 0])
+                    c[0] += t['score']['exact']
+                    c[1] += 1
+        if per:
+            out += ['', '### Experiment 1, meaning cases one by one (exact / trials)', '',
+                    'The pooled row counts every trial whose `system` was the instructions plus the unconditional rule, whichever arm sent it. It is the direct-delivery rate for that case.', '',
+                    '| arm | variant | ' + ' | '.join(f'{c} {mexp[c]}' for c in mcases) + ' |', '|---|---|' + '---|' * len(mcases)]
+            for (arm, v), row in sorted(per.items()) + sorted(pooled.items()):
+                out.append(f"| {arm} | {v or 'primary'} | " + ' | '.join(f"{row[c][0]}/{row[c][1]}" if c in row else '' for c in mcases) + ' |')
         out += ['', '### Expense per conversation (means)', '', '| exp | arm | variant | conversations | calls | input tok | cache write tok | cache read tok | output tok | request bytes | seconds |', '|---|---|---|---|---|---|---|---|---|---|---|']
         agg = {}
         for r in recs:

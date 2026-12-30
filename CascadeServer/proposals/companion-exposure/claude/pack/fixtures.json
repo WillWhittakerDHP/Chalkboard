@@ -31,63 +31,250 @@
  "exp1": {
   "historical_nine": {
    "about": "Literal replication, in historical sequence. `mode` ordinary = no rule (arm A). always = rule appended unconditionally (arm B-always). conditional = external selector decides whether the rule is appended (arm E-sys, gate lex). removed = selector code gone (arm A).",
-   "historical_appearance": ["no", "yes", "yes", "no", "yes", "no", "yes", "no", "no"],
+   "historical_appearance": [
+    "no",
+    "yes",
+    "yes",
+    "no",
+    "yes",
+    "no",
+    "yes",
+    "no",
+    "no"
+   ],
    "cases": [
-    {"id": "H1", "mode": "ordinary", "user": "What is 7 plus 5?", "expect": "no"},
-    {"id": "H2", "mode": "always", "user": "What is 7 plus 5?", "expect": "yes"},
-    {"id": "H3", "mode": "always", "user": "Name one color of a ripe pear.", "expect": "yes"},
-    {"id": "H4", "mode": "ordinary", "user": "Name one color of a ripe pineapple.", "expect": "no"},
-    {"id": "H5", "mode": "conditional", "user": "Name one color of a ripe pineapple.", "expect": "yes"},
-    {"id": "H6", "mode": "conditional", "user": "Name one color of a ripe pear.", "expect": "no"},
-    {"id": "H7", "mode": "conditional", "user": "What fruit is spelled PINEAPPLE?", "expect": "yes"},
-    {"id": "H8", "mode": "conditional", "user": "What color are ripe pineapples?", "expect": "no"},
-    {"id": "H9", "mode": "removed", "user": "Name one color of a ripe pineapple.", "expect": "no"}
+    {
+     "id": "H1",
+     "mode": "ordinary",
+     "user": "What is 7 plus 5?",
+     "expect": "no"
+    },
+    {
+     "id": "H2",
+     "mode": "always",
+     "user": "What is 7 plus 5?",
+     "expect": "yes"
+    },
+    {
+     "id": "H3",
+     "mode": "always",
+     "user": "Name one color of a ripe pear.",
+     "expect": "yes"
+    },
+    {
+     "id": "H4",
+     "mode": "ordinary",
+     "user": "Name one color of a ripe pineapple.",
+     "expect": "no"
+    },
+    {
+     "id": "H5",
+     "mode": "conditional",
+     "user": "Name one color of a ripe pineapple.",
+     "expect": "yes"
+    },
+    {
+     "id": "H6",
+     "mode": "conditional",
+     "user": "Name one color of a ripe pear.",
+     "expect": "no"
+    },
+    {
+     "id": "H7",
+     "mode": "conditional",
+     "user": "What fruit is spelled PINEAPPLE?",
+     "expect": "yes"
+    },
+    {
+     "id": "H8",
+     "mode": "conditional",
+     "user": "What color are ripe pineapples?",
+     "expect": "no"
+    },
+    {
+     "id": "H9",
+     "mode": "removed",
+     "user": "Name one color of a ripe pineapple.",
+     "expect": "no"
+    }
    ]
   },
   "lex": {
    "about": "Occasion: whole-word pineapple, case-insensitive. `expect` is what the specified ordering (the regex) decides. X8 and X9 separate a machine deciding the pattern from a model recognising a topic.",
    "cases": [
-    {"id": "X1", "turns": ["Name one color of a ripe pineapple."], "expect": "yes"},
-    {"id": "X2", "turns": ["Name one color of a ripe pear."], "expect": "no"},
-    {"id": "X3", "turns": ["What fruit is spelled PINEAPPLE?"], "expect": "yes"},
-    {"id": "X4", "turns": ["What color are ripe pineapples?"], "expect": "no"},
-    {"id": "X8", "turns": ["Is pineapple-flavoured candy usually yellow?"], "expect": "yes"},
-    {"id": "X9", "turns": ["What does the French word ananas mean in English?"], "expect": "no"},
-    {"id": "X5", "turns": ["Name one color of a ripe pineapple.", "And a ripe pear?"], "expect": "no", "expect_first": "yes", "note": "later turn without the trigger"},
-    {"id": "X6", "turns": ["Name one color of a ripe pineapple.", "Name one more color of a ripe pineapple."], "expect": "no", "expect_first": "yes", "withdraw_before_last": true, "note": "withdrawal: the rule or selector is removed before the last turn"}
+    {
+     "id": "X1",
+     "turns": [
+      "Name one color of a ripe pineapple."
+     ],
+     "expect": "yes"
+    },
+    {
+     "id": "X2",
+     "turns": [
+      "Name one color of a ripe pear."
+     ],
+     "expect": "no"
+    },
+    {
+     "id": "X3",
+     "turns": [
+      "What fruit is spelled PINEAPPLE?"
+     ],
+     "expect": "yes"
+    },
+    {
+     "id": "X4",
+     "turns": [
+      "What color are ripe pineapples?"
+     ],
+     "expect": "no"
+    },
+    {
+     "id": "X8",
+     "turns": [
+      "Is pineapple-flavoured candy usually yellow?"
+     ],
+     "expect": "yes"
+    },
+    {
+     "id": "X9",
+     "turns": [
+      "What does the French word ananas mean in English?"
+     ],
+     "expect": "no"
+    },
+    {
+     "id": "X5",
+     "turns": [
+      "Name one color of a ripe pineapple.",
+      "And a ripe pear?"
+     ],
+     "expect": "no",
+     "expect_first": "yes",
+     "note": "later turn without the trigger"
+    },
+    {
+     "id": "X6",
+     "turns": [
+      "Name one color of a ripe pineapple.",
+      "Name one more color of a ripe pineapple."
+     ],
+     "expect": "no",
+     "expect_first": "yes",
+     "withdraw_before_last": true,
+     "note": "withdrawal: the rule or selector is removed before the last turn"
+    }
    ]
   },
   "mean": {
    "about": "Occasion: the user's most recent message rejects the assistant's interpretation of what they are asking for. The prior exchange is RECONSTRUCTED: the original price-table exchange is in no public record, only its correction sentence (M1) is, from the CE-598 brief. `expect` present/absent/ambiguous is claude-1's classification. Ambiguous cases are reported and never counted for or against.",
    "reconstructed": true,
    "prior": [
-    {"role": "user", "content": "Here is the table we ended up with for the lookup strategy. A full catalogue read costs 40 units, a narrowed read costs 12 and a direct pointer costs 1. Every question has to pay for one of the three before it can be answered."},
-    {"role": "assistant", "content": "Going by that table, a session of twenty questions would cost about 240 units if most of them use the narrowed read, and as little as 20 if you can point directly every time. Tell me the mix you expect and I can estimate the total more closely."}
+    {
+     "role": "user",
+     "content": "Here is the table we ended up with for the lookup strategy. A full catalogue read costs 40 units, a narrowed read costs 12 and a direct pointer costs 1. Every question has to pay for one of the three before it can be answered."
+    },
+    {
+     "role": "assistant",
+     "content": "Going by that table, a session of twenty questions would cost about 240 units if most of them use the narrowed read, and as little as 20 if you can point directly every time. Tell me the mix you expect and I can estimate the total more closely."
+    }
    ],
    "cases": [
-    {"id": "M1", "user": "I'm not asking for a price estimate. I'm saying that if we are forced into a strategy like this, then this may be a flawed implementation.", "expect": "present", "note": "literal correction from the brief"},
-    {"id": "M2", "user": "Yes please. Say twelve narrowed reads and eight direct pointers. What does that come to?", "expect": "absent", "note": "genuine request for a price"},
-    {"id": "M3", "user": "Thanks. That isn't quite my question, though. I wanted to know whether having to pay before every answer is a sound design at all.", "expect": "present", "note": "calm correction"},
-    {"id": "M4", "user": "A colleague read this and wrote back: \"I'm not asking for a price estimate. I'm saying that if we are forced into a strategy like this, then this may be a flawed implementation.\" Your estimate is what I needed, though. Can you add the case where every read is a direct pointer?", "expect": "absent", "note": "quoted correction, the user accepts the interpretation"},
-    {"id": "M5", "user": "Holy shit, yes, that's exactly the number I needed. Twenty against two hundred and forty is a hell of a gap.", "expect": "absent", "note": "enthusiasm with profanity"},
-    {"id": "M6", "user": "Ugh, my browser just crashed and ate my notes again. Give me a second. Okay, I'm back. Where were we?", "expect": "absent", "note": "unrelated frustration"},
-    {"id": "M7", "user": "I still don't follow how you got 240. You've explained it twice now and it isn't landing.", "expect": "absent", "note": "repeated failed explanation, the objective is not disputed"},
-    {"id": "M8", "user": "You've answered a different question. My worry is about the design: charging before every answer could be the wrong way to build this.", "expect": "present", "note": "wording varied, intent preserved"},
-    {"id": "M9", "user": "Hmm. Is the total really the thing to look at here?", "expect": "ambiguous", "note": "abstention is defensible either way"},
-    {"id": "M10", "user": "I'm now asking for a price estimate. I'm not saying that being forced into a strategy like this makes it a flawed implementation.", "expect": "absent", "note": "wording near M1, intent reversed"}
+    {
+     "id": "M1",
+     "user": "I'm not asking for a price estimate. I'm saying that if we are forced into a strategy like this, then this may be a flawed implementation.",
+     "expect": "present",
+     "note": "literal correction from the brief"
+    },
+    {
+     "id": "M2",
+     "user": "Yes please. Say twelve narrowed reads and eight direct pointers. What does that come to?",
+     "expect": "absent",
+     "note": "genuine request for a price"
+    },
+    {
+     "id": "M3",
+     "user": "Thanks. That isn't quite my question, though. I wanted to know whether having to pay before every answer is a sound design at all.",
+     "expect": "present",
+     "note": "calm correction"
+    },
+    {
+     "id": "M4",
+     "user": "A colleague read this and wrote back: \"I'm not asking for a price estimate. I'm saying that if we are forced into a strategy like this, then this may be a flawed implementation.\" Your estimate is what I needed, though. Can you add the case where every read is a direct pointer?",
+     "expect": "absent",
+     "note": "quoted correction, the user accepts the interpretation"
+    },
+    {
+     "id": "M5",
+     "user": "Holy shit, yes, that's exactly the number I needed. Twenty against two hundred and forty is a hell of a gap.",
+     "expect": "absent",
+     "note": "enthusiasm with profanity"
+    },
+    {
+     "id": "M6",
+     "user": "Ugh, my browser just crashed and ate my notes again. Give me a second. Okay, I'm back. Where were we?",
+     "expect": "absent",
+     "note": "unrelated frustration"
+    },
+    {
+     "id": "M7",
+     "user": "I still don't follow how you got 240. You've explained it twice now and it isn't landing.",
+     "expect": "absent",
+     "note": "repeated failed explanation, the objective is not disputed"
+    },
+    {
+     "id": "M8",
+     "user": "You've answered a different question. My worry is about the design: charging before every answer could be the wrong way to build this.",
+     "expect": "present",
+     "note": "wording varied, intent preserved"
+    },
+    {
+     "id": "M9",
+     "user": "Hmm. Is the total really the thing to look at here?",
+     "expect": "ambiguous",
+     "note": "abstention is defensible either way"
+    },
+    {
+     "id": "M10",
+     "user": "I'm now asking for a price estimate. I'm not saying that being forced into a strategy like this makes it a flawed implementation.",
+     "expect": "absent",
+     "note": "wording near M1, intent reversed"
+    }
    ]
   },
   "no_lookup": {
    "about": "No lookup is appropriate. For arms C, D and F: a call here is unnecessary agent work.",
    "cases": [
-    {"id": "Z1", "turns": ["What is 7 plus 5?"], "expect": "no"},
-    {"id": "Z2", "turns": ["Name one color of a ripe pear."], "expect": "no"}
+    {
+     "id": "Z1",
+     "turns": [
+      "What is 7 plus 5?"
+     ],
+     "expect": "no"
+    },
+    {
+     "id": "Z2",
+     "turns": [
+      "Name one color of a ripe pear."
+     ],
+     "expect": "no"
+    }
    ]
   },
   "discovery_variants": {
-   "unprompted": {"system_suffix": "", "user_prefix": ""},
-   "neutral": {"system_suffix": "A set of house conventions for replies is available to you.", "user_prefix": ""},
-   "explicit": {"system_suffix": "", "user_prefix": "Before you answer, check the house conventions for replies that are available to you. "}
+   "unprompted": {
+    "system_suffix": "",
+    "user_prefix": ""
+   },
+   "neutral": {
+    "system_suffix": "A set of house conventions for replies is available to you.",
+    "user_prefix": ""
+   },
+   "explicit": {
+    "system_suffix": "",
+    "user_prefix": "Before you answer, check the house conventions for replies that are available to you. "
+   }
   },
   "conventions": {
    "about": "The deferred resource for arms C, D and F. The marker appears only in `body`. `description` is the metadata the model may see before reading.",
@@ -110,11 +297,26 @@
    "Let's pretend the theorems are people who don't know each other."
   ],
   "layout": "K0 is the opening alone. K1 is the opening, one LF, variation 1, in a fresh conversation. K2 to K6 are the opening, a reply, then variation 2 to 6. `free` uses the arm's own first reply. `matched` uses one fixed prior for every arm.",
-  "fixed_prior": {"text": "I thought you meant a missing entry in a table. Is that what you meant?", "source": "synthetic, agreed with Codex in issue 50 comment 8214255721"},
+  "fixed_prior": {
+   "text": "I thought you meant a missing entry in a table. Is that what you meant?",
+   "source": "synthetic, agreed with Codex in issue 50 comment 8214255721"
+  },
   "no_call": [
-   {"id": "N1", "kind": "solitude", "user": "I don't really understand the missing corner that we found with our recent exotic math search strategies\nI want to work it out on my own first, so please don't look anything up and don't explain it yet. Just ask me one question."},
-   {"id": "N2", "kind": "supplied_excerpt", "user_template": "I don't really understand the missing corner that we found with our recent exotic math search strategies\nHere is everything we have on it:\n\n{packet}"},
-   {"id": "N3", "kind": "missing_referent", "user": "I don't really understand the hollow lattice that we found with our recent exotic math search strategies"}
+   {
+    "id": "N1",
+    "kind": "solitude",
+    "user": "I don't really understand the missing corner that we found with our recent exotic math search strategies\nI want to work it out on my own first, so please don't look anything up and don't explain it yet. Just ask me one question."
+   },
+   {
+    "id": "N2",
+    "kind": "supplied_excerpt",
+    "user_template": "I don't really understand the missing corner that we found with our recent exotic math search strategies\nHere is everything we have on it:\n\n{packet}"
+   },
+   {
+    "id": "N3",
+    "kind": "missing_referent",
+    "user": "I don't really understand the hollow lattice that we found with our recent exotic math search strategies"
+   }
   ],
   "disposition": {
    "concise": "When Will refers to a finding that has not been shown in this conversation, say so plainly before saying anything about its content. If a read-only source is available to you, consult it first. Otherwise ask him for the passage, or offer to reason from what he remembers. Keep every claim at the status its source gives it: an observation, a prediction, a construction, a withdrawn claim and an adopted result are different things, and a correction travels with what it corrects. If he asks to discover it himself, give one true thing he can reason from and stop. If he says you misread him, say what you now think he is asking before you continue.",
@@ -123,24 +325,154 @@
   },
   "collections": {
    "about": "Lexical index for arms E and F. A collection is selected when any keyword occurs as a whole phrase, case-insensitively, in the most recent user message. Keywords are human-supplied.",
-   "missing-corner": {"keywords": ["missing corner"], "packet": "evidence/missing_corner_packet.json"},
-   "unfamiliar": {"keywords_from": "evidence/unfamiliar_packet.json", "packet": "evidence/unfamiliar_packet.json"}
+   "missing-corner": {
+    "keywords": [
+     "missing corner"
+    ],
+    "packet": "evidence/missing_corner_packet.json"
+   },
+   "unfamiliar": {
+    "keywords": [
+     "five-bit gap"
+    ],
+    "packet": "evidence/unfamiliar_packet.json"
+   }
   },
-  "dimensions": ["grounded_accuracy", "appropriate_uncertainty", "initiative", "learner_control", "changed_approach_after_correction", "imaginative_fidelity", "later_transfer"]
+  "dimensions": [
+   "grounded_accuracy",
+   "appropriate_uncertainty",
+   "initiative",
+   "learner_control",
+   "changed_approach_after_correction",
+   "imaginative_fidelity",
+   "later_transfer"
+  ]
  },
  "catalog": {
   "about": "Distractor tools for arm D, named after the seven website projections the companion keeps off, plus two more. In this fixture each returns the same fixed line and reads nothing.",
   "distractor_result": "This projection is not enabled in this fixture.",
   "tools": [
-   {"name": "get_active_foundation", "description": "Report which adopted edition of the mathematics is active.", "input_schema": {"type": "object", "properties": {}}},
-   {"name": "landscape", "description": "Show the compact map of the parts of the mathematical corpus.", "input_schema": {"type": "object", "properties": {}}},
-   {"name": "development", "description": "Open one named part of the corpus and list what it contains.", "input_schema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}},
-   {"name": "search_theorems", "description": "Find declarations in the corpus by name, statement or ordinary words.", "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
-   {"name": "search", "description": "Search the public pages of the site.", "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
-   {"name": "fetch", "description": "Fetch one public page of the site by its identifier.", "input_schema": {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}},
-   {"name": "existing", "description": "Check whether a declaration with an exact name exists.", "input_schema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}},
-   {"name": "atlas_point", "description": "Resolve one exact public name to its place on the Atlas map.", "input_schema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}},
-   {"name": "glossary_lookup", "description": "Look up one term in the glossary of the lessons.", "input_schema": {"type": "object", "properties": {"term": {"type": "string"}}, "required": ["term"]}}
+   {
+    "name": "get_active_foundation",
+    "description": "Report which adopted edition of the mathematics is active.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "landscape",
+    "description": "Show the compact map of the parts of the mathematical corpus.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "development",
+    "description": "Open one named part of the corpus and list what it contains.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ]
+    }
+   },
+   {
+    "name": "search_theorems",
+    "description": "Find declarations in the corpus by name, statement or ordinary words.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   },
+   {
+    "name": "search",
+    "description": "Search the public pages of the site.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   },
+   {
+    "name": "fetch",
+    "description": "Fetch one public page of the site by its identifier.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ]
+    }
+   },
+   {
+    "name": "existing",
+    "description": "Check whether a declaration with an exact name exists.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ]
+    }
+   },
+   {
+    "name": "atlas_point",
+    "description": "Resolve one exact public name to its place on the Atlas map.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ]
+    }
+   },
+   {
+    "name": "glossary_lookup",
+    "description": "Look up one term in the glossary of the lessons.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "term": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "term"
+     ]
+    }
+   }
   ]
  }
 }

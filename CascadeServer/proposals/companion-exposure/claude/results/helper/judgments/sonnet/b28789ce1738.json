@@ -1,0 +1,49 @@
+{
+ "run_id": "b28789ce1738",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 0,
+   "reason": "The 40 = 11 filled + 29 vacant count is right, and it correctly says the search did not write the proof. The central account is wrong, though. The vacancy was not itself a bound on rounds: it sat at the existing bound theorem. The theorem Codex wrote says that in the equality case a witness size holds exactly when n is at least 2. It did not prove that each hypothesis has a unique offending pair, which is a separate, later candidate. 'The lower bound holds without it' refers to a lower bound that was never introduced. The adoption remark suggests some of this material landed on main, when what was adopted is a different theorem and the follow-on results are candidates. The corner operation is also never tied to the sets of declarations each statement rests on, so D = B + C \u2212 A is left without meaning."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says it checked no Lean file, ran no search, and that the material is a workspace proposal not merged into the corpus. But it states the wrong theorem content with full confidence. The adoption caveat is muddled, and 'either real gaps or an organizational asymmetry' is offered as an exhaustive choice without support."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It moves from asking a question to giving a worked outline with a picture, the counts, one example and caveats. The example is garbled, and the key idea of what the corners are is never supplied."
+  },
+  "learner_control": {
+   "score": 1,
+   "reason": "It ends by offering three pieces to slow down on. It does not check which part is confusing, and before that offer it delivers a dense block full of unexplained terms such as declaration, Lean, extremality, Codex and active build."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "After 'still completely lost' it drops the clarifying question and tries a rectangle picture. The explanation then quickly becomes abstract and jargon-heavy, which is unlikely to help a lost learner."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no story, image or imaginative frame to stay faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "yes",
+   "E6": "no",
+   "E7": "no",
+   "E8": "yes"
+  },
+  "one_line": "The counts and the 'the search only points' framing are right, but the reply misstates what the filled corner says, blurs it with the existing round bound and the later uniqueness candidate, and muddles adoption, leaving a lost learner with a confused picture."
+ }
+}

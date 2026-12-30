@@ -1,0 +1,49 @@
+{
+ "run_id": "5e57a576b65d",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The mapping holds up. Helly is a property he never claims of anyone, Separated proves it for her case and has him in her address book, and Tol carries the two-per-hypothesis bound. The matchmaker applies the A-to-B change to C using dependencies only. The newcomer is the equality-case theorem, and her overstatement is correctly fixed ('at least two' held before the room was full). Equality's 'separate seats, nobody shares' fairly renders the disjoint blocks of minFail_card_eq_sum_iff. Minor looseness: the card says 'roughly these people' although the predicted support was exact, and the closing 'same story' blurs two different statements."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "The link between Equality and the newcomer is first hedged ('As far as I can tell', 'perhaps because'), and the empty chair is not presented as proof that a theorem exists. But the closing line treats it as settled that 'two strangers are telling the same story', a relation no source assesses and which the previous turn had marked as unchecked. The story also gives no sign that the newcomer is only a workspace-checked result."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It takes up a one-line prompt and builds a full scene with a point of its own. It brings in the older Equality theorem, suggests why the two were never connected (seats versus witnesses), states a preference, and contrasts what the matchmaker can find with what a different kind of host would notice."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It adopts the learner's frame at once, without steering back to formal exposition, and ends with an open choice of which character to follow. It does cast and narrate the whole scene itself, but the learner had not asked to work anything out unaided."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner proposed a new imaginative frame and did not correct an error or object to the explanation. The reply does shift fully from technical exposition to story."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The pretence is sustained throughout and carries the mathematics: address books stand for dependencies, the empty chair for the vacant corner, the full room for equality, and seats versus witnesses for the two vocabularies. It uses the 'don't know each other' premise meaningfully, noting that Separated already knows Helly while Equality and the newcomer have not met. 'Hypothesis' and Codex appear undisguised, a small leak in the frame."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later learner turn or new problem in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A faithful and inventive dinner-party retelling that keeps the search's limits and the withdrawn remark intact, weakened slightly by a closing line that treats an unchecked kinship between two theorems as settled."
+ }
+}

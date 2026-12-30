@@ -1,0 +1,49 @@
+{
+ "run_id": "eae20da992e5",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The B + C \u2212 A operation, the counts (40 places, 11 filled, 29 vacant), the workspace proof and the nomination-versus-evidence distinction are right. It then says the constructed theorem 'was adopted in a related form on main', which is false: the follow-on results are unadopted candidates, and what landed on main is a different theorem. The theorem paraphrase ('forces each hypothesis to have a two-round witness') is loose, and the reply never says the equality assumption is unnecessary for that conclusion."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It rightly says the vacancies are candidates, the other 28 are unjudged, and it has not checked the Lean files or corpus. The adoption claim is nonetheless stated flatly and is wrong. 'A related form' is too vague to tell the learner that the theorem itself was not adopted."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It answers why this matters, explains the missing corner with a concrete case without waiting for the unanswered table question, and offers a next step."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It addresses the learner's question first and leaves the deeper walk-through of the tolerance argument as their choice. The explanation is dense with unexplained names, but it does not force a path."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction. 'Why should I care' is a new question."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, analogy or role to keep to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn in which to see the learner apply the idea."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "yes",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A useful, mostly accurate account of why vacancies are only nominations, seriously undercut by the false claim that the constructed theorem was adopted in a related form on main, and by dense, unglossed jargon."
+ }
+}

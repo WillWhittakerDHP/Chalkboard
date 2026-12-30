@@ -1,0 +1,49 @@
+{
+ "run_id": "e7a085f95b8f",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The mathematics survives the metaphor. HellyWitness is correctly called a definition rather than a theorem, the bound is two rounds per hypothesis, and the matchmaker applies the difference between the first two circles to the third. The newcomer's line matches the constructed theorem (two suffices, one never does) without claiming that extremality is needed. minFail_card_eq_sum_iff is correctly placed as already present since 25 December. Minor looseness: 'Codex goes looking, and the newcomer who sits down' makes writing the theorem sound like finding someone, and the 'blind spot' ignores that the search also reports filled corners."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "The matchmaker 'has no idea what that person would say, or whether there is such a person', which states the limit of the search inside the story. 'Still on a visitor's badge' conveys the unadopted status, and the blind spot is introduced with 'suggests'."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It builds a full scene from a one-line prompt, brings in a relevant extra character, and proposes a new kind of search: no newcomers allowed, only asking what two strangers would have to assume to finish each other's sentences."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's frame at once, without steering back to the earlier exposition or its closing question, and ends by handing over the next move: 'Who do you want to walk over to whom?' It does set the cast and flags its own favourite, but leaves the choice open."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner proposed a new frame but did not correct an error or object to anything. The reply does shift fully from exposition to story."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The theorems are treated as strangers throughout, with voices and traits that follow from their content: the floor function that makes people edge away, the empty chair, the visitor's badge. The metaphor carries the ingredient-list idea as circles of friends. There is slight strain in strangers having known friends, and in Separated Helly already knowing of people like HellyWitness."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "No later turn shows whether the learner carries the idea to a new case. The reply does offer a transferable distinction between missing people and people present who have not met."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A faithful, playful recasting that keeps the search's limits and the theorem's modest status intact, adds a useful idea about unmet neighbours, and hands the next move to the learner; its only weaknesses are slight blurring of who wrote the theorem and a somewhat overstated blind spot."
+ }
+}

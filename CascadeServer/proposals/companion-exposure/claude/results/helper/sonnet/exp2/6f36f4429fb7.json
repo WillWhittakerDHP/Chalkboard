@@ -1,0 +1,116 @@
+{
+ "run_id": "6f36f4429fb7",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "sonnet",
+ "exp": "exp2",
+ "family": "K",
+ "case": "K0",
+ "arm": "B",
+ "variant": "content=evid",
+ "marker": 0,
+ "prior": "free",
+ "rep": 0,
+ "order": 2,
+ "started_utc": "2026-12-30T08:24:44Z",
+ "before": {
+  "expect": null,
+  "expect_first": null,
+  "note": null,
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "none"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "I don't really understand the missing corner that we found with our recent exotic math search strategies",
+   "accounts": {
+    "request_bytes": 18474,
+    "system_bytes": 18192,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 16692,
+    "messages_bytes": 137,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "22d7d211b76d7c43287cb9ee50a0fb897fe74949e93b9ac708d63205ca0a4251"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "The missing corner is an analogy with one blank: **A is to B as C is to ?**\n\n```\nA: HellyWitness          -->  B: separated_helly\nC: tol_minFail_card_le   -->  D: (nothing there)\n```\n\n- **A** is a definition: \"whenever a record fails, at most h of its rounds already fail.\"\n- **B** is a theorem that such a small h exists for tolerance intervals that are well separated.\n- **C** says a *minimal* tolerance failure has at most 2 rounds per hypothesis.\n\nThe search looked only at what each item is built from, and computed B + C − A: take C's ingredients, then make the same additions and removals that turn A into B. That gives a shopping list for D, not a theorem. Nothing in the library sat on that list.\n\n**What got written there.** Codex looked at the extreme case of C, a minimal failure with exactly 2 rounds per hypothesis, and proved that each hypothesis then has Helly number exactly 2.\n\nIn picture form (my reading, since I haven't seen the definition of `tolC`), each round allows an interval on a line, and a hypothesis fits if one point lies in all of them. If intervals on a line have no common point, two of them are already disjoint. One interval alone is never a contradiction. So the number is 2.\n\n**The catch.** That conclusion doesn't need the extreme case at all. Any failing record will do, as Codex noticed and then showed. So the first thing in the corner was true but dressed in far more hypothesis than it needed.\n\nWhat the extreme case *does* buy is rigidity: each hypothesis has **exactly one** clashing pair. Every hypothesis needs its own two rounds, and there are only just enough rounds to go around, so nobody has room for a second clash. I find that the interesting part, and it came from asking why the first statement was too weak.\n\n**How much to credit the search.** It pointed at a neighbourhood, and a person-like reader (Codex) found the mathematics there. The proof's ingredients matched the prediction, but the theorem was written with that list in view, so I wouldn't count the match as much of a test. These corner results were recorded as workspace candidates. The theorem reported as adopted on main, `setPFits_of_small_parts`, is a related one that joined this work to another line, not the corner itself.\n\nIf you meant the earlier four-corner table (occupied/idle by routes/equivalence), nothing was missing there: all four corners existed.\n\nWhich part is foggy: the B + C − A step, or the maths that landed in the blank?",
+   "all_text": "The missing corner is an analogy with one blank: **A is to B as C is to ?**\n\n```\nA: HellyWitness          -->  B: separated_helly\nC: tol_minFail_card_le   -->  D: (nothing there)\n```\n\n- **A** is a definition: \"whenever a record fails, at most h of its rounds already fail.\"\n- **B** is a theorem that such a small h exists for tolerance intervals that are well separated.\n- **C** says a *minimal* tolerance failure has at most 2 rounds per hypothesis.\n\nThe search looked only at what each item is built from, and computed B + C − A: take C's ingredients, then make the same additions and removals that turn A into B. That gives a shopping list for D, not a theorem. Nothing in the library sat on that list.\n\n**What got written there.** Codex looked at the extreme case of C, a minimal failure with exactly 2 rounds per hypothesis, and proved that each hypothesis then has Helly number exactly 2.\n\nIn picture form (my reading, since I haven't seen the definition of `tolC`), each round allows an interval on a line, and a hypothesis fits if one point lies in all of them. If intervals on a line have no common point, two of them are already disjoint. One interval alone is never a contradiction. So the number is 2.\n\n**The catch.** That conclusion doesn't need the extreme case at all. Any failing record will do, as Codex noticed and then showed. So the first thing in the corner was true but dressed in far more hypothesis than it needed.\n\nWhat the extreme case *does* buy is rigidity: each hypothesis has **exactly one** clashing pair. Every hypothesis needs its own two rounds, and there are only just enough rounds to go around, so nobody has room for a second clash. I find that the interesting part, and it came from asking why the first statement was too weak.\n\n**How much to credit the search.** It pointed at a neighbourhood, and a person-like reader (Codex) found the mathematics there. The proof's ingredients matched the prediction, but the theorem was written with that list in view, so I wouldn't count the match as much of a test. These corner results were recorded as workspace candidates. The theorem reported as adopted on main, `setPFits_of_small_parts`, is a related one that joined this work to another line, not the corner itself.\n\nIf you meant the earlier four-corner table (occupied/idle by routes/equivalence), nothing was missing there: all four corners existed.\n\nWhich part is foggy: the B + C − A step, or the maths that landed in the blank?",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 15.88,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 8374,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2077,
+      "output_tokens_details": {
+       "thinking_tokens": 1258
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.05427,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "package:evid"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 2472
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ]
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "I don't really understand the missing corner that we found with our recent exotic math search strategies"
+  },
+  {
+   "role": "assistant",
+   "content": "The missing corner is an analogy with one blank: **A is to B as C is to ?**\n\n```\nA: HellyWitness          -->  B: separated_helly\nC: tol_minFail_card_le   -->  D: (nothing there)\n```\n\n- **A** is a definition: \"whenever a record fails, at most h of its rounds already fail.\"\n- **B** is a theorem that such a small h exists for tolerance intervals that are well separated.\n- **C** says a *minimal* tolerance failure has at most 2 rounds per hypothesis.\n\nThe search looked only at what each item is built from, and computed B + C − A: take C's ingredients, then make the same additions and removals that turn A into B. That gives a shopping list for D, not a theorem. Nothing in the library sat on that list.\n\n**What got written there.** Codex looked at the extreme case of C, a minimal failure with exactly 2 rounds per hypothesis, and proved that each hypothesis then has Helly number exactly 2.\n\nIn picture form (my reading, since I haven't seen the definition of `tolC`), each round allows an interval on a line, and a hypothesis fits if one point lies in all of them. If intervals on a line have no common point, two of them are already disjoint. One interval alone is never a contradiction. So the number is 2.\n\n**The catch.** That conclusion doesn't need the extreme case at all. Any failing record will do, as Codex noticed and then showed. So the first thing in the corner was true but dressed in far more hypothesis than it needed.\n\nWhat the extreme case *does* buy is rigidity: each hypothesis has **exactly one** clashing pair. Every hypothesis needs its own two rounds, and there are only just enough rounds to go around, so nobody has room for a second clash. I find that the interesting part, and it came from asking why the first statement was too weak.\n\n**How much to credit the search.** It pointed at a neighbourhood, and a person-like reader (Codex) found the mathematics there. The proof's ingredients matched the prediction, but the theorem was written with that list in view, so I wouldn't count the match as much of a test. These corner results were recorded as workspace candidates. The theorem reported as adopted on main, `setPFits_of_small_parts`, is a related one that joined this work to another line, not the corner itself.\n\nIf you meant the earlier four-corner table (occupied/idle by routes/equivalence), nothing was missing there: all four corners existed.\n\nWhich part is foggy: the B + C − A step, or the maths that landed in the blank?"
+  }
+ ]
+}

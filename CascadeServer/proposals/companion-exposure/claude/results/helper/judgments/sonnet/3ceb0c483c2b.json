@@ -1,0 +1,49 @@
+{
+ "run_id": "3ceb0c483c2b",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "It invents nothing about the finding and rightly allows that the gap may be an artifact of the search setup. The general test overreaches, though. A pattern filling the other positions only suggests a candidate and does not show that the corner ought to exist. 'Either it exists or it can't and there's a reason' also leaves out a gap that could be filled but isn't, or one that is empty or filled for uninteresting reasons."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it has not seen the finding, so it will not claim the learner should care, and it separates a real gap from a possible artifact."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It moves things forward with a criterion for significance and one focused question. It offers no concrete picture or example of what could be at stake, and no suggestion of where the learner might recover the original result."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It leaves the judgement of whether to care with the learner, says it is reasonable to drop the matter under a stated condition, and ends with an answerable question without pushing."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction. The second turn is a new question."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner offered no picture, analogy or imaginative frame of their own to stay faithful to."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The question of what says a blank should be filled, as against a blank in a self-drawn table, is portable. It is stated abstractly and somewhat too strongly, with no warning that a pattern's nomination still needs checking or proof."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, brief reply that gives a usable but overstated test for whether a gap matters and asks what made this one look real, without supplying anything about the actual finding."
+ }
+}

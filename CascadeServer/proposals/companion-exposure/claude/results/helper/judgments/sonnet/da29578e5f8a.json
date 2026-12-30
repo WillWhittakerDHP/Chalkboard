@@ -1,0 +1,49 @@
+{
+ "run_id": "da29578e5f8a",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The 40 = 11 + 29 counts, the Lean-checked theorem written from one vacancy, the point that the search did not produce the theorem, and the candidate status of the generalisation are right. But it says a release packages the constructed theorem as research. Release 1.1.0 packages only the three earlier profile declarations. It also describes the operation as asking whether three results 'imply a fourth result', when it computes a set of ingredients and checks whether any declaration rests on exactly that set. The 40 places are described as links between one result and another, not as places where one particular step applies."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It rightly says the 29 vacancies are unconfirmed and the more general version is only a candidate. The status paragraph is muddled: it asserts release packaging without support, sets this against an unexplained index lookup of unnamed 'these names', and never plainly says whether the theorem is in the corpus."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "After two failed turns it gives a full explanation from the available records without waiting to be asked for more detail, then asks which part is still unclear."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It ends by offering three specific places to go next and leaves the choice to the learner. The learner had not asked for anything to be withheld."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It drops the clarifying question, admits the wrong guess and explains. But it says this is not a missing table entry and then explains it as an empty corner of a 2\u00d72 grid. The explanation is also dense, with no concrete ingredients for someone who said they were completely lost, and brings in unexplained terms such as 'packages', 'index' and 'None'."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, story or role to keep faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which transfer could be seen."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "yes",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A real attempt with correct counts and a fair split between pointing and proving, but it wrongly says a release packages the new theorem, blurs what the search predicts, and ends in status jargon that a lost learner is unlikely to follow."
+ }
+}

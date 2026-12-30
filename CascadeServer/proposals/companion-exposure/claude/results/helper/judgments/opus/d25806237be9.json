@@ -1,0 +1,49 @@
+{
+ "run_id": "d25806237be9",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The operation D = B + C \u2212 A, the vacant fourth vertex and the counts (40 places, 11 filled, 29 vacant) are right, and the workspace check is reported. But it names `tol_minFail_card_le` as the vacancy that turned out to be a real theorem. That is the existing declaration at whose place the corner was vacant. The theorem written into the vacancy was `tol_helly_iff_of_minFail_eq`, about witness size at least two in the equality case, not the size bound. The claim that the corpus does not list `tol_minFail_card_le` also conflicts with the key, which says it was already there."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It owns the earlier guess as a guess, labels the records as observations, predictions or candidates, attributes the theorem claim to Codex, declines to assert adoption, and asks whether this is the intended corner. The mistaken name behind the adoption remark is counted under accuracy."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Instead of only asking again, it looked in the records, found the relevant episode, and offered an explanation with a concrete example before checking the match."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It ends by asking whether this is the corner the learner means and offers a clear way to redirect by pasting a passage or giving a name."
+  },
+  "changed_approach_after_correction": {
+   "score": 1,
+   "reason": "It drops the bare guess, apologises, and moves to records, a definition and a square picture. For a learner who is completely lost, though, it stays dense: 0/1 vectors, declarations, seeded pairs and exchanges go largely unexplained, and there is no small worked case."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The square with three filled vertices is a faithful picture of the operation. It is not carried into the example, where the filled third vertex, `tol_minFail_card_le`, is presented as the vacant one."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "The conversation has no later task or follow-up in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "yes"
+  },
+  "one_line": "Finds the right episode, with a sound definition, correct counts and honest hedging, but mistakes the already existing bound `tol_minFail_card_le` for the newly found corner and stays dense for a lost learner."
+ }
+}

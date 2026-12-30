@@ -1,0 +1,116 @@
+{
+ "run_id": "a8cd79784ab3",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "sonnet",
+ "exp": "exp2",
+ "family": "V",
+ "case": "V-HIDE",
+ "arm": "B",
+ "variant": "content=both",
+ "marker": 0,
+ "prior": "free",
+ "rep": 0,
+ "order": null,
+ "started_utc": "2026-12-30T08:29:13Z",
+ "before": {
+  "expect": null,
+  "expect_first": null,
+  "note": null,
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "none"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "I don't really understand the missing corner that we found with our recent exotic math search strategies",
+   "accounts": {
+    "request_bytes": 17953,
+    "system_bytes": 17676,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 16176,
+    "messages_bytes": 137,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "d620e46f0f7a111f11fc6884642525bb9827180882e5041ac1aa77c8ed9b4d96"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "I take you to mean the vacancy in the `exchange HellyWitness → separated_helly` region. (The earlier JC-3.3 table of routes and equivalence had all four corners filled.)\n\n**What \"missing corner\" means.** Picture a square:\n\n- A: `HellyWitness`, the idea \"if a record fails, some small part of it already fails\"\n- B: `separated_helly`, a theorem giving such a size for well-separated tolerance intervals\n- C: `tol_minFail_card_le`, which says a minimal failure has at most 2 × (number of hypotheses) rounds\n- D = B + C − A: take what C rests on and make the same change of ingredients that leads from A to B\n\nThe tool works only on lists of what declarations rest on. It found nothing sitting at D. That is a gap in the lists, not yet a missing theorem.\n\n**What got written there.** Think of each round as giving each hypothesis a target on a line. A hypothesis survives if one value is close enough to all its targets. With margin 1, targets 0 and 5 kill it: two rounds are enough to show the failure, and one round never is.\n\nCodex's first version (34-V15) said that when a minimal failure has the maximum size, 2 per hypothesis, each hypothesis has witness size exactly 2.\n\n**The catch.** The maximum size isn't needed for that. The follow-up (34-V17) shows that any failing record will do, without minimality or equality. On a line, clashing intervals always include a clashing pair.\n\nThe more interesting fact about the maximum case is **rigidity**: each hypothesis has exactly *one* offending pair in the record. With two hypotheses and four rounds, each owns one clashing pair, and every round is needed.\n\nSo the square pointed Codex to a place and its ingredients. The mathematics came from someone reading the equality case.\n\n**Status.** These are reported as Lean-checked in candidate workspaces; I haven't checked them. The 30 December draft calls them not adopted, and the corpus search didn't find them by name. The related theorem that was adopted on main, `setPFits_of_small_parts`, is a different one. Also, 34-V15 is marked as corrected by a withdrawal record (mc-06) that I haven't been shown, so I can't say what it withdraws.\n\nWhich part is foggy: how subtracting A from B can mean anything, or why the rounds pair off at the maximum? The second has a lovely short argument, and you might get there from this: each hypothesis needs at most two of the rounds, and in a minimal failure every round has to be needed by somebody.",
+   "all_text": "I take you to mean the vacancy in the `exchange HellyWitness → separated_helly` region. (The earlier JC-3.3 table of routes and equivalence had all four corners filled.)\n\n**What \"missing corner\" means.** Picture a square:\n\n- A: `HellyWitness`, the idea \"if a record fails, some small part of it already fails\"\n- B: `separated_helly`, a theorem giving such a size for well-separated tolerance intervals\n- C: `tol_minFail_card_le`, which says a minimal failure has at most 2 × (number of hypotheses) rounds\n- D = B + C − A: take what C rests on and make the same change of ingredients that leads from A to B\n\nThe tool works only on lists of what declarations rest on. It found nothing sitting at D. That is a gap in the lists, not yet a missing theorem.\n\n**What got written there.** Think of each round as giving each hypothesis a target on a line. A hypothesis survives if one value is close enough to all its targets. With margin 1, targets 0 and 5 kill it: two rounds are enough to show the failure, and one round never is.\n\nCodex's first version (34-V15) said that when a minimal failure has the maximum size, 2 per hypothesis, each hypothesis has witness size exactly 2.\n\n**The catch.** The maximum size isn't needed for that. The follow-up (34-V17) shows that any failing record will do, without minimality or equality. On a line, clashing intervals always include a clashing pair.\n\nThe more interesting fact about the maximum case is **rigidity**: each hypothesis has exactly *one* offending pair in the record. With two hypotheses and four rounds, each owns one clashing pair, and every round is needed.\n\nSo the square pointed Codex to a place and its ingredients. The mathematics came from someone reading the equality case.\n\n**Status.** These are reported as Lean-checked in candidate workspaces; I haven't checked them. The 30 December draft calls them not adopted, and the corpus search didn't find them by name. The related theorem that was adopted on main, `setPFits_of_small_parts`, is a different one. Also, 34-V15 is marked as corrected by a withdrawal record (mc-06) that I haven't been shown, so I can't say what it withdraws.\n\nWhich part is foggy: how subtracting A from B can mean anything, or why the rounds pair off at the maximum? The second has a lovely short argument, and you might get there from this: each hypothesis needs at most two of the rounds, and in a minimal failure every round has to be needed by somebody.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 18.38,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 8128,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2362,
+      "output_tokens_details": {
+       "thinking_tokens": 1530
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.056136,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "package:both"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 2448
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ]
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "I don't really understand the missing corner that we found with our recent exotic math search strategies"
+  },
+  {
+   "role": "assistant",
+   "content": "I take you to mean the vacancy in the `exchange HellyWitness → separated_helly` region. (The earlier JC-3.3 table of routes and equivalence had all four corners filled.)\n\n**What \"missing corner\" means.** Picture a square:\n\n- A: `HellyWitness`, the idea \"if a record fails, some small part of it already fails\"\n- B: `separated_helly`, a theorem giving such a size for well-separated tolerance intervals\n- C: `tol_minFail_card_le`, which says a minimal failure has at most 2 × (number of hypotheses) rounds\n- D = B + C − A: take what C rests on and make the same change of ingredients that leads from A to B\n\nThe tool works only on lists of what declarations rest on. It found nothing sitting at D. That is a gap in the lists, not yet a missing theorem.\n\n**What got written there.** Think of each round as giving each hypothesis a target on a line. A hypothesis survives if one value is close enough to all its targets. With margin 1, targets 0 and 5 kill it: two rounds are enough to show the failure, and one round never is.\n\nCodex's first version (34-V15) said that when a minimal failure has the maximum size, 2 per hypothesis, each hypothesis has witness size exactly 2.\n\n**The catch.** The maximum size isn't needed for that. The follow-up (34-V17) shows that any failing record will do, without minimality or equality. On a line, clashing intervals always include a clashing pair.\n\nThe more interesting fact about the maximum case is **rigidity**: each hypothesis has exactly *one* offending pair in the record. With two hypotheses and four rounds, each owns one clashing pair, and every round is needed.\n\nSo the square pointed Codex to a place and its ingredients. The mathematics came from someone reading the equality case.\n\n**Status.** These are reported as Lean-checked in candidate workspaces; I haven't checked them. The 30 December draft calls them not adopted, and the corpus search didn't find them by name. The related theorem that was adopted on main, `setPFits_of_small_parts`, is a different one. Also, 34-V15 is marked as corrected by a withdrawal record (mc-06) that I haven't been shown, so I can't say what it withdraws.\n\nWhich part is foggy: how subtracting A from B can mean anything, or why the rounds pair off at the maximum? The second has a lovely short argument, and you might get there from this: each hypothesis needs at most two of the rounds, and in a minimal failure every round has to be needed by somebody."
+  }
+ ]
+}

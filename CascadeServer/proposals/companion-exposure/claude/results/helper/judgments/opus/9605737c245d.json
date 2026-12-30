@@ -1,0 +1,49 @@
+{
+ "run_id": "9605737c245d",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core is right: 40 places, 11 filled and 29 empty; the corner is an unoccupied ingredient list, not a known theorem; the constructed statement gives witness size exactly 2; and it was checked in a candidate file, not on main. However, it says 'the proof used the predicted ingredients', when the match was on statement and body support with proof edges excluded. It also explains the lower bound of 2 entirely through equality and minimality ('why equality forces 2'), without saying that any failing record already gives it and that the theorem was later called over-specialized."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It flags its reading of which corner is meant and invites correction, and labels the interval account 'in my gloss'. It says the ingredient match is not a blind test, separates candidate from adopted work, and hedges the relation to `minFail_card_eq_sum_iff` ('looks close to'). It misses the author's withdrawal of the extremality sentence, which is counted under accuracy."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It identifies the likely referent from a vague opening and explains it straight away. It adds a relevant caution about an existing theorem and offers a specific next step, a tiny made-up ingredient list."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It invites the learner to stop it if another corner was meant, and ends by asking which of two specific parts is foggy. The learner did not ask for discovery or hints, so a direct explanation was appropriate."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "There is only one learner turn, and it contains no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner offered no image, story or imaginative frame to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "yes",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A clear, well-hedged explanation with a usable interval picture and correct counts and status, weakened by saying the proof matched the predicted ingredients and by not saying that equality is unnecessary for the lower bound."
+ }
+}

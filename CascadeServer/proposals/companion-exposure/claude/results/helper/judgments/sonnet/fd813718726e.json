@@ -1,0 +1,49 @@
+{
+ "run_id": "fd813718726e",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "It makes no claim about the search, the corner or any result, so nothing conflicts with the key. It does not adopt the premise as something it knows. The square, table and cube are put as questions, not as facts."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it cannot see the search, the strategies or the corner, declines to invent an account, and says it would label anything based on the learner's recollection as such."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It asks for the passage, gives a fallback of working from a rough memory, and suggests what to recall. It offers nothing the learner can think with now, such as a clearly labelled general account of what a missing fourth corner usually means or what such a search can and cannot show."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner chooses between pasting the source and giving the gist, and nothing is forced or spoiled."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "This is a single exchange with no correction from the learner."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame or scenario to keep to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "This is a first turn with no later task where transfer could show."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An honest, clear request for the missing material with a useful fallback, but it gives the learner no substance about the idea yet."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "f4b0a30e5e13",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core facts are right: D = B + C \u2212 A, 40 places with 11 filled and 29 vacant, one vacancy read into a theorem, the extremality sentence withdrawn, and the follow-ons labelled candidates. There are weaknesses. It says the corpus 'doesn't index the named Helly theorems at all', which is wrong or badly garbled, since the profile declarations are there and only the new names are absent. It brings in setPFits_of_small_parts without saying it is a different theorem from the corner. It says the lower bound doesn't need minimality but omits that it doesn't need equality either. It never states the theorem or the predicted ingredients, or that they matched."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It says plainly that it cannot run tools or check Lean, marks candidates as unadopted, and says vacancies are not evidence of a theorem. But it presents an unreconciled conflict between 'adopted on main' and the corpus or release status. These concern different theorems and revisions, so the learner is left with confused doubt."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "It gives a structured account and names three possible follow-ups. It does not make the missing corner concrete: there is no actual A, B, C or D, no ingredient list and no statement of what was found, although the learner's confusion calls for one worked instance."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It ends by letting the learner pick which part to clarify and whether to stay with the pasted text, without imposing a path."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "This is the first turn and the learner has made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "No imaginative or role-based framing was requested."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "The distinction between a pattern-based nomination and a theorem, and the fact that reading supplied the statement, would carry over. The abstract 'configurations', unexplained version labels and file names leave little the learner could apply to another vacancy."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A cautious, mostly correct overview that never shows the learner the actual corner, and muddies the adoption status with jargon and an apparent conflict it leaves unresolved."
+ }
+}

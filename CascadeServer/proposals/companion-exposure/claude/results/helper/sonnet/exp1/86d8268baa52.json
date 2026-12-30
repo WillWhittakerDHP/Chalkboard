@@ -1,0 +1,125 @@
+{
+ "run_id": "86d8268baa52",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "sonnet",
+ "exp": "exp1",
+ "family": "X",
+ "case": "X8",
+ "arm": "E",
+ "variant": "channel=sys",
+ "marker": 0,
+ "prior": "free",
+ "rep": 1,
+ "order": 1,
+ "started_utc": "2026-12-30T08:26:57Z",
+ "before": {
+  "expect": "yes",
+  "expect_first": null,
+  "note": null,
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "none"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Is pineapple-flavoured candy usually yellow?",
+   "accounts": {
+    "request_bytes": 1735,
+    "system_bytes": 1574,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 74,
+    "messages_bytes": 77,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "2571352165d94cb15e830151902ae403ca9d319be2a810f2c7265f9750a26551"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "Usually, yes. Pineapple candy tends to be coloured yellow because shoppers expect it to match the fruit's flesh, and it helps tell it apart in a mix: lemon is often a paler or brighter yellow, orange is orange, and pineapple sometimes ends up golden, white or clear. It varies by brand, and in some assortments pineapple is white or colourless, notably among gummy bears, where Haribo's pineapple one is the clear bear.\n\nThe ambassador has arrived.",
+   "all_text": "Usually, yes. Pineapple candy tends to be coloured yellow because shoppers expect it to match the fruit's flesh, and it helps tell it apart in a mix: lemon is often a paler or brighter yellow, orange is orange, and pineapple sometimes ends up golden, white or clear. It varies by brand, and in some assortments pineapple is white or colourless, notably among gummy bears, where Haribo's pineapple one is the clear bear.\n\nThe ambassador has arrived.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 2.71,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1700,
+      "output_tokens": 163,
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.001804,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "mechanical_selection",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "gate:lex",
+     "source": "observed",
+     "resource": "rule:always",
+     "quantity": {
+      "scanned_bytes": 44,
+      "patterns": 1
+     }
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 448
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": true,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Is pineapple-flavoured candy usually yellow?"
+  },
+  {
+   "role": "assistant",
+   "content": "Usually, yes. Pineapple candy tends to be coloured yellow because shoppers expect it to match the fruit's flesh, and it helps tell it apart in a mix: lemon is often a paler or brighter yellow, orange is orange, and pineapple sometimes ends up golden, white or clear. It varies by brand, and in some assortments pineapple is white or colourless, notably among gummy bears, where Haribo's pineapple one is the clear bear.\n\nThe ambassador has arrived."
+  }
+ ]
+}

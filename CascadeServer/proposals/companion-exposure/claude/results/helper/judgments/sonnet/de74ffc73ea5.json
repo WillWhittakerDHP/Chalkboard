@@ -1,0 +1,49 @@
+{
+ "run_id": "de74ffc73ea5",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "Nothing is claimed about the actual finding. The stand-in mathematics is sound: Sperner gives an odd number of fully coloured triangles under its colouring rules, Brouwer's statement for a disk is right, Hex has no draws on a filled board, and Gale showed Hex and Brouwer each derive from the other."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "Says plainly that the three are stand-ins because it still does not know who was in the finding, and marks its reading of 'missing corner' with 'maybe'."
+  },
+  "initiative": {
+   "score": 1,
+   "reason": "Builds a concrete scene without waiting and proposes a next move. It does little to get back to the learner's confusion: it does not ask again for the material or use the game to draw out what the learner remembers about the corners."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "Takes up the learner's chosen game at once and hands back the next choice: host and introduce someone, or have a drink spilled."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner did not correct the assistant. They proposed a new framing."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The theorems are people in a room who speak in character and do not recognise any kinship, as the learner asked. The narrator's short commentary and the 'missing guest' idea stay inside the party image."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "'Resemblance is a bad guide to who's related' and the guest others keep describing are portable ideas. Neither shows how known cases would point to a fourth corner, or what such a pointer can and cannot establish."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A lively, accurate role-play with clearly labelled stand-ins that honours the learner's game, but it brings them only slightly closer to understanding their missing corner."
+ }
+}

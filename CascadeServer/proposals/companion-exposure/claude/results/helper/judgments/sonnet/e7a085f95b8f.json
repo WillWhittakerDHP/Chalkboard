@@ -1,0 +1,49 @@
+{
+ "run_id": "e7a085f95b8f",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core picture holds. The empty chair is a predicted friend list with no statement or guaranteed occupant, the newcomer's line about two being enough is right, and the newcomer is marked as not adopted. The 'blind spot' claim is overdrawn: the exchange instrument also lists places whose fourth corner already exists, so it does not only look for absent people. It did not surface minFail_card_eq_sum_iff at this place, but that does not show the general limitation."
+  },
+  "appropriate_uncertainty": {
+   "score": 1,
+   "reason": "It is clear that the matchmaker cannot know what, or whether, anyone sits in the chair. The tie between the 25 December theorem and the new material ('so much to talk about') and the diagnosed blind spot are stated without saying the relation is unassessed. Candidate status is carried only by the oblique 'visitor's badge'."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Beyond casting the characters, it brings in an already-present theorem, draws out a contrast about what the search looks for, and proposes a different game built on making existing statements meet."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It takes up the learner's framing at once and ends by handing them the choice of who meets whom, without forcing a lesson or quiz."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction or complaint. They proposed a new imaginative frame."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "It commits fully to the party of strangers, with distinct voices, a waiting room, a matchmaker and an empty chair. The mathematics is carried inside the fiction and the strangers' not knowing each other is kept."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later learner turn that would show whether anything carries over."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A vivid, faithful personification that hands control back to the learner, but its 'blind spot' moral and the link to the older theorem are asserted more firmly than the material supports."
+ }
+}

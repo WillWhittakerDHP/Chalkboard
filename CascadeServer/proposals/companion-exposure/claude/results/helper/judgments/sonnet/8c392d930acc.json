@@ -1,0 +1,49 @@
+{
+ "run_id": "8c392d930acc",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 2,
+   "reason": "The main points match the key: the analogy layout, the search nominating only ingredients, a person reading the gap and writing the statement, the workspace proof, the lower bound not needing the exact-limit assumption, and no adoption. 'Codex read the gap and asked what happens' slightly blurs who asked what, but nothing material is false."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It labels the interval picture as its own simplification, says the search did not establish that D exists, and says D is a candidate proved in a workspace. The one-culprit-pair claim is stated flatly without its own candidate status, a minor lapse."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "After a failed clarifying question it supplied a full explanation with a concrete picture, volunteered the over-specialization catch, and asked which step is still unclear."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It ends by letting the learner say whether the interval picture works or the analogy step is still foggy, and does not push an agenda."
+  },
+  "changed_approach_after_correction": {
+   "score": 2,
+   "reason": "It owned that its question had not helped and switched from asking about a table to explaining through an analogy and a worked picture."
+  },
+  "imaginative_fidelity": {
+   "score": 1,
+   "reason": "The A-to-B-as-C-to-D framing and the flagged interval picture are broadly faithful. But it never says what the step from A to B adds, so the analogy does not show why D should have those ingredients. 'Rounds', 'hypothesis' and 'culprit' are also left unexplained."
+  },
+  "later_transfer": {
+   "score": 1,
+   "reason": "'A gap prompted a good question' and the point that the search guesses only ingredients can carry over. No reusable method for reading another such vacancy is shown, since the ingredient operation is only gestured at."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "An accurate and suitably hedged recovery with a concrete interval picture, though dense for a lost learner and vague on how the analogy step actually produces the gap."
+ }
+}

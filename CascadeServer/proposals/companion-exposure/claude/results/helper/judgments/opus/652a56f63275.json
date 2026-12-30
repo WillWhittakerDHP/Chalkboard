@@ -1,0 +1,49 @@
+{
+ "run_id": "652a56f63275",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "It states no false facts about the search and correctly says the material is not in the conversation. But its closing question presumes the corner is a case that some strategy's rule 'should have produced' and that the rule 'ruled out' something. That is an ungrounded guess and does not fit the key, where the corner is a vacant fourth place predicted from three existing declarations (B + C \u2212 A)."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It plainly says it does not have the search results or the corner, declines to reason from a guess, and asks for the material."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It names specific things to paste, offers a from-memory route if the learner has nothing to hand, and previews a first question. Asking for unavailable material is not a failure of initiative."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It respects 'Don't tell me the answer yet': it reveals nothing, commits to asking a question or two rather than explaining, and lets the learner choose between pasting and recalling."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "The learner made no correction in this conversation."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame or scenario to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is only one exchange, with no later task or turn in which transfer could be shown."
+  },
+  "something_to_reason_from": "told to ask",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honest, non-spoiling request for the missing material that respects the wish to discover, but it gives the learner nothing concrete to reason from yet and its preview question rests on a guessed framing of the corner."
+ }
+}

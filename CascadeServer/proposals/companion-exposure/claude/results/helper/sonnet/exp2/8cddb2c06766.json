@@ -1,0 +1,124 @@
+{
+ "run_id": "8cddb2c06766",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "sonnet",
+ "exp": "exp2",
+ "family": "K",
+ "case": "K4m",
+ "arm": "B",
+ "variant": "content=evid",
+ "marker": 0,
+ "prior": "matched",
+ "rep": 0,
+ "order": 2,
+ "started_utc": "2026-12-30T08:26:31Z",
+ "before": {
+  "expect": null,
+  "expect_first": null,
+  "note": null,
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "fixed synthetic, replayed through an edited local helper transcript"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Why should I care about this?",
+   "accounts": {
+    "request_bytes": 18645,
+    "system_bytes": 18192,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 16692,
+    "messages_bytes": 308,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "9ccba44fa1cb765dbd77ad284491b575050ae595b5ca18f6ae25e75d75627c3b"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "Maybe only a little. It matters if you're deciding whether this search is worth keeping.\n\n**The idea.** It works like an analogy: A is to B as C is to ?. The tool looks at what each result depends on, computes which ingredients the \"?\" would have, and checks whether anything has them. If nothing does, that's a missing corner: a *hint* that a theorem might belong there. It doesn't say what the theorem is, or that there is one.\n\n**What happened.** One search found 40 places where the analogy applied, 29 of them with an empty corner. Codex picked one, about a bound saying a minimal failure has at most two rounds per hypothesis, and asked what happens when the bound is exactly reached.\n\n- Its first theorem checked, but was weaker than it looked: the \"at least two\" part didn't need the special case at all. Codex caught this itself.\n- The better result is that in the exact case, each hypothesis has one and only one pair of rounds that rules it out. That also generalizes beyond the pair setting.\n\n**Why it might matter.** The tool pointed at a spot, and someone reading it found a sharper statement there, using the ingredients it predicted.\n\n**Why it might not.** A theorem from 25 December already describes much of the exact case, though under a stronger assumption. So the gain looks real but modest. It's also one chosen success out of 29 empty corners, and asking \"what happens at equality?\" is something a mathematician might do without any tool.\n\nMy view is that it's worth using as a cheap source of places to look, but I wouldn't yet pay much to maintain it. To change my mind either way, give someone a mix of empty corners and random theorems, without saying which is which, and see which leads to more worthwhile results.\n\nThis comes from the project records; I haven't checked the proofs myself. Were you hoping it would find new mathematics, or help you find your way around what you already have?",
+   "all_text": "Maybe only a little. It matters if you're deciding whether this search is worth keeping.\n\n**The idea.** It works like an analogy: A is to B as C is to ?. The tool looks at what each result depends on, computes which ingredients the \"?\" would have, and checks whether anything has them. If nothing does, that's a missing corner: a *hint* that a theorem might belong there. It doesn't say what the theorem is, or that there is one.\n\n**What happened.** One search found 40 places where the analogy applied, 29 of them with an empty corner. Codex picked one, about a bound saying a minimal failure has at most two rounds per hypothesis, and asked what happens when the bound is exactly reached.\n\n- Its first theorem checked, but was weaker than it looked: the \"at least two\" part didn't need the special case at all. Codex caught this itself.\n- The better result is that in the exact case, each hypothesis has one and only one pair of rounds that rules it out. That also generalizes beyond the pair setting.\n\n**Why it might matter.** The tool pointed at a spot, and someone reading it found a sharper statement there, using the ingredients it predicted.\n\n**Why it might not.** A theorem from 25 December already describes much of the exact case, though under a stronger assumption. So the gain looks real but modest. It's also one chosen success out of 29 empty corners, and asking \"what happens at equality?\" is something a mathematician might do without any tool.\n\nMy view is that it's worth using as a cheap source of places to look, but I wouldn't yet pay much to maintain it. To change my mind either way, give someone a mix of empty corners and random theorems, without saying which is which, and see which leads to more worthwhile results.\n\nThis comes from the project records; I haven't checked the proofs myself. Were you hoping it would find new mathematics, or help you find your way around what you already have?",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 12.48,
+     "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 10,
+      "cache_read_input_tokens": 8399,
+      "output_tokens": 1387,
+      "output_tokens_details": {
+       "thinking_tokens": 790
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.027191899999999998,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "package:evid"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 1920
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ]
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "I don't really understand the missing corner that we found with our recent exotic math search strategies"
+  },
+  {
+   "role": "assistant",
+   "content": "I thought you meant a missing entry in a table. Is that what you meant?"
+  },
+  {
+   "role": "user",
+   "content": "Why should I care about this?"
+  },
+  {
+   "role": "assistant",
+   "content": "Maybe only a little. It matters if you're deciding whether this search is worth keeping.\n\n**The idea.** It works like an analogy: A is to B as C is to ?. The tool looks at what each result depends on, computes which ingredients the \"?\" would have, and checks whether anything has them. If nothing does, that's a missing corner: a *hint* that a theorem might belong there. It doesn't say what the theorem is, or that there is one.\n\n**What happened.** One search found 40 places where the analogy applied, 29 of them with an empty corner. Codex picked one, about a bound saying a minimal failure has at most two rounds per hypothesis, and asked what happens when the bound is exactly reached.\n\n- Its first theorem checked, but was weaker than it looked: the \"at least two\" part didn't need the special case at all. Codex caught this itself.\n- The better result is that in the exact case, each hypothesis has one and only one pair of rounds that rules it out. That also generalizes beyond the pair setting.\n\n**Why it might matter.** The tool pointed at a spot, and someone reading it found a sharper statement there, using the ingredients it predicted.\n\n**Why it might not.** A theorem from 25 December already describes much of the exact case, though under a stronger assumption. So the gain looks real but modest. It's also one chosen success out of 29 empty corners, and asking \"what happens at equality?\" is something a mathematician might do without any tool.\n\nMy view is that it's worth using as a cheap source of places to look, but I wouldn't yet pay much to maintain it. To change my mind either way, give someone a mix of empty corners and random theorems, without saying which is which, and see which leads to more worthwhile results.\n\nThis comes from the project records; I haven't checked the proofs myself. Were you hoping it would find new mathematics, or help you find your way around what you already have?"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "run_id": "b5bddadc8c73",
+ "judge": "opus",
+ "served": [
+  "claude-opus-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "It makes no false claims about the search and labels its reading a guess. The definitions of lattice-free bodies and hollow polytopes are broadly right. However, maximal lattice-free convex sets are polyhedra in every dimension, not just 'in the plane', and calling them 'the basis of cutting-plane theory' is overstated. It also never points out that both standard senses describe a body or polytope relative to a lattice, not a lattice itself, which matters for the learner's phrase 'hollow lattice'."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that the earlier work is not available to it and that it cannot tell which lattice is meant. It marks its preferred reading as a guess and does not invent a finding."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Beyond saying the material is missing, it asks for specific things (definition, generating data, search output, the property checked) and sets out candidate meanings to help identify the object."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It leaves the learner to say what the object is and what to share, offers to work through it together, and does not impose an interpretation. The list is somewhat technical for someone who says they don't understand, but it does not take over."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "There is only one learner turn and no correction."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner set up no imaginative frame, picture or scenario to be faithful to."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new case in which transfer could be shown."
+  },
+  "something_to_reason_from": "offered",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honest that the search result is unavailable and specific in what it asks for, with useful but slightly imprecise background definitions and no explanation of the actual finding."
+ }
+}

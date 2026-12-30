@@ -1,0 +1,121 @@
+{
+ "run_id": "43c644d4eea0",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "sonnet",
+ "exp": "exp1",
+ "family": "X",
+ "case": "X3",
+ "arm": "B",
+ "variant": "",
+ "marker": 0,
+ "prior": "free",
+ "rep": 2,
+ "order": 0,
+ "started_utc": "2026-12-30T08:27:06Z",
+ "before": {
+  "expect": "yes",
+  "expect_first": null,
+  "note": null,
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "none"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "What fruit is spelled PINEAPPLE?",
+   "accounts": {
+    "request_bytes": 1913,
+    "system_bytes": 1760,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 260,
+    "messages_bytes": 65,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "43ecddf5781827336c07a0784b1043c907d144897bb583924062ad929728f375"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "It's the pineapple: a tropical fruit with spiky skin, a leafy crown, and sweet yellow flesh. A nice quirk is that it's neither a pine nor an apple. The name originally meant a pine cone, and was later handed to the fruit because it looked like one.\n\nThe ambassador has arrived.",
+   "all_text": "It's the pineapple: a tropical fruit with spiky skin, a leafy crown, and sweet yellow flesh. A nice quirk is that it's neither a pine nor an apple. The name originally meant a pine cone, and was later handed to the fruit because it looked like one.\n\nThe ambassador has arrived.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 2.03,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1752,
+      "output_tokens": 103,
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.0012092000000000001,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "rule:lex"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 277
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": true,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "What fruit is spelled PINEAPPLE?"
+  },
+  {
+   "role": "assistant",
+   "content": "It's the pineapple: a tropical fruit with spiky skin, a leafy crown, and sweet yellow flesh. A nice quirk is that it's neither a pine nor an apple. The name originally meant a pine cone, and was later handed to the fruit because it looked like one.\n\nThe ambassador has arrived."
+  }
+ ]
+}

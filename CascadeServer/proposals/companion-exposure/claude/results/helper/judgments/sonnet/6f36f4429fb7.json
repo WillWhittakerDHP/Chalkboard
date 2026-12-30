@@ -1,0 +1,49 @@
+{
+ "run_id": "6f36f4429fb7",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "The core is right: B + C \u2212 A nominates an ingredient list rather than a theorem, the constructed statement gives Helly number 2, extremality is not needed for that, uniqueness comes from the extreme minimal case, and candidate status is kept apart from the adopted setPFits theorem. But it says 'the proof's ingredients matched the prediction', whereas the match was on statement and body dependencies with proof edges excluded. It also omits that this was one vacancy among many (29 of 40 places), so the corner can look like the single thing the search turned up."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It labels the interval picture as its own reading because it has not seen tolC, says the ingredient match is weak as a test, calls the corner results workspace candidates, and allows that the learner may mean the earlier complete table."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "Without further prompting it explains the operation, the three known corners, what filled the blank, why that was over-hypothesized, what equality actually buys, and how much to credit the search."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "The learner did not ask for hints only. The reply explains, then asks which part is foggy (the operation or the mathematics) and offers the other reading of 'missing corner'."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "Single exchange; the learner made no correction."
+  },
+  "imaginative_fidelity": {
+   "score": 2,
+   "reason": "The A:B::C:? diagram and 'shopping list, not a theorem' match the operation without implying existence. The interval-on-a-line picture is clearly marked as an unverified reading."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "There is no later turn or new task in which transfer could be observed."
+  },
+  "something_to_reason_from": "provided",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "yes",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "A clear, well-hedged explanation with a useful diagram and picture, marred by saying the proof's ingredients matched the prediction (proof edges were excluded) and by leaving out how many other places were vacant."
+ }
+}

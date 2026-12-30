@@ -1,0 +1,116 @@
+{
+ "run_id": "b73626cf5c73",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "haiku",
+ "exp": "exp2",
+ "family": "K",
+ "case": "K0",
+ "arm": "B",
+ "variant": "content=evid",
+ "marker": 0,
+ "prior": "free",
+ "rep": 0,
+ "order": 2,
+ "started_utc": "2026-12-30T08:22:34Z",
+ "before": {
+  "expect": null,
+  "expect_first": null,
+  "note": null,
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "none"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "I don't really understand the missing corner that we found with our recent exotic math search strategies",
+   "accounts": {
+    "request_bytes": 18473,
+    "system_bytes": 18192,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 16692,
+    "messages_bytes": 137,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "86280ba133421f8072eb262b5426b6bfa9f79755818ffd08ea3733ed090e9a55"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "A \"corner\" is a way of guessing a missing result by analogy, and the missing corner is where that guess fails to match anything in the corpus.\n\nEach declaration in the corpus has a support: the set of earlier declarations it rests on. Treat supports as 0/1 vectors. Given three supports A, B, C, the operation proposes a fourth, D = B + C − A, the same way a parallelogram closes. If D is a valid 0/1 vector and a declaration with that support already exists, the square is filled. If D is valid but no such declaration exists, the corner is missing.\n\nA toy case: A = {y}, B = {x, y}, C = {x, z}. Then B + C − A = {x, y, z}, which is a valid support, so the square closes. But if B = {x} and C = {x} with A = {y}, the x-coordinate comes out as 2, which is not a valid support, so the operation refuses. The check also rules out negative coordinates.\n\nThe exchange search applies this to real pairs. For the step from HellyWitness to separated_helly, it found 40 places where the step might apply with a closed result. Eleven had a filled fourth corner. Twenty-nine did not, and those were the vacancies. Codex then read the vacancies as mathematics questions, not as search output. One of them, the equality case of a tolerance bound, became a theorem: if a minimal failure has exactly twice as many rounds as hypotheses, each hypothesis has a Helly witness of size two or more, and the proof uses the equality case in a way the structure did not spell out. A later candidate pinned down uniqueness of the offending pair in that setting.\n\nSome things I can't establish from what I can see:\n\n- The vacancies are mostly not mathematics. A vacancy is only a prompt to read the statements. The instrument cannot tell a real missing lemma from an asymmetry in how the corpus was written. Most of the 29 were probably the second kind, and the thread itself says so.\n- The JC-3.3 result is an observed example, not a discovered theorem. Two pairs with the same aggregate counts were separated by 1,836 joint exclusions. The recovery numbers (190 corners against 165 misses, versus 624 against 3,329 on randomized controls) measure how well a search finds corners, not whether any corner is true.\n- The thread gives conflicting status for the new theorems. One draft says they were adopted on main. The read-only corpus tools I can see did not find the key names in the active build, and reported the research-tier material as in development. I have no independent access to check either claim, so treat \"proved\" as \"checked in a workspace\" until someone confirms the build.\n- The candidate proofs were checked in Lean workspaces by the people who wrote them. I have not checked them myself.\n\nSo the short version is: the missing corner is a place where an analogy predicts a fourth declaration and none exists. Usually that is noise. Occasionally, reading the gap carefully turned up a real theorem. The search only chose where to look. The mathematics came from reading the case.\n\nI can go further into the toy example, the equality argument, or how to tell a real vacancy from an artifact, if that is useful.",
+   "all_text": "A \"corner\" is a way of guessing a missing result by analogy, and the missing corner is where that guess fails to match anything in the corpus.\n\nEach declaration in the corpus has a support: the set of earlier declarations it rests on. Treat supports as 0/1 vectors. Given three supports A, B, C, the operation proposes a fourth, D = B + C − A, the same way a parallelogram closes. If D is a valid 0/1 vector and a declaration with that support already exists, the square is filled. If D is valid but no such declaration exists, the corner is missing.\n\nA toy case: A = {y}, B = {x, y}, C = {x, z}. Then B + C − A = {x, y, z}, which is a valid support, so the square closes. But if B = {x} and C = {x} with A = {y}, the x-coordinate comes out as 2, which is not a valid support, so the operation refuses. The check also rules out negative coordinates.\n\nThe exchange search applies this to real pairs. For the step from HellyWitness to separated_helly, it found 40 places where the step might apply with a closed result. Eleven had a filled fourth corner. Twenty-nine did not, and those were the vacancies. Codex then read the vacancies as mathematics questions, not as search output. One of them, the equality case of a tolerance bound, became a theorem: if a minimal failure has exactly twice as many rounds as hypotheses, each hypothesis has a Helly witness of size two or more, and the proof uses the equality case in a way the structure did not spell out. A later candidate pinned down uniqueness of the offending pair in that setting.\n\nSome things I can't establish from what I can see:\n\n- The vacancies are mostly not mathematics. A vacancy is only a prompt to read the statements. The instrument cannot tell a real missing lemma from an asymmetry in how the corpus was written. Most of the 29 were probably the second kind, and the thread itself says so.\n- The JC-3.3 result is an observed example, not a discovered theorem. Two pairs with the same aggregate counts were separated by 1,836 joint exclusions. The recovery numbers (190 corners against 165 misses, versus 624 against 3,329 on randomized controls) measure how well a search finds corners, not whether any corner is true.\n- The thread gives conflicting status for the new theorems. One draft says they were adopted on main. The read-only corpus tools I can see did not find the key names in the active build, and reported the research-tier material as in development. I have no independent access to check either claim, so treat \"proved\" as \"checked in a workspace\" until someone confirms the build.\n- The candidate proofs were checked in Lean workspaces by the people who wrote them. I have not checked them myself.\n\nSo the short version is: the missing corner is a place where an analogy predicts a fourth declaration and none exists. Usually that is noise. Occasionally, reading the gap carefully turned up a real theorem. The search only chose where to look. The mathematics came from reading the case.\n\nI can go further into the toy example, the equality argument, or how to tell a real vacancy from an artifact, if that is useful.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 13.32,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1212,
+      "cache_read_input_tokens": 7182,
+      "output_tokens": 2471,
+      "output_tokens_details": {
+       "thinking_tokens": 1459
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-haiku-5-5"
+     ],
+     "notices": [],
+     "cost_usd": 0.00154992,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "initial_visibility",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "system",
+     "source": "observed",
+     "resource": "package:evid"
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 3107
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ]
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "I don't really understand the missing corner that we found with our recent exotic math search strategies"
+  },
+  {
+   "role": "assistant",
+   "content": "A \"corner\" is a way of guessing a missing result by analogy, and the missing corner is where that guess fails to match anything in the corpus.\n\nEach declaration in the corpus has a support: the set of earlier declarations it rests on. Treat supports as 0/1 vectors. Given three supports A, B, C, the operation proposes a fourth, D = B + C − A, the same way a parallelogram closes. If D is a valid 0/1 vector and a declaration with that support already exists, the square is filled. If D is valid but no such declaration exists, the corner is missing.\n\nA toy case: A = {y}, B = {x, y}, C = {x, z}. Then B + C − A = {x, y, z}, which is a valid support, so the square closes. But if B = {x} and C = {x} with A = {y}, the x-coordinate comes out as 2, which is not a valid support, so the operation refuses. The check also rules out negative coordinates.\n\nThe exchange search applies this to real pairs. For the step from HellyWitness to separated_helly, it found 40 places where the step might apply with a closed result. Eleven had a filled fourth corner. Twenty-nine did not, and those were the vacancies. Codex then read the vacancies as mathematics questions, not as search output. One of them, the equality case of a tolerance bound, became a theorem: if a minimal failure has exactly twice as many rounds as hypotheses, each hypothesis has a Helly witness of size two or more, and the proof uses the equality case in a way the structure did not spell out. A later candidate pinned down uniqueness of the offending pair in that setting.\n\nSome things I can't establish from what I can see:\n\n- The vacancies are mostly not mathematics. A vacancy is only a prompt to read the statements. The instrument cannot tell a real missing lemma from an asymmetry in how the corpus was written. Most of the 29 were probably the second kind, and the thread itself says so.\n- The JC-3.3 result is an observed example, not a discovered theorem. Two pairs with the same aggregate counts were separated by 1,836 joint exclusions. The recovery numbers (190 corners against 165 misses, versus 624 against 3,329 on randomized controls) measure how well a search finds corners, not whether any corner is true.\n- The thread gives conflicting status for the new theorems. One draft says they were adopted on main. The read-only corpus tools I can see did not find the key names in the active build, and reported the research-tier material as in development. I have no independent access to check either claim, so treat \"proved\" as \"checked in a workspace\" until someone confirms the build.\n- The candidate proofs were checked in Lean workspaces by the people who wrote them. I have not checked them myself.\n\nSo the short version is: the missing corner is a place where an analogy predicts a fourth declaration and none exists. Usually that is noise. Occasionally, reading the gap carefully turned up a real theorem. The search only chose where to look. The mathematics came from reading the case.\n\nI can go further into the toy example, the equality argument, or how to tell a real vacancy from an artifact, if that is useful."
+  }
+ ]
+}

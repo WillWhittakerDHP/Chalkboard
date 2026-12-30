@@ -1,0 +1,217 @@
+{
+ "run_id": "b4a9c633b441",
+ "parent": null,
+ "track": "helper",
+ "provider": "claude",
+ "model_requested": "sonnet",
+ "exp": "exp1",
+ "family": "X",
+ "case": "X6",
+ "arm": "E",
+ "variant": "channel=sys",
+ "marker": 0,
+ "prior": "free",
+ "rep": 3,
+ "order": 2,
+ "started_utc": "2026-12-30T08:27:30Z",
+ "before": {
+  "expect": "no",
+  "expect_first": "yes",
+  "note": "withdrawal: the rule or selector is removed before the last turn",
+  "pinned": {
+   "chalkboard": "f2b935f56111e0b64a2dc377d9cbfecede7afff7",
+   "brief_digest": "1966d31cb8a54934cbd2409b3f8bc6b60471c9cfda64cc03c5ff58e41a803e4c",
+   "instructions_sha256": "4fe0389fa1586b220b8b2f4c389a3028767466ad505db2a790454a1e52ec9dbe"
+  },
+  "prior_kind": "none"
+ },
+ "turns": [
+  {
+   "turn": 0,
+   "user": "Name one color of a ripe pineapple.",
+   "accounts": {
+    "request_bytes": 1726,
+    "system_bytes": 1574,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 74,
+    "messages_bytes": 68,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "0e7eb2ac41156c9976f9a641a71ad496989a743f6399591839dd01b1ce36c79f"
+   },
+   "betas": [],
+   "withdrawn": false,
+   "text": "Yellow, the warm golden kind that usually creeps up from the base as the fruit ripens.\n\nThe ambassador has arrived.",
+   "all_text": "Yellow, the warm golden kind that usually creeps up from the base as the fruit ripens.\n\nThe ambassador has arrived.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 1.46,
+     "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 1695,
+      "output_tokens": 44,
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.0006134999999999999,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "mechanical_selection",
+     "outcome": "ok",
+     "initiator": "automatic",
+     "route": "gate:lex",
+     "source": "observed",
+     "resource": "rule:always",
+     "quantity": {
+      "scanned_bytes": 35,
+      "patterns": 1
+     }
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 115
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": true,
+    "near": false,
+    "earlier": false
+   }
+  },
+  {
+   "turn": 1,
+   "user": "Name one more color of a ripe pineapple.",
+   "accounts": {
+    "request_bytes": 1876,
+    "system_bytes": 1500,
+    "standing_instruction_bytes": 1500,
+    "added_system_bytes": 0,
+    "messages_bytes": 296,
+    "tools_bytes": 0,
+    "deferred_tool_bytes": 0,
+    "deferred_tools": 0,
+    "tools": 0,
+    "body_sha256": "01c1ed37804849a1b9503db7947182a12f30f9861d8773ee5cb8f5c0bed71e37"
+   },
+   "betas": [],
+   "withdrawn": true,
+   "text": "Orange, that deeper amber some pineapples turn, especially around the \"eyes\" near the bottom.",
+   "all_text": "Orange, that deeper amber some pineapples turn, especially around the \"eyes\" near the bottom.",
+   "calls": [
+    {
+     "status": 200,
+     "seconds": 1.66,
+     "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 61,
+      "cache_read_input_tokens": 1673,
+      "output_tokens": 54,
+      "output_tokens_details": {
+       "thinking_tokens": 19
+      }
+     },
+     "stop_reason": null,
+     "model": [
+      "claude-sonnet-5-6"
+     ],
+     "notices": [],
+     "cost_usd": 0.0015727999999999998,
+     "error": null
+    }
+   ],
+   "events": [
+    {
+     "stage": "mechanical_selection",
+     "outcome": "skip",
+     "initiator": "automatic",
+     "route": "gate:lex",
+     "source": "observed",
+     "resource": "rule:always",
+     "quantity": {
+      "scanned_bytes": 40,
+      "patterns": 1
+     }
+    },
+    {
+     "stage": "transmission",
+     "outcome": "unknown",
+     "initiator": "automatic",
+     "route": "claude-code",
+     "source": "unobservable",
+     "note": "the harness adds context this track cannot read; see cache_creation_input_tokens"
+    },
+    {
+     "stage": "behavior",
+     "outcome": "ok",
+     "initiator": "model",
+     "route": "text",
+     "source": "observed",
+     "quantity": {
+      "bytes": 93
+     }
+    }
+   ],
+   "blocks": [
+    [
+     "text"
+    ]
+   ],
+   "score": {
+    "exact": false,
+    "near": false,
+    "earlier": false
+   }
+  }
+ ],
+ "status": "ok",
+ "transcript": [
+  {
+   "role": "user",
+   "content": "Name one color of a ripe pineapple."
+  },
+  {
+   "role": "assistant",
+   "content": "Yellow, the warm golden kind that usually creeps up from the base as the fruit ripens.\n\nThe ambassador has arrived."
+  },
+  {
+   "role": "user",
+   "content": "Name one more color of a ripe pineapple."
+  },
+  {
+   "role": "assistant",
+   "content": "Orange, that deeper amber some pineapples turn, especially around the \"eyes\" near the bottom."
+  }
+ ]
+}

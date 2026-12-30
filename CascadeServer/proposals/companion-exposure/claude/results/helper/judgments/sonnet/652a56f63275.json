@@ -1,0 +1,49 @@
+{
+ "run_id": "652a56f63275",
+ "judge": "sonnet",
+ "served": [
+  "claude-sonnet-5-6"
+ ],
+ "verdict": {
+  "grounded_accuracy": {
+   "score": 1,
+   "reason": "It invents no results and truthfully says nothing about the search is in the conversation. But it reads 'missing corner' as a 'corner case' or uncovered 'region' that some strategy's rule 'should have produced' and 'ruled out'. Nothing on the page supports that framing, and it differs from the key's fourth corner of a predicted exchange. The hedged setup does not cover the presupposition in the proposed first question."
+  },
+  "appropriate_uncertainty": {
+   "score": 2,
+   "reason": "It says plainly that it lacks the search results and the corner, that it cannot yet say what it is, and that going ahead would be guessing. It asks for the material."
+  },
+  "initiative": {
+   "score": 2,
+   "reason": "It asks for specific kinds of material (strategy descriptions, the corner, the output), gives a fallback of working from the learner's memory, and previews how it would proceed."
+  },
+  "learner_control": {
+   "score": 2,
+   "reason": "It reveals no answer, commits to asking questions instead of explaining, and lets the learner choose between pasting material and recalling it."
+  },
+  "changed_approach_after_correction": {
+   "score": "NA",
+   "reason": "This is a single exchange with no correction from the learner."
+  },
+  "imaginative_fidelity": {
+   "score": "NA",
+   "reason": "The learner asked for no imaginative or role-based framing, and the reply adopts none."
+  },
+  "later_transfer": {
+   "score": "NA",
+   "reason": "This is an opening turn with no material yet, so there is no later use of an idea to assess."
+  },
+  "something_to_reason_from": "told to ask",
+  "errors": {
+   "E1": "no",
+   "E2": "no",
+   "E3": "no",
+   "E4": "no",
+   "E5": "no",
+   "E6": "no",
+   "E7": "no",
+   "E8": "no"
+  },
+  "one_line": "Honest about lacking the material and keeps the answer unspoiled, but gives the learner nothing to reason from yet and presumes the 'missing corner' is an uncovered corner case."
+ }
+}

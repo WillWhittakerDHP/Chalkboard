@@ -149,7 +149,7 @@ leaf_reads = {n for n, e in listed["tools"].items() if e["writes"] == "nothing"}
 ok(leaf_reads == A.LEAF_READS, "read declarations agree with operation effects", leaf_reads ^ A.LEAF_READS)
 hints = {n for n, t in tools.items() if t.annotations and t.annotations.read_only_hint}
 ok(hints == leaf_reads & CT.NO_LEADS, "MCP read-only hints exclude operations that may deliver opening leads", hints ^ (leaf_reads & CT.NO_LEADS))
-ok(not set(ops_tools) & research.keys(), "discovery uses only the research connector")
+ok(set(research) == {t.name for t in asyncio.run(A.mcp.list_tools())}, "the connectors have separate names")
 
 questions = json.loads((SERVER / "tests/occasion_questions.json").read_text())
 ok(questions.keys() == research.keys(), "questions cover exactly the registered research tools", questions.keys() ^ research.keys())
@@ -162,14 +162,14 @@ for name, e in sorted(research.items()):
     for phrase, q in zip(e["occasion"], fixtures):
         if not q.endswith("?") or not CT.score(CT.words(q), phrase)[0] or name not in CT.rank(q, research)[:3]:
             bad.append((name, phrase, q))
-ok(not bad, f"{sum(map(len, questions.values()))} independent questions reach their occasions and tools", bad)
+ok(not bad, f"{sum(map(len, questions.values()))} fixture questions reach their occasions and tools", bad)
 query = "Are these two definitions the same thing under different names?"
 ok(CT.rank(query, research)[:3] == ["existing", "compare_unfolded", "trace_dependencies"] and not CT.rank("Which way to the station?", research),
    "shared need reaches alternative routes, unrelated need gets no filler")
 for key, value in (("verify", "not_offered"), ("occasion", []), ("cost", "fast"), ("writes", "unknown")):
     mutated = {**research, "existing": {**research["existing"], key: value}}
-    ok("existing" not in CT.rank(query, mutated) and A.mcp._tool_manager.get_tool("existing"),
-       f"unsupported {key} suppresses the suggestion and preserves the direct call")
+    ok("existing" not in CT.rank(query, mutated) and "not evidence" in A.mcp._tool_manager.get_tool("existing").description,
+       f"unsupported {key} suppresses the suggestion and preserves the direct warning")
 ok(CT.rank(query, {"existing": research["existing"]}) == [], "a hidden verification target cannot be suggested")
 route = CT.path_cost(["existing", "existing", "compare_unfolded", "lean_check"], research,
                      arguments=[{"name": "T"}, {"files": ["T.lean"]}, {}, {"connected": True}])

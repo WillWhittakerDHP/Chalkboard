@@ -47,13 +47,16 @@ def rank(need, entries, *, available=None):
 
 def cost(name, entry, arguments=None):
     """Estimate the ordinary call, adjusted for known expensive variants. No estimate of waiting time."""
+    if entry.get("cost") not in COSTS:
+        return "unknown"
     args = arguments or {}
-    if name == "existing" and args.get("files") or name == "search_theorems" and args.get("match") == "loogle" \
-            or name == "find_related_mathlib_results" and args.get("pattern") is not None:
+    if (name == "existing" and args.get("files")
+            or name == "search_theorems" and args.get("match") == "loogle"
+            or name == "find_related_mathlib_results" and args.get("pattern") is not None):
         return "workspace"
     if name == "lean_check" and args.get("connected"):
         return "heavy"
-    return entry.get("cost") if entry.get("cost") in COSTS else "unknown"
+    return entry["cost"]
 
 
 def path_cost(names, entries, *, arguments=None):
@@ -74,7 +77,7 @@ def effects(name, entry, *, mcp=True, arguments=None):
     if mcp and name not in NO_LEADS:
         out.append(LEADS)
     writes = entry.get("writes") or "unknown"
-    if arguments is not None:
+    if arguments is not None and writes != "unknown":
         a = arguments
         if (name == "existing" and not a.get("files")
                 or name == "opening_leads" and a.get("kind")
@@ -96,7 +99,7 @@ def consumers(surface):
     for name, entry in tools.items():
         if (target := entry.get("verify")) in tools:
             result[target].append(("verify", name))
-        for reader in sorted(set(re.findall(r"\b[a-z][a-z0-9_]*\b", entry["read_back"])) & tools.keys()):
+        for reader in set(re.findall(r"\b[a-z][a-z0-9_]*\b", entry["read_back"])) & tools.keys():
             result[name].append(("read_back", reader))
     for kind, rows in [("rest", surface["rest"]), *surface["services"].items()]:
         for route, entry in rows.items():

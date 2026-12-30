@@ -377,8 +377,6 @@ def bwrap_argv(ws, ident, merged, cwd, corpus=()):
         a += ["--ro-bind", str(directory), "/lab/directory"]
     if BEAM.is_dir():
         a += ["--ro-bind", str(BEAM), str(BEAM)]
-    if LOOGLE.is_dir():
-        a += ["--ro-bind", str(LOOGLE), str(LOOGLE)]
     a += corpus
     a += ["--chdir", cwd, "--clearenv",
           "--setenv", "PATH", f"{tc_bin(ident)}:{ELAN}/bin:/usr/bin:/bin", "--setenv", "ELAN_HOME", str(ELAN),
@@ -477,7 +475,12 @@ def loogle_argv(ident, merged, args):
         module = "Mathlib"
     argv = [str(binary), "--json", "--interactive", "--module", module, "--index-mode", "read",
             "--index-file", str(index), "--max-results", args[1]]
-    return argv, ["--setenv", "LEAN_PATH", ":".join(libs)]
+    # Never expose the shared root. It also holds unrelated editions and refresh worktrees.
+    paths = [binary, index]
+    if corpus:
+        paths.append(d / "lib")
+    binds = [arg for path in paths for arg in ("--ro-bind", str(path), str(path))]
+    return argv, ["--setenv", "LEAN_PATH", ":".join(libs)], binds
 
 
 def run(job, ws, profile, args, readings=(), edition=None, record=None):
@@ -518,7 +521,7 @@ def run(job, ws, profile, args, readings=(), edition=None, record=None):
             die("sync runs in a research workspace")
         argv, cwd, tools = ["python3", "-I", "-B", f"/work/{TOOLS}/sync.py", *args], "/work", served_tools(edition)
     elif profile == "loogle":
-        (argv, env), cwd = loogle_argv(ident, merged, args), "/lab/foundation"
+        (argv, env, tools), cwd = loogle_argv(ident, merged, args), "/lab/foundation"
     else:
         argv, cwd = ["lake", *args], "/lab/foundation"
     look = args[2] if profile == "elab" and args[1:2] == ["--corpus"] and len(args) > 2 else None

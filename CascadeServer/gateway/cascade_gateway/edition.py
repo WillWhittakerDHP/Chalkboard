@@ -64,8 +64,11 @@ def _record(d):
         return None, None
     # The refresh writes its independent aggregate last. Never join a stage to
     # another edition, even if the replacement files and their own metadata agree.
+    stages = doc.get("stages", {})
+    if not isinstance(stages, dict) or any(not isinstance(r, dict) or not isinstance(r.get("inputs", {}), dict)
+                                           for r in stages.values()):
+        raise C.GatewayError("the edition has malformed stage records")
     if "outputs" in doc:
-        stages = doc.get("stages") or {}
         outputs = {s: r["output"] for s, r in stages.items() if "output" in r}
         if doc["outputs"] != digest(outputs) or any(
                 outputs.get(k) != v for r in stages.values() for k, v in r.get("inputs", {}).items()):
@@ -158,7 +161,14 @@ def bind():
     """Resolve the served edition for the call that begins (trials.gate, before every tool). Everything the call reads,
     and what signs its answer, is then of that one edition as it was named then, whatever is published, renamed or
     removed while the call runs: the next call sees the next one. Outside a call nothing is bound, and each look reads."""
-    SNAP.set((_resolve(),))
+    try:
+        snapshot = _resolve()
+    except C.GatewayError as exc:
+        # This runs before Ops as well as research calls. Preserve the diagnostic and
+        # bind absence for the whole call, even if current changes before the next read.
+        SNAP.set(((None, None), str(exc)))
+    else:
+        SNAP.set((snapshot,))
 
 
 def served():
@@ -218,6 +228,10 @@ def stamp(build_id=None, of=None):
     `of`: what served() gave when an answer was read, for an answer that is given later: the stamp is then of the
     edition the answer came from, whatever is served by now."""
     d, doc = of or served()
+    snapshot = SNAP.get()
+    if d is None and snapshot and len(snapshot) > 1:
+        return {"state": "absent", "current": False, "why": snapshot[1],
+                **({"revision": PIN.get(), "pinned": True} if PIN.get() else {})}
     provenance = {"outputs": doc.get("outputs"), "sources": doc.get("sources")} if doc else {}
     if doc and doc.get("built_revision"):
         provenance["built_revision"] = built_revision(doc)

@@ -108,6 +108,11 @@ def summarize(tool, args):
 def record(via, tool, args, principal, outcome, error, secs):
     """Append one call record. Never raises."""
     try:
+        # Discovery retains attribution and outcome only. Neither rejected field names, diagnostics
+        # nor successful query text, objects and continuation handles belong in usage.
+        if tool == "guide":
+            args = {k: args.get(k) for k in ATTRIBUTION} if isinstance(args, dict) else {}
+            error = None
         s = summarize(tool, args)
         conn = getattr(principal, "name", None)
         rec = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "via": via, "tool": tool,

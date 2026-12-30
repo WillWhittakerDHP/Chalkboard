@@ -141,6 +141,7 @@ def give(commission, participant, scope=None, kind=None, offset=0):
     for r in new:
         counts[r[0]] = counts.get(r[0], 0) + 1
     out = {"role": role, "scope": scope or "the whole corpus", **({"not_in_the_corpus": unknown} if unknown else {})}
+    shown = []
     if kind:
         page = [r for r in new if r[0] == kind]
         out[kind] = [r[3] for r in page[offset:offset + PAGE]]
@@ -149,7 +150,7 @@ def give(commission, participant, scope=None, kind=None, offset=0):
     elif not new:
         out["unchanged"] = "nothing new or changed since what you were given" if rows else "no leads touch this scope"
     else:
-        shown, taken = [], {}
+        taken = {}
         for limit in (PER_KIND, SHOWN):                     # a couple of each kind first, then the best of what is left
             for r in new:
                 if len(shown) < SHOWN and r not in shown and taken.get(r[0], 0) < limit:
@@ -161,7 +162,8 @@ def give(commission, participant, scope=None, kind=None, offset=0):
         out["more"] = 'opening_leads(kind="…") lists one kind in full; inspect_definition, existing and sweep_candidates show what is behind one'
         out["note"] = "Generated, not judged: take up, reorder or set aside as the question needs. Nothing is owed on them."
     if not kind:
-        _write(f, {**had, "first": False, "told": (had["told"] + [r[2] for r in new])[-KEPT:]})
+        # The counts include leads beyond this page. Only the keys sent on it are spent.
+        _write(f, {**had, "first": False, "told": (had["told"] + [r[2] for r in shown])[-KEPT:]})
     return {**out, "from": ED.stamp()}
 
 

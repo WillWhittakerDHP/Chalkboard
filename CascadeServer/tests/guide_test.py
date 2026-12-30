@@ -1,0 +1,112 @@
+"""A clean synthetic commission. Run through both public dispatchers, including their middleware."""
+import json
+from unittest.mock import patch
+
+from synthetic_lab import A, C, call, ok, root, run
+
+GD = A.GD
+CID = "B9-A02"
+LEAD = {"commission": CID, "participant_id": "lead"}
+
+
+async def ask(tool="guide", rest=False, **args):
+    if rest:
+        done, body = await call(tool, args, rest=True)
+        assert done, (tool, body)
+        return json.loads(body)["result"]
+    res = await A.mcp.call_tool(tool, args)
+    assert not res.is_error, res
+    return res.structured_content or json.loads(res.content[0].text)
+
+
+def files():
+    return {p.relative_to(root): p.read_bytes() for p in root.rglob("*")
+            if p.is_file() and not p.is_relative_to(A.U.USAGE)}
+
+
+async def main():
+    await ask("commission_open", rest=True, commission=CID, text="# Synthetic")
+    actor = await ask("participant_issue", rest=True, commission=CID, role="architect", request_id="issue-123456")
+    who = dict(LEAD, participant_id=actor["participant_id"])
+    retry = await ask("participant_issue", rest=True, commission=CID, role="architect", request_id="issue-123456")
+    ok(retry["participant_id"] == who["participant_id"], "A9 retry with same request_id identifies same reader")
+    d = A.ED.home() / "current"
+    d.mkdir(parents=True, exist_ok=True)
+    def publish(char):
+        (d / "EDITION.json").write_text(json.dumps({"schema": A.ED.SCHEMA, "revision": char * 40, "foundation_build": "fixture"}))
+    publish("a")
+    opening = A.LE._file(CID, who["participant_id"])
+    before = files()
+    word = "uniquePreviewMarker"
+    for rest in (False, True):
+        face = "REST" if rest else "MCP"
+        with patch.object(A.LE, "with_first_call", side_effect=AssertionError), patch.object(A.Q, "absorb", side_effect=AssertionError):
+            result = await ask(rest=rest, need="same thing under different names", object="T.main", **who)
+            ok(result["options"] and result["options"][0]["do"]["tool"] == "existing"
+               and result["options"][0]["do"]["arguments"]["name"] == "T.main", f"{face} A1 specific call", result)
+            result = await ask(rest=rest, need="is this already here", **who)
+            ok(result["options"] and result["options"][0].get("supply") == ["name"], f"{face} A1 asks for name", result)
+            result = await ask(rest=rest, need=word, **who)
+            ok(result["state"] == "no match" and "lab_status" in result["next"], f"{face} A1 abstain", result)
+            result = await ask(rest=rest, **who)
+            ok(result.get("id") == "role:architect" and result["text"] and result["mandatory"], f"{face} specialist", result)
+        ok(before == files() and json.loads(opening.read_text())["first"], f"{face} A6 no preview effect beyond usage")
+        await call("guide", {**who, word: word}, rest=rest)
+        ok(not any(word in p.read_text() for p in A.U.USAGE.glob("*.jsonl")), f"{face} A24 no question or invalid key persisted")
+    for key in GD.procedures.catalog():
+        if key.startswith("role:"):
+            reply = await ask(**LEAD, role=key[5:])
+            ok(reply.get("id") == key and reply.get("mandatory"), f"complete {key}", reply)
+    ok((await ask(**who, role="banker"))["state"] == "unavailable", "role filter cannot extend a remit")
+    for at in (dict(LEAD, participant_id="nobody"), dict(LEAD, commission="CE-91")):
+        ok((await ask(**at)) == {"state": "unavailable", "safeguards": GD.LOCKED}, "A13 unknown identity gets fixed text")
+    ok(not (await call("guide", {"commission": CID, "need": word}))[0], "A13 omitted identity refused")
+    with patch.object(A.R, "member", side_effect=A.R.Unavailable("offline")):
+        ok((await ask(**who))["state"] == "unavailable", "A13 registry unavailable")
+    for name in ("review_declaration", "participant_issue", "workspace_publish", "opening_leads"):
+        out = await ask(**LEAD, capability=name)
+        ok(not out["options"] and "not enforced" in out["safeguards"], "A13 no sensitive recommendation " + name)
+    params = (await ask(**LEAD, capability="get_active_foundation"))["options"][0]["parameters"]
+    ok("changes" in params and not (await call("get_active_foundation", {"spurious": True}))[0], "A2 typed and generic arguments")
+    known = await ask(**LEAD, capability="lean_verify")
+    ok(known["options"][0]["cost"] == "heavy", "direct lookup by name")
+    rows = GD.register()
+    for n in ("get_active_foundation", "lab_status", "inspect_definition", "trace_dependencies"):
+        rows[n]["occasion"] = ["tiedfixture"]
+    with patch.object(GD, "register", return_value=rows):
+        page = await ask(**LEAD, need="tiedfixture")
+        last = await ask(**LEAD, need="tiedfixture", more=page["more"])
+        ok(len(page["options"]) == 3 and len(last["options"]) == 1 and not last["not_shown"], "decisive fourth reachable")
+        publish("b")
+        ok((await ask(**LEAD, need="tiedfixture", more=page["more"]))["state"] == "restart", "edition drift")
+    ok((await ask(**LEAD, previous="old"))["state"] == "changed", "A8 stale brief")
+    tool = A.mcp._tool_manager.get_tool("lab_status")
+    old = A.tool_list(A.mcp, "test")
+    with patch.object(tool, "description", "changed contract"):
+        now = A.tool_list(A.mcp, "test")
+        ok(old["tools_digest"] == now["tools_digest"] and old["contract_digest"] != now["contract_digest"], "A17 semantics drift")
+    stale = GD.startup()["text"]
+    ok("my_tools" in stale and "commission_status" in stale, "A17 status gives usable recovery without guide")
+    # The synthetic statement-only reading is the only state in which even status must hide the edition.
+    with patch.object(A.RV, "state", return_value={"declaration": "T.main"}):
+        for rest in (False, True):
+            reply = await ask("status" if rest else "lab_status", rest=rest, **who)
+            ok(reply == {"safeguards": GD.LOCKED}, "A5 A7 locked status has no optional field", reply)
+            done, answer = await call("guide", {**who, "need": word}, rest=rest)
+            ok(not done and "first reading" in answer and "options" not in answer, "locked preview refused", answer)
+    ok(json.loads(opening.read_text())["first"], "A6 locked path leaves next delivery intact")
+    with patch.object(A.LE, "_rows", return_value=[("family", 7, "id1", "synthetic item", [], [])]):
+        done, reply = await call("commission_status", who)
+        ok(done and "synthetic item" in reply and json.loads(opening.read_text())["told"] == ["id1"],
+           "A6 next eligible MCP call still delivers exactly that lead", reply)
+    actor = await ask("participant_issue", rest=True, commission=CID, role="architect", independent=True)
+    protected = dict(LEAD, participant_id=actor["participant_id"])
+    result = await ask(**protected, need="division")
+    ok(not result["options"] and "division" not in result, "A21 no unsolicited recruitment")
+    await ask("commission_amend", rest=True, commission=CID, participant_id="owner", text="# Changed qualifier")
+    changed = await ask(**LEAD, previous=known["brief_digest"])
+    ok(changed["state"] == "changed" and changed["brief_digest"] != known["brief_digest"],
+       "A8 a real amendment invalidates a continuation")
+
+
+run(main)

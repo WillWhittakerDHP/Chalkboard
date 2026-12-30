@@ -41,6 +41,7 @@
   "find_related_mathlib_results": ["How do I search the pinned Mathlib?"],
   "first_reading": ["How do I record my first reading of a statement?"],
   "get_active_foundation": ["How can I tell which foundation build is active?"],
+  "guide": ["Which tool should I use?", "How do I read my assignment rules?"],
   "inspect_definition": ["Where do I inspect the definition of a declaration?", "How do I read this theorem's exact statement?"],
   "inspect_experimental": ["How do I inspect a declaration in an experimental revision?"],
   "inspect_proof_goals": ["How do I show the proof goals before this line?"],

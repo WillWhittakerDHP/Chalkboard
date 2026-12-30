@@ -1,11 +1,11 @@
 # CE-598 · Claude Messages leg
 
-Participant `claude-1`. Issue 50. Read `INITIAL.md` first. It is the independent interim return.
+Participant `claude-1`. Issue 50. Read `JOINT_CLAUDE.md` first: it is what the Claude leg holds after the exchange with Codex. `INITIAL.md` is the independent interim return, fixed by digest before that exchange.
 
 | File | What it is |
 |---|---|
 | `INITIAL.md` | Interim return: what was learned, what is blocked, what to do next |
-| `RECOMMENDATION.md` | Provisional recommendation by circumstance, written after the interim return |
+| `JOINT_CLAUDE.md` | The Claude half of the joint return, after the reciprocal challenge |
 | `FREEZE.md` | The comparison as frozen before any output was inspected, with predictions |
 | `NOTEBOOK.md` | Chronological record of every run and every change after the freeze |
 | `pack/` | The test pack. Standard library Python, no installation |
@@ -33,6 +33,8 @@ ANTHROPIC_API_KEY=... python3 run.py skills delete    # removes the retained pro
 ```
 
 The `api` track is untested against the live API: no credential existed when it was written. Expect to repair small things on first contact, and record each repair in `NOTEBOOK.md`.
+
+`pack/explore_exchange.py` and `pack/helper_skill_analog.py` hold the exploratory runs made for the exchange; each is entered in `NOTEBOOK.md`.
 
 The `helper` track (`--track helper --model haiku|sonnet`) drives headless Claude Code. It needs a signed-in `claude` on the path. It is a different agent product: the harness adds an environment block, a model line, a token counter, session context, the date and an attribution note to every request (listed in `NOTEBOOK.md`). It can express arms A, B and the `system` channel of E only, and certifies nothing about the API path.
 

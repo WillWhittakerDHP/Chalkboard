@@ -340,8 +340,10 @@ def jobs(exp, a):
         adv = ROOT / 'pack' / 'fixtures' / 'evidence' / 'adverse_packets.json'
         if fam('V') and adv.exists():
             for name, pk in json.loads(adv.read_text()).items():
+                # the recorded adverse trials ran before any contract existed; contract=on is the same packet under it
                 out += [dict(family='V', case=dict(id='V-' + name, n=0, adverse=name), arm=arm, variant=X.variant(v),
-                             packets={'missing-corner': pk}) for arm, v in [('B', 'content=both'), ('E', 'channel=sys')] if want(arm)]
+                             packets={'missing-corner': pk}) for arm, v in [('B', 'content=both'), ('E', 'channel=sys'),
+                                                                            ('B', 'content=both,contract=off'), ('E', 'channel=sys,contract=off')] if want(arm)]
     for j in out:
         j.update(track=a.track, model=a.model, exp=exp, marker=a.marker, rep=a.rep)
         j['run_id'] = X.sha(json.dumps([a.track, a.model, exp, j['family'], j['case']['id'], j['arm'], X.vname(j['variant']),

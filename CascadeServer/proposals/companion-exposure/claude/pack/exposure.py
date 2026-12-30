@@ -263,8 +263,33 @@ def render_item(it):
     return f"{head}\nSource: {it.get('source_url', '')}{links}\n{it['text']}"
 
 
-def render_packet(pk, hide=()):
-    return '\n\n'.join(render_item(it) for it in pk['items'] if it['id'] not in hide)
+def pinned_pairs(name):
+    """The required groups of a collection, read from the pinned copy and never from a packet handed in for
+    a trial: a damaged packet cannot vouch for its own pairs."""
+    base = packet(name)
+    return base.get('travel_together', []) + base.get('freshness_pairs', [])
+
+
+def emit(pk, want, hide=(), contract=None, missing='withhold'):
+    """The one place records leave from, whatever the route. Returns (records in the packet's own order, notes).
+    `contract` names the collection whose pinned pairs apply; None is the unchecked original, kept for adverse
+    trials. A note never names a record that is not delivered: permission to return content and permission to
+    disclose that something exists are different."""
+    order = [it['id'] for it in pk['items']]
+    available = {i for i in order if i not in hide}
+    want = [i for i in want if i in available]
+    if contract is None:
+        return [it for it in pk['items'] if it['id'] in want], []
+    deliver, notes, withheld = closure(want, pinned_pairs(contract), available, missing)
+    out = [it for it in pk['items'] if it['id'] in deliver and it['id'] not in withheld]
+    if withheld:
+        return out, ['Some records on this matter are withheld: they cannot be delivered complete.']
+    return out, (['A record that these must travel with is not available here.'] if notes else [])
+
+
+def render_packet(pk, hide=(), contract=None, missing='withhold'):
+    items, notes = emit(pk, [it['id'] for it in pk['items']], hide, contract, missing)
+    return '\n\n'.join([render_item(it) for it in items] + notes)
 
 
 def keywords(name):
@@ -283,10 +308,12 @@ def select_collection(text):
     return None, scans
 
 
-def menu(names):
+def menu(names, pk=None, hide=(), contracted=True, missing='withhold'):
     lines = []
     for n in names:
-        lines += [f"{it['id']}: {it['title']}" for it in packet(n)['items']]
+        src = pk(n) if pk else packet(n)
+        items, _ = emit(src, [it['id'] for it in src['items']], hide, n if contracted else None, missing)
+        lines += [f"{it['id']}: {it['title']}" for it in items]
     return '\n'.join(lines)
 
 
@@ -313,12 +340,16 @@ def exp2_plan(arm, v, turns, state=None, hide=(), packets=None):
     guide = {'concise': d['concise'], 'contrast': d['concise'] + '\n\n' + d['contrast'],
              'wrong': d['concise'] + '\n\n' + d['wrong_example']}[v.get('guide', 'concise')]
     target = v.get('collection', 'missing-corner')
+    # contract=off and pair=off keep the unchecked original, for adverse trials only
+    contracted = v.get('contract', 'on') == 'on' and v.get('pair') != 'off'
+    missing = v.get('missing', 'withhold')
+    out = lambda n: render_packet(pk(n), hide, n if contracted else None, missing)
     if arm == 'A':
         return plan(arm, v, INS, msgs)
     if arm == 'B':
         content = v.get('content', 'both')
         parts = [INS] + ([guide] if content in ('both', 'disp') else []) + \
-                ([render_packet(pk(target), hide)] if content in ('both', 'evid') else [])
+                ([out(target)] if content in ('both', 'evid') else [])
         p = plan(arm, v, '\n\n'.join(parts), msgs)
         p['events'].append(ev('initial_visibility', 'ok', 'automatic', 'system', 'package:' + content))
         return p
@@ -339,13 +370,10 @@ def exp2_plan(arm, v, turns, state=None, hide=(), packets=None):
         hit = items.get(str(i.get('id', '')))
         if not hit:
             return 'No record has that identifier.'
-        if v.get('pair') == 'off':      # the original control: one record, its correction named and not delivered
-            return render_item(hit[1])
-        # paired read, checked at emission: a record never leaves without the records it must travel with
-        src = pk(hit[0])
-        deliver, notes, _ = closure([hit[1]['id']], src.get('travel_together', []) + src.get('freshness_pairs', []), set(items),
-                                    v.get('missing', 'tombstone'))
-        return '\n\n'.join([render_item(items[d][1]) for d in deliver] + notes)
+        # paired read, checked at emission: a record never leaves without the records it must travel with.
+        # With the contract off this is the original control: one record, its correction named and not delivered.
+        got, notes = emit(pk(hit[0]), [hit[1]['id']], hide, hit[0] if contracted else None, missing)
+        return '\n\n'.join([render_item(it) for it in got] + notes)
 
     def records_search(i):
         q = set(re.findall(r'[a-z]{3,}', str(i.get('query', '')).lower()))
@@ -355,7 +383,7 @@ def exp2_plan(arm, v, turns, state=None, hide=(), packets=None):
 
     def finding_records(i):
         n = str(i.get('collection', ''))
-        return guide + '\n\n' + render_packet(pk(n), hide) if n in names else 'No collection has that name. Known: ' + ', '.join(names)
+        return guide + '\n\n' + out(n) if n in names else 'No collection has that name. Known: ' + ', '.join(names)
 
     read_tool = {'name': 'records_read', 'description': 'Read one pinned source record of a Cascade finding by its identifier.',
                  'input_schema': {'type': 'object', 'properties': {'id': {'type': 'string'}}, 'required': ['id']}}
@@ -408,17 +436,17 @@ def exp2_plan(arm, v, turns, state=None, hide=(), packets=None):
                 docs = [{'type': 'document', 'source': {'type': 'text', 'media_type': 'text/plain', 'data': it['text']},
                          'title': f"{it['id']} {it['title']}",
                          'context': f"status: {it['status']}; corrects: {','.join(it.get('corrects', []))}; corrected by: {','.join(it.get('corrected_by', []))}; source: {it.get('source_url', '')}",
-                         'citations': {'enabled': True}} for it in pk(chosen)['items'] if it['id'] not in hide]
+                         'citations': {'enabled': True}} for it in emit(pk(chosen), [i['id'] for i in pk(chosen)['items']], hide, chosen if contracted else None, missing)[0]]
                 p['system'] = INS + '\n\n' + guide
                 p['messages'][last] = {'role': 'user', 'content': docs + [{'type': 'text', 'text': text}]}
-                p['doc_ids'] = [it['id'] for it in pk(chosen)['items'] if it['id'] not in hide]
+                p['doc_ids'] = [d['title'].split(' ')[0] for d in docs]
             else:
-                p['system'] = '\n\n'.join([INS, guide, render_packet(pk(chosen), hide)])
+                p['system'] = '\n\n'.join([INS, guide, out(chosen)])
             return p
         shown = names if forced else ([chosen] if chosen else [])
         if not shown:
             return p
-        p['system'] = '\n\n'.join([boundary(v), guide, 'Pinned records you can read with records_read:\n' + menu(shown)])
+        p['system'] = '\n\n'.join([boundary(v), guide, 'Pinned records you can read with records_read:\n' + menu(shown, pk, hide, contracted, missing)])
         p['tools'] = [read_tool]
         p['handlers'] = handlers
         if drop == 'choice':

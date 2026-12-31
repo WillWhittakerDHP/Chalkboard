@@ -32,6 +32,8 @@ python3 run.py tables --track api
 ANTHROPIC_API_KEY=... python3 run.py skills delete    # removes the retained provider artifacts
 ```
 
+Every billed command also needs `CE598_CAP_USD=<approved total>` and refuses to run without it. Each request reserves its worst case first, on disk, so the cap holds across runs, continuations and unknown outcomes. Container time is not a token cost and is not counted. Keep `--workers` at 1 or 2: reservations of parallel requests add up. `python3 pack/test_api_loop.py` checks the loop and the cap against a local stub, which is evidence about this code and not about Claude.
+
 The `api` track is untested against the live API: no credential existed when it was written. Expect to repair small things on first contact, and record each repair in `NOTEBOOK.md`.
 
 `pack/explore_exchange.py` and `pack/helper_skill_analog.py` hold the exploratory runs made for the exchange; each is entered in `NOTEBOOK.md`.

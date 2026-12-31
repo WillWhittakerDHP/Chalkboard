@@ -12,6 +12,8 @@ Two tracks, never mixed in one table:
   python3 run.py judge --track helper --judge sonnet
   python3 run.py tables --track helper
   python3 run.py account | probes | skills upload | skills delete     (api track only)
+
+The api track refuses to send a billed request unless CE598_CAP_USD holds the approved total.
 """
 import argparse
 import concurrent.futures as cf
@@ -51,7 +53,97 @@ def state():
 
 # ------------------------------------------------------------------ api track
 
+API_BASE = 'https://api.anthropic.com'
+# USD per million tokens, list prices read 30 December 2026 (reference/claude_spec_map.md 6.1). Recheck before a live run.
+PRICE = {'claude-haiku-5-5': dict(input=0.10, output=0.50), 'claude-sonnet-5-6': dict(input=2.0, output=10.0),
+         'claude-opus-5-6': dict(input=4.0, output=20.0)}
+SERVER_LOOP = 10        # documented default limit of the provider's own sampling loop within one request
+
+
+class Budget:
+    """A hard stop, kept on disk so that it spans runs. Each request reserves its worst case first; the reservation is
+    replaced by list-price usage when a response reports it and stands when the outcome is unknown. Container time is
+    not a token cost and is not counted here."""
+
+    def __init__(self, path=None):
+        self.path, self.lock = path, threading.Lock()
+
+    def file(self):
+        return self.path or Path(str(STATE_FILE) + '.spend')
+
+    def read(self):
+        return json.loads(self.file().read_text()) if self.file().exists() else {}
+
+    def write(self, entries):
+        self.file().write_text(json.dumps(entries))
+
+    @staticmethod
+    def rates(model, tokens):
+        if model not in PRICE:
+            raise SystemExit(f'refused: no price recorded for {model}, so its cost cannot be bounded')
+        k = 5 if model == 'claude-haiku-5-5' and tokens > 100000 else 1
+        return PRICE[model]['input'] * k / 1e6, PRICE[model]['output'] * k / 1e6
+
+    def worst(self, body):
+        # no token is shorter than a byte; 2x covers cache writes; 5,000 covers what the provider adds
+        server = bool(body.get('mcp_servers') or body.get('container') or any('input_schema' not in t for t in body.get('tools', [])))
+        loops, given, out = (SERVER_LOOP + 1) if server else 1, X.nbytes(body) + 5000, body['max_tokens']
+        # inside a server loop each pass can read again everything written and returned before it
+        total = 0.0
+        for i in range(loops):          # the long-prompt price goes by the size of each prompt, not by their sum
+            prompt = given + i * (out + 25000)
+            ri, ro = self.rates(body['model'], prompt)
+            total += 2 * prompt * ri + out * ro
+        return total
+
+    def reserve(self, body):
+        cap = float(os.environ.get('CE598_CAP_USD') or 0)
+        if cap <= 0:
+            raise SystemExit('refused: set CE598_CAP_USD to the approved total for this study before any billed call')
+        need = self.worst(body)
+        with self.lock:
+            e = self.read()
+            spent = sum(e.values())
+            if spent + need > cap:
+                raise RuntimeError(f'budget stop: {spent:.4f} used or reserved, next worst case {need:.4f}, cap {cap:.2f} USD')
+            rid = uuid.uuid4().hex
+            e[rid] = need
+            self.write(e)
+        return rid
+
+    def settle(self, rid, model, usage, status):
+        if status != 200 and not 400 <= status < 500:
+            return              # unknown outcome: the reservation stands
+        cost = 0.0
+        if usage:
+            r, w = usage.get('cache_read_input_tokens') or 0, usage.get('cache_creation_input_tokens') or 0
+            i = usage.get('input_tokens') or 0
+            ri, ro = self.rates(model, i + r + w)
+            cost = (i + 2 * w + 0.1 * r) * ri + (usage.get('output_tokens') or 0) * ro
+        elif status == 200:
+            return
+        with self.lock:
+            e = self.read()
+            e[rid] = cost
+            self.write(e)
+
+
+BUDGET = Budget()
+
+
 def api(method, path, body=None, betas=(), raw=None):
+    """One request. Only POST /v1/messages is billed by tokens; it cannot be sent without a reservation."""
+    if (method, path) != ('POST', '/v1/messages'):
+        return _api(method, path, body, betas, raw)
+    if not os.environ.get('ANTHROPIC_API_KEY'):
+        raise SystemExit('blocked: no authorized credential. ANTHROPIC_API_KEY is not set.')
+    rid = BUDGET.reserve(body)
+    out = _api(method, path, body, betas, raw)
+    BUDGET.settle(rid, body['model'], out[1].get('usage'), out[0])
+    return out
+
+
+def _api(method, path, body=None, betas=(), raw=None):
     key = os.environ.get('ANTHROPIC_API_KEY')
     if not key:
         raise SystemExit('blocked: no authorized credential. ANTHROPIC_API_KEY is not set.')
@@ -63,7 +155,7 @@ def api(method, path, body=None, betas=(), raw=None):
         data, h['content-type'] = json.dumps(body, ensure_ascii=False).encode(), 'application/json'
     if raw:
         data, h['content-type'] = raw
-    req = urllib.request.Request('https://api.anthropic.com' + path, data=data, headers=h, method=method)
+    req = urllib.request.Request(API_BASE + path, data=data, headers=h, method=method)
     t = time.time()
     try:
         with urllib.request.urlopen(req, timeout=600) as r:

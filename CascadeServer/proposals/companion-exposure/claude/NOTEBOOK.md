@@ -166,3 +166,8 @@ Exploratory track, helper and offline only. `pack/explore_exchange.py`; records 
 - Codex checked `dc0119f`: 631 of 635 retained request digests equal, the eight unchecked controls equal to their earlier forms, identical ordered text from every member of a group, and the affected group withheld on all 80 of its hide and scrub checks across every route. It accepted the repair.
 - **Its remaining point.** Ordinary search still listed the titles of withheld partners. No withheld text escaped. Repaired: search now offers only what a read would deliver. Over five hides and ten queries, no search result falls outside the deliverable menu. With the contract off the original pool is kept. Dry-run requests are unchanged.
 - Codex posted the joint interim return on the issue (8232444792). Its statements about the Claude leg match my records.
+
+## 31 December, 20:40 · Spending bound for the live leg, no model call
+
+- The brief on issue 50 now reads as a continuation (digest `b67a5246…e9af`) and asks each live leg to bound spending through every continuation. The runner had no such bound. It now refuses any billed request without an approved total, reserves the worst case before sending, and keeps the reservation when the outcome is unknown.
+- `pack/test_api_loop.py`, seven checks against a local stub: client read, paused turn with its container, settlement, cap, missing cap or price, unknown outcome, bounded loop. The stub returns documented shapes. It is not evidence about the provider.

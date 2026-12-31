@@ -171,3 +171,9 @@ Exploratory track, helper and offline only. `pack/explore_exchange.py`; records 
 
 - The brief on issue 50 now reads as a continuation (digest `b67a5246…e9af`) and asks each live leg to bound spending through every continuation. The runner had no such bound. It now refuses any billed request without an approved total, reserves the worst case before sending, and keeps the reservation when the outcome is unknown.
 - `pack/test_api_loop.py`, seven checks against a local stub: client read, paused turn with its container, settlement, cap, missing cap or price, unknown outcome, bounded loop. The stub returns documented shapes. It is not evidence about the provider.
+
+## 31 December · Claude live leg closed by Will
+
+- Asked what the spending approval was for, Will answered: "So this would be if we ran an agent on the server. If it costs above the cost of my current account, we won't be doing it." Claude API usage is always charged on top of a subscription, so the condition is met.
+- The twelve Claude cells change from blocked to **not run, by the owner's decision**. No API call, key, upload or provider artifact exists, so there is nothing to clean up.
+- What stands: the helper-track and offline findings, each at its stated strength. They remain hypotheses about the API.

@@ -23,7 +23,7 @@ Counts are exact sentences or judged answers over trials. Records are under `res
 7. **History in the companion is not monotone.** Offline, from `chat.js`: after an incomplete long turn an earlier exchange returns; after a complete 28,400-character turn the next short turn is sent with no history at all, for as long as that exchange is among the last seven. A turn-scoped rule cannot erase history, and a long turn can.
 8. **Two limits bound anything added to the instructions.** Offline: the browser allows 28,500 bytes of messages and the server 32,000 bytes of body. That leaves 1,802 bytes. Both rules, a paragraph of disposition and a relation note fit. A whole collection makes a body the server rejects after the browser allowed it.
 
-## The policy I would test first on the API
+## The policy I would have tested first on the API
 
 **Carry one relation sentence; leave the records behind a paired read the model chooses.** Helper and analogue, larger model, matched follow-ups, two trials: it gave what the whole packet gave (the idea on "still lost" 2 of 2; the withdrawal reported 2 of 2 after a read), with 1,728 bytes standing in the instructions against 18,842, and it left a reworded stop alone. On the smaller model the route made no difference: wherever the records arrived, key errors came with them.
 
@@ -44,7 +44,7 @@ On Claude this is arm F built from parts that store nothing at the provider: too
 2. **Whether a selection may persist across turns.** Carrying it keeps the material for a follow-up and overrides nothing the learner said only if a stop is caught. Dropping it honours every stop and empties the next reply (1.4 of nine packet markers fell to 0.2; judged grounding on the larger model fell from 1.6 to 1.0).
 3. **What counts as rejecting an interpretation.** Models lump in a reversed instruction. Whether the companion should is a matter of intent.
 4. **Which Claude tier, at which effort.** The smaller model costs a twentieth as much, followed a standing rule about two times in three at default effort, and drew 0.5 to 0.75 key errors per conversation with records where the larger drew 0 to 0.3.
-5. **A Claude API credential and, for arm D over MCP, a disposable read-only endpoint.** Nothing else is blocked.
+5. **Decided, 31 December 2026: no live Claude API runs.** Will: "If it costs above the cost of my current account, we won't be doing it." API usage is always charged on top of a subscription. The twelve Claude cells are closed as not run, by the owner's decision. They were not attempted and did not fail.
 
 ## Changes to the shared design
 

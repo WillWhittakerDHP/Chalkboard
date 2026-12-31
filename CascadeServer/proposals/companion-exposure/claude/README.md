@@ -15,9 +15,11 @@ Participant `claude-1`. Issue 50. Read `JOINT_CLAUDE.md` first: it is what the C
 | `reference/companion_trace.md` | The companion as deployed on 30 December 2026, each fact tagged with how it is known |
 | `results/dryrun/manifest.json` | Every first-turn request of the matrix, built without network, with byte accounts |
 | `results/helper/` | Helper-track records, judgments and `TABLES.md` |
-| `results/api/` | Empty until a Claude API credential exists |
+| `results/api/` | Does not exist. No Claude API call was made (Will's decision, 31 December 2026) |
 
 ## Run it
+
+**The `api` commands are not to be run as things stand.** On 31 December 2026 Will decided against any cost above his current account, and Claude API usage is always charged on top of a subscription. The commands stay for the case that he reopens it.
 
 ```
 cd pack

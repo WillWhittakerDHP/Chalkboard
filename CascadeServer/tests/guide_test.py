@@ -206,6 +206,15 @@ async def main():
         else:
             raise AssertionError("Used an occupied slot")
         allocate.assert_not_called()
+    # Bringing an old checkout forward must not strand it on the next resume.
+    for branch in ("lab/ce-92-isolated-critic-3-current", "lab/ce-92/isolated-critic-3-current"):
+        row = dict(ws="mine", branch=branch, commission=fixture["commission"])
+        with patch.object(A, "bound", AsyncMock(return_value=fixture)), patch.object(C, "research_slots", return_value=["free", "mine"]), \
+                patch.object(C, "list_ws", return_value=[row]), patch.object(C, "get_ws", return_value={"created_by_participant": "critic-3"}), \
+                patch.object(C, "stamp_currency"), patch.object(C, "create_ws") as allocate:
+            await A.op_ws_create("isolated", **fixture)
+            ok(allocate.call_args.args[1] == "mine" and allocate.call_args.kwargs["branch"] == branch,
+               "Resume the brought-forward checkout even if a slot is free")
     before = files()
     for rest in [False, True]:
         draft = await ask(**eng, section="division", rest=rest)

@@ -211,8 +211,9 @@ async def op_ws_create(workspace: str, commission: str | None = None, participan
         prefix = f"lab/{cid.lower()}"
         branch = f"{prefix}-isolated-{actor}"
         slots = C.research_slots()
+        # A checkout brought forward onto a served base has the -current suffix.
         owned = [w for w in C.list_ws() if w.get("commission") == cid and w["ws"] in slots
-                 and w.get("branch") in (branch, f"{prefix}/isolated-{actor}")]
+                 and (w.get("branch") or "").removesuffix("-current") in (branch, f"{prefix}/isolated-{actor}")]
         if owned:
             if len(owned) != 1 or C.get_ws(owned[0]["ws"]).get("created_by_participant") != actor:
                 raise C.GatewayError("Ambiguous isolated workspace. Ask the lead before continuing.")

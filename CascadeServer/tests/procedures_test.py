@@ -77,13 +77,15 @@ class Procedures(unittest.TestCase):
     def test_role_limits(self):
         self.assertIn('workspace="isolated"', P.fragment("conditions")["text"])
         self.assertIn("Run by invitation", P.fragment("role:teacher")["text"])
+        self.assertIn("first_reading", " ".join(P.fragment("role:teacher")["unavailable"]))
+        self.assertIn("Before opening", P.fragment("jury")["text"])
         bank = P.fragment("role:banker")
         for term in ("status.chain_ok", "completed", "failed", "withdrawn"):
             self.assertIn(term, bank["text"])
         self.assertIn("bank_close requires", " ".join(bank["unavailable"]))
         self.assertIn("read-only", P.fragment("assess-remit")["text"])
         for key in ("assess-collaboration", "assess-answer"):
-            self.assertTrue(P.fragment(key)["holds"])
+            self.assertIn("Do not apply", " ".join(P.fragment(key)["holds"]))
             self.assertIn("assess-scope", P.fragment(key)["requires"])
 
     def test_missing_mandatory(self):

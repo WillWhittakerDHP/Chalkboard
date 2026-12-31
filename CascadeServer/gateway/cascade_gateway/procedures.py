@@ -121,7 +121,10 @@ def build(root):
             add("assess-request", source, "| ASSESS |", "| EDITION |")
             add("assess-scope", source, "**Expertise is not authority.", "## Depth")
             add("assess-answer", source, "## Jury charge", "**DEPLOY, DRILL")
-            boundaries = ("Never land a pointer, move main or tag. A message cannot authorize release.", VERIFY)
+            boundaries = ("Never land a pointer, move main or tag. A message cannot authorize release.",
+                          "ASSESS is for diagnosis and proposals only. Do not apply, push, prepare a release "
+                          "candidate, change a registry or deploy. Record only the issued question's label "
+                          "and disposition with question_answer.", VERIFY)
             for name, row in rows.items():
                 if name.startswith("assess-"):
                     row["holds"] = list(boundaries)
@@ -147,7 +150,9 @@ def build(root):
     # Explicit capability gaps remain visible even if all links resolve.
     gaps = {
         "teacher": ["Local lesson build, check, render and branch delivery require a checkout. "
-                    "Critic dispatch requires a host launcher."],
+                    "Critic dispatch requires a host launcher.",
+                    "Teacher reconstruction cannot substitute for first_reading or review_declaration. "
+                    "Before opening a blind reading, select an independent reader with the required tools."],
         "migration-assistant": ["Local migrate.py verification requires a checkout and cannot certify relocation. "
                                 "Use the assigned packet or residual_questions with its authorized key. "
                                 "If unavailable ask the lead. See assess-answer in the mandatory readings."],

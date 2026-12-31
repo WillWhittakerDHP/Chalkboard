@@ -79,7 +79,7 @@ A sufficient entry can be this short.
 
 ### Independent readings
 
-Jurors form their judgments separately, before seeing each other’s opinions or C’s defense. Keep blind case work separate. Disclose any prior involvement and leave the candidate unchanged. A teaching reader first receives the candidate’s Lean and a fresh task. For blind fidelity work use `first_reading` first, and defer comparison results that would reveal the answer.
+Jurors form their judgments separately, before seeing each other’s opinions or C’s defense. Keep blind case work separate. Disclose any prior involvement and leave the candidate unchanged. A teaching reader first receives the candidate’s Lean and a fresh task. Before opening a blind reading or assigning a recorded verdict, confirm that the independent reader can use the required tools. A Teacher reconstruction alone cannot supply either record. Defer that part if no eligible reader is available. For blind fidelity work use `first_reading` first, and defer comparison results that would reveal the answer.
 
 | Perspective | Question for the replacement |
 | --- | --- |

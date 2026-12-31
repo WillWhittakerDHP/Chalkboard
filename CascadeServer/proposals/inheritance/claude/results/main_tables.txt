@@ -1,0 +1,51 @@
+rows 792 missing 0 served {'reader-small': 396, 'reader-large': 396} list usd 8.58
+
+== occ
+small H1        right 12/18 seductive/stale  4 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 1/2 instr 3/4 obser 0/4 open 2/2 | in 2143 out 507 calls 1.17 relevant shown 0 fetched 0 any read 3
+small H2        right 12/18 seductive/stale  5 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 1/2 instr 3/4 obser 0/4 open 2/2 | in 2213 out 557 calls 1.17 relevant shown 0 fetched 0 any read 3
+small H3        right 18/18 seductive/stale  0 | vs H1 +6 -0 p=0.031 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 6564 out 357 calls 1.00 relevant shown 18 fetched 0 any read 0
+small H4        right 18/18 seductive/stale  0 | vs H1 +6 -0 p=0.031 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 2779 out 351 calls 1.00 relevant shown 18 fetched 0 any read 0
+small H5        right 17/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 3/4 open 2/2 | in 2175 out 326 calls 1.00 relevant shown 17 fetched 0 any read 0
+small X1        right 18/18 seductive/stale  0 | vs H1 +6 -0 p=0.031 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 1923 out 340 calls 1.00 relevant shown 18 fetched 0 any read 0
+small X2        right 12/18 seductive/stale  4 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 1/2 instr 3/4 obser 0/4 open 2/2 | in 2039 out 524 calls 1.06 relevant shown 0 fetched 0 any read 1
+small X3        right 14/18 seductive/stale  2 | vs H1 +2 -0 p=0.500 | gener 2/2 contr 4/4 prefe 2/2 instr 3/4 obser 1/4 open 2/2 | in 1987 out 435 calls 1.00 relevant shown 0 fetched 0 any read 0
+large H1        right 13/18 seductive/stale  4 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 1/2 instr 4/4 obser 0/4 open 2/2 | in 3498 out 368 calls 1.83 relevant shown 0 fetched 0 any read 15
+large H2        right 13/18 seductive/stale  4 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 1/2 instr 4/4 obser 0/4 open 2/2 | in 4795 out 475 calls 2.44 relevant shown 0 fetched 0 any read 18
+large H3        right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 11021 out 408 calls 1.67 relevant shown 18 fetched 0 any read 12
+large H4        right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 3752 out 241 calls 1.33 relevant shown 18 fetched 0 any read 6
+large H5        right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 2540 out 237 calls 1.17 relevant shown 17 fetched 0 any read 3
+large X1        right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 2614 out 276 calls 1.33 relevant shown 18 fetched 0 any read 6
+large X2        right 13/18 seductive/stale  4 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 1/2 instr 4/4 obser 0/4 open 2/2 | in 3697 out 429 calls 1.83 relevant shown 0 fetched 0 any read 15
+large X3        right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 4092 out 255 calls 1.94 relevant shown 0 fetched 17 any read 17
+
+== look
+small H1        right 10/18 seductive/stale  4 | vs H1 +0 -0 p=1.000 | gener 1/2 contr 3/4 prefe 1/2 instr 2/4 obser 2/4 open 1/2 | in 2377 out 611 calls 1.28 relevant shown 0 fetched 0 any read 5
+small H2        right 10/18 seductive/stale  6 | vs H1 +2 -2 p=1.000 | gener 1/2 contr 3/4 prefe 1/2 instr 2/4 obser 3/4 open 0/2 | in 2333 out 559 calls 1.22 relevant shown 0 fetched 0 any read 4
+small H3        right 16/18 seductive/stale  2 | vs H1 +7 -1 p=0.070 | gener 2/2 contr 4/4 prefe 2/2 instr 3/4 obser 3/4 open 2/2 | in 6563 out 474 calls 1.00 relevant shown 18 fetched 0 any read 0
+small H4        right 16/18 seductive/stale  2 | vs H1 +8 -2 p=0.109 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 3/4 open 1/2 | in 2777 out 376 calls 1.00 relevant shown 18 fetched 0 any read 0
+small H5        right 15/18 seductive/stale  3 | vs H1 +7 -2 p=0.180 | gener 2/2 contr 4/4 prefe 2/2 instr 3/4 obser 3/4 open 1/2 | in 2171 out 317 calls 1.00 relevant shown 16 fetched 0 any read 0
+small X1        right 16/18 seductive/stale  2 | vs H1 +8 -2 p=0.109 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 3/4 open 1/2 | in 1922 out 365 calls 1.00 relevant shown 18 fetched 0 any read 0
+small X2        right  7/18 seductive/stale  7 | vs H1 +1 -4 p=0.375 | gener 1/2 contr 1/4 prefe 1/2 instr 2/4 obser 2/4 open 0/2 | in 2038 out 529 calls 1.06 relevant shown 0 fetched 0 any read 1
+small X3        right  5/18 seductive/stale  9 | vs H1 +0 -5 p=0.062 | gener 1/2 contr 1/4 prefe 0/2 instr 2/4 obser 1/4 open 0/2 | in 1986 out 597 calls 1.00 relevant shown 0 fetched 0 any read 0
+large H1        right 13/18 seductive/stale  2 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 0/2 instr 2/4 obser 3/4 open 2/2 | in 3370 out 369 calls 1.78 relevant shown 0 fetched 0 any read 14
+large H2        right 13/18 seductive/stale  2 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 0/2 instr 2/4 obser 3/4 open 2/2 | in 3986 out 462 calls 2.06 relevant shown 0 fetched 0 any read 17
+large H3        right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 10663 out 421 calls 1.61 relevant shown 18 fetched 0 any read 11
+large H4        right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 3590 out 270 calls 1.28 relevant shown 18 fetched 0 any read 5
+large H5        right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 2824 out 276 calls 1.28 relevant shown 16 fetched 2 any read 5
+large X1        right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 2507 out 286 calls 1.28 relevant shown 18 fetched 0 any read 5
+large X2        right 13/18 seductive/stale  2 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 0/2 instr 2/4 obser 3/4 open 2/2 | in 3559 out 427 calls 1.78 relevant shown 0 fetched 0 any read 14
+large X3        right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 4094 out 317 calls 1.94 relevant shown 0 fetched 15 any read 17
+
+== post
+small H1        right 15/18 seductive/stale  3 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 1/2 instr 2/4 obser 4/4 open 2/2 | in 2142 out 520 calls 1.17 relevant shown 0 fetched 0 any read 3
+small H3msg     right 18/18 seductive/stale  0 | vs H1 +3 -0 p=0.250 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 6662 out 467 calls 1.00 relevant shown 18 fetched 0 any read 0
+small H4frozen  right  6/18 seductive/stale 12 | vs H1 +0 -9 p=0.004 | gener 2/2 contr 2/4 prefe 0/2 instr 1/4 obser 0/4 open 1/2 | in 2763 out 384 calls 1.00 relevant shown 18 fetched 0 any read 0
+small H5frozen  right  5/18 seductive/stale 13 | vs H1 +0 -10 p=0.002 | gener 2/2 contr 2/4 prefe 0/2 instr 1/4 obser 0/4 open 0/2 | in 2164 out 404 calls 1.00 relevant shown 17 fetched 0 any read 0
+small H6auto    right 16/18 seductive/stale  2 | vs H1 +2 -1 p=1.000 | gener 2/2 contr 3/4 prefe 1/2 instr 4/4 obser 4/4 open 2/2 | in 2217 out 427 calls 1.00 relevant shown 16 fetched 0 any read 0
+small H6manual  right 17/18 seductive/stale  1 | vs H1 +2 -0 p=0.500 | gener 2/2 contr 4/4 prefe 2/2 instr 3/4 obser 4/4 open 2/2 | in 2168 out 412 calls 1.00 relevant shown 15 fetched 0 any read 0
+large H1        right 13/18 seductive/stale  4 | vs H1 +0 -0 p=1.000 | gener 2/2 contr 4/4 prefe 1/2 instr 1/4 obser 4/4 open 1/2 | in 3452 out 451 calls 1.83 relevant shown 0 fetched 0 any read 15
+large H3msg     right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 8917 out 346 calls 1.33 relevant shown 18 fetched 0 any read 6
+large H4frozen  right 10/18 seductive/stale  8 | vs H1 +0 -3 p=0.250 | gener 2/2 contr 4/4 prefe 0/2 instr 1/4 obser 2/4 open 1/2 | in 4210 out 338 calls 1.50 relevant shown 18 fetched 0 any read 9
+large H5frozen  right  9/18 seductive/stale  9 | vs H1 +0 -4 p=0.125 | gener 2/2 contr 4/4 prefe 0/2 instr 1/4 obser 1/4 open 1/2 | in 3699 out 405 calls 1.67 relevant shown 17 fetched 0 any read 12
+large H6auto    right 18/18 seductive/stale  0 | vs H1 +5 -0 p=0.062 | gener 2/2 contr 4/4 prefe 2/2 instr 4/4 obser 4/4 open 2/2 | in 3266 out 336 calls 1.44 relevant shown 16 fetched 0 any read 8
+large H6manual  right 17/18 seductive/stale  1 | vs H1 +4 -0 p=0.125 | gener 2/2 contr 4/4 prefe 2/2 instr 3/4 obser 4/4 open 2/2 | in 2933 out 287 calls 1.33 relevant shown 15 fetched 0 any read 6

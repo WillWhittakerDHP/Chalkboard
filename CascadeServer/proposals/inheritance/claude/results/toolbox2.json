@@ -1,0 +1,67 @@
+{
+ "Q1_near_far": {
+  "trials": 350,
+  "pool": 60,
+  "near_only": 23.1,
+  "near_and_far": 13.7,
+  "target_kept": 350
+ },
+ "Q4_missing_corner_noise_0": {
+  "vacant": 4985,
+  "three_corners_right": 1.0,
+  "majority_guess_right": 0.475
+ },
+ "Q4_missing_corner_noise_0.3": {
+  "vacant": 5063,
+  "three_corners_right": 0.729,
+  "majority_guess_right": 0.496
+ },
+ "Q4_missing_corner_noise_1": {
+  "vacant": 5064,
+  "three_corners_right": 0.503,
+  "majority_guess_right": 0.495
+ },
+ "F6_transposed": {
+  "sources": 14,
+  "reach_ge_10_but_direct_le_2": 3,
+  "example": [
+   "s11",
+   [
+    44,
+    2,
+    5
+   ]
+  ],
+  "reading": "a source can look widely confirmed when one or two lessons carry it to all the others"
+ },
+ "R1_M3": {
+  "instruments": 20,
+  "index_checks": true,
+  "fewest_for_8_questions": [
+   "corner",
+   "cursor",
+   "digest",
+   "edges",
+   "invalidate",
+   "joint",
+   "nextq",
+   "prefilter",
+   "rows",
+   "sets",
+   "shared",
+   "supports",
+   "tolerant",
+   "units"
+  ],
+  "count": 14,
+  "not_needed": [
+   "address",
+   "exclude",
+   "gcd",
+   "primes",
+   "sampler",
+   "score"
+  ],
+  "if_edges_wrong_recheck": 13
+ }
+}

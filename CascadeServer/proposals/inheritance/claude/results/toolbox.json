@@ -1,0 +1,367 @@
+{
+ "D1_P1_index": {
+  "units": 74,
+  "two_computations_agree": true,
+  "max_score": 123,
+  "max_depth": 10,
+  "score_ties": 16,
+  "primes_shuffled_changes_scores": false
+ },
+ "D2_F7_revocation": {
+  "sources": 14,
+  "flagged_by_reachability": 329,
+  "really_unsupported": 61,
+  "over_withdrawal": 268,
+  "note": "withdrawing every downstream lesson removes independently supported ones; joint supports decide"
+ },
+ "F7_known_answer": {
+  "expected": [
+   [
+    "sB"
+   ],
+   [
+    "sA",
+    "sC"
+   ]
+  ],
+  "got": [
+   [
+    "sB"
+   ],
+   [
+    "sA",
+    "sC"
+   ]
+  ]
+ },
+ "F7_two_withdrawals": {
+  "pairs_where_each_alone_is_survivable": 4723,
+  "joint_withdrawal_fails": 106
+ },
+ "P2_duplicate_evidence": {
+  "pairs": 1770,
+  "gcd_equals_set_intersection": 1770,
+  "pairs_sharing_a_source": 1621,
+  "gcd_ms": 0.99,
+  "set_ms": 0.92,
+  "reading": "counting two agreeing lessons as two confirmations is wrong for the pairs sharing a source; sets do it as well as primes"
+ },
+ "S1_S2_profiles": {
+  "repeated_inheritance_units": 42,
+  "rank_corr_logF_vs_score": 0.997,
+  "rank_corr_logF_two_prime_assignments": 0.996,
+  "rank_corr_concentration_vs_score": -0.955
+ },
+ "A1_A2_addresses": {
+  "mean_cell_S_mod4": 15.17,
+  "same_cells_as_binary_digit_tree": true,
+  "mean_cell_two_axes": 5.73,
+  "mean_cell_ordinary_buckets": 7.63,
+  "reading": "encoding adds nothing over the same tree; the second axis does the separating"
+ },
+ "A2_stability": {
+  "moved_low_digit": 28,
+  "moved_ordinary_bucket": 10,
+  "downstream_of_edit": 28
+ },
+ "F1_next_observation": {
+  "targets": 40,
+  "adaptive_mean": 3.85,
+  "fixed_order_mean": 4.2,
+  "when_first_reply_unknown_mean": 4.85,
+  "still_ambiguous_after_unknown": 6
+ },
+ "joint_action": {
+  "pairwise": [
+   [
+    "b"
+   ],
+   [
+    "a"
+   ],
+   [
+    "c"
+   ]
+  ],
+  "all_three": [],
+  "with_shared_action": [
+   "x"
+  ],
+  "after_ruling_out_each": [
+   [
+    "c"
+   ],
+   [
+    "a"
+   ],
+   [
+    "b"
+   ]
+  ],
+  "reading": "every pair agrees, no joint action exists; one observation removing any single reading makes one exist",
+  "random_triples_pairwise_compatible": 11594,
+  "of_which_no_joint_action": 2313
+ },
+ "loss_boundary": {
+  "lost1_allow0": {
+   "trials": 228,
+   "target_kept": 0,
+   "mean_candidates": 0.14,
+   "false_singletons": 21
+  },
+  "lost1_allow1": {
+   "trials": 228,
+   "target_kept": 228,
+   "mean_candidates": 1.29,
+   "false_singletons": 0
+  },
+  "lost1_allow2": {
+   "trials": 228,
+   "target_kept": 228,
+   "mean_candidates": 2.03,
+   "false_singletons": 0
+  },
+  "lost2_allow0": {
+   "trials": 216,
+   "target_kept": 0,
+   "mean_candidates": 0.06,
+   "false_singletons": 10
+  },
+  "lost2_allow1": {
+   "trials": 216,
+   "target_kept": 0,
+   "mean_candidates": 0.35,
+   "false_singletons": 26
+  },
+  "lost2_allow2": {
+   "trials": 216,
+   "target_kept": 216,
+   "mean_candidates": 1.56,
+   "false_singletons": 0
+  },
+  "lost1_marked_unknown": {
+   "trials": 228,
+   "target_kept": 228,
+   "mean_candidates": 1.29,
+   "false_singletons": 0
+  },
+  "lost2_marked_unknown": {
+   "trials": 216,
+   "target_kept": 216,
+   "mean_candidates": 1.43,
+   "false_singletons": 0
+  }
+ },
+ "Q2_F2_exclusions": {
+  "all": 60,
+  "ban_s03": 28,
+  "compound_pair": [
+   "s10",
+   "s11"
+  ],
+  "compound": 50,
+  "both": 27,
+  "restore_one_keeps_other": true,
+  "bar_set_alone": 32
+ },
+ "F3_catalogue": {
+  "single_cuts": 74,
+  "distinct_populations": 69,
+  "equivalent_cut_groups": 4
+ },
+ "Q3_F8_sampling": {
+  "rare": 3,
+  "true_prevalence": 0.05,
+  "adaptive_found": 3.0,
+  "uniform_found": 1.177,
+  "adaptive_naive_prevalence": 0.135,
+  "uniform_naive_prevalence": 0.055,
+  "reading": "yield from an adaptive search is not a prevalence"
+ },
+ "boundary_two_worlds": {
+  "queries": 200,
+  "filter_after_scoring": {
+   "scores_differ": 200,
+   "order_differs": 95
+  },
+  "filter_before_scoring": {
+   "scores_differ": 0,
+   "order_differs": 0
+  },
+  "filter_after_time_ratio": 1.61,
+  "filter_before_time_ratio": 0.97,
+  "counter_ids_reveal_hidden": true,
+  "refusal_texts": {
+   "leaky": [
+    "no such item",
+    "not permitted"
+   ],
+   "uniform": [
+    "no such item",
+    "no such item"
+   ]
+  },
+  "digest_of_whole_store_differs": true
+ },
+ "continuity_merge": {
+  "last_writer_wins": [
+   [
+    "refinement"
+   ],
+   [
+    "counterexample"
+   ]
+  ],
+  "compare_and_swap": [
+   [
+    [
+     "counterexample"
+    ],
+    [
+     "refinement"
+    ]
+   ],
+   [
+    [
+     "refinement"
+    ],
+    [
+     "counterexample"
+    ]
+   ]
+  ],
+  "claim_set": [
+   [
+    "counterexample",
+    "refinement"
+   ],
+   [
+    "counterexample",
+    "refinement"
+   ]
+  ],
+  "reading": "overwriting keeps one contribution, chosen by arrival; refusal keeps one and tells the other writer; a set of claims keeps both in either order"
+ },
+ "continuity_duplicates": {
+  "reports": 2,
+  "distinct_sources": 1
+ },
+ "cursor_catches": {
+  "new item": {
+   "created_time": true,
+   "highest_id": true,
+   "updated_time": true,
+   "content_digest": true
+  },
+  "edit, update time bumped": {
+   "created_time": false,
+   "highest_id": false,
+   "updated_time": true,
+   "content_digest": true
+  },
+  "edit, update time not bumped": {
+   "created_time": false,
+   "highest_id": false,
+   "updated_time": false,
+   "content_digest": true
+  },
+  "late arrival, earlier timestamp": {
+   "created_time": false,
+   "highest_id": true,
+   "updated_time": false,
+   "content_digest": true
+  },
+  "removed item": {
+   "created_time": false,
+   "highest_id": false,
+   "updated_time": false,
+   "content_digest": true
+  }
+ },
+ "vanished_name": {
+  "users_rewired": 2,
+  "lookup_by_name": 0,
+  "lookup_by_support": 5,
+  "contains_true_new_homes": true,
+  "precision": 0.4
+ },
+ "adversarial_agreement": {
+  "branch_a_complete": true,
+  "branch_b_complete": true,
+  "rebuild_from_units_finds": [
+   "l33"
+  ],
+  "reading": "agreement between readers of one menu tests the readers, not the menu"
+ },
+ "F2_incremental": {
+  "edits": 20,
+  "untouched_rows_identical": 20
+ },
+ "M1_M5_minima": {
+  "count": {
+   "count": 8,
+   "words": 374,
+   "basis": 31,
+   "upkeep": 71,
+   "chosen": [
+    "l01",
+    "l11",
+    "l16",
+    "l21",
+    "l23",
+    "l26",
+    "l43",
+    "l54"
+   ]
+  },
+  "words": {
+   "count": 8,
+   "words": 374,
+   "basis": 31,
+   "upkeep": 71,
+   "chosen": [
+    "l01",
+    "l11",
+    "l16",
+    "l21",
+    "l23",
+    "l26",
+    "l43",
+    "l54"
+   ]
+  },
+  "basis": {
+   "count": 8,
+   "words": 402,
+   "basis": 29,
+   "upkeep": 74,
+   "chosen": [
+    "l01",
+    "l11",
+    "l16",
+    "l23",
+    "l26",
+    "l43",
+    "l49",
+    "l54"
+   ]
+  },
+  "upkeep": {
+   "count": 8,
+   "words": 374,
+   "basis": 31,
+   "upkeep": 71,
+   "chosen": [
+    "l01",
+    "l11",
+    "l16",
+    "l21",
+    "l23",
+    "l26",
+    "l43",
+    "l54"
+   ]
+  },
+  "distinct_optima": 2
+ }
+}

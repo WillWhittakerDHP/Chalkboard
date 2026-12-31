@@ -127,6 +127,37 @@ def visible(key, role, phase):
     return True
 
 
+def recovery_need(need, words):
+    """Recovery is a checked procedure, not a search for a tool to repeat."""
+    if words & {"draw", "draws", "compare", "comparison", "differ", "difference"}:
+        return False
+    if words & {"receipt", "receipts"}:
+        return need.lower().lstrip().startswith("where ") or bool(
+            words & {"recover", "recovery", "lost", "missing", "find", "retrieve", "restore",
+                     "locate", "fetch", "get", "resend"})
+    return bool(words & {"lost", "missing", "dropped", "interrupted", "disconnected", "timeout", "uncertain"}
+                and words & {"connection", "reply", "response", "outcome", "return", "result", "job", "request"})
+
+
+def workspace_route(words):
+    """Require a clear creation request. An ambiguous workspace question can start with a read."""
+    if not words & {"workspace", "workspaces"}:
+        return None
+    intent = words - {"workspace", "workspaces", "please", "research", "me", "own"}
+    create = {"create", "make", "allocate", "start"}
+    separate = {"new", "separate", "isolated", "fresh"}
+    request = {"want", "need", "get"}
+    if (intent <= create | separate | request
+            and (intent & create or (intent & request and intent & separate))):
+        return "workspace_create"
+    if intent <= separate | request | {"list", "show", "find", "resume", "available", "existing",
+                                       "current", "see", "have", "locate"}:
+        return "workspace_list"
+    if intent in ({"publish"}, {"publish", "changes"}):
+        return "workspace_publish"
+    return None
+
+
 def procedure(key, role, phase, catalog):
     if not visible(key, role, phase) or key not in catalog:
         return None
@@ -239,6 +270,9 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
                 out["phase_context"] = context
             else:
                 return dict(out, state="procedure", **context)
+        words = contracts.words(need or "")
+        if need and recovery_need(need, words):
+            key = "recovery"
         if need and need.lower() in (actual, "my role", "my assignment"):
             key = "entry" if actual == "lead" else "role:" + actual
         if need and need.lower() in ("my phase", "phase " + str(record.get("phase")).lower()):
@@ -294,16 +328,9 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
     }
     route = query.lower().strip().replace(" ", "_")
     if not capability:
-        # Word order, plurality and filler words must not route a workspace
-        # listing to an unrelated catalogue or a write.
-        words = contracts.words(query) - {"my", "please"}
-        if words & {"workspace", "workspaces"} and words <= {"list", "show", "workspace", "workspaces"}:
-            route = "workspace_list"
-        route = {"create_a_workspace": "workspace_create",
-                 "create_a_research_workspace": "workspace_create", "publish_a_workspace": "workspace_publish",
-                 "publish_workspace": "workspace_publish", "create_workspace": "workspace_create",
-                 "draw_a_case": "bank_draw", "seal_bank": "bank_seal", "unseal_bank": "bank_unseal",
-                 "read_lesson_feedback": "lesson_feedback"}.get(route, route)
+        route = workspace_route(words) or {
+            "draw_a_case": "bank_draw", "seal_bank": "bank_seal", "unseal_bank": "bank_unseal",
+            "read_lesson_feedback": "lesson_feedback"}.get(route, route)
     if route in gates:
         if actual != "lead" and route not in catalog.get("role:" + actual, {}).get("tools", []):
             return dict(out, state="no match")
@@ -321,9 +348,11 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
     if capability or query in items:
         matches = [query] if query in items and contracts.supported(items[query], items) else []
     else:
-        matches = contracts.rank(query, items)
-        terms = contracts.words(query)
-        if terms & {"search", "find", "existing"} and terms & {"theorem", "theorems", "lemma"}:
+        # A partial lexical hit must never bypass a prerequisite or suggest creating
+        # a checkout for a question about an existing one.
+        matches = [name for name in contracts.rank(query, items) if name not in gates
+                   and (name != "release_workspace_create" or "release" in words)]
+        if words & {"search", "find", "existing"} and words & {"theorem", "theorems", "lemma"}:
             if "search_theorems" in items and contracts.supported(items["search_theorems"], items):
                 matches = ["search_theorems", *(m for m in matches if m != "search_theorems")]
     if not matches:

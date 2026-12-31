@@ -67,7 +67,7 @@ There are two invitations. **PREPARE** asks the Archivist and Architect for comp
 C can simply ask “Can this replace what we have?” and point to the candidate revision at a named state. Much of the preparation is generated. C compiles no dossier.
 
 - **The candidate’s own Lean** is the clean copy for a teaching reader.
-- **The comparison** is `migrate(action="assess")`. For each declaration at the base it says whether the candidate keeps it, renames it, moves it, changes its digests or deletes it, and what becomes of each use in other modules. Reviews, limits and open statements are read at the declaration (`inspect_definition`), and applications through `bank_applications`.
+- **The comparison** is `migrate(action="assess")`. For each declaration at the base it says whether the candidate keeps it, renames it, moves it, changes its digests or deletes it, and what becomes of each use in other modules. Reviews, limits and open statements are read at the declaration (`inspect_definition`), and applications through `bank_applications`. On a pinned Phase C revision, bank_applications is unavailable. Use only authorized evidence already disclosed for this reading. Mark missing evidence and defer any judgment that requires it.
 - **The Archivist** finds, for each declaration that is gone or whose meaning changed, where the candidate now states it, and any use or application that would lose its only ground.
 - **The Architect** examines the affected statements and their uses in Lean. Distinguish evidence from statements, proofs, definition bodies and imports. Check for circular support, missing translations, reversed dependencies and lost operations. Give the precise failure or unverified step and its effect.
 

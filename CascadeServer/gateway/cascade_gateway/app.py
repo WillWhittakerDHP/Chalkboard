@@ -206,15 +206,19 @@ async def op_ws_create(workspace: str, commission: str | None = None, participan
         if not cid or not actor or branch or base != "main":
             raise C.GatewayError("Isolated allocation requires an assigned participant, main and no branch override.")
         # The single gateway worker performs selection and creation without yielding.
-        branch = f"lab/{cid.lower()}/isolated-{actor}"
-        owned = [w["ws"] for w in C.list_ws() if w.get("commission") == cid
-                 and w.get("branch") == branch and w["ws"] in C.research_slots()]
+        # Git cannot publish a child of a ref such as lab/b001. Keep new
+        # checkouts beside it, preserving any already assigned checkout on resume.
+        prefix = f"lab/{cid.lower()}"
+        branch = f"{prefix}-isolated-{actor}"
+        slots = C.research_slots()
+        owned = [w for w in C.list_ws() if w.get("commission") == cid and w["ws"] in slots
+                 and w.get("branch") in (branch, f"{prefix}/isolated-{actor}")]
         if owned:
-            if len(owned) != 1 or C.get_ws(owned[0]).get("created_by_participant") != actor:
+            if len(owned) != 1 or C.get_ws(owned[0]["ws"]).get("created_by_participant") != actor:
                 raise C.GatewayError("Ambiguous isolated workspace. Ask the lead before continuing.")
-            workspace = owned[0]
+            workspace, branch = owned[0]["ws"], owned[0]["branch"]
         else:
-            workspace = next((s for s in C.research_slots() if not C.ws_meta_path(s).exists()), None)
+            workspace = next((s for s in slots if not C.ws_meta_path(s).exists()), None)
             if not workspace:
                 raise C.GatewayError(C.slot_advice(None))
     ws = workspace.partition(":")[0]
@@ -1364,7 +1368,7 @@ async def bank_exposure(ids: list[str] | None = None, commission: str | None = N
 
 @mcp.tool(annotations=RO)
 async def bank_status() -> dict:
-    """Ledger head, event count, open batches and how many items of history are unresolved. For what the bank holds, see
+    """Ledger head, event count, status.chain_ok, open batches and how many items of history are unresolved. For what the bank holds, see
     bank_catalogue."""
     return await op_bank_status()
 

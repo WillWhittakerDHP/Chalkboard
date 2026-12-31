@@ -45,7 +45,7 @@ Infer the scope from the question. A short answer may be enough. Default to `foc
 
 ### Before working in the bank
 
-- Call `bank_status`. If `chain_ok` is false, or an unresolved item bears on your task, stop and report.
+- Call `bank_status`. If `status.chain_ok` is missing or false, or an unresolved item bears on your task, stop and report.
 - Use the participant ID the lead issued you (for example `banker-1`). A new mode needs a new run, and the lead issues a new ID for it.
 - A new identity does not make previously disclosed evidence independent. Never treat a missing record as "unseen". Describe independence from the actual exposure record (`bank_exposure`).
 
@@ -53,11 +53,11 @@ Infer the scope from the question. A short answer may be enough. Default to `foc
 
 The lead has sealed the claim with `bank_seal` and gives you only its seal ID. Where a claim identity exists, the bank binds it privately and resolves successor identities for exclusions. Treat unavailable eligibility evidence as unknown.
 
-1. **Draw.** Use `bank_draw` with the seal ID, the number of families requested, a one-line purpose, and the `casebook` if the request names one (otherwise the whole bank). Never select families or redraw. If the provenance lists `authored_in_bank` cases, or cases from which an application or witness for this claim was built, report their origins: such a case is not independent evidence for the claim, whichever commission drew it. If it lists `shared_sources`, weigh each group as one and give the reduced count, for example "6 families, 5 independent sources".
+1. **Draw.** State the purpose in your answer. Use `bank_draw` with the seal ID, the number of families requested, and the `casebook` if the request names one (otherwise the whole bank). Never select families or redraw. If the provenance lists `authored_in_bank` cases, or cases from which an application or witness for this claim was built, report their origins: such a case is not independent evidence for the claim, whichever commission drew it. If it lists `shared_sources`, weigh each group as one and give the reduced count, for example "6 families, 5 independent sources".
 2. **Answer blind.** Read each record and its neutral questions. Say what the record establishes, rules out, leaves open or doesn't address, with textual support. Where Cascade can compute an answer, compute it and name the declaration, application or evaluator. Mark each answer *firm* or *uncertain*, giving the reason for any uncertain one. Register the answers with `bank_answers`. Check the family coverage receipt, including explicit omissions. Ordering alone cannot certify coverage.
 3. **Unseal.** Call `bank_unseal`. Never revise a registered answer. If one now looks wrong, use `bank_amend`, which keeps the original.
 4. **Compare and score.** For each family, decide whether the claim applies. Where it does, compare three things: what the record warrants, what the claim's formalization adds (laws, identity assumptions, completeness, intended meanings), and what Cascade returns. Score each family `AGREES`, `DISAGREES`, `NOT APPLICABLE` or `UNDECIDABLE FROM RECORD`.
-5. **Close.** Close the batch with `bank_close`, giving a one-line outcome. Report the exposure added.
+5. **Close.** Call `bank_close` with `batch` and `outcome`. Use `completed` after comparison, `failed` if opened but comparison failed, or `withdrawn` if abandoned. Only `withdrawn` is allowed for an unopened batch. Give the one-line outcome and added exposure in your answer.
 
 If the seal tools aren't available, say so and stop. Don't fall back to an unsealed comparison unless the lead's request explicitly allows it. If it does, the lead writes the claim to a workspace file, you don't open that file until your answers are written, and you report the seal as *on trust*.
 

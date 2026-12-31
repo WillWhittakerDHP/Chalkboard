@@ -1,6 +1,7 @@
 """lab_status reports the server's capabilities so a client can tell whether its cached tool list is current.
     python3 CascadeServer/tests/capabilities_test.py      (needs the gateway's requirements)
 """
+import hashlib
 import os, sys, tempfile
 from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
@@ -15,6 +16,28 @@ def check(c, n, x=""):
 names = sorted(t.name for t in A.mcp._tool_manager.list_tools())
 A.PRINCIPAL.set(C.Principal("t1", "oauth:ChatGPT", ["inspect", "source", "experiment", "lean", "bank"]))
 c = A.capabilities()
+description = A.mcp._tool_manager.get_tool("workspace_create").description.strip()
+# Public cached descriptions, measured before the host's plugin footer.
+cached = {"workspace_create": "18e763ebdff24338f86961f6e2447ac2fd3b5bffd7efdb856162183fd6ebdcc0",
+          "commission_status": "c554dbf76316063f0ff9a01fb468780a057a96b456aa6db48f6187330ec67a72"}
+
+
+def reported(digests):
+    tools = A.mcp._tool_manager.list_tools()
+    return [t.name + "(" + ", ".join(t.parameters["properties"]) + ")"
+            + ("#" + digests[t.name] if t.name in digests else "") for t in tools]
+
+
+stale = A.capabilities(reported(cached))
+check(not stale["current"] and stale.get("stale_descriptions") == sorted(cached)
+      and not stale["missing_from_your_client"] and not stale["stale_parameters"],
+      "cached workspace and reading descriptions signal drift with current names and parameters")
+live = {n: A.mcp._tool_manager.get_tool(n).description.strip() for n in cached}
+check(A.capabilities(reported({n: hashlib.sha256(d.encode()).hexdigest() for n, d in live.items()}))["current"]
+      and 'workspace="isolated"' in description and "defer" in description and "no branch override" in description
+      and "last_recorded_reading" in live["commission_status"], "current workspace and recovery contracts")
+check("isolated" in str(c.get("workspace_guidance")) and "defer" in str(c.get("workspace_guidance")),
+      "status exposes isolation guidance even to a client with stale prose")
 check(c["tools"] == len(names) and c["names"] == names and len(c["tools_digest"]) == 12, "reports every tool and a digest")
 lack = c["needs_permissions_you_lack"]
 check("review_declaration" in lack.get("memory", []) and "library_search" in lack.get("library", [])

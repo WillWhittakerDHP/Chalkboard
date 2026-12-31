@@ -3,7 +3,7 @@ import json
 from unittest.mock import AsyncMock, patch
 from types import SimpleNamespace
 
-from synthetic_lab import A, C, call, ok, root, run
+from synthetic_lab import A, C, call, ok, origin, root, run
 
 GD = A.GD
 CID = "B9-A02"
@@ -31,6 +31,7 @@ async def main():
             before_visit = files()
             q = "Can we mask rival theoretic dependencies? distinctQuestionToken"
             answer = await ask(rest=rest, section="ask", need=q)
+            ok("Never borrow an identity" in answer["limits"], "Visitor identity boundary")
             ok(answer["state"] == "orientation" and "distinctQuestionToken" not in json.dumps(answer)
                and [r["source"] for r in answer["topics"]] == ["GUIDANCE/INDEPENDENCE.md"],
                "Visitor gets public independence guidance without question echo")
@@ -153,16 +154,21 @@ async def main():
         ok("division" not in resp and "optional" not in resp, "A21 no division for research or a protected participant")
     eng = {"commission": "CE-92", "participant_id": "lead"}
     await ask("commission_open", rest=True, commission=eng["commission"], text="# Editable example")
+    people = {}
     ok((await ask(**LEAD, phase="E"))["state"] == "unavailable", "No phase escalation")
     for role in GD.procedures.ROLES:
         actor = await ask("participant_issue", rest=True, commission=eng["commission"], role=role)
         own = dict(eng, participant_id=actor["participant_id"])
+        people[role] = own
         direct = await ask(**own, section="recovery")
         ok(direct["id"] == "recovery" and direct == await ask(**own, need="Recover a receipt"),
            f"{role} can recover within its own assignment")
         for phase in "ABCD":
             result = await ask(**eng, role=role, phase=phase)
             specialist = await ask(**own, role=role, phase=phase, previous=direct["brief_digest"])
+            if phase == "C":
+                ok(set(specialist["phase_context"]["holds"]) <= set(specialist["holds"]),
+                   f"Combined rehearsal carries all phase C holds for {role}")
             ok(result.get("preview_only") and result["phase"] == "E"
                and result["phase_context"]["id"] == "phase:" + phase
                and result["id"] == "role:" + role and specialist.get("brief_unchanged")
@@ -170,6 +176,7 @@ async def main():
                and all(specialist[k] == result[k] for k in ("id", "digest", "holds", "unavailable"))
                and specialist["phase_context"]["digest"] == result["phase_context"]["digest"],
                f"Lead and issued specialist rehearsal {phase} {role}")
+    await discovery(eng, people)
     for query in ({"need": "my phase"}, {"need": "my role"}, {"role": "lead"}):
         ok((await ask(**eng, **query))["id"] == "entry", "Lead orientation")
     for wording in ("list workspace", "list workspaces", "workspace list", "show my workspaces",
@@ -264,6 +271,89 @@ async def main():
         session.call.assert_awaited_once_with("beam_version", {})
         ok(cold == repeated and cold["tools"][0]["arguments"] == ["field"] and "cold" in description("beam_tools"),
            "Beam on cold and warm connections")
+
+
+    await isolated_pool(eng, people)
+
+
+async def isolated_pool(lead, people):
+    """A local Git origin, twelve occupied names and independent participants."""
+    origin()
+    C.git("mirror", "update-ref", "refs/heads/main", "refs/heads/main", bare_dir=C.MIRROR)
+    pool = C.research_slots()
+    assert len(pool) == 18
+    for name in pool[:12]:
+        C.atomic_json(C.ws_meta_path(name), dict(ws=name, commission="CE-93", branch="lab/other", build_id="local"))
+    kept = {p: p.read_bytes() for p in (C.ws_meta_path(n) for n in pool[:12])}
+    # A partial checkout must not mask a later free slot.
+    with patch.object(C, "ws_gitdir", return_value=root):
+        ok(not C.unused_slot(pool[12]), "Skip unfinished Git stores")
+    with patch.object(C, "RESEARCH_SLOTS", 12):
+        accepted, why = await call("workspace_create", dict(lead, workspace="isolated"))
+        ok(not accepted and "Do not borrow" in why, "An explicit smaller pool stays bounded")
+    with patch.object(C, "hand_on", side_effect=AssertionError):
+        users = [people[role] for role in ("formalizer", "critic", "architect", "lexicographer", "banker")]
+        extra = await ask("participant_issue", commission=lead["commission"], role="formalizer", rest=True)
+        users.append(dict(lead, participant_id=extra["participant_id"]))
+        allocated = [await ask("workspace_create", **user, workspace="isolated") for user in users]
+        ok([w["ws"] for w in allocated] == pool[12:] and len({w["branch"] for w in allocated}) == len(users)
+           and all(w["created_by_participant"] == u["participant_id"] for w, u in zip(allocated, users)),
+           "Six real synthetic checkouts have unique branches and owners")
+        accepted, why = await call("workspace_create", dict(lead, workspace="isolated"))
+        ok(not accepted and "Do not borrow" in why, "Full enlarged pool defers a seventh participant")
+        resumed = await ask("workspace_create", **users[0], workspace="isolated")
+        ok(resumed["reused"] and resumed["ws"] == allocated[0]["ws"] and
+           all(p.read_bytes() == data for p, data in kept.items()), "Resume in a full pool preserves earlier work")
+
+
+async def discovery(lead, people):
+    """Use public questions first, then check named routes and role limits separately."""
+    before = files()
+    for rest in (False, True):
+        async def query(need, who=lead, **kwargs):
+            return await ask(rest=rest, need=need, **who, **kwargs)
+
+        for need, route in (("get a checkout of my own that no one else is using", "workspace_create"),
+                            ("rename a declaration", "migrate"), ("draw independent cases", "bank_draw"),
+                            ("independent proof check", "lean_verify")):
+            response = await query(need)
+            named = await ask(rest=rest, capability=route, **lead)
+            ok(response == named and response["state"] in ("conditional", "preview"),
+               "Ordinary request reaches " + route, response["state"])
+        for need in ("write a lesson", "prepare a lesson"):
+            answer = await query(need, people["teacher"])
+            ok(answer.get("id") == "role:teacher" and "lessons" in str(answer["unavailable"]),
+               "Teacher invitation and missing lessons scope", answer["state"])
+        uses = await query("which declarations use a theorem", people["architect"], object="T.main")
+        ok(any(o.get("do", {}).get("tool") == "trace_dependencies" and
+               o["do"]["arguments"].get("direction") == "used_by" for o in uses["options"]),
+           "Find users, not dependencies of the theorem")
+        forward = await query("which declarations does the theorem use?", people["architect"], object="T.main")
+        ok("used_by" not in str([o.get("do", {}).get("arguments") for o in forward["options"]]),
+           "The converse question must not reverse the dependency direction")
+        for need, role, tool in (("an independent proof check", "formalizer", "lean_verify"),
+                                 ("seal a claim", "banker", "bank_seal"),
+                                 ("read lesson feedback", "teacher", "lesson_feedback")):
+            answer = await query(need, people[role])
+            named = await ask(rest=rest, capability=tool, **people[role])
+            ok(answer == named and answer["state"] == "unavailable" and tool in str(answer.get("unavailable"))
+               and not answer["options"], "Explain missing authority without a call: " + tool, answer["state"])
+        for need in ("do not get a new checkout", "my checkout is in use", "get my checkout back",
+                     "a new checkout failed", "someone else's checkout", "buy a checkout"):
+            answer = await query(need)
+            ok("workspace_create" not in str(answer["options"]), "No allocation for " + need)
+        for tool in ("bank_seal", "lesson_feedback", "lean_verify"):
+            hidden = await ask(rest=rest, **people["librarian"], capability=tool)
+            ok(hidden["state"] == "no match" and tool not in str(hidden), "No unrelated role disclosure " + tool)
+        token = A.PRINCIPAL.set(C.Principal("t1", "oauth:Claude", [*A.me().scopes, "lessons"]))
+        try:
+            teacher = await ask(rest=rest, role="teacher", **people["teacher"])
+            feedback = await query("read lesson feedback", people["teacher"])
+            ok("lacks the lessons" not in str(teacher["unavailable"]) and feedback["state"] == "preview"
+               and feedback["prerequisites"]["section"] == "conditions", "Authorized feedback keeps the audience gate")
+        finally:
+            A.PRINCIPAL.reset(token)
+    ok(files() == before, "Discovery leaves fixtures unchanged")
 
 
 run(main)

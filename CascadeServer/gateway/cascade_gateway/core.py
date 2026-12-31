@@ -964,7 +964,9 @@ def new_checkout(ws, repo_url, branch, base, *host_args, fixed_base=False, as_is
 RESEARCH_SLOT = os.environ.get("CASCADE_RESEARCH_WORKSPACE") or "cascade-research"
 # A checkout serves one commission at a time. It is handed on as a fresh checkout, once what is in it is published or its
 # commission has ended; the commissions at work together, and the specialists who write, each have one of these.
-RESEARCH_SLOTS = int(os.environ.get("CASCADE_RESEARCH_WORKSPACES") or 12)
+# Six additional on-demand checkouts allow three independent workers on each host
+# without reclaiming a standing checkout. Explicit site limits still take precedence.
+RESEARCH_SLOTS = int(os.environ.get("CASCADE_RESEARCH_WORKSPACES") or 18)
 
 
 def research_slots():
@@ -1009,9 +1011,14 @@ def jobs_in(ws):
             for t in (*ADMISSION.running.values(), *ADMISSION.waiting) if t.ws == ws]
 
 
+def unused_slot(ws):
+    """Never offer an unfinished allocation as a new checkout."""
+    return not any(p.exists() for p in (ws_meta_path(ws), ws_gitdir(ws), MOUNTS / f"{ws}.json", WS_ROOT / ws))
+
+
 def slot_advice(ws):
     # Absence is a hint, never a reservation. Allocation rechecks the slot.
-    fresh = [s for s in research_slots() if s != ws and not ws_meta_path(s).exists()]
+    fresh = [s for s in research_slots() if s != ws and unused_slot(s)]
     if fresh:
         return "take another of the slots unallocated at last check: " + ", ".join(fresh)
     return "No unallocated slot. Ask the lead for an isolated slot or defer. Do not borrow a workspace."

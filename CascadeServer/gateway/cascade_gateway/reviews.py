@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 import re
 
 from . import core as C, edition as ED, executions as EX, facts as F, library as L, open_premises as OP, research as R, stated as ST
@@ -562,17 +563,31 @@ async def first_reading(principal, declaration, commission, participant_id, read
         raise C.GatewayError(f"the open first reading is of {have['declaration']}")
     if not isinstance(account, str) or not account.strip() or len(account) > 20000:
         raise C.GatewayError("account: what the statement says, in your words (up to 20000 characters)")
+    # Two OAuth connections can have the same name. Bind a transient reply to
+    # this connection and call without sending the service a connection id.
+    reply_key = hashlib.sha256(json.dumps([principal.connection or principal.token_id, declaration, account,
+                                          reader, claim, claim_source]).encode()).hexdigest()
     res = await R.call(principal, "/decl/reading/record", {
-        "account_sha256": hashlib.sha256(account.encode()).hexdigest(), "commission": commission,
-                                                           "participant_id": participant_id, "request_id": request_id}, write=True)
-    _OPEN[(R.canonical(commission), participant_id)] = None
+        "account_sha256": hashlib.sha256(account.encode()).hexdigest(), "commission": commission, "reply_key": reply_key,
+        "participant_id": participant_id, "request_id": request_id}, write=True)
+    if res["declaration"] != declaration:
+        raise C.GatewayError("this request_id recorded a different declaration")
+    reviews = await of(principal, [declaration]) or []
+    # A new reading can open while the registry or review lookup is in flight.
+    if (current := _OPEN.get(key)) and current["id"] != res["reading"]:
+        raise C.GatewayError("another first reading is open for this participant")
+    _OPEN[key] = None
     r = f.get(declaration)
     glosses = {n: f.get(n)["doc"] for n in [declaration, *f.stated_with(declaration)] if f.get(n) and f.get(n).get("doc")}
     changed = r is None or r["digests"] != {k: v for k, v in res["digests"].items() if k != "name"}
     return {"recorded": res["reading"], "declaration": res["digests"], "account": account,
+            "request_id": res["request_id"], "replayed": res["replayed"],
             **({"changed_since": "the statement, a definition or a gloss changed after you opened it; your account is of "
                                  "the version named"} if changed else {}),
             "intended_claim": res.get("claim"), "claim_source": res["claim_source"] if publication(res.get("claim_source")) or ST.reference(res.get("claim_source"), f) else None, "glosses": glosses,
-            "reviews": await of(principal, [declaration]) or [],
-            "next": "compare your account with the claim and the glosses; review_declaration files a judgment, with the "
-                    "digests in `declaration`"}
+            "reviews": reviews,
+            **({"claim_unavailable": True,
+                "next": "Your account is recorded. The intended claim was supplied but its text is no longer available. "
+                        "Ask the lead for the claim. Do not record another account."} if res.get("claim_unavailable") else
+               {"next": "compare your account with the claim and the glosses; review_declaration files a judgment, with the "
+                        "digests in `declaration`"})}

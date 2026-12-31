@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from . import contracts, core as C, edition as ED, present, procedures, research as R, trials
@@ -141,11 +142,14 @@ def recovery_need(need, words):
 
 def workspace_route(words):
     """Require a clear creation request. An ambiguous workspace question can start with a read."""
-    if not words & {"workspace", "workspaces"}:
+    nouns = {"workspace", "workspaces", "checkout", "checkouts"}
+    if not words & nouns:
         return None
-    intent = words - {"workspace", "workspaces", "please", "research", "me", "own"}
+    intent = words - nouns - {"please", "research", "me"}
+    if {"no", "one", "else", "using"} <= intent:
+        intent = (intent - {"that", "no", "one", "else", "using"}) | {"separate"}
     create = {"create", "make", "allocate", "start"}
-    separate = {"new", "separate", "isolated", "fresh"}
+    separate = {"new", "separate", "isolated", "fresh", "own"}
     request = {"want", "need", "get"}
     if (intent <= create | separate | request
             and (intent & create or (intent & request and intent & separate))):
@@ -155,6 +159,27 @@ def workspace_route(words):
         return "workspace_list"
     if intent in ({"publish"}, {"publish", "changes"}):
         return "workspace_publish"
+    return None
+
+
+def task_route(need, words):
+    """Recognize an intent. Apply the same eligibility checks as a direct lookup."""
+    if words & {"checkout", "checkouts", "workspace", "workspaces"}:
+        return workspace_route(words)
+    if words & {"rename", "move", "migrate"} and words & {"declaration", "declarations", "theorem", "lemma"}:
+        return "migrate"
+    if "draw" in words and words & {"case", "cases", "family", "families"}:
+        return "bank_draw"
+    if words & {"seal", "unseal"} and words & {"bank", "claim", "claims"}:
+        return "bank_unseal" if "unseal" in words else "bank_seal"
+    if "feedback" in words and words & {"lesson", "lessons"}:
+        return "lesson_feedback"
+    if (words & {"independent", "independently", "kernel"} and words & {"proof", "proofs", "lean"}
+            and words & {"check", "verify", "verification", "replay"}):
+        return "lean_verify"
+    if ("callers" in words or {"who", "uses"} <= words
+            or re.search(r"\b(declarations|theorems|lemmas)\s+(use|reference|depend on)\b", need, re.I)):
+        return "trace_dependencies"
     return None
 
 
@@ -191,7 +216,7 @@ def division(brief, as_of):
 def visitor(need):
     """Static orientation only. No register, assignment, corpus or question lookup."""
     reply = {"state": "orientation", "source": "GUIDANCE/ASK.md",
-             "limits": "Read-only guidance for uncommissioned questions. No check ran. "
+             "limits": "Read-only guidance for uncommissioned questions. Never borrow an identity. No check ran. "
                        "No permissions granted. Assigned readers must follow their safeguards."}
     words = contracts.words(need or "")
     topics = []
@@ -273,6 +298,9 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
         words = contracts.words(need or "")
         if need and recovery_need(need, words):
             key = "recovery"
+        elif (words & {"write", "prepare", "draft", "teach", "create"} and "lesson" in words
+              and "feedback" not in words and actual in ("lead", "teacher")):
+            key = "role:teacher"
         if need and need.lower() in (actual, "my role", "my assignment"):
             key = "entry" if actual == "lead" else "role:" + actual
         if need and need.lower() in ("my phase", "phase " + str(record.get("phase")).lower()):
@@ -290,8 +318,17 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
             fragment = procedure(key, actual, record.get("phase", ""), catalog)
             if not fragment:
                 return dict(out, state="unavailable", next="Check the assignment and ask the lead for missing guidance.")
-            return {**out, "state": "procedure", "holds": fragment.get("holds", []),
-                    "mandatory": fragment.get("mandatory", []), **fragment}
+            if key == "role:teacher" and not C.has(principal, "lessons"):
+                fragment["unavailable"] = [*fragment["unavailable"],
+                    "This connection lacks the lessons permission. Do not call lesson_feedback or lesson_invite. "
+                    "Ask the lead for authorized feedback or defer that step."]
+            # Surface the strictest applicable rules at the combined decision point.
+            parts = [fragment, *fragment["mandatory"]]
+            if context := out.get("phase_context"):
+                parts.extend([context, *context["mandatory"]])
+                fragment["unavailable"] = list(dict.fromkeys(fragment["unavailable"] + context["unavailable"]))
+            fragment["holds"] = list(dict.fromkeys(h for part in parts for h in part["holds"]))
+            return {**out, "state": "procedure", **fragment}
         live = {t.name: t for t in server._tool_manager.list_tools()}
         items = eligible(principal, actual, catalog, live, scope)
         if key and key.startswith("map:"):
@@ -326,11 +363,21 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
         "bank_unseal": ("safeguards", "Require independent release authority before disclosure."),
         "lesson_feedback": ("conditions", "Confirm the lessons grant and authorized audience."),
     }
-    route = query.lower().strip().replace(" ", "_")
-    if not capability:
-        route = workspace_route(words) or {
-            "draw_a_case": "bank_draw", "seal_bank": "bank_seal", "unseal_bank": "bank_unseal",
-            "read_lesson_feedback": "lesson_feedback"}.get(route, route)
+    intent = task_route(need, words) if need else None
+    route = intent or query.lower().strip().replace(" ", "_")
+    # Only explain gaps already in the caller's remit. Never return hidden tool metadata.
+    owned = catalog.get("role:" + actual, {}).get("tools", ())
+    gap = None
+    if route == "bank_seal" and actual == "banker":
+        gap = "Never call bank_seal as Banker. Only the authorized lead seals the claim."
+    elif route == "lean_verify" and actual != "lead" and "lean_check" in owned and route not in owned:
+        gap = "lean_verify is outside this role's tools. Ask the lead for kernel replay. lean_check alone cannot certify it."
+    elif route == "lesson_feedback" and actual in ("teacher", "lead") and not C.has(principal, "lessons"):
+        gap = "lesson_feedback requires the lessons permission. Defer or ask the lead for authorized feedback."
+    if gap and (not ED.PIN.get() or route in trials.MAY):
+        return dict(out, state="unavailable", unavailable=[gap])
+    if intent:
+        query = route
     if route in gates:
         if actual != "lead" and route not in catalog.get("role:" + actual, {}).get("tools", []):
             return dict(out, state="no match")
@@ -345,7 +392,7 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
             query = route
         else:
             return dict(out, state="no match")
-    if capability or query in items:
+    if capability or intent or query in items:
         matches = [query] if query in items and contracts.supported(items[query], items) else []
     else:
         # A partial lexical hit must never bypass a prerequisite or suggest creating
@@ -369,6 +416,10 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
         start = int(index)
     end = start + 3
     out["options"] = [option(n, items, live, object, who) for n in matches[start:end]]
+    if intent == "trace_dependencies":
+        for item in out["options"]:
+            call = item.get("do") or item["template"]
+            call["arguments"]["direction"] = "used_by"
     if end < len(matches):
         out.update(not_shown=True, more=f"{end}.{version}")
     return dict(out, state="preview")

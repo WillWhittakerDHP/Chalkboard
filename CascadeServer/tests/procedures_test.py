@@ -88,6 +88,58 @@ class Procedures(unittest.TestCase):
             self.assertIn("Do not apply", " ".join(P.fragment(key)["holds"]))
             self.assertIn("assess-scope", P.fragment(key)["requires"])
 
+    def test_assess_limits(self):
+        brief = P.fragment("role:migration-assistant")
+        readings = {row["id"]: row["text"] for row in brief["mandatory"]}
+        with self.subTest("working conditions and evidence"):
+            self.assertLessEqual({"answer", "conditions", "recovery", "safeguards"}, set(readings))
+            for rule in ("Never borrow", "Never publish sealed claims", "Tool availability grants nothing"):
+                self.assertIn(rule, readings["conditions"])
+            self.assertIn("What it did not check", readings["answer"])
+        with self.subTest("mechanical scope"):
+            self.assertIn("Only mechanical ports are yours", readings["assess-authority"])
+            self.assertIn("the research decides", readings["assess-authority"])
+        with self.subTest("proof referral"):
+            self.assertFalse({"lean_check", "file_write", "workspace_publish"} & set(brief["tools"]))
+            gaps = " ".join(brief["unavailable"])
+            for term in ("M2", "lean_check", "Formalizer"):
+                self.assertIn(term, gaps)
+        for row in (brief, *(r for r in brief["mandatory"] if r["id"].startswith("assess-"))):
+            with self.subTest(row["id"]):
+                holds = " ".join(row["holds"])
+                self.assertIn("Never land a pointer", holds)
+                self.assertIn("Do not apply", holds)
+                self.assertIn("own migration", holds)
+                self.assertIn("port", holds)
+                self.assertIn("bank", holds)
+
+    def test_integration_limits(self):
+        for key in ("role:lexicographer", "composition"):
+            with self.subTest(key):
+                self.assertIn(P.PHASE_C, P.fragment(key)["holds"])
+
+    def test_lead_skill_limits(self):
+        draw = json.loads((SERVER / "config/surface.json").read_text())["tools"]["bank_draw"]
+        self.assertNotIn("purpose", draw["parameters"])
+        for phase in "AB":
+            brief = P.fragment("phase:" + phase)
+            skill = P.fragment("skill:" + phase)
+            nested = next(r for r in brief["mandatory"] if r["id"] == skill["id"])
+            with self.subTest(phase, clause="draw"):
+                self.assertNotIn("your participant ID and a one-line purpose", skill["text"])
+                self.assertIn("families", skill["text"].split("**Draws are independent.**")[1].splitlines()[0])
+            with self.subTest(phase, clause="port"):
+                self.assertNotIn("can port it", skill["text"])
+                self.assertIn("ASSESS", skill["text"])
+            for row in (skill, nested, brief):
+                with self.subTest(phase, section=row["id"]):
+                    gaps = " ".join(row["unavailable"])
+                    self.assertIn("bank_draw", gaps)
+                    self.assertIn("purpose", gaps)
+                    self.assertIn("launcher", gaps)
+                    self.assertIn("port", gaps)
+                    self.assertIn("ASSESS", " ".join(row["holds"]))
+
     def test_missing_mandatory(self):
         rows = dict(P.catalog())
         with patch.object(P, "catalog", return_value=rows):

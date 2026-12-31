@@ -88,7 +88,8 @@ def tool_list(server, connector: str, my_tools: list[str] | None = None) -> dict
     out["contract_digest"] = GD.digest(sorted(
         (t.name, t.parameters, t.description, bool(t.annotations and t.annotations.read_only_hint)) for t in offered))
     if my_tools is not None:
-        mine, params = parse_my_tools(my_tools)
+        descriptions = {}
+        mine, params = parse_my_tools(my_tools, descriptions)
         out["missing_from_your_client"] = sorted(set(names) - set(mine))
         out["unknown_to_server"] = sorted(set(mine) - set(names))  # renamed or removed since your client listed them
         # Parameters: a client that refreshed its tool names can still hold an older parameter schema (a
@@ -103,11 +104,20 @@ def tool_list(server, connector: str, my_tools: list[str] | None = None) -> dict
                 if gap["missing_from_your_client"] or gap["unknown_to_server"]:
                     stale[n] = gap
         out["stale_parameters"] = stale
-        out["current"] = not out["missing_from_your_client"] and not stale
+        changed = sorted(t.name for t in offered if t.name in descriptions and
+                         descriptions[t.name] != hashlib.sha256((t.description or "").strip().encode()).hexdigest())
+        out["stale_descriptions"] = changed
+        out["current"] = not out["missing_from_your_client"] and not stale and not changed
         out["compared"] = (f"tool names, and the parameter names of {len(params)} tool(s) you listed with parameters"
                            if params else
                            "tool names only: list a tool as name(param, ...) to compare its parameters too (a tool "
                            "can gain a parameter without changing its name)")
+        if descriptions:
+            out["compared"] += f", plus {len(descriptions)} supplied description digest(s)"
+        else:
+            out["compared"] += ". Descriptions unchecked. Append # and the SHA-256 of the trimmed UTF-8 description to an entry."
+        if changed:
+            out["stale_descriptions_note"] = "Refresh the connector and start a fresh session before relying on cached instructions."
         if stale:
             out["stale_parameters_note"] = ("your client holds an older parameter list for these tools; refresh it "
                                             "(how_to_refresh) before relying on the parameters it lacks")
@@ -124,6 +134,10 @@ def capabilities(my_tools: list[str] | None = None) -> dict:
     p = me()
     out = tool_list(mcp, "Chalkboard (api.cascadelab.dev/mcp)", my_tools)
     names = out.pop("offered")
+    # Reach clients with an older cached description even when their parameter names match.
+    if "workspace_create" in names:
+        description = mcp._tool_manager.get_tool("workspace_create").description.strip()
+        out["workspace_guidance"] = description.split("\n\n", 1)[0]
     need = {n: tool_scope(n) for n in names}
     lacking = sorted(n for n, sc in need.items() if sc != "any" and not C.has(p, sc))
     missing = {sc: [n for n in lacking if need[n] == sc] for sc in sorted({need[n] for n in lacking})}
@@ -138,7 +152,7 @@ def capabilities(my_tools: list[str] | None = None) -> dict:
 MY_TOOL_RE = re.compile(r"^\s*(?:mcp__[A-Za-z0-9_\-]+__)?([a-z][a-z0-9_]*)\s*(?:\((.*)\))?\s*$", re.S)
 
 
-def parse_my_tools(my_tools):
+def parse_my_tools(my_tools, descriptions=None):
     """A client's own tool list as it reported it: names (with or without an mcp__<server>__ prefix), each optionally
     followed by its parameter names, e.g. "find_related_mathlib_results(build, query, limit)". Returns (names,
     {name: [params]}) for the entries that listed parameters; "name()" lists none. Unreadable entries are kept as
@@ -147,11 +161,15 @@ def parse_my_tools(my_tools):
     for t in my_tools:
         if not isinstance(t, str):
             continue
-        m = MY_TOOL_RE.match(t)
+        entry, _, stamp = t.rpartition("#")
+        hashed = descriptions is not None and re.fullmatch(r"[a-fA-F0-9]{64}", stamp)
+        m = MY_TOOL_RE.match(entry if hashed else t)
         if not m:
             names.append(t.rsplit("__", 1)[-1])
             continue
         names.append(m[1])
+        if hashed:
+            descriptions[m[1]] = stamp.lower()
         if m[2] is not None:
             params[m[1]] = [p.strip().split(":")[0].strip() for p in m[2].split(",") if p.strip()]
     return names, params
@@ -219,7 +237,7 @@ async def op_ws_create(workspace: str, commission: str | None = None, participan
                 raise C.GatewayError("Ambiguous isolated workspace. Ask the lead before continuing.")
             workspace, branch = owned[0]["ws"], owned[0]["branch"]
         else:
-            workspace = next((s for s in slots if not C.ws_meta_path(s).exists()), None)
+            workspace = next((s for s in slots if C.unused_slot(s)), None)
             if not workspace:
                 raise C.GatewayError(C.slot_advice(None))
     ws = workspace.partition(":")[0]
@@ -864,7 +882,8 @@ async def lab_status(my_tools: list[str] | None = None, commission: str | None =
     commit, the server's tool count and digest, and the tools your permissions don't cover. Clients cache tool lists,
     so pass `my_tools` (the Cascade tool names your client lists) to learn whether your copy is current and which
     tools you are missing; write a tool as name(param, ...) with the parameters your client shows for it to learn
-    whether its parameter list is current too (a tool can gain a parameter without changing its name). The result
+    whether its parameter list is current too. To compare cached instructions, append # and the SHA-256 hex digest
+    of the tool's stripped UTF-8 MCP description to its name or parameter list. Names alone cannot check prose. The result
     says how to refresh. For a commission's lead, `questions`: what comparisons of the mathematics left unsettled."""
     if isinstance(participant_id, str) and await RV.reading_open({"commission": commission, "participant_id": participant_id}):
         return {"safeguards": GD.LOCKED}
@@ -906,10 +925,11 @@ async def workspace_create(workspace: str, commission: str | None = None, partic
                            branch: str | None = None, release: str | None = None, build: str | None = None) -> dict:
     """Use workspace="isolated" with commission and participant_id, main and no branch override for a
     separate participant checkout. Reuse its returned ws only. If full, defer without borrowing another slot.
+
     A research workspace for your commission: cascade-research, or cascade-research-2 and on while others are at
     work. Your commission's own one is resumed with its working tree (see workspace_status before editing), without
     files of the kinds a workspace does not publish: the answer then has `resumed`, which says who made it and what is
-    running in it, and a participant who wants one to itself takes another name; a stopped or closed commission's slot can be reused as soon
+    running in it. Only an explicit named request can hand on an occupied slot. A stopped or closed commission's slot can be reused as soon
     as its running and queued jobs finish. Its checkout is archived on reuse. Other slots require an idle interval
     and an open commission must also have published its work. It is the current tree of main on your commission's branch (`branch`, default
     lab/<commission>), on the adopted release's ordinary build; a branch that stands on an earlier tree comes forward, its
@@ -1627,7 +1647,10 @@ async def first_reading(declaration: str, commission: str, participant_id: str, 
     glosses and earlier reviews. Until then every other tool is refused to calls naming your participant. The lead can
     open one for a reader about to be dispatched (`reader`), with the `claim` the statement is meant to express and
     where that is from (`claim_source`: a declaration, a path of the repository, a full commit or a commission's number,
-    or a place in a publication, "SRC-0176, Theorem 1, p. 10"); the reader is shown these only after recording."""
+    or a place in a publication, "SRC-0176, Theorem 1, p. 10"); the reader is shown these only after recording.
+    If the reply is lost, check commission_status first. An identical retry with the original request ID on the same
+    connection can recover the claim for up to ten minutes. On claim_unavailable ask the lead for the claim.
+    Do not submit a new account."""
     C.require(me(), "memory")
     res = await RV.first_reading(me(), declaration, commission, participant_id, reader, account, claim, claim_source, request_id)
     if account is None:

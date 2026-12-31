@@ -240,7 +240,7 @@ def status():
 
 # ----------------------------------------------------------------------------------------------- writes
 def idempotent(op, b, fn, passing=()):
-    """`passing`: keys of the result that are answered once and not kept."""
+    """`passing`: keys of the result omitted from the durable journal."""
     rid = b.get("request_id", "")
     if not REQ_RE.match(rid or ""):
         raise Bad("request_id must be 6-64 characters of [A-Za-z0-9._-], starting with a letter "
@@ -357,6 +357,20 @@ def _write_evidence(folder, name, meta, text, op, title, cid, who):
 
 
 HELD = CROOT / "held-claims"         # what an open first reading's statement is meant to say, until it is recorded: never committed
+# A lost reply can be retried briefly without putting the claim in the journal or evidence.
+# At most one reply per reader, in insertion order, under the service lock.
+_CLAIM_REPLIES = {}
+_REPLY_SECONDS = 600
+_REPLY_LIMIT = 128
+
+
+def expire_replies(t):
+    """Forget expired answers even when no more readings are submitted."""
+    while _CLAIM_REPLIES:
+        first = next(iter(_CLAIM_REPLIES))
+        if t - _CLAIM_REPLIES[first][0] < _REPLY_SECONDS:
+            break
+        del _CLAIM_REPLIES[first]
 
 
 def open_reading(cid, part):
@@ -406,13 +420,14 @@ def reading_open(b):
 def reading_record(b):
     """Record that the reader gave an account, by its digest; from here on the rest is disclosed. It is written once."""
     who, bound = principal(b), bind(b, "review")
+    reader = bound["commission"], bound["participant_id"]
     digest = b.get("account_sha256")
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise Bad("account_sha256: the digest of the reader's account")
 
     def do():
         _paused()
-        r = open_reading(bound["commission"], bound["participant_id"])
+        r = open_reading(*reader)
         if r is None:
             raise Bad("no first reading is open for this participant")
         held = HELD / r["id"]
@@ -427,7 +442,38 @@ def reading_record(b):
                                  f"{bound['participant_id']}: {r['declaration']}"[:120], bound["commission"], who)}
         held.unlink(missing_ok=True)
         return out
-    return idempotent("reading_record", b, do, passing=("claim",))
+    # The gateway's connection check belongs only to the transient reply. Keep
+    # the durable request fingerprint unchanged, including for older receipts.
+    request = dict(b)
+    reply_key = request.pop("reply_key", None)
+    out = idempotent("reading_record", request, do, passing=("claim",))
+    t = time.monotonic()
+    expire_replies(t)
+    if not out["replayed"]:
+        _CLAIM_REPLIES.pop(reader, None)
+        if out["claim"] and isinstance(reply_key, str) and re.fullmatch(r"[0-9a-f]{64}", reply_key):
+            if len(_CLAIM_REPLIES) >= _REPLY_LIMIT:
+                del _CLAIM_REPLIES[next(iter(_CLAIM_REPLIES))]
+            _CLAIM_REPLIES[reader] = (t, out["reading"], reply_key, out["claim"])
+        return out
+
+    # The request fingerprint covers the participant and account but excludes the
+    # authenticated principal. Recheck the recorded identity and the current lock.
+    r = next((r for r in _store(READINGS) if r["id"] == out["reading"]), None)
+    if (not r or r.get("recorded_by") != who or (r["commission"], r["participant_id"]) != reader
+            or r.get("account_sha256") != digest):
+        raise Conflict("this request_id does not match the reader and account recorded")
+    if open_reading(*reader):
+        raise Conflict("another first reading is open for this participant")
+    out["claim"] = None
+    _, reading, key, claim = _CLAIM_REPLIES.get(reader, (None, None, None, None))
+    if reading == r["id"]:
+        if key != reply_key:
+            raise Conflict("this reply belongs to a different connection or call")
+        out["claim"] = claim
+    if r.get("claim_sha256") and not out["claim"]:
+        out["claim_unavailable"] = True
+    return out
 
 
 def _isolated(cid):
@@ -1121,6 +1167,14 @@ ROUTES = {
 class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
     daemon_threads = True
     request_queue_size = 128               # a burst of clients after a restart waits instead of getting EAGAIN
+
+    def service_actions(self):
+        super().service_actions()
+        if _CLAIM_REPLIES and LOCK.acquire(blocking=False):
+            try:
+                expire_replies(time.monotonic())
+            finally:
+                LOCK.release()
 
 
 def main():

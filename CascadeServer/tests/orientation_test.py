@@ -460,11 +460,50 @@ async def main():
        and "SECRET" not in str(r), "the reader sees the statement and its definitions, without a word about them", r)
     RV._OPEN.clear()                                        # a gateway restart forgets nothing the registry holds
     ok("REFUSED" in str(await call("landscape", participant_id=critic, **who)), "still refused after a restart")
-    r = await call("first_reading", declaration="Cascade.Pan.holds", participant_id=critic, account="Every pot is full.", **who)
+    recording = dict(declaration="Cascade.Pan.holds", participant_id=critic, account="Every pot is full.",
+                     request_id="record-pot-1", **who)
+    token = A.PRINCIPAL.set(C.Principal("t1", "oauth:Claude", ["inspect", "memory", "lean"], connection="one"))
+    r = await call("first_reading", **recording)
     ok(r["intended_claim"] == "SECRETCLAIM" and "SECRETDOC" in str(r["glosses"]) and "SECRETGLOSS" in str(r["glosses"]),
        "recording it discloses the claim and the glosses", r)
     dig = r["declaration"]
     ok("corpus" in await call("inspect_definition", name="Cascade.Pan.Pot", participant_id=critic, **who), "and opens the rest")
+    RV._OPEN.clear()
+    A.PRINCIPAL.set(C.Principal("t2", "oauth:Claude", ["inspect", "memory", "lean"], connection="two"))
+    wrong = await call("first_reading", **recording)
+    ok("REFUSED" in str(wrong) and "SECRET" not in str(wrong), "a connection with the same name cannot replay the claim", wrong)
+    A.PRINCIPAL.set(C.Principal("t3", "oauth:Claude", ["inspect", "memory", "lean"], connection="one"))
+    retry = await call("first_reading", **recording)
+    ok(retry.get("intended_claim") == "SECRETCLAIM" and retry["recorded"] == r["recorded"] and retry["declaration"] == dig
+       and retry.get("replayed") and retry.get("request_id") == recording["request_id"],
+       "after token renewal a retry restores the intended claim and identifies the replay", retry)
+    wrong = await call("first_reading", **dict(recording, declaration="Cascade.Pan.full"))
+    ok("REFUSED" in str(wrong) and "SECRET" not in str(wrong), "a replay cannot change the declaration", wrong)
+    with patch.dict(m._CLAIM_REPLIES, clear=True):
+        expired = await call("first_reading", **recording)
+        ok(expired["recorded"] == r["recorded"] and expired["replayed"] and expired["intended_claim"] is None
+           and expired.get("claim_unavailable") and "lead" in expired["next"] and "SECRETCLAIM" not in str(expired),
+           "after loss of the transient reply, confirm the recording and direct the reader to the lead", expired)
+    # The registry has answered, but another reading opens while the gateway fetches reviews.
+    async def open_during_reply(principal, names):
+        nonlocal later
+        later = await RV.first_reading(principal, recording["declaration"], who["commission"], "lead", reader=critic)
+        return []
+
+    later = None
+    with patch.object(RV, "of", open_during_reply):
+        retry = await call("first_reading", **recording)
+        ok("REFUSED" in str(retry) and "SECRET" not in str(retry), "a late reply respects a newly opened reading", retry)
+    retry = await call("first_reading", **recording)
+    ok("REFUSED" in str(retry) and "SECRET" not in str(retry)
+       and "REFUSED" in str(await call("landscape", participant_id=critic, **who)),
+       "an earlier recording reveals nothing and leaves a newer reading locked", retry)
+    no_claim = dict(recording, request_id="record-pot-2")
+    await call("first_reading", **no_claim)
+    retry = await call("first_reading", **no_claim)
+    ok(retry["recorded"] == later["reading"] and retry["intended_claim"] is None and "claim_unavailable" not in retry,
+       "a reading opened without a claim still has none on retry", retry)
+    A.PRINCIPAL.reset(token)
 
     # reviews
     rev = dict(verdict="fails", grounds=[{"kind": "declaration", "name": "Cascade.Pan.Pot"}], participant_id=critic, **who)

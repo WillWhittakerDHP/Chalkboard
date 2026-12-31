@@ -71,6 +71,12 @@ async def main():
             ok(result["options"] and result["options"][0].get("supply") == ["name"], f"{face} A1 asks for name", result)
             result = await ask(rest=rest, need=word, **who)
             ok(result["state"] == "no match" and "lab_status" in result["next"], f"{face} A1 abstain", result)
+            recovery = await ask(rest=rest, section="recovery", **who)
+            for need in ("Recover a receipt", "Lost my check receipt!", "receipt recovery", "missing receipts"):
+                found = await ask(rest=rest, need=need, **who)
+                ok(found == recovery and found["id"] == "recovery" and not found["options"]
+                   and "check_id" in found["text"] and "last_recorded_reading" in found["text"],
+                   f"{face} recover without a new job or a write")
             result = await ask(rest=rest, **who)
             ok(result.get("id") == "role:architect" and result["text"] and result["mandatory"], f"{face} specialist", result)
         ok(before == files() and json.loads(opening.read_text())["first"], f"{face} A6 no preview effect beyond usage")
@@ -93,6 +99,15 @@ async def main():
     ok("changes" in params and not (await call("get_active_foundation", {"spurious": True}))[0], "A2 typed and generic arguments")
     known = await ask(**LEAD, capability="lean_verify")
     ok(known["options"][0]["cost"] == "heavy", "direct lookup by name")
+    for need, tool in (("compare two receipts", "compared"), ("recover a draw by request id", "retrieve_draw")):
+        result = await ask(**LEAD, need=need)
+        ok(result["options"] and result["options"][0].get("template", {}).get("tool") == tool,
+           "Distinct receipt and draw operations stay reachable", result)
+    for args in (dict(capability="recover a receipt"), dict(need="recover a database"),
+                 dict(need="a receipt"), dict(need="lost property")):
+        ok((await ask(**LEAD, **args)).get("id") != "recovery", "No implied recovery from partial cues")
+    ok((await ask(**LEAD, need="Recover a receipt", previous="old"))["state"] == "changed",
+       "Check brief before recovery")
     rows = GD.register()
     for n in ("get_active_foundation", "lab_status", "inspect_definition", "trace_dependencies"):
         rows[n]["occasion"] = ["tiedfixture"]
@@ -139,17 +154,38 @@ async def main():
     eng = {"commission": "CE-92", "participant_id": "lead"}
     await ask("commission_open", rest=True, commission=eng["commission"], text="# Editable example")
     ok((await ask(**LEAD, phase="E"))["state"] == "unavailable", "No phase escalation")
-    for phase in "ABCD":
-        for role in GD.procedures.ROLES:
+    for role in GD.procedures.ROLES:
+        actor = await ask("participant_issue", rest=True, commission=eng["commission"], role=role)
+        own = dict(eng, participant_id=actor["participant_id"])
+        direct = await ask(**own, section="recovery")
+        ok(direct["id"] == "recovery" and direct == await ask(**own, need="Recover a receipt"),
+           f"{role} can recover within its own assignment")
+        for phase in "ABCD":
             result = await ask(**eng, role=role, phase=phase)
+            specialist = await ask(**own, role=role, phase=phase, previous=direct["brief_digest"])
             ok(result.get("preview_only") and result["phase"] == "E"
                and result["phase_context"]["id"] == "phase:" + phase
-               and result["id"] == "role:" + role, f"Rehearsal {phase} {role}")
+               and result["id"] == "role:" + role and specialist.get("brief_unchanged")
+               and specialist["role"] == role and specialist["phase"] == "E" and specialist.get("preview_only")
+               and all(specialist[k] == result[k] for k in ("id", "digest", "holds", "unavailable"))
+               and specialist["phase_context"]["digest"] == result["phase_context"]["digest"],
+               f"Lead and issued specialist rehearsal {phase} {role}")
     for query in ({"need": "my phase"}, {"need": "my role"}, {"role": "lead"}):
         ok((await ask(**eng, **query))["id"] == "entry", "Lead orientation")
-    for wording in ("list workspace", "list workspaces", "workspace list", "show my workspaces"):
+    for wording in ("list workspace", "list workspaces", "workspace list", "show my workspaces",
+                    "Find my existing workspace", "Which workspaces are available?", "Where is my new workspace?",
+                    "my isolated workspace", "What is an isolated workspace?"):
         reply = await ask(**eng, need=wording)
         ok(reply == await ask(**eng, capability="workspace_list"), "Workspace intent " + wording)
+    for wording in ("cannot create workspace", "do not create a workspace", "workspace creation failed"):
+        reply = await ask(**eng, need=wording)
+        ok(all("workspace_create" not in json.dumps(opt) for opt in reply["options"]),
+           "No creation on an incidental match")
+    for wording in ("create an isolated workspace", "I need a new research workspace", "make a separate workspace"):
+        reply = await ask(**eng, need=wording, object="occupied")
+        ok(reply == await ask(**eng, capability="workspace_create") and
+           reply["options"][0]["do"]["arguments"] == {**eng, "workspace": "isolated"}
+           and "Defer" in reply["prerequisites"]["condition"], "Isolated checkout only")
     day = await ask(**eng, role="lead", phase="D")
     ok("phase:A" not in day["phase_context"]["see_also"], "D cannot open A")
     migration = await ask(**eng, role="migration-assistant")

@@ -53,7 +53,8 @@ class Procedures(unittest.TestCase):
                 self.assertEqual(named, set(brief["tools"]))
                 self.assertEqual(brief["digest"], hashlib.sha256(body.lstrip().encode()).hexdigest())
                 self.assertEqual({p["id"] for p in brief["mandatory"]},
-                                 {"answer", "conditions", "recovery", "safeguards", "specialists", "disposition"})
+                                 {"answer", "conditions", "recovery", "safeguards", "specialists", "disposition",
+                                  "visibility", "search-limits"})
                 self.assertIn("jury", brief["see_also"])
         self.assertIn("promotion", P.fragment("role:archivist")["see_also"])
         self.assertIn("RECONSTRUCT", P.fragment("role:teacher")["text"])
@@ -66,11 +67,24 @@ class Procedures(unittest.TestCase):
         for phase in "ABCD":
             brief = P.fragment("phase:" + phase)
             self.assertIn("Phase " + phase, brief["text"])
-            skill, = brief["mandatory"]
+            skill = next(r for r in brief["mandatory"] if r["id"] in (f"skill:{phase}", "start:D"))
             self.assertIn("Stop on compaction", skill["text"])
             self.assertIn("commission_status", skill["text"])
         self.assertTrue(P.fragment("phase:C")["holds"])
+        self.assertIn("jury", {r["id"] for r in P.fragment("phase:C")["mandatory"]})
         self.assertIn("Will decides when", P.fragment("phase:D")["text"])
+
+    def test_role_limits(self):
+        self.assertIn('workspace="isolated"', P.fragment("conditions")["text"])
+        self.assertIn("Run by invitation", P.fragment("role:teacher")["text"])
+        bank = P.fragment("role:banker")
+        for term in ("status.chain_ok", "completed", "failed", "withdrawn"):
+            self.assertIn(term, bank["text"])
+        self.assertIn("bank_close requires", " ".join(bank["unavailable"]))
+        self.assertIn("read-only", P.fragment("assess-remit")["text"])
+        for key in ("assess-collaboration", "assess-answer"):
+            self.assertTrue(P.fragment(key)["holds"])
+            self.assertIn("assess-scope", P.fragment(key)["requires"])
 
     def test_missing_mandatory(self):
         rows = dict(P.catalog())

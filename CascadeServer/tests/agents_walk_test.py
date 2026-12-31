@@ -6,7 +6,7 @@ For each page of .claude/agents, the phase skills and the migration runbook: eve
 every call it writes out with its arguments, made as that agent makes it, with its commission and participant. A page that
 sends an agent to a tool the gate refuses it fails, unless REFUSED says why. Then the flows that cross commissions, in
 order: an examination, an application and its outside review, a stopped lead and the specialists it left, ENACT in Phase C.
-What needs Lean, the corpus's files or the host stops where the gate lets it through (GATE_ONLY); the rest is really done.
+Only tools in REALLY run past the gate. ENACT exercises migrate with a synthetic assessment and sandbox job replies.
 """
 import copy
 import json
@@ -276,14 +276,30 @@ async def main():
 
     # ------------------------------------------------ the lead's session ends while a formalizer and a banker are at work
     form = {"commission": "B9-A01", "participant_id": (await do("a formalizer is issued", "participant_issue", commission="B9-A01", role="formalizer"))["participant_id"]}
-    mine, late = next(slots), rid()
-    await do("it makes a workspace", "workspace_create", workspace=mine, **form)
+    free, late = next(slots), rid()
+    with patch.object(C, "research_slots", return_value=[home["B9-A01"], free]):
+        await refused("no branch override on an isolated request", "workspace_create", "no branch override",
+                      workspace="isolated", branch="lab/other", **form)
+        created = await do("it makes an isolated workspace", "workspace_create", workspace="isolated", **form)
+        mine = created["ws"]
+        expected = "lab/b9-a01-isolated-" + form["participant_id"]
+        ok(mine == free and created["branch"] == expected and created["created_by_participant"] == form["participant_id"],
+           "the formalizer gets its own branch and leaves the lead's checkout alone")
+        resumed = await do("it resumes after losing the return", "workspace_create", workspace="isolated", **form)
+        ok(resumed["ws"] == mine and resumed["branch"] == expected and resumed["reused"],
+           "a repeated allocation finds the same checkout even in a full pool")
     await do("the banker draws again", "bank_draw", families=1, request_id=late, **exam)
     await do("the commission is stopped", "commission_stop", commission="B9-A01")
     await do("the formalizer writes", "file_write", workspace=mine, path="CascadeMemory/Last.lean", content="theorem last : True := trivial\n", **form)
     await do("checks", "lean_check", workspace=mine, files=["CascadeMemory/Last.lean"], **form)
     await do("reads", "file_read", workspace=mine, path="CascadeMemory/Last.lean", **form)
-    head = (await do("and publishes", "workspace_publish", workspace=mine, **form)).get("commit") or C.git(mine, "rev-parse", "HEAD").strip()
+    publication = await do("and publishes", "workspace_publish", workspace=mine, **form)
+    head = publication["commit"]
+    ok(publication["push"]["pushed"] and publication["branch"] == expected
+       and C.git(mine, "rev-parse", "HEAD").strip() == head
+       and C.git(mine, "rev-parse", "refs/heads/" + expected, bare_dir=root / "origin/.git").strip() == head
+       and C.git(mine, "rev-parse", "main", bare_dir=root / "origin/.git").strip() == created["head_at_creation"],
+       "the disposable destination received the exact commit and main stayed put")
     await do("and reads what it published", "source_read", source="exp:" + head, path="CascadeMemory/Last.lean", **form)
     await do("and has a declaration of it compiled", "inspect_experimental", workspace=mine, source="exp:" + head, path="CascadeMemory/Last.lean", name="last", **form)
     await do("the banker fetches its packet", "retrieve_draw", request_id=late, **exam)
@@ -301,18 +317,51 @@ async def main():
     ok(r.get("brief", "").startswith("# A question"), "and is given its brief", r)
     await do("and goes on", "file_read", workspace=home["B9-A01"], path="CascadeMemory/New.lean", **one)
 
-    # ------------------------------------------------------------------- ENACT: an Archivist applies what a C lead settled
+    # --------------------------------------------------------- A jury cannot consult production from a pinned C revision.
     lead = {"commission": "C001", "participant_id": "lead"}
+    REALLY.extend(("guide", "opening_leads", "migrate"))
+    preparer = await do("the C lead issues a preparer", "participant_issue", commission="C001", role="archivist", purpose="PREPARE")
+    prepare = dict(lead, participant_id=preparer["participant_id"])
+    jury = await do("the preparer reads the jury procedure", "guide", section="jury", **prepare)
+    ok("bank_applications is unavailable" in jury["text"] and "defer any judgment" in jury["text"],
+       "the jury defers judgments that need missing applications")
+    await refused("the pinned reading cannot fetch applications", "bank_applications", "outside that revision", declaration="T.main", **prepare)
+    juror = await do("the C lead issues an independent juror", "participant_issue", commission="C001", role="architect", purpose="JUDGE", independent=True)
+    judge = dict(lead, participant_id=juror["participant_id"])
+    withheld = await do("the juror asks for opening leads", "opening_leads", **judge)
+    ok("withheld" in withheld, "the juror gets no opening leads", withheld)
+
+    # --------------------------------------------------------- ENACT: the Archivist plans, the lead applies in its workspace.
     await do("the Phase C lead opens a probe", "release_workspace_create", workspace="cascade-probe", branch="probe/x", probe=True, **lead)
     await do("and checks it", "release_check", workspace="cascade-probe", **lead)
     await refused("a release branch is not its to make", "release_workspace_create", "probe=true", workspace="candidate-x", branch="candidate/x", **lead)
-    arch = {"commission": "C001", "participant_id": (await do("the lead issues an archivist", "participant_issue", commission="C001", role="archivist"))["participant_id"]}
+    archivist = await do("the lead issues an archivist", "participant_issue", commission="C001", role="archivist", purpose="ENACT")
+    arch = dict(lead, participant_id=archivist["participant_id"])
     ws = home["C001"]
-    for tool, args in (("lab_status", {}), ("workspace_list", {}), ("workspace_status", {"workspace": ws}), ("file_read", {"workspace": ws, "path": "CascadeMemory/New.lean"}),
-                       ("inspect_definition", {"name": "T.main"}), ("migrate", {"workspace": ws, "action": "assess"}), ("migrate", {"workspace": ws, "action": "consolidate"}),
-                       ("migrate", {"workspace": ws, "action": "consolidate", "apply": True}), ("file_edit", {"workspace": ws, "path": "CascadeMemory/New.lean", "edits": [{"old_text": "theorem n", "new_text": "theorem m"}]}),
-                       ("lean_check", {"workspace": ws, "files": ["CascadeMemory/New.lean"]}), ("lake", {"workspace": ws, "args": ["build"]}), ("trace_dependencies", {"name": "T.main", "direction": "used_by"})):
-        await do(f"ENACT: {tool}{' ' + str(args.get('action', '')) + (' apply' if args.get('apply') else '') if tool == 'migrate' else ''}", tool, **args, **arch)
+    target = "CascadeMemory/New.lean"
+    await do("the C lead checks its workspace", "workspace_status", workspace=ws, **lead)
+    for tool, args in (("lab_status", {}), ("workspace_list", {}), ("file_read", {"workspace": ws, "path": target}),
+                       ("inspect_definition", {"name": "T.main"})):
+        await do(f"ENACT: {tool}", tool, **args, **arch)
+    script = C.WS_ROOT / ws / "repo" / A.MG.HOME / "consolidate.py"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.touch()
+    merge = dict(workspace=ws, action="consolidate", targets=[target])
+    apply = dict(merge, apply=True, label="settled")
+    replies = [({"job": "plan", "exit": 10}, "VERDICT actionable", ""), ({"job": "apply", "exit": 0}, "VERDICT clean", "")]
+    with patch.object(A.SY, "examine", return_value={"files": [target]}), patch.object(C, "run_job", side_effect=replies) as jobs:
+        assessment = await do("ENACT: assess the candidate", "migrate", workspace=ws, action="assess", **arch)
+        ok(assessment["files"] == [target], "the assessment names the candidate")
+        plan = await do("ENACT: the Archivist plans the settled merge", "migrate", **merge, **arch)
+        ok(not plan["changed_files"] and "will be refused" in plan["apply_here"], "the plan tells the Archivist to stop here")
+        await refused("the Archivist cannot apply in the lead's workspace", "migrate", "only a workspace it created", **apply, **arch)
+        ok(jobs.await_count == 1, "the refusal started no job")
+        result = await do("ENACT: the lead applies the settled merge", "migrate", **apply, **lead)
+        ok(result["changed_files"] and jobs.await_count == 2 and jobs.await_args.args[2][-4:] == ["--commission", "C001", "--participant", "lead"],
+           "only the lead's application reaches the job")
+    for tool, args in (("file_edit", {"workspace": ws, "path": target, "edits": [{"old_text": "theorem n", "new_text": "theorem m"}]}),
+                       ("lean_check", {"workspace": ws, "files": [target]}), ("lake", {"workspace": ws, "args": ["build"]}), ("trace_dependencies", {"name": "T.main", "direction": "used_by"})):
+        await do(f"ENACT: {tool}", tool, **args, **lead)
     await do("the C lead publishes it", "workspace_publish", workspace=ws, **lead)
     await do("and stops", "commission_stop", commission="C001")
 

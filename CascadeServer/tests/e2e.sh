@@ -76,6 +76,8 @@ commission)
   m commission_status '{"commission":"list"}' | jqok 'd["ok"] and set(d["result"]) <= {"open","next"} and any(c["id"] == "'"$COM"'" for c in d["result"]["open"])'; ok $? "the open commissions and the next free numbers"
   m guide "{$BIND,\"role\":\"architect\"}" | jqok 'd["ok"] and d["result"]["id"] == "role:architect" and d["result"]["mandatory"] and d["result"]["text"]'
   ok $? "guide resolves the engineering lead and reads the installed Architect instructions"
+  m guide "{$BIND,\"need\":\"Recover a receipt\"}" | jqok 'd["ok"] and (r := d["result"])["id"] == "recovery" and "check_id" in r["text"] and not r["options"]'
+  ok $? "a lost receipt resolves to recovery instructions without starting a job"
   m guide "{$BIND,\"previous\":\"stale\"}" | jqok 'd["ok"] and d["result"]["state"] == "changed" and not d["result"]["options"]'
   ok $? "guide requires a new brief read after drift"
   api compared "{$BIND,\"a\":{\"rule\":\"one\"},\"b\":{\"rule\":\"two\"}}" | jqok 'd["ok"] and not d["result"]["comparable"] and d["result"]["differ"][0]["field"] == "rule"'

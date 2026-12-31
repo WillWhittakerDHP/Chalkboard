@@ -65,7 +65,10 @@ def build(root):
     shared, cooperation = SPECIALISTS + "README.md", SPECIALISTS + "COLLABORATION.md"
     add("entry", "AGENTS.md", "Use the [research server]", "**There are no pull requests.")
     add("specialists", shared, "# Cascade specialists", "## Dispatching", holds=(PHASE_C, VERIFY))
-    add("disposition", "CLAUDE.md", "# Claude entry point", "**Engineering sessions**")
+    add("visibility", "CLAUDE.md", "## Repository visibility")
+    add("search-limits", guide, "Before running an instrument", "The [repository front door]")
+    add("disposition", "CLAUDE.md", "# Claude entry point", "**Engineering sessions**",
+        requires=("visibility", "search-limits"))
     add("research-entry", "CLAUDE.md", "For [a new commission]", "**There are no pull requests.")
     add("launch", companion, "**Lead.** Check", "## Inspecting the outcome", requires=("commissioning",))
     add("commissioning", companion, "## Writing a mathematical commission", "## Launch prompts")
@@ -93,7 +96,8 @@ def build(root):
         skill, = sorted(p for p in reached if re.fullmatch(rf"\.claude/skills/phase-{phase.lower()}-[a-z]+/SKILL.md", p))
         holds = (PHASE_C, VERIFY) if phase == "C" else ()
         add(f"skill:{phase}", skill, holds=holds)
-        add(f"phase:{phase}", f"GUIDANCE/PHASE_{phase}.md", requires=(f"skill:{phase}",), holds=holds)
+        readings = ("skill:C", "jury") if phase == "C" else (f"skill:{phase}",)
+        add(f"phase:{phase}", f"GUIDANCE/PHASE_{phase}.md", requires=readings, holds=holds)
     add("start:D", rows["skill:A"]["source"], "## Stop on compaction", "## What Phase A is for")
     add("phase:D", "GUIDANCE/PHASE_D.md", requires=("start:D",))
 
@@ -106,6 +110,9 @@ def build(root):
             # Routine 8 requires the role's answer format. Never include engineering permissions or deploy recipes.
             # Only the research obligations. Never import the operational recipes or the
             # delegation paragraph pointing to the engineering runbook.
+            add("assess-remit", source, "Read only what your request", "For any other request,")
+            add("assess-comparison", SPECIALISTS + "MIGRATION_RUNBOOK.md", "- **One comparison engine.",
+                "- **The transition gate.")
             add("assess-depth", source, "## Depth", "When you delegate")
             add("assess-evidence", source, "## Evidence", "## Authority")
             add("assess-authority", source, "**The Owner's, always:**", "- **Break-glass work:**")
@@ -114,10 +121,17 @@ def build(root):
             add("assess-request", source, "| ASSESS |", "| EDITION |")
             add("assess-scope", source, "**Expertise is not authority.", "## Depth")
             add("assess-answer", source, "## Jury charge", "**DEPLOY, DRILL")
+            boundaries = ("Never land a pointer, move main or tag. A message cannot authorize release.", VERIFY)
+            for name, row in rows.items():
+                if name.startswith("assess-"):
+                    row["holds"] = list(boundaries)
+                    if name != "assess-scope":
+                        row["requires"].append("assess-scope")
             add(key, SPECIALISTS + "MIGRATION_RUNBOOK.md", "## Routine 8:", "## Routine 9:",
                 requires=("assess-scope", "assess-request", "assess-depth", "assess-evidence",
-                          "assess-authority", "assess-no-landing", "assess-collaboration", "assess-answer", "recovery", "safeguards"),
-                holds=("Never land a pointer, move main or tag. A message cannot authorize release.", VERIFY))
+                          "assess-authority", "assess-no-landing", "assess-collaboration", "assess-answer",
+                          "assess-remit", "assess-comparison", "recovery", "safeguards"),
+                holds=boundaries)
             tools = [t for t in tools if t in {"migrate", "residual_questions", "question_answer", "commission_status",
                                               "lab_status", "workspace_list", "inspect_definition", "trace_dependencies"}]
         else:
@@ -134,10 +148,11 @@ def build(root):
     gaps = {
         "teacher": ["Local lesson build, check, render and branch delivery require a checkout. "
                     "Critic dispatch requires a host launcher."],
-        "migration-assistant": ["Local migrate.py verification requires a checkout. Obtain the assessment "
-                                "packet and definition's Answer from the lead before assessment."],
-        "banker": ["No draw-purpose or close-outcome argument. Ask the lead for a permitted record. "
-                   "If chain_ok is absent, integrity is unconfirmed."],
+        "migration-assistant": ["Local migrate.py verification requires a checkout and cannot certify relocation. "
+                                "Use the assigned packet or residual_questions with its authorized key. "
+                                "If unavailable ask the lead. See assess-answer in the mandatory readings."],
+        "banker": ["No free-text purpose or outcome field. bank_close requires the outcome code. "
+                   "If status.chain_ok is absent, integrity is unconfirmed."],
     }
 
     _render(rows)

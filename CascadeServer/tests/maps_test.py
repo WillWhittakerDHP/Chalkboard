@@ -290,7 +290,7 @@ class Installation(unittest.TestCase):
             self.assertEqual(trace["digest"], catalog["role:critic"]["digest"])
             self.assertEqual(trace["routes"]["exponents"],
                              {"role:critic": 1, "conditions": 1, "recovery": 1, "safeguards": 1, "answer": 1,
-                              "specialists": 1, "disposition": 1})
+                              "specialists": 1, "disposition": 1, "visibility": 1, "search-limits": 1})
             with self.assertRaises(ValueError):
                 maps.project({"lab_status": dict(items["lab_status"], cost="heavy")}, catalog, bundle)
             path = gateway / "navigation.json"

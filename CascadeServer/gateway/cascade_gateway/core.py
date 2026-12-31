@@ -1291,11 +1291,12 @@ def read_file(ws, path, max_bytes=MAX_FILE):
 
 def lean_tree_stamp(ws) -> str:
     """A cheap fingerprint of every .lean file in the workspace checkout (path, size, mtime; no symlinks followed,
-    .git and .lake skipped): changes when any module a check could import, or import it, is edited."""
+    .git, .lake and .work skipped): changes when any module a check could import, or import it, is edited. .work is
+    where the instruments write, probes of their own in Lean among it, and git ignores it: none of it is a source."""
     root = WS_ROOT / ws / "repo"
     h = hashlib.sha256()
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        dirnames[:] = sorted(d for d in dirnames if d not in (".git", ".lake", "lake-packages", "node_modules"))
+        dirnames[:] = sorted(d for d in dirnames if d not in (".git", ".lake", ".work", "lake-packages", "node_modules"))
         for fn in sorted(filenames):
             if fn.endswith(".lean"):
                 try:

@@ -42,7 +42,7 @@ def commit(files, at=up):
     return git("rev-parse", "HEAD", at=at)
 
 
-pin = commit({"CascadeMemory/Pan/A.lean": "def lid := 1\n", N.TOOLS + "sync.py": "# tool\n"})
+pin = commit({".gitignore": ".work/\n", "CascadeMemory/Pan/A.lean": "def lid := 1\n", N.TOOLS + "sync.py": "# tool\n"})
 C.WS_ROOT, C.MIRROR = T / "ws", T / "mirror.git"
 repo, gd = T / "ws/w1/repo", C.ws_gitdir("w1")
 repo.parent.mkdir(parents=True); gd.parent.mkdir(parents=True, exist_ok=True)
@@ -68,6 +68,7 @@ I.resolve_build = lambda build=None, release=None: ("9.9.9", {"build_id": BID, "
 I.ref_index = lambda ident: (Idx(), {"state": "served"})
 A.CO.for_results = lambda res: None
 JOBS = []
+DURING = []                                                # what else happens while a job of the corpus runs
 
 
 def row(name, file):
@@ -83,6 +84,10 @@ async def job(ws, profile, args, stdin=None, timeout=0):
                                                           {"ok": True, "records": [row("W." + Path(q["target"]).stem, q["target"])]}), ""
     out = repo / ".work/rows.jsonl"
     out.parent.mkdir(exist_ok=True)
+    (out.parent / "population").mkdir(exist_ok=True)       # as population.py does: its own probes are Lean, in the checkout
+    (out.parent / f"population/Trace{len(JOBS)}.lean").write_text("import Lean\n")
+    for happens in DURING:
+        happens()
     out.write_text("".join(json.dumps({**row("W.mine", f), "file": f, "unit": "research:x", "tier": "research"}) + "\n" for f in args[2:]))
     return {"job": "j", "exit": 0}, "SYNC-RESULT " + json.dumps({"rows": ".work/rows.jsonl", "left_out": []}), ""
 
@@ -113,6 +118,11 @@ async def main():
     (repo / D / "Helper.lean").write_text("broken\n")
     r = await find("workspace:w1")
     ok("W.Helper" not in {x["name"] for x in r["results"]} and r["population"]["coverage"]["left_out"][0]["first_error"] == "it is broken", "after an edit it is read anew, and what fails is named", r)
+    DURING.append(lambda: (repo / D / "Main.lean").write_text("theorem m2 : True := trivial\n"))
+    (repo / "CascadeMemory/Pan/Mine.lean").write_text("def mine := lid + 0\n")
+    r = await find("workspace:w1")
+    ok("sources changed while" in str(r), "an edit while it is being read is refused", r)
+    DURING.clear()
     JOBS.clear()
     A.C.STATE.joinpath("expindex").mkdir(exist_ok=True)
     N.EX.ensure_ws = lambda ident: "eng-x"

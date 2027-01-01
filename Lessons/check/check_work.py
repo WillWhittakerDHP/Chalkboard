@@ -56,6 +56,10 @@ def exercise(browser, site, width):
     page.set_default_timeout(2500)
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto(SITE+'/')
+    tile = page.get_by_role('link', name='Work', exact=True)
+    assert tile.is_visible() and tile.get_attribute('href')=='/work/'
+    assert not tile.get_attribute('target')
+    assert page.locator('#work-entry .banner svg').is_visible()
     page.get_by_text('Catch up without chat').click()
     ui = page.locator('#catchup')
     q = page.locator('#will-questions')
@@ -94,7 +98,7 @@ def exercise(browser, site, width):
         dialog.get_by_text('Close').click()
         if entry == 'home':
             assert not page.evaluate("localStorage.getItem('cascade.work.views.1')")
-            page.locator('#work-entry>a').click()
+            tile.click()
             page.wait_for_url(SITE+'/work/')
             ui.locator('.line').first.wait_for()
     page.wait_for_function("() => localStorage.getItem('cascade.work.views.1')")

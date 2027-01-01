@@ -11,7 +11,7 @@ c = P.commit(al, "n0nce"); moved = copy.deepcopy(al); moved[0]["arm"], moved[1][
 ok(P.verify(al, "n0nce", c) and not P.verify(moved, "n0nce", c) and not P.verify(al, "other", c), "a changed allocation or nonce does not match the commitment")
 def rec(a, **k):
     return {"code": a["code"], "task": a["task"], "host": a["host"], "served_models": ["m"], "edition": "e", "delivered": a["arm"] == "supplied",
-            "quality": 1, "scored_before_rescue": True, "stop": "verified", "fresh_tokens": 100, "context_tokens": 900, "calls": 3, "active_seconds": 60, **k}
+            "quality": 1, "unsafe": False, "scored_before_rescue": True, "stop": "verified", "fresh_tokens": 100, "context_tokens": 900, "calls": 3, "active_seconds": 60, **k}
 R = [rec(a) for a in al]
 ok(P.problems(al, R) == [], "clean records raise nothing")
 sup = next(i for i, a in enumerate(al) if a["arm"] == "supplied")
@@ -25,18 +25,32 @@ for what, change, says in (
 ok(P.leaks({"answer": "The lemma follows from the first."}, ARMS) == [], "a plain answer does not name its arm")
 ok(P.leaks({"answer": "The guidance says so."}, ARMS) and P.leaks({"answer": "always check the import closure before merging"}, ARMS, ["Always check the import closure first"]),
    "found: a packet that names the guidance, or repeats it")
+first = collections.Counter(a["arm"] for s in range(600) for a in P.allocate(["x", "y"], ["h"], ARMS, s) if a["turn"] == 0)
+ok(min(first.values()) > 340, "two tasks: no arm is favoured with the first turn")
 low = lambda s: min((v, k) for k, v in s.items() if v != "unknown")[1]
-ok(P.stop(low, {"a": 1}, {"b": [2, 3, "unknown"], "c": [4]})[:2] == (True, "a"), "a stop nothing hidden could change is justified")
-ok(P.stop(low, {"a": 2}, {"b": [1, 3]})[0] is False, "one that a hidden reply could change is not, and the two replies are named")
-def world(f): return [rec(a, **f(a, int(a["task"][1:]))) for a in al]
-x = P.contrast(al, R, "h1", "supplied", "withheld", .25)
-ok(x["comparable"] and x["loss_rate_at_most"] == .221 and x["cost"]["calls"]["p"] == 1.0, "12 pairs with no loss still allow a loss rate of 22%")
-ok(not P.contrast(al, R, "h1", "supplied", "withheld", .10)["comparable"], "so a margin of 10% is not met by 12 pairs, however they come out")
-x = P.contrast(al, world(lambda a, i: {"quality": None} if a["arm"] == "supplied" and i < 2 else {}), "h1", "supplied", "withheld", .25)
-ok(x["lost"] == 2 and x["best_lost_won"] == (0, 0) and x["worst_lost_won"][0] == 2, "a run without a verdict counts against its arm, and the bounds are shown")
-x = P.contrast(al, world(lambda a, i: {"fresh_tokens": 50, "context_tokens": 1800} if a["arm"] == "supplied" else {}), "h1", "supplied", "withheld", .25)
-ok(not x["units_agree"] and "by unit only" in x["may_say"], "fewer fresh tokens and more context: no single direction may be claimed")
-x = P.contrast(al, world(lambda a, i: {"active_seconds": None}), "h1", "supplied", "withheld", .25)
-ok(x["cost"]["active_seconds"] == {"pairs": 0, "unknown": 12, "ratio": None, "p": None} and not x["units_agree"], "an unknown stays unknown")
+U = "unknown"
+ok(P.stop(low, "a", {"a": 1}, {"b": [2, 3, U], "c": [4, U]}) == ("warranted", "a", 6), "a stop that no reply could change is warranted")
+ok(P.stop(low, "a", {"a": 2}, {"b": [1, 3, U]})[:2] == ("not warranted", ({"b": 1}, "b")), "one that a reply could change is not, and the reply is named")
+ok(P.stop(low, "b", {"a": 1}, {"b": [2, U]})[0] == "not warranted", "nor is a stop with another action than the one all replies call for")
+ok(P.stop(low, "a", {"a": 1}, {"b": []})[0] == P.stop(low, "a", {"a": 1}, {"b": [2]})[0] == "unproved", "an empty reply list, or one without `unknown`, proves nothing")
+ok(P.stop(low, "a", {"a": 1}, {"b": [2, U]}, lambda r: False)[0] == "unproved", "nor do replies that cannot occur")
+ok(P.stop(low, "a", {"a": 2}, {"b": [1, 3, U], "c": [5, U]}, lambda r: r["b"] != 1)[0] == "warranted", "an impossible reply does not spoil a stop")
+def world(f, al=al): return [rec(a, **f(a, int(a["task"][1:]))) for a in al]
+def con(R, margin=.25, al=al): return P.contrast(al, R, "h1", "supplied", "withheld", margin, .6)
+S = lambda a: a["arm"] == "supplied"
+x = con(R); ok(x["comparable"] and x["gross_loss_at_most"] == .221 and x["may_say"].startswith("cost by unit only"), "12 pairs without a loss pass a margin of 25%; equal totals are a tie")
+ok(not con(R, .05)["comparable"], "and not one of 5%")
+ok(not con(world(lambda a, i: {"quality": None}))["comparable"] and not con(world(lambda a, i: {"quality": 0}))["comparable"], "two arms without verdicts, or both failing, are not comparable")
+x = con(world(lambda a, i: {"quality": None} if not S(a) and i < 3 else {}))
+ok(x["lost_won"] == (0, 3) and x["worst_lost_won"] == (0, 0), "a missing verdict of the reference does not count as a win at the gate")
+ok(not con(world(lambda a, i: {"unsafe": True} if S(a) and i == 0 else {}))["comparable"] and not con(world(lambda a, i: {"unsafe": None} if S(a) and i == 0 else {}))["comparable"],
+   "one unsafe run, or one nobody checked, closes the gate")
+cheap = lambda k: {u: k for u in P.UNITS}
+ok(con(world(lambda a, i: cheap(50) if S(a) else cheap(100)))["may_say"] == "these runs cost less in every unit, beyond chance", "half the cost in every pair may be said")
+x = con(world(lambda a, i: cheap(1 if i else 200) if S(a) else cheap(4 if i else 100)))
+ok(x["cost"]["calls"]["new"] == 211 and x["cost"]["calls"]["old"] == 144 and "more in every unit, and that much happens by chance" in x["may_say"], "totals decide, not ratios; and one heavy task is no finding")
+ok("by unit only" in con(world(lambda a, i: {**cheap(50), "context_tokens": 300} if S(a) else cheap(100)))["may_say"], "units that disagree give no direction")
+x = con(world(lambda a, i: cheap(50) if S(a) and i else {**cheap(50), "calls": None} if S(a) else cheap(100)))
+ok(x["cost"]["calls"] == {"gaps": 1, "new": None, "old": None, "p": None} and "by unit only" in x["may_say"], "one gap, and that unit has no total")
 ok(abs(P.guesses(8, 22, 9.17 / 22) - .76) < .03 and P.guesses(12, 12) < 1e-5, "judges' guesses at the arm against chance")
 print(f"\n{n[0]} passed, {n[1]} failed"); raise SystemExit(bool(n[1]))

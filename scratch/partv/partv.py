@@ -3,15 +3,15 @@
     allocate / commit / verify    a balanced allocation behind opaque codes, committed before anybody is recruited
     problems                      what is wrong with a set of records, before anything is compared
     leaks                         what in a judge's packet could tell the judge the arm
-    stop                          whether a stop is justified: no reply still hidden could change the decision
-    contrast                      one paired contrast over EVERY assigned pair, with what missing outcomes could do to it
+    stop                          whether a stop is justified: no reply still feasible could change the proposed action
+    contrast                      one paired contrast over EVERY assigned pair: quality first, then total cost over the same pairs
     guesses                       whether judges tell the arms apart
 Standard library only.  Arms: ("A","B","C") or ("available","supplied","withheld")."""
 import hashlib, itertools, json, math, random, re
 
 ORDERS = list(itertools.permutations(range(3)))
 UNITS = ("fresh_tokens", "context_tokens", "calls", "active_seconds")       # cost, each kept apart; None is unknown
-NEEDED = ("code", "task", "host", "served_models", "edition", "delivered", "quality", "scored_before_rescue", "stop", *UNITS)
+NEEDED = ("code", "task", "host", "served_models", "edition", "delivered", "quality", "unsafe", "scored_before_rescue", "stop", *UNITS)
 STOPS = ("verified", "abstained", "refused", "budget", "fault")
 
 
@@ -20,11 +20,12 @@ def digest(x):
 
 
 def allocate(tasks, hosts, arms, seed):
-    """One fresh investigator to each task, host and arm.  All six orders of the arms are used equally often on a host."""
+    """One fresh investigator to each task, host and arm.  All six orders of the arms are used equally often on a host; what is
+    left over after whole sixes is drawn at random, so that no arm is favoured with the first turn."""
     r, rows = random.Random(seed), []
     for h in hosts:
         t = sorted(tasks); r.shuffle(t)
-        orders = [ORDERS[i % 6] for i in range(len(t))]; r.shuffle(orders)
+        orders = ORDERS * (len(t) // 6) + r.sample(ORDERS, len(t) % 6); r.shuffle(orders)
         for task, order in zip(t, orders):
             rows += [{"task": task, "host": h, "arm": arms[a], "turn": k} for k, a in enumerate(order)]
     codes = r.sample(range(16 ** 6), len(rows))
@@ -75,18 +76,22 @@ def leaks(packet, arms, material=(), n=5):
     return named + [" ".join(g) for g in sorted(grams(text) & set().union(*map(grams, material), set()))]
 
 
-def stop(decide, shown, hidden):
-    """hidden: {item: every reply still allowed for it, "unknown" and adverse ones included}.  (True, decision, replies checked)
-    when the decision is the same whatever they say; else (False, two completions that decide differently, replies checked)."""
-    first, n, items = None, 0, sorted(hidden)
+def stop(decide, proposed, shown, hidden, feasible=lambda replies: True):
+    """May a mechanical rule stop with the action `proposed`?  hidden: {item: every reply it may still give, "unknown" among them}.
+    feasible: which replies can occur together.  Returns (verdict, why, feasible completions looked at); verdict is
+    "warranted", "not warranted" (why: a completion that calls for something else) or "unproved" (coverage is missing)."""
+    items = sorted(hidden)
+    for i in items:
+        if not hidden[i] or "unknown" not in hidden[i]:
+            return "unproved", f"{i}: " + ("no reply is listed" if not hidden[i] else "the reply `unknown` is not covered"), 0
+    n = 0
     for replies in itertools.product(*(hidden[i] for i in items)):
-        n += 1
-        got = decide({**shown, **dict(zip(items, replies))})
-        if first is None:
-            first = (got, replies)
-        elif got != first[0]:
-            return False, (dict(zip(items, first[1])), dict(zip(items, replies))), n
-    return True, first[0] if first else decide(shown), n
+        told = dict(zip(items, replies))
+        if feasible(told):
+            n += 1
+            if (got := decide({**shown, **told})) != proposed:
+                return "not warranted", (told, got), n
+    return ("warranted", proposed, n) if n else ("unproved", "no completion is feasible", 0)
 
 
 def upper(k, n, a=.05):
@@ -99,8 +104,15 @@ def upper(k, n, a=.05):
     return hi
 
 
+def net(lost, won, n, z=1.645):
+    """One-sided 95% upper bound of the net loss rate, (lost - won) / n, over independent pairs (Agresti and Min).  rules_test.py
+    gives its real error, near 7% where there are few pairs.  The bound of `lost` alone fails an arm for its own bad luck."""
+    b, c, m = lost + .5, won + .5, n + 2
+    return (b - c) / m + z * math.sqrt(b + c - (b - c) ** 2 / m) / m
+
+
 def flip(d, draws=2000, seed=0):
-    """Two-sided sign-flip p of paired differences, exact to 12 pairs."""
+    """Two-sided sign-flip p of a sum of paired differences, exact to 12 pairs."""
     d = [x for x in d if x is not None]
     if not d: return None
     obs, r = abs(sum(d)) - 1e-12, random.Random(seed)
@@ -109,26 +121,34 @@ def flip(d, draws=2000, seed=0):
     return hit / len(signs) if len(d) <= 12 else (hit + 1) / (draws + 1)
 
 
-def contrast(allocation, records, host, new, old, margin):
-    """new minus old on one host.  Every assigned pair counts: a run with no verified outcome is a failure in the primary
-    reading, and `worst` and `best` say what it could have been.  Cost is compared only once the quality gate is passed, and over
-    the same pairs, failures included; nothing is conditioned on both arms having succeeded."""
+def contrast(allocation, records, host, new, old, margin, floor):
+    """new minus old on one host, over every assigned pair.  A run without a verdict is a failure in the primary reading; the gate is
+    read on the worst case, where every missing verdict goes against `new`.  Cost is the total over the same pairs, failures
+    included, and a unit with a gap has no total."""
     rec = {x["code"]: x for x in records}
     cell = {(a["task"], a["arm"]): rec.get(a["code"], {}) for a in allocation if a["host"] == host}
     tasks = sorted({t for t, _ in cell}); n = len(tasks)
-    q = lambda t, arm, miss: miss if cell[t, arm].get("quality") is None else int(cell[t, arm]["quality"])
-    def loss(mn, mo): return sum(q(t, new, mn) < q(t, old, mo) for t in tasks), sum(q(t, new, mn) > q(t, old, mo) for t in tasks)
-    lost, won = loss(0, 0)
-    out = {"host": host, "contrast": f"{new}-{old}", "pairs": n, "lost": lost, "won": won, "loss_rate_at_most": round(upper(lost, n), 3),
-           "worst_lost_won": loss(0, 1), "best_lost_won": loss(1, 0), "comparable": upper(lost, n) <= margin, "cost": {}}
+    q = lambda t, arm, miss=0: miss if cell[t, arm].get("quality") is None else int(cell[t, arm]["quality"])
+    def moved(mn, mo): return sum(q(t, new, mn) < q(t, old, mo) for t in tasks), sum(q(t, new, mn) > q(t, old, mo) for t in tasks)
+    share = {arm: sum(q(t, arm) for t in tasks) / n for arm in (new, old)}
+    worst = moved(0, 1)
+    out = {"host": host, "contrast": f"{new}-{old}", "pairs": n, "verified": share, "lost_won": moved(0, 0), "worst_lost_won": worst,
+           "best_lost_won": moved(1, 0), "missing": {arm: sum(cell[t, arm].get("quality") is None for t in tasks) for arm in (new, old)},
+           "net_loss_at_most": round(net(*worst, n), 3), "gross_loss_at_most": round(upper(worst[0], n), 3),
+           "unsafe": sum(cell[t, a].get("unsafe") is not False for t in tasks for a in (new, old))}
+    out["comparable"] = min(share.values()) >= floor and out["net_loss_at_most"] <= margin and not out["unsafe"]
+    cost = out["cost"] = {}
     for u in UNITS:
         v = [(cell[t, new].get(u), cell[t, old].get(u)) for t in tasks]
-        d = [math.log(a / b) for a, b in v if a and b]
-        out["cost"][u] = {"pairs": len(d), "unknown": n - len(d), "ratio": round(math.exp(sum(d) / len(d)), 3) if d else None, "p": flip(d)}
-    known = [c["ratio"] for c in out["cost"].values() if c["ratio"]]
-    out["units_agree"] = len(known) == len(UNITS) and (all(x < 1 for x in known) or all(x > 1 for x in known))
-    out["may_say"] = "nothing about cost at comparable quality" if not out["comparable"] else \
-        "a cost direction" if out["units_agree"] else "cost by unit only; the units disagree or some are unknown"
+        gaps = sum(a is None or b is None for a, b in v)
+        d = None if gaps else [a - b for a, b in v]
+        cost[u] = {"gaps": gaps, "new": None if gaps else sum(a for a, _ in v), "old": None if gaps else sum(b for _, b in v), "p": flip(d) if d else None}
+    way = {None if c["gaps"] else (c["new"] > c["old"]) - (c["new"] < c["old"]) for c in cost.values()}
+    one = len(way) == 1 and way <= {1, -1}
+    out["may_say"] = ("nothing about cost at comparable quality" if not out["comparable"] else
+                      "cost by unit only: a unit has a gap, a tie, or points the other way" if not one else
+                      "these runs cost " + ("more" if way == {1} else "less") + " in every unit" +
+                      (", beyond chance" if all(c["p"] <= .05 for c in cost.values()) else ", and that much happens by chance: no wider claim"))
     return out
 
 

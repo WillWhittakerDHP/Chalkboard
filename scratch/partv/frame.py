@@ -1,4 +1,5 @@
-"""How many unresolved families could show an import or a universe tradeoff.  Counts only: no name, file or id is printed.
+"""A screen, not a frame: how many unresolved families could show an import or a universe tradeoff.  Counts only: no name, file
+or id is printed.  A family it keeps may have no client that is affected; one it drops may have been worded otherwise.
     python3 frame.py CHECKOUT                       import tradeoffs, from the consolidation index and the sources
     python3 frame.py CHECKOUT LEVELS.json ROOMS.txt also universe levels ({declaration: statement as Lean prints it, or null}) and
                                                     how many families are already named in the public rooms"""
@@ -21,13 +22,15 @@ def closure(p):
 
 
 def levels(s):
-    v = re.findall(r"\b(?:Type|Sort)\b(?:\s+(\d+|[a-z][\w.']*|\([^)]*\)))?", s)
-    return ("fixed " if any(x in ("", "0", "1") for x in v) else "") + ("polymorphic" if any(x not in ("", "0", "1") for x in v) else "")
+    """The sorts a printed statement names: constants as they are, every variable or expression as one kind."""
+    v = re.findall(r"\b(Type|Sort)\b(?:\s+(\d+|[a-z][\w.']*|\([^)]*\)))?", s)
+    return frozenset(("Type " + (x or "0")) if k == "Type" and (x or "0").isdigit() else k + " variable" for k, x in v if k == "Type" or x)
 
 
 def named(m):
+    """True, False, or None for a name too short to look for."""
     short = m["name"].split(".")[-1]
-    return len(short) > 3 and re.search(r"(?<![\w.])" + re.escape(short) + r"(?!\w)", rooms) is not None
+    return None if len(short) < 4 else re.search(r"(?<!\w)" + re.escape(short) + r"(?![\w'])", rooms) is not None
 
 
 n = collections.Counter()
@@ -36,19 +39,19 @@ for v in fam.values():
     if v["standing"]["status"] != "not consolidated" or len(ms) < 2:
         continue
     files = {m["file"] for m in ms}
-    # whichever file keeps the declaration, clients of some other file must import more than they do now
-    imp = len(files) > 1 and all(any(closure(a) - closure(b) - {b} for b in files if b != a) for a in files)
-    uni = len({levels(said[m["name"]]) for m in ms if said.get(m["name"])} - {""}) > 1
+    # whichever file keeps the declaration, some other member's file would read modules it does not read now, that file aside
+    imp = len(files) > 1 and all(any(closure(a) - closure(b) - {a, b} for b in files if b != a) for a in files)
+    uni = len({levels(said[m["name"]]) for m in ms if said.get(m["name"])} - {frozenset()}) > 1
     n["unresolved families with two members in the research tree"] += 1
     n["import tradeoff"] += imp
     if said:
         n["universe tradeoff (at least)"] += uni
         n["either"] += imp or uni
-    if rooms:
-        o = any(map(named, ms))
-        n["either, named in the rooms"] += (imp or uni) and o
-        n["either, not named there"] += (imp or uni) and not o
-        n["universe tradeoff, not named there"] += uni and not o
+    if rooms and (imp or uni):
+        o = [named(m) for m in ms]
+        k = "named in the public rooms" if any(o) else "not decided: a name is too short to look for" if None in o else "no name found there"
+        n["either, " + k] += 1
+        n["universe tradeoff, " + k] += uni
 for k, c in n.items():
     print(f"{c:5d}  {k}")
 if said:

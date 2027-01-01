@@ -296,9 +296,18 @@ async def accepted(head):
            "access": {"provenance": "p", "license": "CC-BY", "license_source": "l", "verified_on": "2026-12-01"}}
     records = [record("source", src)]
     await do("library_register", **await records[0]())
+    async def checkpoint():
+        os.environ["CASCADE_WORK_REPORTING"] = "1"
+        A.me().connection = "fixture"
+        number = next(N)
+        com = f"B{10 + number // 900}-A{100 + number % 900}"
+        issued_work = await do("commission_open", commission=com, text="# Synthetic")
+        return {**issued_work["work"], "commission": com, "participant_id": "lead",
+                "request_id": rid(), "event": "milestone"}
+
     commit = "e53e24c"
     return {
-        "atlas_info": [bare()], "beam_tools": [inside()], "inspect_proof_goals": [inside(path=own, line=1)],
+        "work_update": [checkpoint], "atlas_info": [bare()], "beam_tools": [inside()], "inspect_proof_goals": [inside(path=own, line=1)],
         "lab_status": [plain(fixed=True)], "commission_status": [plain(fixed=True)], "residual_questions": [plain(fixed=True)],
         "search_theorems": [plain(fixed=True, query="gauge")], "find_related_mathlib_results": [plain(fixed=True, query="gauge")],
         "atlas_accept": [page], "job_cancel": [bare(job="j")], "lesson_invite": [bare(action="create", label="Ken")],

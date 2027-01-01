@@ -20,7 +20,11 @@ install -D -m 755 "$SERVER_DIR/lessons/cascade_lessons_service.py" "$CASCADE_OPT
 chown -R root:root "$CASCADE_OPT/lessons"; chmod -R go-w "$CASCADE_OPT/lessons"
 install -m 755 "$SERVER_DIR/sbin/cascade-lessons" /usr/local/sbin/cascade-lessons
 install -m 644 "$DEPLOY_DIR/files/cascade-lessons.service" /etc/systemd/system/
+install -d -m 755 "$CASCADE_OPT/work" "$R/work-feed"
+install -m 755 "$SERVER_DIR/work/"{collector.py,collect.sh} "$CASCADE_OPT/work/"
+install -m 644 "$DEPLOY_DIR/files/"cascade-work.{service,timer} /etc/systemd/system/
 systemctl daemon-reload
+systemctl enable --now cascade-work.timer
 systemctl enable --now cascade-lessons >/dev/null; systemctl restart cascade-lessons
 for i in 1 2 3 4 5; do [ -S /run/cascade-lessons/lessons.sock ] && break; sleep 1; done
 [ -S /run/cascade-lessons/lessons.sock ] || die "lessons socket missing (journalctl -u cascade-lessons)"
@@ -80,11 +84,11 @@ if [ -n "$CASCADE_LESSONS_HOSTNAME" ]; then
   # The site is open (Owner, 9 Dec 2026): every section answers without an invitation.
   codes=
   for i in 1 2 3 4 5 6; do
-    codes=$(for p in / /slides/ /books/ /atlas/ /enter; do printf '%s=%s ' "$p" \
+    codes=$(for p in / /work/ /slides/ /books/ /atlas/ /enter; do printf '%s=%s ' "$p" \
       "$(curl -s -o /dev/null -w '%{http_code}' "${RS[@]}" "$U$p" || true)"; done)
-    [ "$codes" = "/=200 /slides/=200 /books/=200 /atlas/=200 /enter=200 " ] && break; sleep 5
+    [ "$codes" = "/=200 /work/=200 /slides/=200 /books/=200 /atlas/=200 /enter=200 " ] && break; sleep 5
   done
-  if [ "$codes" = "/=200 /slides/=200 /books/=200 /atlas/=200 /enter=200 " ]; then
+  if [ "$codes" = "/=200 /work/=200 /slides/=200 /books/=200 /atlas/=200 /enter=200 " ]; then
     log "serving $U/ at ${commit:0:7}, open: $codes"
   else
     log "WARNING: $U not answering as expected yet ($codes; certificate? DNS? the atlas branch?)"

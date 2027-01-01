@@ -25,6 +25,7 @@
   "commission_amend": ["How does the commissioner amend my open brief?"],
   "commission_close": ["Can I reopen a commission after I close it?"],
   "commission_open": ["How does the commissioner register a new commission?"],
+  "work_update": ["How can I record an assigned operational checkpoint?"],
   "commission_status": ["How do I read the brief of my commission?", "Where do I find my assignment?"],
   "commission_stop": ["How do I stop this commission?"],
   "compare_unfolded": ["How can I compare the statements after they are unfolded?", "Are these two definitions the same thing under different names?"],

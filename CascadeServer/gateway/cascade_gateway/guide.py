@@ -24,7 +24,7 @@ BOUNDARY = ("Participant IDs are supplied by the caller. The lead checks indepen
             "Holds override conflicting procedure text, including mandatory readings.")
 # Independence, evidence or mandates which a list of tools cannot establish.
 WITHHELD = frozenset("""
-    guide commission_open commission_stop commission_amend commission_close participant_issue
+    guide work_update commission_open commission_stop commission_amend commission_close participant_issue
     first_reading review_declaration opening_leads question_answer workspace_publish workspace_retire
     release_publish atlas_accept bank_unseal bank_draw bank_answers bank_apply bank_open bank_find bank_note
     bank_amend bank_add bank_close bank_seal bank_casebook bank_flag bank_retire bank_applications
@@ -66,7 +66,7 @@ async def assignment(principal, commission, participant_id):
                 or record["id"] != cid or not status.get("brief")
                 or record.get("corpus_revision") != ED.PIN.get()):
             return None
-        return record, person["role"], digest(status["brief"])
+        return dict(record, work_withheld=person.get("work_withheld", True)), person["role"], digest(status["brief"])
     except (C.GatewayError, OSError, KeyError, ValueError, TypeError):
         return None
 
@@ -232,6 +232,11 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
              if k in ("state", "edition", "revision", "foundation_build", "pinned", "current")}
     out = {"safeguards": BOUNDARY, "as_of": as_of, "brief_digest": brief,
            "role": actual, "phase": record.get("phase"), "options": [], "not_shown": False}
+    if record.get("phase") in ("A", "B", "E") and not record.get("work_withheld"):
+        out["work"] = ("Only if explicitly assigned a private Work handle and outside protected work, use work_update "
+                       "to register host-supplied original URLs on startup, resume and handoff. At checkpoints name "
+                       "subject, change or unresolved need and known consequence in one public sentence of 15–22 words. "
+                       "Exclude temporary CE-594 questions and all derived data. Keep evidence separate. Missing access never blocks research.")
     if previous is not None and previous != brief:
         return dict(out, state="changed", next="Read commission_status again before continuing.")
     who = {"commission": record["id"], "participant_id": participant_id}

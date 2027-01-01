@@ -1,0 +1,25 @@
+[Unit]
+Description=Collect publishable Cascade Work records
+After=network-online.target cascade-research.service
+
+[Service]
+Type=oneshot
+SupplementaryGroups=cascade-researchclient
+StateDirectory=cascade-work
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/cascade/work/collect.sh
+TimeoutStartSec=8min
+Nice=10
+MemoryMax=512M
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ReadWritePaths=/srv/cascade-lessons/work-feed
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH

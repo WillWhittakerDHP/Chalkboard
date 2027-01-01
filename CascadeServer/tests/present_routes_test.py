@@ -18,7 +18,7 @@ from pathlib import Path
 from synthetic_lab import A, C, MARK, N, REPO, ROWS, SCOPES, call, offered, ok, origin, root, run
 
 # ---- which tools there are. A new one has to be put in one of these
-OTHERS_STORE = """commission_open commission_amend commission_close commission_stop commission_status participant_issue session_brief
+OTHERS_STORE = """work_update commission_open commission_amend commission_close commission_stop commission_status participant_issue session_brief
  question_answer""".split()                    # the commissions' own store: commissions_test, commission_binding_test, surface_test
 KEEPS = """bank_draw bank_add bank_open bank_note bank_flag bank_retire bank_apply bank_seal bank_answers bank_unseal bank_amend bank_close
  bank_casebook bank_survey library_register review_declaration first_reading""".split()

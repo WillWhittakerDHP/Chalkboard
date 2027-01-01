@@ -4,7 +4,7 @@ import re
 
 # RecordedMCP accepts commission and participant_id even for operations without those parameters.
 # Only these operations skip the implicit, stateful first delivery in app._with_leads.
-NO_LEADS = frozenset(("guide", "compared", "opening_leads", "participant_issue", "question_answer", "first_reading"))
+NO_LEADS = frozenset(("guide", "work_update", "compared", "opening_leads", "participant_issue", "question_answer", "first_reading"))
 USAGE = "The gateway records usage."
 LEADS = "MCP may attach and record an issued specialist's first opening leads."
 COSTS = ("cheap", "workspace", "heavy")

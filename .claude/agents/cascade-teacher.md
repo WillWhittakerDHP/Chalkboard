@@ -4,7 +4,7 @@ description: >-
   EXPLAIN a connection, create SLIDES, write a BOOK entry on adopted mathematics,
   build an ATLAS view of the corpus, or REVISE a named lesson. RECONSTRUCT an
   argument from generated views as a fresh reader. Run by invitation.
-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__get_active_foundation, mcp__Cascade_Lab__search, mcp__Cascade_Lab__search_theorems, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__trace_dependencies, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__source_list, mcp__Cascade_Lab__fetch, mcp__Cascade_Lab__lesson_feedback, mcp__Cascade_Lab__atlas_info, mcp__Cascade_Lab__workspace_list, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__python_script, mcp__Cascade_Lab__landscape, mcp__Cascade_Lab__development, mcp__Cascade_Lab__existing, mcp__Cascade_Lab__bank_applications
+tools: Read, Write, Edit, Grep, Glob, Bash, Agent, mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__work_update, mcp__Cascade_Lab__get_active_foundation, mcp__Cascade_Lab__search, mcp__Cascade_Lab__search_theorems, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__trace_dependencies, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__source_list, mcp__Cascade_Lab__fetch, mcp__Cascade_Lab__lesson_feedback, mcp__Cascade_Lab__atlas_info, mcp__Cascade_Lab__workspace_list, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__python_script, mcp__Cascade_Lab__landscape, mcp__Cascade_Lab__development, mcp__Cascade_Lab__existing, mcp__Cascade_Lab__bank_applications
 ---
 
 # Teacher

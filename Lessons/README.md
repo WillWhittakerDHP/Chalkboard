@@ -77,3 +77,11 @@ cd /opt/cascade/src && sudo git fetch -q origin main && sudo CascadeServer/deplo
 ## Revising a lesson
 
 [`cascade-teacher`](../.claude/agents/cascade-teacher.md) revises a lesson when the Owner runs it: after a version adoption, or on request. It reads the adopted mathematics, the lesson and the readers' feedback for the lesson's current version. It revises only stations the version made wrong, stations readers marked *Lost me*, and gaps the version opened. It pushes a branch and shows each revised station whole (`node Lessons/check/render.js SITE/index.html STATION…`), with what changed and which feedback it answers. Landing it is the Owner's decision.
+
+## Cascade Work
+
+[Work](work/index.html) is public by default under ENGINEERING.md §2. A signed-out visitor can read and organize the outline. No invitation, account, owner permission, model or chat connection is required. The static build copies only the named assets from `Lessons/work/`. The separate read feed excludes credentials, restricted sessions, reader data, third-party texts, protected evaluations and temporary questions. Hiding a row changes only this browser. A reader invitation is no authority to synchronize edits across devices.
+
+On a phone start with **Needs Will** for open GitHub decisions and **Questions for Will** for the protected Owner interface. Then check **Blocked elsewhere**, **Changed** and **Resume**. Select a task or time window to narrow the results. Open the original thread where available or edit and copy the continuation. A copy never sends a message. The previous window recovers a visit opened by accident. Device storage holds preferences and per-source visit times, never a copy of the protected view.
+
+Both pages use the same scripts. The build check exercises signed-out access without an iframe. Run `python Lessons/check/check_work.py` and `python Lessons/check/check_outline.py` with Playwright and Chromium for both phone widths. The synthetic Owner adapter in Lessons/check is excluded from builds. Only the released CE-594 Owner application may bind its authenticated interface to Work. See [operating boundaries](../CascadeServer/OPERATIONS.md#cascade-work).

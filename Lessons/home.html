@@ -48,6 +48,10 @@ small { display:block; font-size:14px; color:#596562; font-weight:400; margin-to
 #companion.full{position:fixed;inset:0;z-index:5;margin:0;border-radius:0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 #companion.full iframe{flex:1;min-height:0}
 </style>
+<link rel="stylesheet" href="/work/work.css">
+<script defer src="/work/outline.js"></script>
+<script defer src="/work/questions.js"></script>
+<script defer src="/work/work.js"></script>
 </head>
 <body>
 <main>
@@ -58,6 +62,12 @@ small { display:block; font-size:14px; color:#596562; font-weight:400; margin-to
 <h1>Cascade</h1>
 </header>
 <p id="versions">Version {{ADOPTED}}<span id="next"></span></p>
+<section id="work-entry" hidden>
+<a href="/work/">Work</a>
+<details><summary>Catch up without chat</summary>
+<section id="catchup" aria-label="Work companion"></section></details>
+<section hidden id="outline"></section>
+</section>
 <section id="companion" aria-label="Companion" data-service="off">
 <span>Companion · Conversation unavailable</span>
 <button type="button" hidden>Back to Cascade</button>

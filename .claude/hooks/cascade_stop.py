@@ -670,7 +670,7 @@ def first_prompt(inp):
 # commission: the gateway answers such a call from the commission's corpus revision, while a call naming none would
 # reach production. Tools without a commission parameter are not listed.
 C_SCOPED = re.compile(r"__(?:sweep_\w+|bank_(?!status$)\w+|workspace_(?:create|publish|retire|sync)"
-                      r"|file_(?:write|edit)|commission_(?:open|status|stop|amend)|participant_issue|question_answer"
+                      r"|file_(?:write|edit)|commission_(?:open|status|stop|amend)|participant_issue|question_answer|work_update"
                       r"|release_workspace_create|landscape|development|opening_leads|residual_questions|existing|migrate"
                       r"|search_theorems|inspect_definition|trace_dependencies|first_reading|review_declaration)$")
 

@@ -957,8 +957,14 @@ def work_export(b):
             wid, stage, start = opening["work_id"], opening["state"], opening["start"]
             active = stage == "open"
             public = cid not in locked and not cid.startswith("CT-") and not any(p.get("independent") for p in c["participants"])
-            roles = [p["id"] for p in c["participants"] if not p.get("independent")
-                     and p.get("role") in WORK_ROLES and p.get("issued_at", "") <= opening["end"]] if public else []
+            # A participant label retained by the registry on reopen does not establish
+            # a new Work assignment. Keep same-second events in their original period.
+            participants = [p for p in c["participants"] if not p.get("independent")
+                            and p.get("role") in WORK_ROLES and
+                            (p["id"] == "lead" or
+                             (p["work_period"] == opening["opening_id"] if "work_period" in p else
+                              start <= p.get("issued_at", "") <= opening["end"]))] if public else []
+            roles = [p["id"] for p in participants]
             title = c.get("title") or cid
             if not public or not re.fullmatch(r"[\w ’'()—–.,:·-]{1,200}", title) or re.search(r"(?i)(?:secret|token|password|[a-f0-9]{20})", title):
                 title = cid
@@ -968,6 +974,11 @@ def work_export(b):
                     "title": title, "updated": start, "issue": opening.get("issue", issue) if public else "", "role": "", "assignment": ", ".join(roles),
                     "owner": False, "blocked": False, "links": [], "workspace_eligible": active and public}
             changes = [(start, "opened", "The commission opened for work.")]
+            for person in participants:
+                if person["id"] != "lead":
+                    role = person["role"].replace("-", " ")
+                    changes.append((person.get("issued_at"), "assigned-" + person["id"],
+                                    f"The commission assigned the {role} role, but the host has not confirmed activity."))
             for state, line in (("stopped", "The commission stopped accepting new work."),
                                 ("closed", "The commission closed and accepts no more work.")):
                 if opening.get(state):
@@ -1104,6 +1115,7 @@ def participant_issue(b):
                                   **({"issuer_participant": issuer} if issuer else {}),
                                   **({"requested_by": asked} if asked else {}),
                                   **({"principal": assigned} if recovery else {})})
+        c["participants"][-1]["work_period"] = _opening(c)["opening_id"]
         if b.get("independent"):
             c["participants"][-1]["independent"] = True
         work = _work_assignment(c, c["participants"][-1], b)
@@ -1139,7 +1151,8 @@ def commission_status(b):
     return {"commission": {k: c[k] for k in SHOWN if c.get(k) is not None},
             "brief": f.read_text(encoding="utf-8") if f.exists() else None,
             "participants": [{"id": p["id"], "role": p["role"], "issued_at": p.get("issued_at"),
-                              **({"work_withheld": False} if p.get("work") and not p.get("independent") else {}),
+                              **({"work_withheld": False} if p.get("work", {}).get("opening_id") == _opening(c)["opening_id"]
+                                 and not p.get("independent") and not readings.get(p["id"], {}).get("first_reading_open") else {}),
                               **readings.get(p["id"], {})} for p in c["participants"]]}
 
 

@@ -31,9 +31,15 @@ def exercise(browser, site, width):
                                    dict(kind='thread', url='https://chatgpt.com/share/123')])],
                 events=[dict(id='change', source='registry', item='a', at=stamp(-12), seen=stamp(-1),
                              summary='Reviewers tested two proposals and both passed.')])
-    errors, requests = [], []
+    errors, requests, navigations = [], [], []
     def route(r):
         u = r.request.url
+        if u == 'https://claude.ai/chat/example':
+            assert r.request.is_navigation_request() and r.request.method == 'GET'
+            assert 'referer' not in r.request.headers
+            navigations.append(u)
+            r.fulfill(content_type='text/html',body='Synthetic original thread')
+            return
         requests.append(u)
         assert u.startswith(SITE + '/') and r.request.method == 'GET', u
         path = u[len(SITE)+1:]
@@ -81,6 +87,10 @@ def exercise(browser, site, width):
         ui.locator('.line').first.click()
         assert dialog.locator('a').count()==1
         assert dialog.locator('a').get_attribute('href')=='https://claude.ai/chat/example'
+        with ctx.expect_page() as popup:
+            dialog.get_by_text('Open thread').click()
+        popup.value.get_by_text('Synthetic original thread').wait_for()
+        popup.value.close()
         dialog.get_by_text('Close').click()
         if entry == 'home':
             assert not page.evaluate("localStorage.getItem('cascade.work.views.1')")
@@ -139,6 +149,7 @@ def exercise(browser, site, width):
     page.evaluate("owner.stop('b');owner.reopen('b');owner.advance(6);owner.restore(backup)")
     assert page.evaluate('owner.size()')==[1,0,0]
     assert 'synthetic' not in page.evaluate("JSON.stringify([localStorage,sessionStorage])").lower()
+    assert len(navigations)==2
     assert not errors,errors
     print(width,'PASS home, Work, protected fixture, source windows, GET only',len(requests))
     ctx.close()

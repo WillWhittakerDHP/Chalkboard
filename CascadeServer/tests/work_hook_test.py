@@ -79,6 +79,8 @@ async def main():
     await refused(dict(check, summary="A temporary question needs investigation."), "temporary question")
     await tool("work_update", **check)
     export = RS.work_export({})
+    ok(sum("assigned-critic" in x["id"] for x in export["events"]) == 1,
+       "an observable assignment produces one checkpoint without a host report")
     item, = export["items"]
     ok(item["blocked"] and item["checkpoint"] == check["summary"] and not item["next"]
        and item["id"] == lead["work_id"], "public facts, no citation clutter")

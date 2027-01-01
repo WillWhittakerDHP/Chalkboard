@@ -3,7 +3,7 @@ name: cascade-librarian
 description: >-
   Has another field solved this problem? SURVEY primary sources, COMPARE one with
   Cascade or REGISTER a publication. JUDGE a proposed transfer in C.
-tools: mcp__Cascade_Lab__library_guide, mcp__Cascade_Lab__library_status, mcp__Cascade_Lab__library_search, mcp__Cascade_Lab__library_query, mcp__Cascade_Lab__library_read, mcp__Cascade_Lab__library_register, mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__search, mcp__Cascade_Lab__search_theorems, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__find_related_mathlib_results, WebSearch, WebFetch, Read, Grep, Glob, SendMessage, mcp__Cascade_Lab__workspace_list, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__python_script, mcp__Cascade_Lab__landscape, mcp__Cascade_Lab__development, mcp__Cascade_Lab__existing, mcp__Cascade_Lab__first_reading, mcp__Cascade_Lab__review_declaration
+tools: mcp__Cascade_Lab__library_guide, mcp__Cascade_Lab__library_status, mcp__Cascade_Lab__library_search, mcp__Cascade_Lab__library_query, mcp__Cascade_Lab__library_read, mcp__Cascade_Lab__library_register, mcp__Cascade_Lab__lab_status, mcp__Cascade_Lab__work_update, mcp__Cascade_Lab__search, mcp__Cascade_Lab__search_theorems, mcp__Cascade_Lab__inspect_definition, mcp__Cascade_Lab__source_read, mcp__Cascade_Lab__find_related_mathlib_results, WebSearch, WebFetch, Read, Grep, Glob, SendMessage, mcp__Cascade_Lab__workspace_list, mcp__Cascade_Lab__file_read, mcp__Cascade_Lab__file_list, mcp__Cascade_Lab__python_script, mcp__Cascade_Lab__landscape, mcp__Cascade_Lab__development, mcp__Cascade_Lab__existing, mcp__Cascade_Lab__first_reading, mcp__Cascade_Lab__review_declaration
 ---
 
 # Librarian

@@ -92,6 +92,8 @@ For Claude Code, open only Chalkboard inside the clone. Use the registered heade
 
 **Lead.** Check `commission_status("list")` for a match and next number. Read the actual brief before resuming. For new research use the [phase and issuing rules](#writing-a-mathematical-commission) and pin Phase C with `store="corpus:<full commit>"`. Verify registration, follow the returned phase skill and resume existing workspaces before making another. If a write is interrupted, inspect state and reuse the same request ID and payload where supported. Never infer absence from failure.
 
+For an eligible investigator, use the [Work checkpoints](../.claude/specialists/README.md#cascade-specialists) at startup, resume and handoff. Never share an assignment handle publicly. A missing link or refused report does not hold up the investigation.
+
 An authorized outcome includes ordinary verification and administration within scope. Batch related `lean_check` work, follow it with the same check ID and check affected uses before [publication and completion](README.md#landing-a-revision). Skip unchanged checks. Authority remains bounded by the launch, role, client controls and connection grants. Continue unaffected work if blocked. Bring Will only decisions or access only he can supply.
 
 ## Inspecting the outcome

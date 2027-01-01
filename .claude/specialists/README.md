@@ -4,6 +4,8 @@ Ask the question in the language of the mathematics. “These descriptions agree
 
 A lead chooses which questions go to a specialist, can use every search and library tool directly, and need not justify leaving a specialist unused. The specialist chooses how to investigate, and carries the searching, checking and locating that belongs to the work.
 
+**Work checkpoints.** Only with a private Work assignment and outside protected readings, blind assignments, trials and temporary questions, use `work_update` on the issuing connection. At dispatch the lead supplies its assignment as `work_assignment` and gives each specialist only the new handle returned for that specialist. On startup, resume and handoff register a host-supplied original thread address when available. Never infer one. Read your revision with `event=context`. Report a milestone, blocker, unblocking, review request or handoff at the corresponding checkpoint. Reuse the request ID and payload on retry. Write one public sentence per change or unresolved issue. Aim for 15–22 words naming subject, change and consequence or next step when known. Keep links, hashes, issue numbers, tool details and citations out of that sentence. Keep the required evidence in the return. Keep temporary questions, answers and everything derived from them exclusively in CE-594. Never send them to Work or GitHub. Without a handle, tool or permission, or on failure, continue the assignment normally.
+
 ## Who could help?
 
 The capitalized names are shorthand for an outcome. No special syntax is required, and an ordinary question does as well.

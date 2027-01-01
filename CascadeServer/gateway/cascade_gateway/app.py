@@ -21,7 +21,8 @@ from mcp.types import TextContent, ToolAnnotations
 
 from . import guide as GD
 from . import access as AX, atlas as AT, brief as BR, checks, core as C, inspect as I, landing as LN, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
-from . import contracts
+from typing import Literal
+from . import contracts, work as WK
 from . import receipts as RC
 from . import candidates as CA, cited as CI, consolidation as CO, edition as ED, executions as EX, facts as FA, identity as ID, leads as LE, open_premises as OP, orientation as OR, pointofuse as PU, migrate as MG, named as NP, present as PR, questions as Q, sync as SY, reviews as RV, trials as TR, usage as U, words as W
 
@@ -47,7 +48,7 @@ def lab_label(ws=None):
 def tool_scope(name: str) -> str:
     """The permission a tool needs (as its operation checks it), for the capability report."""
     for prefix, scope in (("release_publish", "release"), ("bank_", "bank"), ("retrieve_draw", "bank"), ("inspect_sampling", "bank"),
-                          ("guide", "memory"), ("commission_", "memory"), ("participant_", "memory"), ("question_answer", "memory"), ("library_", "library"), ("lesson_", "lessons"), ("ops_", "ops"),
+                          ("guide", "memory"), ("work_update", "memory"), ("commission_", "memory"), ("participant_", "memory"), ("question_answer", "memory"), ("library_", "library"), ("lesson_", "lessons"), ("ops_", "ops"),
                           ("source_", "source"), ("fetch", "inspect"), ("lab_status", "any"), ("lab_usage", "any"), ("atlas_info", "any"),
                           ("atlas_accept", "lean"),
                           ("lab", "experiment"), ("python_script", "experiment"), ("experiment_", "experiment"),
@@ -815,6 +816,7 @@ class RecordedMCP(MCPServer):
                 outcome = "error"
             else:
                 await _with_leads(name, arguments, res)
+                await WK.checkpoint(PRINCIPAL.get(), name, arguments, res, context)
             return res
         except asyncio.CancelledError:
             outcome = "cancelled"
@@ -1965,7 +1967,7 @@ async def commission_open(commission: str, text: str, title: str | None = None, 
     of the commission this one continues: the two are one line of work, so neither is independent of the other and a
     case drawn in one is not drawn again in the other. revisions: full commits of main the commission may read beside the
     corpus; a commit written in the text is not one. The lead is participant `lead`."""
-    res = await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title,
+    res = await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title, "work_connection": WK.connection(me()),
                                                    "continues": continues, "request_id": request_id, "store": store, "revisions": revisions},
                        write=True)
     if not store and isinstance(res, dict) and (leads := CA.for_text(text, limit=8)):
@@ -2018,13 +2020,33 @@ async def commission_status(commission: str, participant_id: str | None = None) 
 
 
 @mcp.tool()
+async def work_update(commission: str, participant_id: str, assignment: str, work_id: str, opening_id: str,
+                      event: Literal["context", "milestone", "blocked", "unblocked", "review_requested", "handoff",
+                                     "register", "revoke"], expected_revision: int | None = None,
+                      request_id: str | None = None, summary: str | None = None, open_issue: str | None = None,
+                      reference: str | None = None, provider: str | None = None, thread_url: str | None = None,
+                      predecessor: str | None = None) -> dict:
+    """Only on your own current Work assignment. Never use during blind or protected work.
+    context reads your revision and private sessions. Writes need expected_revision and a stable request_id.
+    Register only an original host-supplied HTTPS thread (ChatGPT, Codex, Claude, Claude Code or Other), on
+    startup, resume and handoff. Supply predecessor to replace one session or revoke it. Never guess a link.
+    At a milestone, blocker, review request or handoff give only public operational facts. Each summary or open_issue
+    is one sentence of about 15–22 words naming subject, change or unresolved need and known next step. Keep references,
+    hashes, issue numbers and tool chatter separate. reference can be commission. Never include temporary CE-594 questions, identifiers, links, answers or derived data.
+    Continue ordinary work without this tool if unavailable. This neither assigns nor settles anything."""
+    return await WK.update(me(), locals())
+
+
+@mcp.tool()
 async def participant_issue(commission: str, role: str, purpose: str = "", request_id: str | None = None,
                             assigned_principal: str | None = None, issuer_participant: str | None = None,
                             requested_by: str | None = None, scope: list[str] | None = None,
-                            independent: bool | None = None) -> dict:
+                            independent: bool | None = None, work_assignment: str | None = None) -> dict:
     """LEAD TOOL. Issue a participant id before dispatching a specialist: role plus its creation order in this
     commission (critic-1, critic-2, banker-1, ...). Give the id to the specialist with the commission number; it uses
     them as participant_id and commission on every call.
+    If your opening issued a private Work handle, give its assignment as work_assignment to issue the
+    specialist their own handle on this connection. Pass only their own handle in their private dispatch.
     assigned_principal binds a recovery participant to its authenticated connection (default: the issuer).
     role: the specialist's type in lowercase (critic, formalizer, banker, librarian, archivist, ...). `lead`, `owner`
     and `informal` are never issued. A fresh participant under the same commission has the same authority ceiling as
@@ -2040,6 +2062,10 @@ async def participant_issue(commission: str, role: str, purpose: str = "", reque
     LE.check_scope(scope)
     question = await asyncio.to_thread(Q.issuing, R.canonical(commission), role, purpose)
     res = await R.call(me(), "/commission/participant", {"commission": commission, "role": role, "purpose": question or "",
+                                                          "work_connection": WK.connection(me()),
+                                                          "work_lead_digest": hashlib.sha256(work_assignment.encode()).hexdigest()
+                                                          if isinstance(work_assignment, str) else None,
+                                                          "independent": bool(independent or LE.INDEPENDENT.search(purpose)),
                                                           "assigned_principal": assigned_principal,
                                                           "issuer_participant": issuer_participant,
                                                           "requested_by": requested_by,
@@ -2114,6 +2140,7 @@ async def commission_close(commission: str, reopen: bool = False, text: str | No
     reopened only over that. text: a brief, needed only to reopen one whose brief the server does not hold (the refusal
     says so)."""
     return await R.call(me(), "/commission/state", {"commission": commission, "state": "open" if reopen else "closed",
+                                                    "work_connection": WK.connection(me()) if reopen else None,
                                                     "text": text, "participant_id": participant_id,
                                                     "request_id": request_id}, write=True)
 
@@ -2270,6 +2297,7 @@ REST = {
     "bank_catalogue": (op_bank_catalogue, True), "bank_casebook": (op_bank_casebook, True),
     "bank_survey": (op_bank_survey, True),
     "commission_open": (commission_open, True), "commission_amend": (commission_amend, True), "commission_status": (commission_status, True),
+    "work_update": (work_update, True),
     "participant_issue": (participant_issue, True), "session_brief": (session_brief, False), "migrate": (migrate, True),
     "question_answer": (question_answer, True), "commission_stop": (commission_stop, True), "commission_close": (commission_close, True),
 }

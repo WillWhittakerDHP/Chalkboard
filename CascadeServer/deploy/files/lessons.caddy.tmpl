@@ -35,6 +35,17 @@
 		import @APPS@/scheduler.redirect*.caddy
 		respond "Not available." 503
 	}
+	# Keep the feed and unavailable Work assets out of the invitation handler.
+	handle /work/feed.json {
+		header Cache-Control "no-store"
+		root * /srv/cascade-lessons/work-feed
+		rewrite * /feed.json
+		file_server
+	}
+	handle /work/* {
+		root * @SITE@
+		file_server
+	}
 	# Files are served as they are. Any other path may be an invitation word (cascadelab.dev/teacher): the gateway's
 	# page remembers it, so that reader's answers carry their name, and goes on to /.
 	handle {

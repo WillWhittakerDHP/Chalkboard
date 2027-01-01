@@ -245,7 +245,12 @@ def idempotent(op, b, fn, passing=()):
     if not REQ_RE.match(rid or ""):
         raise Bad("request_id must be 6-64 characters of [A-Za-z0-9._-], starting with a letter "
                   f"(got {str(rid)[:80]!r})")
-    params = {k: v for k, v in b.items() if k not in ("request_id", "principal")}
+    # The optional Work handle is returned only on first issue. Preserve pre-upgrade retries:
+    # connection and blind-display metadata never reissue it or alter a committed assignment.
+    omit = {"request_id", "principal"}
+    if op in ("commission_open", "participant_issue", "commission_state"):
+        omit.update(("work_connection", "work_lead_digest", "independent"))
+    params = {k: v for k, v in b.items() if k not in omit}
     fp = hashlib.sha256(canon({"op": op, **params}).encode()).hexdigest()
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
@@ -756,6 +761,255 @@ def _commissioner(b, cid, what):
                   "specialists of a commission do not; what else needs asking is a new commission")
 
 
+# ------------------------------------------------------------------------------ Work: operational facts only
+# All entry points run under LOCK, including the opening and reading checks. Keep revocable references
+# out of Git. Each journal entry below replaces one file atomically, receipt and change together.
+WORK = REQ / "work"
+WORK_EVENTS = {
+    "milestone": "reported a milestone",
+    "blocked": "reported a blocker and needs a way forward",
+    "unblocked": "reported that the blocker has cleared",
+    "review_requested": "requested a review and is waiting for a response",
+    "handoff": "reported a handoff",
+}
+WORK_ROLES = {"lead", "architect", "critic", "formalizer", "archivist", "lexicographer",
+              "migration-assistant", "teacher", "librarian", "investigator", "reviewer", "implementer"}
+THREADS = {"ChatGPT": ("chatgpt.com", r"/c/[\w-]+"),
+           "Codex": ("chatgpt.com", r"/codex/tasks/[\w-]+"),
+           "Claude": ("claude.ai", r"/chat/[\w-]+"),
+           "Claude Code": ("claude.ai", r"/code/session_[\w-]+")}
+
+
+def _enabled(name):
+    return os.environ.get("CASCADE_WORK_" + name) == "1"
+
+
+def _opening(c):
+    at = c.get("open_at") or c.get("opened_at")
+    oid = c.get("work_opening") or hashlib.sha256(canon([c["id"], at]).encode()).hexdigest()[:24]
+    return {"opening_id": oid, "work_id": f"registry:{c['id']}:{oid}"}
+
+
+def _work_assignment(c, p, b):
+    # A participant label or OAuth client name is never a credential. Issue a handle exactly once,
+    # with the assignment. It is meaningful only on this connection, for this opening and participant.
+    connection = b.get("work_connection")
+    if not (_enabled("REGISTRATION") or _enabled("REPORTING")) or not (
+            c["phase"] in ("A", "B", "E") and p["role"] in WORK_ROLES
+            and isinstance(connection, str) and re.fullmatch("[a-f0-9]{64}", connection)
+            and not p.get("independent") and not b.get("purpose")):
+        return {}
+    if p["id"] != "lead" and (c.get("work_issuer") != connection or
+                              c["participants"][0].get("work", {}).get("digest") != b.get("work_lead_digest")
+                              or b.get("assigned_principal") not in
+                              (None, "", principal(b)) or open_reading(c["id"], "lead")):
+        return {}
+    key = os.urandom(24).hex()
+    p["work"] = {"connection": connection, **_opening(c), "digest": hashlib.sha256(key.encode()).hexdigest()}
+    return {"work": {**_opening(c), "assignment": key, "expected_revision": 0}}
+
+
+def _work_thread(provider, url):
+    if not isinstance(url, str) or len(url) > 512 or not url.isascii():
+        return False
+    m = re.fullmatch(r"https://([a-z0-9.-]+)(/[A-Za-z0-9_/-]+)", url)
+    if not m or "//" in m[2]:
+        return False
+    if provider in THREADS:
+        host, path = THREADS[provider]
+        return m[1] == host and bool(re.fullmatch(path, m[2]))
+    return (provider == "Other" and bool(re.fullmatch(r"(?:[a-z0-9][a-z0-9-]{0,61}\.)+[a-z]{2,24}", m[1]))
+            and not re.search("claude|openai|chatgpt|codex|xn--", m[1])
+            and not re.search(r"/(share|invite|auth|token|login|signed|reset|access)(/|$)", m[2], re.I))
+
+
+def _work_line(line, fallback=""):
+    if (isinstance(line, str) and 4 <= len(line.split()) <= 26 and len(line) <= 192
+            and re.fullmatch(r"[A-Za-z][A-Za-z0-9 ,’'–—-]*[.]?", line)
+            and not re.search(r"(?i)\b(?:[a-f0-9]{7,}|[A-Z]+-\d+|\d{3}|http\w*|token|password|secret|"
+                              r"issue|status code|tool call|TBD|TODO|pending update)\b", line)):
+        return line.rstrip(".") + "."
+    return fallback
+
+
+def _work_data(cid):
+    file = WORK / (cid + ".json")
+    return json.loads(file.read_text()) if file.exists() else {}
+
+
+def work_update(b):
+    bound = bind(b, "work_update")
+    cid, part = bound["commission"], bound["participant_id"]
+    c = _cload(cid)
+    _writable(c)
+    p = next((r for r in c["participants"] if r["id"] == part), {})
+    a, key = p.get("work", {}), b.get("assignment")
+    if (not a or c["phase"] not in ("A", "B", "E") or p["role"] not in WORK_ROLES
+            or p.get("independent") or not isinstance(key, str) or not re.fullmatch("[a-f0-9]{48}", key)
+            or hashlib.sha256(key.encode()).hexdigest() != a["digest"]
+            or b.get("work_connection") != a["connection"] or open_reading(cid, part)
+            or any(a[k] != v or b.get(k) != v for k, v in _opening(c).items())):
+        raise Bad("Work assignment unavailable")
+    event = b.get("event")
+    if event not in (*WORK_EVENTS, "register", "revoke", "context"):
+        raise Bad("unsupported Work event")
+    registration = event in ("register", "revoke")
+    if event != "context" and not _enabled("REGISTRATION" if registration else "REPORTING"):
+        raise Bad("Work operation disabled")
+    data = _work_data(cid)
+    row = data.setdefault(a["digest"], {"opening": a["opening_id"], "part": part, "role": p["role"],
+                                        "revision": 0, "sessions": {}, "reports": [], "requests": {}})
+    sessions = row["sessions"]
+    if event == "context":
+        return {**_opening(c), "expected_revision": row["revision"], "role": p["role"],
+                "sessions": sessions if _enabled("REGISTRATION") else {}, "references": ["commission"]}
+    _paused()
+    rid = b.get("request_id")
+    if not isinstance(rid, str) or not re.fullmatch(r"[A-Za-z0-9._-]{6,80}", rid):
+        raise Bad("a stable request_id is required")
+    fp = hashlib.sha256(canon({k: v for k, v in b.items() if k not in ("principal", "commissioner")}).encode()).hexdigest()
+    receipt = row["requests"].get(rid)
+    if receipt:
+        if receipt["fingerprint"] != fp:
+            raise Conflict("request already used")
+        return receipt["result"]
+    if type(b.get("expected_revision")) is not int or b["expected_revision"] != row["revision"]:
+        raise Conflict("Work revision changed; check context before continuing")
+    if any(re.search(r"(?i)\b(?:CE-594|question_act|questions for Will|temporary question|Q-[a-f0-9]{16})\b",
+                     str(b.get(k) or "")) for k in ("summary", "open_issue")):
+        raise Bad("protected questions stay outside Work")
+    if b.get("reference") not in (None, "commission"):
+        raise Bad("reference unavailable")
+    at = now()
+    predecessor = b.get("predecessor")
+    if predecessor is not None and (not isinstance(predecessor, str) or predecessor not in sessions):
+        raise Bad("unknown predecessor")
+    changed = True
+    result = {"request_id": rid, "event": event, "at": at}
+    if registration:
+        if event == "revoke":
+            if not predecessor:
+                raise Bad("supply the session to revoke")
+            sessions[predecessor] = {"revoked": True, "at": at}
+        else:
+            url, provider = b.get("thread_url"), b.get("provider")
+            if not isinstance(provider, str) or not _work_thread(provider, url):
+                raise Bad("a direct original thread address is required")
+            sid = hashlib.sha256((a["digest"] + url).encode()).hexdigest()[:32]
+            result["session"] = sid
+            if sid in sessions:
+                if sessions[sid].get("revoked") or predecessor != sessions[sid].get("predecessor"):
+                    raise Conflict("previously registered or revoked")
+                changed = False
+            else:
+                if predecessor:
+                    if not sessions[predecessor].get("current"):
+                        raise Conflict("previous handoff already occurred")
+                    sessions[predecessor]["current"] = False
+                sessions[sid] = {"provider": provider, "url": url, "at": at, "current": True,
+                                 "purpose": "planning" if b.get("planning") and part == "lead" else p["role"],
+                                 "predecessor": predecessor, "source": "host" if b.get("automatic") else "checkpoint"}
+    else:
+        if b.get("thread_url") or b.get("provider") or predecessor:
+            raise Bad("register destinations separately")
+        role = p["role"].replace("-", " ")
+        row["reports"].append({"at": at, "event": event, "id": fp, "order": time.time_ns(),
+                               "summary": _work_line(b.get("summary"), f"The {role} {WORK_EVENTS[event]}."),
+                               "next": _work_line(b.get("open_issue"))})
+    row["revision"] += int(changed)
+    result["revision"] = row["revision"]
+    row["requests"][rid] = {"fingerprint": fp, "result": result}
+    WORK.mkdir(parents=True, exist_ok=True)
+    atomic(WORK / (cid + ".json"), canon(data))
+    return result
+
+
+def _work_issue(c):
+    if c["phase"] != "E":
+        return ""
+    path = _cdir(c["id"]) / "COMMISSION.md"
+    if not path.exists():
+        return ""
+    # Explicit canonical issue in the heading, never a mention in a paragraph or another commission.
+    first = path.read_text().strip().splitlines()[:1]
+    links = re.findall(r"https://github\.com/WillWhittakerDHP/Chalkboard/issues/[1-9]\d*\b", "".join(first))
+    ids = re.findall(r"\bCE-\d+\b", "".join(first))
+    return links[0] if len(links) == 1 and ids == [c["id"]] and "canonical" in first[0].lower() else ""
+
+
+def work_export(b):
+    offset, limit = b.get("offset", 0), b.get("limit", 100)
+    if type(offset) is not int or offset < 0 or type(limit) is not int or not 1 <= limit <= 100:
+        raise Bad("invalid page")
+    tip = cgit("rev-parse", "HEAD").stdout.strip()
+    if b.get("snapshot") not in (None, tip):
+        raise Conflict("registry changed; retry")
+    files = sorted((CREPO / COMS).glob("*/commission.yaml"))
+    items, events = [], []
+    locked = {r["commission"] for r in _store(READINGS) if not r.get("recorded_at")}
+    for f in files[offset:offset + limit]:
+        c = _cload(f.parent.name)
+        cid = c["id"]
+        if cid.startswith("RR-"):
+            continue
+        data, issue = _work_data(cid), _work_issue(c)
+        for opening in [*c.get("work_past", []), _work_period(c)]:
+            wid, stage, start = opening["work_id"], opening["state"], opening["start"]
+            active = stage == "open"
+            public = cid not in locked and not cid.startswith("CT-") and not any(p.get("independent") for p in c["participants"])
+            roles = [p["id"] for p in c["participants"] if not p.get("independent")
+                     and p.get("role") in WORK_ROLES and p.get("issued_at", "") <= opening["end"]] if public else []
+            title = c.get("title") or cid
+            if not public or not re.fullmatch(r"[\w ’'()—–.,:·-]{1,200}", title) or re.search(r"(?i)(?:secret|token|password|[a-f0-9]{20})", title):
+                title = cid
+            if cid.startswith("CT-") or cid == "CE-99":
+                title = "Test commission " + cid
+            item = {"id": wid, "source": "registry", "commission": cid, "opened": start, "stage": stage,
+                    "title": title, "updated": start, "issue": opening.get("issue", issue) if public else "", "role": "", "assignment": ", ".join(roles),
+                    "owner": False, "blocked": False, "links": [], "workspace_eligible": active and public}
+            changes = [(start, "opened", "The commission opened for work.")]
+            for state, line in (("stopped", "The commission stopped accepting new work."),
+                                ("closed", "The commission closed and accepts no more work.")):
+                if opening.get(state):
+                    changes.append((opening[state], state, line))
+            reports, blockers = [], set()
+            for row in data.values() if public else ():
+                if row["opening"] != opening["opening_id"]:
+                    continue
+                for r in row["reports"]:
+                    changes.append((r["at"], r["id"], r["summary"]))
+                    reports.append((r, row["role"]))
+                    if r["event"] == "blocked":
+                        blockers.add(row["part"])
+                    if r["event"] == "unblocked":
+                        blockers.discard(row["part"])
+            if reports:
+                latest, item["role"] = max(reports, key=lambda pair: (pair[0]["at"], pair[0]["order"]))
+                item.update(checkpoint=latest["summary"], next=latest["next"], blocked=active and bool(blockers))
+                if active and latest["event"] == "review_requested":
+                    item["stage"] = "review"
+            item["change"] = sum(1 for r, _ in reports if r["event"] in
+                                 ("blocked", "unblocked", "review_requested", "handoff"))
+            for at, key, line in changes:
+                if at:
+                    events.append({"id": wid + ":" + key, "item": wid, "source": "registry", "at": at, "summary": line})
+                    item["updated"] = max(at, item["updated"])
+            items.append(item)
+    return {"snapshot": tip, "items": items, "events": events,
+            "next_offset": offset + limit if offset + limit < len(files) else None}
+
+
+def _work_period(c):
+    start = c.get("open_at") or c.get("opened_at") or ""
+    times = {s: c[s + "_at"] for s in ("stopped", "closed") if c.get(s + "_at", "") >= start and c.get(s + "_at")}
+    if c["state"] == "open":
+        times.clear()
+    elif c["state"] == "stopped":
+        times.pop("closed", None)
+    return {**_opening(c), **times, "start": start, "state": c["state"],
+            "end": times.get("closed") or times.get("stopped") or "9999"}
+
+
 def commission_open(b):
     who = principal(b)
     cid, m = _cid(b, "commission")
@@ -784,6 +1038,10 @@ def commission_open(b):
              "state": "open", "continues": cont, "opened_by": who, "opened_at": now(),
              "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
         c["revision"] = _revision_stamp()
+        c["work_opening"] = os.urandom(12).hex()
+        work = _work_assignment(c, c["participants"][0], b)
+        if work:
+            c["work_issuer"] = b["work_connection"]
         if cid.startswith("CT-"):
             c["kind"] = "trial"
         if revision:
@@ -796,8 +1054,8 @@ def commission_open(b):
         _csave(c)
         atomic(_cdir(cid) / "COMMISSION.md", text.rstrip() + "\n")
         return {"commission": cid, "phase": phase, "phase_skill": PHASE_SKILL.get(phase), "continues": cont,
-                **_ccommit(cid, "open", title, who)}
-    return idempotent("commission_open", b, run)
+                **work, **_ccommit(cid, "open", title, who)}
+    return idempotent("commission_open", b, run, passing=("work",))
 
 
 def commission_amend(b):
@@ -846,9 +1104,12 @@ def participant_issue(b):
                                   **({"issuer_participant": issuer} if issuer else {}),
                                   **({"requested_by": asked} if asked else {}),
                                   **({"principal": assigned} if recovery else {})})
+        if b.get("independent"):
+            c["participants"][-1]["independent"] = True
+        work = _work_assignment(c, c["participants"][-1], b)
         _csave(c)
-        return {"commission": cid, "participant_id": pid, **_ccommit(cid, "participant", pid, who)}
-    return idempotent("participant_issue", b, run)
+        return {"commission": cid, "participant_id": pid, **work, **_ccommit(cid, "participant", pid, who)}
+    return idempotent("participant_issue", b, run, passing=("work",))
 
 
 SHOWN = ("id", "title", "phase", "phase_skill", "kind", "state", "continues", "opened_at", "corpus_revision", "revisions", "revision")
@@ -878,6 +1139,7 @@ def commission_status(b):
     return {"commission": {k: c[k] for k in SHOWN if c.get(k) is not None},
             "brief": f.read_text(encoding="utf-8") if f.exists() else None,
             "participants": [{"id": p["id"], "role": p["role"], "issued_at": p.get("issued_at"),
+                              **({"work_withheld": False} if p.get("work") and not p.get("independent") else {}),
                               **readings.get(p["id"], {})} for p in c["participants"]]}
 
 
@@ -935,12 +1197,20 @@ def commission_state(b):
                       "(commission_amend changes the brief of an open one)")
         if c["state"] == to and not (to == "closed" and b.get("owner")):
             return {"commission": cid, "state": to}
+        work = {}
+        if to == "open":
+            c.setdefault("work_past", []).append({**_work_period(c), "issue": _work_issue(c)})
+            c["work_opening"] = os.urandom(12).hex()
+            c.pop("work_issuer", None)
+            work = _work_assignment(c, c["participants"][0], b)
+            if work:
+                c["work_issuer"] = b["work_connection"]
         c.update(state=to, **{f"{to}_at": now(), f"{to}_by": who})
         if to == "closed":
             c["closed_owner"] = bool(b.get("owner"))
         _csave(c)
-        return {"commission": cid, "state": to, **_ccommit(cid, to, c.get("title") or cid, who)}
-    res = idempotent("commission_state", b, run)
+        return {"commission": cid, "state": to, **work, **_ccommit(cid, to, c.get("title") or cid, who)}
+    res = idempotent("commission_state", b, run, passing=("work",))
     if to == "open" and f.exists() and _cload(cid)["state"] == "open":       # the brief is not kept in the request log
         res = {**res, "brief": f.read_text(encoding="utf-8")}
     return res
@@ -1005,6 +1275,7 @@ def _finish_deletion():
     if _cdir(cid).exists():
         shutil.rmtree(_cdir(cid))
     _void(cid)
+    (WORK / (cid + ".json")).unlink(missing_ok=True)
     for f in HELD.glob(f"{cid}-*"):
         f.unlink()
     res = _ccommit(cid, "delete", "removed from the registry", d["principal"])
@@ -1109,6 +1380,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 ROUTES = {
+    "/work/update": work_update, "/work/export": work_export,
     "/commission/open": commission_open, "/commission/amend": commission_amend, "/commission/status": commission_status,
     "/commission/list": commission_list, "/commission/participant": participant_issue, "/commission/state": commission_state,
     "/commission/check": commission_check, "/commission/pause": commission_pause, "/commission/delete": commission_delete,

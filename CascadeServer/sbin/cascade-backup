@@ -275,6 +275,10 @@ run() {
     install -d "$t/lessons"
     python3 -I -c 'import sqlite3,sys; d=sqlite3.connect(sys.argv[2]); sqlite3.connect(sys.argv[1]).backup(d); d.close()' \
       /srv/cascade-lessons/state/lessons.db "$t/lessons/lessons.db"
+    if [ -f /var/lib/cascade-work/work.sqlite3 ]; then
+      python3 -I -c 'import sqlite3,sys; d=sqlite3.connect(sys.argv[2]); sqlite3.connect(sys.argv[1]).backup(d); d.close()' \
+        /var/lib/cascade-work/work.sqlite3 "$t/lessons/work.sqlite3"
+    fi
     seal "$t/lessons" lessons >/dev/null
     log "lessons: readers' store"
   fi
@@ -586,7 +590,9 @@ drill() {
   if [ -f /srv/cascade-lessons/state/lessons.db ]; then
     ic=""
     if f=$(open_ lessons) && ic=$(python3 -I -c 'import sqlite3,sys;print(sqlite3.connect(sys.argv[1]).execute("pragma integrity_check").fetchone()[0])' "$D/lessons/lessons.db" 2>&1) && [ "$ic" = ok ]; then
-      done_ lessons "$f" "integrity ok"
+      if [ -f /var/lib/cascade-work/work.sqlite3 ] && ! python3 -I -c 'import sqlite3,sys;sys.exit(sqlite3.connect("file:"+sys.argv[1]+"?mode=ro",uri=True).execute("pragma integrity_check").fetchone()!=("ok",))' "$D/lessons/work.sqlite3"; then
+        note lessons FAIL "Work store missing or corrupt"
+      else done_ lessons "$f" "integrity ok"; fi
     else note lessons FAIL "no archive, or integrity check: ${ic:-not run}"; fi
   else note lessons ok "no lessons store on this host"; fi
 

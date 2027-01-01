@@ -91,6 +91,10 @@ def main():
                       "sha256": hashlib.sha256(page.encode("utf-8")).hexdigest()})
     adopted = json.loads((REPO / "VERSIONS.json").read_text(encoding="utf-8"))["cascade"]["active_release"]
     (a.out / "index.html").write_text((HERE / "home.html").read_text(encoding="utf-8").replace("{{ADOPTED}}", adopted, 1), encoding="utf-8")
+    work = a.out / "work"
+    work.mkdir(exist_ok=True)
+    for asset in ("index.html", "questions.js", "work.js", "work.css", "outline.js", "outline.css"):
+        (work / asset).write_bytes((HERE / "work" / asset).read_bytes())
     for name in ("Slides", "Books"):
         page = a.out / name.lower() / "index.html"
         if f"/{name.lower()}/" not in {b["path"] for b in built}:

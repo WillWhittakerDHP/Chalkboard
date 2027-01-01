@@ -110,7 +110,7 @@ def record(via, tool, args, principal, outcome, error, secs):
     try:
         # Discovery retains attribution and outcome only. Neither rejected field names, diagnostics
         # nor successful query text, objects and continuation handles belong in usage.
-        if tool == "guide":
+        if tool in ("guide", "work_update"):
             args = {k: args.get(k) for k in ATTRIBUTION} if isinstance(args, dict) else {}
             error = None
         s = summarize(tool, args)

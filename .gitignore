@@ -21,3 +21,6 @@ Cascade_Gen9_Case_Bank_Companion*.zip
 
 # local elaboration output
 CascadeMemory/build/
+
+!Lessons/work/
+!CascadeServer/work/

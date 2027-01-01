@@ -58,6 +58,10 @@
   "67": {"covers": "lessons, checked against the active release", "restarts": true,
    "inputs": ["Lessons/", "VERSIONS.json#cascade.active_release", "CascadeServer/deploy/caddy_apply.sh", "CascadeServer/deploy/caddy_fragment_check.py", "CascadeServer/deploy/files/lessons.caddy.tmpl"],
    "installs": {
+    "CascadeServer/work/collector.py": "/opt/cascade/work/collector.py",
+    "CascadeServer/work/collect.sh": "/opt/cascade/work/collect.sh",
+    "CascadeServer/deploy/files/cascade-work.service": "/etc/systemd/system/cascade-work.service",
+    "CascadeServer/deploy/files/cascade-work.timer": "/etc/systemd/system/cascade-work.timer",
     "CascadeServer/lessons/cascade_lessons_service.py": "/opt/cascade/lessons/cascade_lessons_service.py",
     "CascadeServer/sbin/cascade-lessons": "/usr/local/sbin/cascade-lessons",
     "CascadeServer/deploy/files/cascade-lessons.service": "/etc/systemd/system/cascade-lessons.service"}},

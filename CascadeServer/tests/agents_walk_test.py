@@ -46,6 +46,7 @@ A.MCPServer.call_tool = past_the_gate
 
 # What a page still names and the gate refuses, with the reason it is right to refuse.
 REFUSED = {
+    ("C", "work"): "no Work checkpoints on a pinned corpus, trial or protected reading",
     ("C", "library"): "a corpus revision has no Library of its own (trials.py)",
     ("C", "sweep"): "the sweep is of the production corpus",
     ("C", "bank"): "draws and additions are production's; a Phase C case is read with bank_find and bank_open",

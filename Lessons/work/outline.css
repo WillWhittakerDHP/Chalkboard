@@ -1,0 +1,37 @@
+.work-outline, .work-outline * { box-sizing:border-box; min-width:0; overflow-wrap:anywhere }
+.work-outline :is(button,input,select,textarea) {
+  font:inherit; font-size:16px; color:#172f2c; border:1px solid #b5cbc0;
+  padding:8px; min-height:44px; max-width:100%; border-radius:10px; background:#fffefa
+}
+.work-outline button { cursor:pointer; color:#106756 }
+.work-outline button:is(:hover,:focus-visible) { background:#d4ede0 }
+.work-outline button:disabled { opacity:.55; cursor:default }
+.work-outline button.wo-primary { background:#106756; color:white }
+.work-outline .wo-bar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0 }
+.work-outline .wo-bar>* { flex:auto }
+.work-outline .wo-bar select { flex-basis:9em }
+.work-outline .wo-bar input { flex-basis:12em }
+.wo-notice { color:#8b431e }
+.wo-list { border-radius:14px; background:#fffefa; border:1px solid #cddbd4; padding:0 6px }
+.wo-line { margin-inline-start:calc(var(--depth)*clamp(7px,2vw,24px));
+  padding:6px 0; display:flex; align-items:center; gap:3px }
+.wo-line + .wo-line { border-top:1px solid #e0e7e1 }
+.wo-line[data-drop=before] { box-shadow:inset 0 3px #106756 }
+.wo-line[data-drop=after] { box-shadow:inset 0 -3px #106756 }
+.wo-line[data-drop=inside] { background:#d4ede0 }
+.wo-line .wo-main { flex:1; padding-inline:4px }
+.wo-line button { border:none; padding:4px; min-width:34px; background:transparent }
+.wo-line .wo-title { display:block; padding-inline:0; color:#172f2c; text-align:left; font-weight:600 }
+.wo-line input[type=checkbox] { min-width:20px; accent-color:#106756 }
+.wo-line small,.wo-line a,.wo-note { display:block; font-size:14px; color:#536660 }
+.wo-line a { padding:6px 0 }
+.wo-note { white-space:pre-wrap }
+.wo-line .wo-grip { cursor:grab; font-size:22px; touch-action:none; user-select:none }
+.work-outline dialog { width:min(520px,95vw); max-height:88dvh; color:#172f2c; padding:16px;
+  background:#fffefa; border:1px solid #cddbd4; border-radius:16px; overscroll-behavior:contain }
+.work-outline dialog::backdrop { background:#172f2c70 }
+.work-outline dialog h3 { margin:4px 0 12px }
+.work-outline dialog :is(input,textarea,select) { display:block; width:100%; margin:4px 0 }
+.work-outline .wo-card { border-top:1px solid #cddbd4; margin:12px 0; padding-top:12px }
+.wo-drag { position:fixed; pointer-events:none; bottom:8px; left:8px; right:8px; z-index:3;
+  background:#172f2c; color:white; margin:auto; max-width:32em; padding:12px; border-radius:12px }

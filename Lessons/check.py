@@ -177,6 +177,8 @@ def main():
         if not a.built:
             subprocess.run([sys.executable, "-I", str(HERE / "build.py"), "--out", str(site)],
                            check=True, capture_output=True)
+        subprocess.run(["node", str(HERE / "check/work.js"), str(site)], check=True,
+                       env=dict(os.environ, **({"NODE_PATH": NODE_MODULES} if NODE_MODULES else {})))
         results = []
         for lj in sorted(HERE.glob("*/lesson.json")):
             lesson = json.loads(lj.read_text(encoding="utf-8"))

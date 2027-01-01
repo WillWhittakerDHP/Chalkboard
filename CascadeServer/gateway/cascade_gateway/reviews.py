@@ -53,6 +53,7 @@ DIGESTS = ("statement", "closure", "gloss")
 # for the same participant, including a slow "none" crossing an opening.
 _OPEN: dict = {}
 READING_WAIT = 30.0
+READING_FALLBACK = 10.0
 READING_RETRY = .25
 CLIENT_RECEIVE = contextvars.ContextVar("reading_client_receive", default=None)
 
@@ -508,9 +509,7 @@ async def _inquire(commission, participant):
         tag = object()
         group.add(tag)
         try:
-            # Bound a single hung attempt as well as the whole wait, including connect and drain.
-            async with asyncio.timeout(3):
-                code, res = await R._request("POST", "/decl/reading/state", body, sock=await R.commission_sock(commission))
+            code, res = await R._request("POST", "/decl/reading/state", body, sock=await R.commission_sock(commission))
             if _OPEN.get(key) is not group:
                 continue
             if isinstance(res, dict):
@@ -535,19 +534,24 @@ async def _connected(commission, participant):
     # Stateless JSON MCP and REST have consumed the request body. Neither transport
     # cancels the tool automatically on an HTTP disconnect. Never detach a waiting write.
     receive = CLIENT_RECEIVE.get()
-    if receive is None:
-        return await _inquire(commission, participant)
-    query = asyncio.create_task(_inquire(commission, participant))
-    client = asyncio.create_task(receive())
+    client = asyncio.create_task(receive()) if receive is not None else None
+    tasks = {asyncio.create_task(_inquire(commission, participant))}
+    if client is not None:
+        tasks.add(client)
     try:
-        await asyncio.wait((query, client), return_when=asyncio.FIRST_COMPLETED)
-        if client.done():
+        done, _ = await asyncio.wait(tasks, timeout=READING_FALLBACK, return_when=asyncio.FIRST_COMPLETED)
+        if not done:
+            # Keep a slow reply eligible until the shared deadline. One additional
+            # read can notice recovery if the first socket stays silent. Never retry a write.
+            tasks.add(asyncio.create_task(_inquire(commission, participant)))
+            done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        if client in done:
             raise R.Unavailable("client disconnected before the first reading check completed")
-        return query.result()
+        return next(iter(done)).result()
     finally:
-        for task in (query, client):
+        for task in tasks:
             task.cancel()
-        await asyncio.gather(query, client, return_exceptions=True)
+        await asyncio.gather(*tasks, return_exceptions=True)
 
 
 async def state(commission, participant, *, deadline=None):
@@ -560,6 +564,9 @@ async def state(commission, participant, *, deadline=None):
 
 
 async def _change(principal, path, body, key):
+    # Keep the exact id even when the registry commits but its reply never arrives.
+    if body.get("request_id") is None:
+        body["request_id"] = R.new_request_id(path)
     try:
         result = await R.call(principal, path, body, write=True)
         if not result.get("reading") or not result.get("declaration"):
@@ -567,7 +574,7 @@ async def _change(principal, path, body, key):
         return result
     except R.Unavailable as exc:
         raise R.Unavailable("The registry did not confirm the result. The write may have succeeded. "
-                            "Check the reading with the lead before retrying. Reuse the original request_id.") from exc
+                            f"Check the reading with the lead before retrying. Reuse request_id={body['request_id']!r}.") from exc
     finally:
         # A cancelled or unanswered write may have committed too.
         _OPEN.pop(key, None)
@@ -641,7 +648,7 @@ async def first_reading(principal, declaration, commission, participant_id, read
         current = await state(commission, participant_id, deadline=deadline)
     except C.GatewayError as e:
         raise R.Unavailable("Your account was recorded. Could not confirm the current reading. "
-                            "Check commission_status and retry only with the same request_id.") from e
+                            f"Check commission_status and retry only with request_id={res['request_id']!r}.") from e
     if current:
         raise C.GatewayError("another first reading is open for this participant")
     r = f.get(declaration)

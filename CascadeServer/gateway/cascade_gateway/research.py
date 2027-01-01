@@ -109,6 +109,10 @@ def commissioner(principal, participant) -> bool:
     return participant == "owner" or not participant and principal.name in COMMISSIONING
 
 
+def new_request_id(path):
+    return f"{path.strip('/').replace('/', '.')}-{uuid.uuid4().hex[:20]}"
+
+
 async def call(principal: C.Principal, path: str, body: dict | None = None, write=False, method="POST"):
     C.require(principal, SCOPE)
     body = {k: v for k, v in (body or {}).items() if v is not None}
@@ -126,7 +130,8 @@ async def call(principal: C.Principal, path: str, body: dict | None = None, writ
         body["principal"] = principal.name
         body["owner"] = principal.is_owner          # asserted by the gateway; callers can't set it
         body["commissioner"] = commissioner(principal, body.get("participant_id"))
-        body.setdefault("request_id", f"{path.strip('/').replace('/', '.')}-{uuid.uuid4().hex[:20]}")
+        if "request_id" not in body:
+            body["request_id"] = new_request_id(path)
     code, res = await _request(method, path, body)
     if code != 200:
         raise (C.NotFound if code == 404 else C.GatewayError)(f"the commission registry refused ({code}): {res.get('error')}")

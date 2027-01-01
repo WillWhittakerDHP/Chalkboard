@@ -167,10 +167,12 @@ async def reading_checks(m):
 
     ask = R._request
     state = "/decl/reading/state"
+    sent = {}
     async def intercept(*a, **kw):
         nonlocal once
         answer = await ask(*a, **kw)
         if a[1] == once:
+            sent[a[1]] = a[2].get("request_id")
             once = None
             return await damage(answer)
         return answer
@@ -187,7 +189,8 @@ async def reading_checks(m):
             who = await issued()
             await read(who)
             once = "/decl/reading/open"
-            await open_for(who)
+            notice = await open_for(who)
+            ok(sent["/decl/reading/open"] in str(notice), f"{damage.__name__} opening identifies its request", notice)
             ok(m.open_reading(cid, who) and await locked(who), f"{damage.__name__} opening reply cannot unlock a reader")
             RV._OPEN.clear()
             once = state
@@ -200,13 +203,16 @@ async def reading_checks(m):
                 if supplied:
                     args["request_id"] = "recover-" + who
                 once = "/decl/reading/record"
-                await call("first_reading", **args)
+                notice = await call("first_reading", **args)
+                rid = sent["/decl/reading/record"]
+                ok(rid in str(notice) and "HIDDEN" not in str(notice),
+                   f"{damage.__name__} recording identifies its request, id supplied={supplied}", notice)
                 ok(not m.open_reading(cid, who) and "landscape" in await read(who),
                    f"{damage.__name__} recording unlocks on next call, id supplied={supplied}")
-                if supplied:
-                    retry = await call("first_reading", **args)
-                    count = sum(r["commission"] == cid and r["participant_id"] == who for r in m._store(m.READINGS))
-                    ok(retry.get("intended_claim") == "HIDDEN" and count == 1, "lost recording has a single receipt and claim")
+                retry = await call("first_reading", **dict(args, request_id=rid))
+                count = sum(r["commission"] == cid and r["participant_id"] == who for r in m._store(m.READINGS))
+                ok(retry.get("intended_claim") == "HIDDEN" and retry["replayed"] and count == (1 if supplied else 2),
+                   "identical retry recovers the claim without a second recording")
 
         async def damage(answer):
             reached.set()
@@ -230,6 +236,63 @@ async def reading_checks(m):
                 release.set()
                 late = await task
                 ok("first reading of" in str(late) and await locked(who), "old clear reply cannot overtake an opening")
+
+    # A write can also succeed before its final disclosure check loses the registry.
+    who = await issued()
+    await open_for(who)
+    args = dict(commission=cid, participant_id=who, declaration=decl, account="Another pot.")
+    recorded = None
+    async def lose_closing_check(method, path, body, **kw):
+        nonlocal recorded
+        if recorded and path == state:
+            return 500, {"error": "down"}
+        result = await ask(method, path, body, **kw)
+        if path == "/decl/reading/record":
+            recorded = body["request_id"]
+        return result
+
+    with patch.object(R, "_request", lose_closing_check), patch.object(RV, "READING_WAIT", .5):
+        notice = await call("first_reading", **args)
+    ok(recorded and recorded in str(notice) and "was recorded" in str(notice) and "HIDDEN" not in str(notice),
+       "a failed closing check reports the generated recording ID without the claim", notice)
+    if recorded and recorded in str(notice):
+        retry = await call("first_reading", **args, request_id=recorded)
+        count = sum(r["commission"] == cid and r["participant_id"] == who for r in m._store(m.READINGS))
+        ok(retry["request_id"] == recorded and retry["replayed"] and retry["intended_claim"] == "HIDDEN" and count == 1,
+           "reusing the ID after the failed closing check restores the claim exactly once")
+
+    # A healthy four-second answer is within the shared 30-second deadline.
+    attempts = []
+    async def slow(*a, **kw):
+        attempts.append(a[2]["participant_id"])
+        await asyncio.sleep(4)
+        return await ask(*a, **kw)
+
+    other = await issued()
+    await open_for(other)
+    with patch.object(R, "_request", slow), patch.object(RV, "READING_WAIT", 7):
+        clear, blocked = await asyncio.gather(read(who), locked(other))
+    ok("landscape" in clear and blocked and sorted(attempts) == sorted([who, other]),
+       "healthy slow replies resolve both states in one inquiry each", attempts)
+
+    # Whichever socket recovers, the other state check is cancelled before dispatch.
+    for first_responds in (False, True):
+        started = asyncio.Event()
+        attempts.clear()
+        async def delayed(*a, **kw):
+            attempts.append(a[2]["participant_id"])
+            first = len(attempts) == 1
+            if not first:
+                started.set()
+            if first == first_responds:
+                await started.wait()
+                return await ask(*a, **kw)
+            await asyncio.Event().wait()
+
+        with patch.object(R, "_request", delayed), patch.object(RV, "READING_FALLBACK", .05):
+            answer = await asyncio.wait_for(read(who), 2)
+        ok("landscape" in answer and attempts == [who, who] and not RV._OPEN,
+           f"the first or second inquiry may recover, first responds={first_responds}", attempts)
 
     # A real HTTP status with an incomplete body must not stand in for an authoritative answer.
     wire = str(T / "partial.sock")

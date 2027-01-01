@@ -26,7 +26,9 @@ that name that participant; recording it discloses the rest.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import hashlib
+import json
 import re
 
 from . import core as C, edition as ED, executions as EX, facts as F, library as L, open_premises as OP, research as R, stated as ST
@@ -47,7 +49,12 @@ ROMAN = re.compile(r"[ivxlc]+|[IVXLC]+")
 APPLICATION = re.compile(r"app-[0-9a-f]{16}")
 _HAS: set = set()                                        # the draws and applications the bank has said it has
 DIGESTS = ("statement", "closure", "gloss")
-_OPEN: dict = {}                                         # (commission, participant) -> the open reading or None
+# Only in-flight inquiries, never a cached answer. A change invalidates earlier replies
+# for the same participant, including a slow "none" crossing an opening.
+_OPEN: dict = {}
+READING_WAIT = 30.0
+READING_RETRY = .25
+CLIENT_RECEIVE = contextvars.ContextVar("reading_client_receive", default=None)
 
 
 def digests(name, f=None):
@@ -491,39 +498,92 @@ def bare(name, f):
             **({"bodies_too_long_to_print": long} if long else {})}
 
 
-async def state(commission, participant):
-    """The participant's open first reading, or None. Readings are opened and recorded only through this process, so
-    what it last heard stands; after a restart the service is asked again."""
-    key = (R.canonical(commission), participant)
-    if key not in _OPEN:
-        code, res = await R._request("POST", "/decl/reading/state", {"commission": commission, "participant_id": participant},
-                                     sock=await R.commission_sock(commission))
-        if code != 200:
-            return None                  # not a commission or participant of this lab: the tool itself says so
-        if len(_OPEN) > 5000:
-            _OPEN.clear()
-        _OPEN[key] = res.get("open")
-    return _OPEN[key]
+async def _inquire(commission, participant):
+    """Only an explicit null clears the reader. Keep reading state out of subsequent calls."""
+    key = R.canonical(commission), participant
+    body = {"commission": commission, "participant_id": participant}
+    delay = READING_RETRY
+    while True:
+        group = _OPEN.setdefault(key, set())
+        tag = object()
+        group.add(tag)
+        try:
+            # Bound a single hung attempt as well as the whole wait, including connect and drain.
+            async with asyncio.timeout(3):
+                code, res = await R._request("POST", "/decl/reading/state", body, sock=await R.commission_sock(commission))
+            if _OPEN.get(key) is not group:
+                continue
+            if isinstance(res, dict):
+                if code == 200 and res.get("ok", True) is True and "open" in res:
+                    value = res["open"]
+                    if value is None or (isinstance(value, dict) and
+                                         all(isinstance(value.get(k), str) and value[k].strip() for k in ("id", "declaration"))):
+                        return value
+                if code in (400, 404) and res.get("error"):
+                    raise C.Forbidden(f"the commission registry refused ({code}): {res['error']}")
+        except (R.Unavailable, R.Unrouted, OSError, ValueError, IndexError, asyncio.TimeoutError):
+            pass
+        finally:
+            group.remove(tag)
+            if not group and _OPEN.get(key) is group:
+                del _OPEN[key]
+        await asyncio.sleep(delay)
+        delay = min(1.0, delay * 2)
+
+
+async def _connected(commission, participant):
+    # Stateless JSON MCP and REST have consumed the request body. Neither transport
+    # cancels the tool automatically on an HTTP disconnect. Never detach a waiting write.
+    receive = CLIENT_RECEIVE.get()
+    if receive is None:
+        return await _inquire(commission, participant)
+    query = asyncio.create_task(_inquire(commission, participant))
+    client = asyncio.create_task(receive())
+    try:
+        await asyncio.wait((query, client), return_when=asyncio.FIRST_COMPLETED)
+        if client.done():
+            raise R.Unavailable("client disconnected before the first reading check completed")
+        return query.result()
+    finally:
+        for task in (query, client):
+            task.cancel()
+        await asyncio.gather(query, client, return_exceptions=True)
+
+
+async def state(commission, participant, *, deadline=None):
+    """Check before dispatch, including after a lost reply or an earlier cancellation."""
+    try:
+        async with asyncio.timeout_at(deadline if deadline is not None else asyncio.get_running_loop().time() + READING_WAIT):
+            return await _connected(commission, participant)
+    except asyncio.TimeoutError:
+        raise R.Unavailable("Could not confirm first reading state. Nothing was done. Try again.") from None
+
+
+async def _change(principal, path, body, key):
+    try:
+        result = await R.call(principal, path, body, write=True)
+        if not result.get("reading") or not result.get("declaration"):
+            raise R.Unavailable("incomplete reading receipt")
+        return result
+    except R.Unavailable as exc:
+        raise R.Unavailable("The registry did not confirm the result. The write may have succeeded. "
+                            "Check the reading with the lead before retrying. Reuse the original request_id.") from exc
+    finally:
+        # A cancelled or unanswered write may have committed too.
+        _OPEN.pop(key, None)
 
 
 async def reading_open(args):
-    """Whether the caller of these arguments has a first reading open (unknown counts as open)."""
-    try:
-        return R.is_commission_number(args.get("commission")) and bool(await state(args["commission"], args["participant_id"]))
-    except (R.Unrouted, R.Unavailable):
-        return True
+    return R.is_commission_number(args.get("commission")) and bool(await state(args["commission"], args["participant_id"]))
 
 
 async def gate(tool, args):
-    """Refuse a call that could show a reader more than the statement while their first reading is open."""
+    """lab_status and first_reading check state themselves so they can answer a locked reader safely."""
     a = args if isinstance(args, dict) else {}
     com, part = a.get("commission"), a.get("participant_id")
     if tool in DURING_READING or not R.is_commission_number(com) or not isinstance(part, str):
         return
-    try:
-        r = await state(com, part)
-    except (R.Unrouted, R.Unavailable):
-        return          # nothing opens while the registry is down; an outage of it does not stop the rest of the server
+    r = await state(com, part)
     if r:
         raise C.Forbidden(f"{part} has a first reading of {r['declaration']} open: until it is recorded, only the statement "
                           "is shown. Call first_reading(declaration=…) for the statement, then first_reading(declaration=…, "
@@ -532,20 +592,27 @@ async def gate(tool, args):
 
 async def first_reading(principal, declaration, commission, participant_id, reader=None, account=None, claim=None,
                         claim_source=None, request_id=None):
+    who = reader or participant_id
+    if account is not None and who != participant_id:
+        raise C.GatewayError("a reader records their own account")
+    if not R.is_commission_number(commission):
+        raise C.GatewayError("first_reading requires a commission number")
+    deadline = asyncio.get_running_loop().time() + READING_WAIT
+    if who != participant_id and await state(commission, participant_id, deadline=deadline):
+        raise C.Forbidden("record your own first reading before opening another")
+    have = await state(commission, who, deadline=deadline)
     f = F.served()
     await looked_up(claim_source, f)
-    who = reader or participant_id
-    key = (R.canonical(commission) if R.is_commission_number(commission) else commission, who)
+    key = R.canonical(commission), who
     if account is None:
-        have = await state(commission, who) if R.is_commission_number(commission) else None
         if have is None:
             d = digests(declaration, f)
             stamp = ED.stamp()
-            res = await R.call(principal, "/decl/reading/open", {
+            res = await _change(principal, "/decl/reading/open", {
                 "declaration": d, "reader": reader, "claim": claim, "claim_source": claim_source,
                 "revision": stamp.get("revision"), "foundation_build": stamp.get("foundation_build"),
-                "commission": commission, "participant_id": participant_id, "request_id": request_id}, write=True)
-            _OPEN[key] = have = {"id": res["reading"], "declaration": declaration}
+                "commission": commission, "participant_id": participant_id, "request_id": request_id}, key)
+            have = {"id": res["reading"], "declaration": declaration}
         elif have["declaration"] != declaration:
             raise C.GatewayError(f"{who} has a first reading of {have['declaration']} open; record that one first")
         if reader and reader != participant_id:
@@ -555,24 +622,39 @@ async def first_reading(principal, declaration, commission, participant_id, read
         return {"reading": have["id"], "declaration": declaration, **bare(declaration, f),
                 "next": "say what it claims, for whom and under what conditions, from this alone, and record it with "
                         "account=…; comments, glosses, the intended claim and earlier reviews are shown after that"}
-    if reader and reader != participant_id:
-        raise C.GatewayError("a reader records their own account")
-    have = await state(commission, participant_id)
     if have and have["declaration"] != declaration:
         raise C.GatewayError(f"the open first reading is of {have['declaration']}")
     if not isinstance(account, str) or not account.strip() or len(account) > 20000:
         raise C.GatewayError("account: what the statement says, in your words (up to 20000 characters)")
-    res = await R.call(principal, "/decl/reading/record", {
-        "account_sha256": hashlib.sha256(account.encode()).hexdigest(), "commission": commission,
-                                                           "participant_id": participant_id, "request_id": request_id}, write=True)
-    _OPEN[(R.canonical(commission), participant_id)] = None
+    # Two OAuth connections can have the same name. Bind a transient reply to
+    # this connection and call without sending the service a connection id.
+    reply_key = hashlib.sha256(json.dumps([principal.connection or principal.token_id, declaration, account,
+                                          reader, claim, claim_source]).encode()).hexdigest()
+    res = await _change(principal, "/decl/reading/record", {
+        "account_sha256": hashlib.sha256(account.encode()).hexdigest(), "commission": commission, "reply_key": reply_key,
+        "participant_id": participant_id, "request_id": request_id}, key)
+    if res["declaration"] != declaration:
+        raise C.GatewayError("this request_id recorded a different declaration")
+    reviews = await of(principal, [declaration]) or []
+    # A new reading can open while the registry or review lookup is in flight.
+    try:
+        current = await state(commission, participant_id, deadline=deadline)
+    except C.GatewayError as e:
+        raise R.Unavailable("Your account was recorded. Could not confirm the current reading. "
+                            "Check commission_status and retry only with the same request_id.") from e
+    if current:
+        raise C.GatewayError("another first reading is open for this participant")
     r = f.get(declaration)
     glosses = {n: f.get(n)["doc"] for n in [declaration, *f.stated_with(declaration)] if f.get(n) and f.get(n).get("doc")}
     changed = r is None or r["digests"] != {k: v for k, v in res["digests"].items() if k != "name"}
     return {"recorded": res["reading"], "declaration": res["digests"], "account": account,
+            "request_id": res["request_id"], "replayed": res["replayed"],
             **({"changed_since": "the statement, a definition or a gloss changed after you opened it; your account is of "
                                  "the version named"} if changed else {}),
             "intended_claim": res.get("claim"), "claim_source": res["claim_source"] if publication(res.get("claim_source")) or ST.reference(res.get("claim_source"), f) else None, "glosses": glosses,
-            "reviews": await of(principal, [declaration]) or [],
-            "next": "compare your account with the claim and the glosses; review_declaration files a judgment, with the "
-                    "digests in `declaration`"}
+            "reviews": reviews,
+            **({"claim_unavailable": True,
+                "next": "Your account is recorded. The intended claim was supplied but its text is no longer available. "
+                        "Ask the lead for the claim. Do not record another account."} if res.get("claim_unavailable") else
+               {"next": "compare your account with the claim and the glosses; review_declaration files a judgment, with the "
+                        "digests in `declaration`"})}

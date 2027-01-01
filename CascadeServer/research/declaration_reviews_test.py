@@ -19,10 +19,10 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 n = passed = failed = 0
 
 
-def call(path, body):
+def call(path, body, principal="test"):
     global n
     n += 1
-    body = dict(body, principal="test", **({} if "request_id" in body else {"request_id": f"req-{n:06d}"}))
+    body = dict(body, principal=principal, **({} if "request_id" in body else {"request_id": f"req-{n:06d}"}))
     s = socket.socket(socket.AF_UNIX); s.connect(m.SOCK)
     raw = json.dumps(body).encode()
     s.sendall(f"POST {path} HTTP/1.1\r\nHost: r\r\nContent-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
@@ -68,11 +68,19 @@ ok(not call("/decl/reading/open", as_("lead", reader=critic, declaration=dg("X.u
 ok(not call("/decl/reading/open", as_(other, reader=critic, declaration=dg("X.u")))["ok"], "only the lead opens one for someone else")
 ok(not call("/decl/reading/record", as_(other, account_sha256=ACC))["ok"], "nobody records another's reading")
 ok(not call("/decl/reading/record", as_(critic, text="It says trees have roots."))["ok"], "the account itself is not taken, only its digest")
-rec = call("/decl/reading/record", as_(critic, account_sha256=ACC, request_id="rec-000001"))
+record = as_(critic, account_sha256=ACC, request_id="rec-000001", reply_key="b" * 64)
+rec = call("/decl/reading/record", record)
 ok(rec["ok"] and rec["claim"] == "every tree has a root" and rec["digests"]["closure"] == "c" * 32, "recording discloses the claim", rec)
 ok(kept("every tree has a root") == [], "and afterwards nowhere: not the journal, not a commit", kept("every tree has a root"))
-ok(call("/decl/reading/record", as_(critic, account_sha256=ACC, request_id="rec-000001"))["reading"] == rec["reading"],
-   "the same request answers the same")
+retry = call("/decl/reading/record", record)
+ok(retry == dict(rec, replayed=True) and m.cgit("rev-parse", "HEAD").stdout.strip() == rec["commit"],
+   "a lost recording reply replays the same claim without another write", retry)
+for different, caller in ((record, "stranger"), (dict(record, reply_key=None), "test"),
+                          (dict(record, participant_id=other), "test"),
+                          (dict(record, account_sha256="e" * 64), "test")):
+    refused = call("/decl/reading/record", different, principal=caller)
+    ok(not refused["ok"] and "every tree has a root" not in str(refused),
+       "replay requires the original principal, reader and account", refused)
 ok(not call("/decl/reading/record", as_(critic, account_sha256="e" * 64))["ok"], "an account is not rewritten")
 
 # judgments
@@ -103,6 +111,39 @@ f = m.CREPO / m.DECL_REVIEWS / f"{r1['review_id']}.md"
 ok(not any(w in p.read_text() for p in m.CREPO.rglob("*.md") for w in ("So restrict it", "every tree has a root") if "commissions" not in str(p.relative_to(m.CREPO)).split("/")[:1]),
    "neither the claim nor a commentary is kept once recorded")
 ok(f.exists() and "X.t" in f.read_text() and not m.cgit("status", "--porcelain").stdout.strip(), "kept as a committed file")
+
+second = call("/decl/reading/open", as_("lead", reader=critic, declaration=dg("X.t"), claim="a different claim"))
+retry = call("/decl/reading/record", record)
+ok(not retry["ok"] and "claim" not in retry and call("/decl/reading/state", as_(critic))["open"]["id"] == second["reading"],
+   "no replay crosses a later reading of the same declaration", retry)
+rec2 = call("/decl/reading/record", dict(record, request_id="rec-000002"))
+ok(rec2["reading"] == second["reading"] and rec2["claim"] == "a different claim"
+   and not kept("a different claim") and not kept("every tree has a root"),
+   "the later reading discloses only its own claim and neither claim is kept on disk", rec2)
+retry = call("/decl/reading/record", record)
+ok(retry["reading"] == rec["reading"] and retry.get("claim_unavailable") and not retry.get("claim"),
+   "the second reply never supplies an earlier reading's missing claim", retry)
+m._REPLY_LIMIT = 1
+call("/decl/reading/open", as_("lead", reader=other, declaration=dg("X.t"), claim="another reader's claim"))
+third = dict(record, request_id="rec-000003", participant_id=other, reply_key="f" * 64)
+rec3 = call("/decl/reading/record", third)
+retry = call("/decl/reading/record", dict(record, request_id="rec-000002"))
+ok(retry.get("claim_unavailable") and not retry.get("claim") and call("/decl/reading/record", third) == dict(rec3, replayed=True)
+   and not kept(third["reply_key"]) and not kept("another reader's claim"),
+   "capacity eviction preserves receipts and leaves the reply key and claim off disk", retry)
+m._REPLY_SECONDS = 0
+m.expire_replies(m.time.monotonic())
+ok(not m._CLAIM_REPLIES, "idle expiry needs no further recording")
+retry = call("/decl/reading/record", third)
+ok(retry["reading"] == rec3["reading"] and retry.get("claim_unavailable") and not retry.get("claim") and not m._CLAIM_REPLIES,
+   "expired claims leave only the original receipt and an explicit notice", retry)
+m._REPLY_SECONDS = 600
+call("/decl/reading/open", as_("lead", reader=other, declaration=dg("X.t"), claim="unbound"))
+legacy = as_(other, account_sha256=ACC, request_id="rec-000004")
+first = call("/decl/reading/record", legacy)
+retry = call("/decl/reading/record", legacy)
+ok(first["claim"] == "unbound" and retry.get("claim_unavailable") and not retry.get("claim")
+   and not m._CLAIM_REPLIES, "no claim replay without an authenticated connection binding")
 
 print(f"\n{passed} passed, {failed} failed")
 raise SystemExit(bool(failed))

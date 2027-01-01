@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from . import contracts, core as C, edition as ED, present, procedures, research as R, trials
@@ -139,23 +140,99 @@ def recovery_need(need, words):
                 and words & {"connection", "reply", "response", "outcome", "return", "result", "job", "request"})
 
 
-def workspace_route(words):
-    """Require a clear creation request. An ambiguous workspace question can start with a read."""
-    if not words & {"workspace", "workspaces"}:
+def workspace_route(text):
+    """Require a request about the checkout itself, not an action inside it."""
+    text = re.sub(r"\b(?:check ?outs?|work ?trees?|working cop(?:y|ies)|work ?spaces?)\b", "workspace", text)
+    if "workspace" not in text.split():
         return None
-    intent = words - {"workspace", "workspaces", "please", "research", "me", "own"}
-    create = {"create", "make", "allocate", "start"}
-    separate = {"new", "separate", "isolated", "fresh"}
-    request = {"want", "need", "get"}
-    if (intent <= create | separate | request
-            and (intent & create or (intent & request and intent & separate))):
-        return "workspace_create"
-    if intent <= separate | request | {"list", "show", "find", "resume", "available", "existing",
-                                       "current", "see", "have", "locate"}:
+    # Negation of sharing is a request for isolation. Other negation, failure
+    # reports and references to existing slots must never suggest allocation.
+    text = re.sub(r"\b(?:(?:no one|nobody)(?: else)? (?:is using|uses|has|works in)|without sharing|"
+                  r"not shared|(?:do not|don t) have to share|(?:to|for) myself|just for me)\b", "separate", text)
+    words = contracts.words(text)
+    separate = {"new", "separate", "isolated", "fresh", "own", "unused", "unshared", "private", "personal",
+                "clean", "independent", "dedicated"}
+    modifiers = "|".join(sorted(separate))
+    if re.search(rf"\b(?:list|find|resume|show|locate) "
+                 rf"(?:(?:me|the|all|my|current|existing|{modifiers}) )*workspace\b", text):
         return "workspace_list"
+    if words & {"t", "no", "not", "never", "cannot", "avoid", "unable", "failed", "fail", "failure",
+                "error", "problem", "why", "else", "someone", "borrow", "shared", "occupied", "did", "status",
+                "release", "atlas", "branch", "instead", "without", "previous", "old", "already", "back"}:
+        return None
+    target = rf"(?:(?:a|an|my|me|us|research|development|working|git|brand new|{modifiers}) )*workspace\b"
+    create = "create|creating|make|making|allocate|request|provision|start|set up|setting up|spin up|reserve"
+    request = "want|need|get|getting|obtain|give|would like|i d like|can i have|could i have|may i have"
+    if (re.search(rf"\b(?:{create}) {target}", text)
+            or (words & separate and re.search(rf"\b(?:{request}) {target}", text))):
+        return "workspace_create"
+    intent = words - {"workspace", "please", "research", "me"}
     if intent in ({"publish"}, {"publish", "changes"}):
         return "workspace_publish"
+    if intent <= separate | {"want", "need", "get", "show", "see", "have", "available", "list", "current", "existing"}:
+        return "workspace_list"
     return None
+
+
+def asks_for_users(text, words):
+    """Keep grammar here. 'What uses X?' and 'What does X use?' have opposite directions."""
+    if words & {"caller", "callers", "dependents", "dependants"}:
+        return True
+    if re.search(r"\b(?:what|which|who)\b.*\b(?:do|does|did) (?:this|that|these|those|the|it)\b", text):
+        return False
+    return re.search(
+        r"\b(?:users|uses|clients|usages) of\b|\breferences to\b|\b(?:downstream|reverse) (?:users|dependencies)\b"
+        r"|\b(?:who|what|which)\b.*\b(?:would|will|might|could) (?:break|be affected)\b"
+        r"|\bwhere\b.*\b(?:used|referenced|called|cited|applied|invoked)\b"
+        r"|\b(?:who|what|which|that|anything|anyone|everything|proof|declaration|theorem|lemma|"
+        r"definition|result|module) (?:else |already |directly )*"
+        r"(?:uses|calls|cites|references|depends on|relies on|refers to|makes use of|is using)\b"
+        r"|\b(?:proofs|declarations|theorems|lemmas|definitions|results|modules|ones) (?:already |directly )*"
+        r"(?:use|call|cite|reference|depend on|rely on|refer to|make use of|(?:are )?using)\b",
+        text)
+
+
+def task_route(need, words):
+    """Match a task before incidental context. Named and natural requests share the same gates."""
+    text = " ".join(re.findall(r"[^\W_]+", need.casefold()))
+    lesson = words & {"lesson", "lessons"}
+    readers = words & {"reader", "readers", "student", "students"}
+    audience = lesson or (readers and not words & {"case", "cases", "bank", "claim", "blind"})
+    if (audience and words & {"feedback", "comments", "responses", "reactions", "suggestions"}
+            or lesson and readers and words & {"think", "thought", "say", "said", "wrote", "answered"}):
+        return "lesson_feedback"
+    if lesson and (words & {"write", "writing", "prepare", "preparing", "draft", "drafting", "teach", "teaching",
+                             "create", "creating", "make", "making", "author", "authoring", "build", "building",
+                             "plan", "planning", "design", "designing", "develop", "developing", "produce", "compose"}
+                   or re.search(r"\b(?:put\b.*\btogether|work on|working on|turn .+ into|new lesson)\b", text)):
+        return "role:teacher"
+    declaration = words & {"declaration", "declarations", "theorem", "theorems", "lemma", "lemmas",
+                           "definition", "definitions"}
+    if (declaration or not words & {"checkout", "workspace", "lesson", "lessons", "bank"}) \
+            and asks_for_users(text, words):
+        return "trace_dependencies"
+    if declaration and (words & {"rename", "renaming", "move", "moving", "migrate", "migrating", "relocate"}
+                        or words & {"name", "names"} and words & {"change", "changing", "new", "different"}):
+        return "migrate"
+    if words & {"bank", "claim", "claims"}:
+        if words & {"unseal", "unsealing"}:
+            return "bank_unseal"
+        hide = words & {"hide", "conceal", "lock"} and (readers or words & {"blind", "away", "secret"})
+        if words & {"seal", "sealing"} or hide and words & {"claim", "claims"}:
+            return "bank_seal"
+    if words & {"case", "cases", "family", "families"}:
+        if words & {"draw", "draws"} and words & {"recover", "retrieve", "lost", "previous", "receipt"}:
+            return "retrieve_draw"
+        if (words & {"draw", "drawing", "sample", "sampling"}
+                or words & {"get", "request", "select", "pick", "obtain"}
+                and words & {"independent", "independently", "random", "randomly", "blind", "unseen"}):
+            return "bank_draw"
+    if ((declaration or words & {"proof", "proofs", "lean", "kernel"})
+            and words & {"independent", "independently", "kernel"}
+            and words & {"check", "checking", "checked", "verify", "verification", "verified", "verifying",
+                         "replay", "replaying", "replayed"}):
+        return "lean_verify"
+    return workspace_route(text)
 
 
 def procedure(key, role, phase, catalog):
@@ -191,7 +268,7 @@ def division(brief, as_of):
 def visitor(need):
     """Static orientation only. No register, assignment, corpus or question lookup."""
     reply = {"state": "orientation", "source": "GUIDANCE/ASK.md",
-             "limits": "Read-only guidance for uncommissioned questions. No check ran. "
+             "limits": "Read-only guidance for uncommissioned questions. Never borrow an identity. No check ran. "
                        "No permissions granted. Assigned readers must follow their safeguards."}
     words = contracts.words(need or "")
     topics = []
@@ -271,8 +348,11 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
             else:
                 return dict(out, state="procedure", **context)
         words = contracts.words(need or "")
+        intent = task_route(need, words) if need else None
         if need and recovery_need(need, words):
             key = "recovery"
+        elif intent == "role:teacher":
+            key = intent
         if need and need.lower() in (actual, "my role", "my assignment"):
             key = "entry" if actual == "lead" else "role:" + actual
         if need and need.lower() in ("my phase", "phase " + str(record.get("phase")).lower()):
@@ -290,8 +370,17 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
             fragment = procedure(key, actual, record.get("phase", ""), catalog)
             if not fragment:
                 return dict(out, state="unavailable", next="Check the assignment and ask the lead for missing guidance.")
-            return {**out, "state": "procedure", "holds": fragment.get("holds", []),
-                    "mandatory": fragment.get("mandatory", []), **fragment}
+            if key == "role:teacher" and not C.has(principal, "lessons"):
+                fragment["unavailable"] = [*fragment["unavailable"],
+                    "This connection lacks the lessons permission. Do not call lesson_feedback or lesson_invite. "
+                    "Ask the lead for authorized feedback or defer that step."]
+            # Surface the strictest applicable rules at the combined decision point.
+            parts = [fragment, *fragment["mandatory"]]
+            if context := out.get("phase_context"):
+                parts.extend([context, *context["mandatory"]])
+                fragment["unavailable"] = list(dict.fromkeys(fragment["unavailable"] + context["unavailable"]))
+            fragment["holds"] = list(dict.fromkeys(h for part in parts for h in part["holds"]))
+            return {**out, "state": "procedure", **fragment}
         live = {t.name: t for t in server._tool_manager.list_tools()}
         items = eligible(principal, actual, catalog, live, scope)
         if key and key.startswith("map:"):
@@ -326,11 +415,20 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
         "bank_unseal": ("safeguards", "Require independent release authority before disclosure."),
         "lesson_feedback": ("conditions", "Confirm the lessons grant and authorized audience."),
     }
-    route = query.lower().strip().replace(" ", "_")
-    if not capability:
-        route = workspace_route(words) or {
-            "draw_a_case": "bank_draw", "seal_bank": "bank_seal", "unseal_bank": "bank_unseal",
-            "read_lesson_feedback": "lesson_feedback"}.get(route, route)
+    route = intent or query.lower().strip().replace(" ", "_")
+    # Only explain gaps already in the caller's remit. Never return hidden tool metadata.
+    owned = catalog.get("role:" + actual, {}).get("tools", ())
+    gap = None
+    if route == "bank_seal" and actual == "banker":
+        gap = "Never call bank_seal as Banker. Only the authorized lead seals the claim."
+    elif route == "lean_verify" and actual != "lead" and "lean_check" in owned and route not in owned:
+        gap = "lean_verify is outside this role's tools. Ask the lead for kernel replay. lean_check alone cannot certify it."
+    elif route == "lesson_feedback" and actual in ("teacher", "lead") and not C.has(principal, "lessons"):
+        gap = "lesson_feedback requires the lessons permission. Defer or ask the lead for authorized feedback."
+    if gap and (not ED.PIN.get() or route in trials.MAY):
+        return dict(out, state="unavailable", unavailable=[gap])
+    if intent:
+        query = route
     if route in gates:
         if actual != "lead" and route not in catalog.get("role:" + actual, {}).get("tools", []):
             return dict(out, state="no match")
@@ -338,14 +436,14 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
                 and (scope(route) == "any" or C.has(principal, scope(route)))
                 and route not in present.ENGINEERING_ONLY):
             section_name, condition = gates[route]
-            out["prerequisites"] = {"section": section_name, "condition": condition,
+            out["prerequisites"] = {"operation": route, "section": section_name, "condition": condition,
                                     "authority": "Confirm independently. No action was taken."}
             if route not in items or not contracts.supported(items[route], items):
                 return dict(out, state="conditional")
             query = route
         else:
             return dict(out, state="no match")
-    if capability or query in items:
+    if capability or intent or query in items:
         matches = [query] if query in items and contracts.supported(items[query], items) else []
     else:
         # A partial lexical hit must never bypass a prerequisite or suggest creating
@@ -369,6 +467,10 @@ async def preview(principal, server, scope, *, commission, participant_id, need,
         start = int(index)
     end = start + 3
     out["options"] = [option(n, items, live, object, who) for n in matches[start:end]]
+    if intent == "trace_dependencies":
+        for item in out["options"]:
+            call = item.get("do") or item["template"]
+            call["arguments"]["direction"] = "used_by"
     if end < len(matches):
         out.update(not_shown=True, more=f"{end}.{version}")
     return dict(out, state="preview")

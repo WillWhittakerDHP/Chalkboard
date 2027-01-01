@@ -26,18 +26,24 @@ async def _request(method, path, body=None, timeout=180, sock=None):
         reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(sock or SOCK), 10)
     except (OSError, asyncio.TimeoutError):
         raise Unavailable("the commission registry is not running")
-    raw = json.dumps(body or {}).encode()
-    writer.write(f"{method} {path} HTTP/1.1\r\nHost: research\r\nContent-Type: application/json\r\n"
-                 f"Content-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
-    await writer.drain()
     try:
+        raw = json.dumps(body or {}).encode()
+        writer.write(f"{method} {path} HTTP/1.1\r\nHost: research\r\nContent-Type: application/json\r\n"
+                     f"Content-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
+        await writer.drain()
         data = await asyncio.wait_for(reader.read(), timeout)
+        head, _, payload = data.partition(b"\r\n\r\n")
+        # A successful status line alone says nothing about the result of a write.
+        lengths = [h.partition(b":")[2] for h in head.split(b"\r\n") if h.lower().startswith(b"content-length:")]
+        if len(lengths) != 1 or int(lengths[0]) != len(payload):
+            raise Unavailable("incomplete reply from the commission registry")
+        return int(head.split()[1]), json.loads(payload)
     except asyncio.TimeoutError:
-        writer.close()
         raise Unavailable(f"the commission registry did not answer within {timeout}s")
-    writer.close()
-    head, _, payload = data.partition(b"\r\n\r\n")
-    return int(head.split()[1]), json.loads(payload or b"{}")
+    except (OSError, ValueError, IndexError) as e:
+        raise Unavailable("incomplete reply from the commission registry") from e
+    finally:
+        writer.close()
 
 
 class Unrouted(C.GatewayError):

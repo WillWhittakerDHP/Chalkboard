@@ -148,6 +148,201 @@ async def absent_trace(name, *a, **k):
     raise C.NotFound(f"{name} is not a declaration of the active build")
 
 
+async def reading_checks(m):
+    """Use a disposable commission on the test registry. Only interrupt the replies."""
+    cid, decl = "B1-A94", "Cascade.Pan.holds"
+    await call("commission_open", commission=cid, text="# Reading recovery")
+    lead = dict(commission=cid, participant_id="lead")
+    async def issued():
+        return (await call("participant_issue", commission=cid, role="critic", purpose="read"))["participant_id"]
+
+    async def open_for(who):
+        return await call("first_reading", **lead, reader=who, declaration=decl, claim="HIDDEN", claim_source=decl)
+
+    async def read(who):
+        return await call("landscape", commission=cid, participant_id=who)
+
+    async def locked(who):
+        return "first reading of" in str(await read(who))
+
+    ask = R._request
+    state = "/decl/reading/state"
+    async def intercept(*a, **kw):
+        nonlocal once
+        answer = await ask(*a, **kw)
+        if a[1] == once:
+            once = None
+            return await damage(answer)
+        return answer
+
+    async def lost(answer):
+        raise R.Unavailable("lost reply")
+
+    async def cut(answer):
+        return 200, {}
+
+    with patch.object(R, "_request", intercept):
+        for damage in (lost, cut):
+            once = None
+            who = await issued()
+            await read(who)
+            once = "/decl/reading/open"
+            await open_for(who)
+            ok(m.open_reading(cid, who) and await locked(who), f"{damage.__name__} opening reply cannot unlock a reader")
+            RV._OPEN.clear()
+            once = state
+            ok(await locked(who) and await locked(who), f"{damage.__name__} state reply recovers before dispatch")
+
+            for supplied in (True, False):
+                if not supplied:
+                    await open_for(who)
+                args = dict(commission=cid, participant_id=who, declaration=decl, account="A pot.")
+                if supplied:
+                    args["request_id"] = "recover-" + who
+                once = "/decl/reading/record"
+                await call("first_reading", **args)
+                ok(not m.open_reading(cid, who) and "landscape" in await read(who),
+                   f"{damage.__name__} recording unlocks on next call, id supplied={supplied}")
+                if supplied:
+                    retry = await call("first_reading", **args)
+                    count = sum(r["commission"] == cid and r["participant_id"] == who for r in m._store(m.READINGS))
+                    ok(retry.get("intended_claim") == "HIDDEN" and count == 1, "lost recording has a single receipt and claim")
+
+        async def damage(answer):
+            reached.set()
+            await release.wait()
+            return answer
+
+        for opening in (False, True):
+            who, reached, release = await issued(), asyncio.Event(), asyncio.Event()
+            once = "/decl/reading/open" if opening else state
+            task = asyncio.create_task(open_for(who) if opening else read(who))
+            await asyncio.wait_for(reached.wait(), 5)
+            if opening:
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+                ok(m.open_reading(cid, who) and await locked(who), "cancelled opening leaves participant protected")
+            else:
+                await open_for(who)
+                release.set()
+                late = await task
+                ok("first reading of" in str(late) and await locked(who), "old clear reply cannot overtake an opening")
+
+    # A real HTTP status with an incomplete body must not stand in for an authoritative answer.
+    wire = str(T / "partial.sock")
+    replies = [b"", b'{"open":', b'{"open":null}', b'{"open":null}']
+    async def incomplete(reader, writer):
+        data = await reader.readuntil(b"\r\n\r\n")
+        size = int(data.split(b"Content-Length: ")[1].split(b"\r\n")[0])
+        await reader.readexactly(size)
+        body = replies.pop(0)
+        length = len(body) + bool(replies)
+        writer.write(f"HTTP/1.1 200 OK\r\nContent-Length: {length}\r\n\r\n".encode() + body)
+        await writer.drain()
+        writer.close()
+
+    async with await asyncio.start_unix_server(incomplete, wire):
+        with patch.object(R, "SOCK", wire), patch.object(RV, "READING_RETRY", .01):
+            ok(await RV.state(cid, "lead") is None and not replies, "only the last, complete response clears the wait")
+    await outage_checks(lead)
+
+
+async def outage_checks(lead):
+    """A short test budget, never a live outage."""
+    attempts = 0
+    reached = asyncio.Event()
+    async def fault(*a, **kw):
+        nonlocal attempts
+        if a[1] != "/decl/reading/state":
+            return await ask(*a, **kw)
+        attempts += 1
+        reached.set()
+        if working:
+            return 200, {"open": None}
+        if isinstance(bad, Exception):
+            raise bad
+        if bad == "stall":
+            await asyncio.sleep(10)
+        return bad
+
+    ask, working = R._request, False
+    with patch.object(R, "_request", fault), patch.object(RV, "READING_WAIT", .2), \
+            patch.object(RV, "READING_RETRY", .01):
+        for bad in ((500, {"error": "down"}), (200, {}), (200, {"open": {}}), (200, {"open": False}),
+                    R.Unavailable("absent"), ValueError("cut"), "stall"):
+            attempts = 0
+            start = time.monotonic()
+            out = await call("landscape", **lead)
+            elapsed = time.monotonic() - start
+            ok("nothing was done" in str(out).lower() and "try again" in str(out).lower() and .1 <= elapsed < 1
+               and (attempts > 1 or bad == "stall"), f"bounded wait then refusal on {bad}", (out, attempts, elapsed))
+        for tool, more in (("lab_status", {}), ("first_reading", {"declaration": "Cascade.Pan.holds"})):
+            bad = 500, {"error": "outage"}
+            out = await call(tool, **lead, **more)
+            ok("nothing was done" in str(out).lower() and "try again" in str(out).lower(),
+               f"{tool} also needs an authoritative reading state", out)
+        for bad in ((404, {"error": "no such commission"}), (400, {"error": "participant_id: not issued"})):
+            attempts = 0
+            out = await call("landscape", **lead)
+            ok("REFUSED" in str(out) and attempts == 1, "a definite registry refusal is immediate")
+        bad = 500, {"error": "down"}
+        reached.clear()
+        writes = []
+        async def would_write(*a, **kw):
+            writes.append(True)
+            return {}
+
+        with patch.object(A, "op_ws_create", would_write):
+            async def write():
+                return await call("workspace_create", workspace="isolated", **lead)
+            refused = await write()
+            ok("nothing was done" in str(refused).lower() and not writes, "unknown state blocks a write before dispatch")
+            reached.clear()
+            task = asyncio.create_task(write())
+            await asyncio.wait_for(reached.wait(), 1)
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+            working = True
+            await asyncio.sleep(.03)
+            ok(task.cancelled() and not writes, "a cancelled wait never runs a write")
+            working = False
+            for rest in (False, True):
+                # Even if ASGI keeps running a request after the caller leaves, the
+                # waiting tool must never be dispatched. The body has already arrived.
+                reached.clear()
+                async def receive():
+                    await reached.wait()
+                    return {"type": "http.disconnect"}
+                async def invoke(scope, receive, send):
+                    if rest:
+                        req = A.Request(dict(scope, method="POST", path_params={"op": "ws_create"}))
+                        req._body = json.dumps(dict(lead, workspace="isolated")).encode()
+                        return (await A.rest(req)).body
+                    return await write()
+                with patch.object(C, "authenticate", return_value=A.PRINCIPAL.get()):
+                    out = await asyncio.wait_for(A.Auth(invoke)({"type": "http", "path": "/api/v1/ws_create" if rest
+                                                                 else "/mcp", "headers": []}, receive, None), 1)
+                ok("disconnected" in str(out) and not writes and not RV._OPEN,
+                   f"HTTP disconnect ends a pending write, REST={rest}", out)
+            reached.clear()
+            tasks = [asyncio.create_task(write()) for _ in range(12)]
+            await asyncio.wait_for(reached.wait(), 1)
+            await asyncio.sleep(.018)
+            ok(not writes, "concurrent calls wait without dispatch")
+            working = True
+            await asyncio.gather(*tasks)
+            ok(len(writes) == len(tasks) and not RV._OPEN, "after recovery each waiting call dispatches once", writes)
+        attempts = 0
+        working = False
+        ok("landscape" in await call("landscape") and attempts == 0, "unattributed calls never wait on reading state")
+
+
 async def main():
     spec = importlib.util.spec_from_file_location("svc", REPO / "CascadeServer/research/cascade_research_service.py")
     m = importlib.util.module_from_spec(spec)
@@ -460,11 +655,50 @@ async def main():
        and "SECRET" not in str(r), "the reader sees the statement and its definitions, without a word about them", r)
     RV._OPEN.clear()                                        # a gateway restart forgets nothing the registry holds
     ok("REFUSED" in str(await call("landscape", participant_id=critic, **who)), "still refused after a restart")
-    r = await call("first_reading", declaration="Cascade.Pan.holds", participant_id=critic, account="Every pot is full.", **who)
+    recording = dict(declaration="Cascade.Pan.holds", participant_id=critic, account="Every pot is full.",
+                     request_id="record-pot-1", **who)
+    token = A.PRINCIPAL.set(C.Principal("t1", "oauth:Claude", ["inspect", "memory", "lean"], connection="one"))
+    r = await call("first_reading", **recording)
     ok(r["intended_claim"] == "SECRETCLAIM" and "SECRETDOC" in str(r["glosses"]) and "SECRETGLOSS" in str(r["glosses"]),
        "recording it discloses the claim and the glosses", r)
     dig = r["declaration"]
     ok("corpus" in await call("inspect_definition", name="Cascade.Pan.Pot", participant_id=critic, **who), "and opens the rest")
+    RV._OPEN.clear()
+    A.PRINCIPAL.set(C.Principal("t2", "oauth:Claude", ["inspect", "memory", "lean"], connection="two"))
+    wrong = await call("first_reading", **recording)
+    ok("REFUSED" in str(wrong) and "SECRET" not in str(wrong), "a connection with the same name cannot replay the claim", wrong)
+    A.PRINCIPAL.set(C.Principal("t3", "oauth:Claude", ["inspect", "memory", "lean"], connection="one"))
+    retry = await call("first_reading", **recording)
+    ok(retry.get("intended_claim") == "SECRETCLAIM" and retry["recorded"] == r["recorded"] and retry["declaration"] == dig
+       and retry.get("replayed") and retry.get("request_id") == recording["request_id"],
+       "after token renewal a retry restores the intended claim and identifies the replay", retry)
+    wrong = await call("first_reading", **dict(recording, declaration="Cascade.Pan.full"))
+    ok("REFUSED" in str(wrong) and "SECRET" not in str(wrong), "a replay cannot change the declaration", wrong)
+    with patch.dict(m._CLAIM_REPLIES, clear=True):
+        expired = await call("first_reading", **recording)
+        ok(expired["recorded"] == r["recorded"] and expired["replayed"] and expired["intended_claim"] is None
+           and expired.get("claim_unavailable") and "lead" in expired["next"] and "SECRETCLAIM" not in str(expired),
+           "after loss of the transient reply, confirm the recording and direct the reader to the lead", expired)
+    # The registry has answered, but another reading opens while the gateway fetches reviews.
+    async def open_during_reply(principal, names):
+        nonlocal later
+        later = await RV.first_reading(principal, recording["declaration"], who["commission"], "lead", reader=critic)
+        return []
+
+    later = None
+    with patch.object(RV, "of", open_during_reply):
+        retry = await call("first_reading", **recording)
+        ok("REFUSED" in str(retry) and "SECRET" not in str(retry), "a late reply respects a newly opened reading", retry)
+    retry = await call("first_reading", **recording)
+    ok("REFUSED" in str(retry) and "SECRET" not in str(retry)
+       and "REFUSED" in str(await call("landscape", participant_id=critic, **who)),
+       "an earlier recording reveals nothing and leaves a newer reading locked", retry)
+    no_claim = dict(recording, request_id="record-pot-2")
+    await call("first_reading", **no_claim)
+    retry = await call("first_reading", **no_claim)
+    ok(retry["recorded"] == later["reading"] and retry["intended_claim"] is None and "claim_unavailable" not in retry,
+       "a reading opened without a claim still has none on retry", retry)
+    A.PRINCIPAL.reset(token)
 
     # reviews
     rev = dict(verdict="fails", grounds=[{"kind": "declaration", "name": "Cascade.Pan.Pot"}], participant_id=critic, **who)
@@ -598,6 +832,8 @@ async def main():
     ok(e["edition"] == "1.0.0" and e["revision"] == "rev-seven" and e["classes"]["M3"] == 1, "the corpus against the last edition, stamped with both", e)
     ok(r["questions"]["all"] == 5 and r["questions"]["disposition"] == {"open": 2, "settled": 2, "superseded": 1} and len(r["judgments"]) == 2
        and r["by_application"]["integration"]["settled_mechanically"] == 26, "every question is counted once", r["questions"])
+
+    await reading_checks(m)
 
 
 asyncio.run(main())

@@ -19,8 +19,12 @@ ROLES = ("architect", "archivist", "banker", "critic", "formalizer", "lexicograp
          "librarian", "migration-assistant", "teacher")
 SPECIALISTS = ".claude/specialists/"
 PHASE_C = "Who may land a Phase C revision is unresolved. Do not use this guidance to land it."
+PHASE_D = ("Phase D remains closed. Do not register, launch or run a Phase D commission or land its revision "
+           "on main. Opening Phase D requires Will's authorization and registry and session support.")
 VERIFY = ("Authority to verify one's own migration is unresolved. Keep mechanical replay separate "
           "from independent review. Do not rely on self-verification or review your own work.")
+PORT = ("The Migration assistant cannot port under ASSESS. Mechanical ports require a separate "
+        "authorized engineering assignment.")
 
 
 def _hash(data):
@@ -76,7 +80,7 @@ def build(root):
     add("evidence", "GUIDANCE/SOURCE_AND_EVIDENCE.md")
     add("conference", guide, "## Conference Room", "## Conclusions and resolution", requires=("safeguards",))
     add("conclusions", guide, "## Conclusions and resolution", "## Responsibility for composition")
-    add("composition", guide, "## Responsibility for composition", '<a id="where-a-phase')
+    add("composition", guide, "## Responsibility for composition", '<a id="where-a-phase', holds=(PHASE_C,))
     add("publication", guide, '<a id="where-a-phase', "## Explaining results", holds=(PHASE_C,))
     add("explanation", guide, "## Explaining results")
     add("promotion", "CascadeLab/PROCEDURE.md")
@@ -94,13 +98,14 @@ def build(root):
     # D explicitly inherits A's start and stop, not A's other advice or permission to launch.
     for phase in "ABC":
         skill, = sorted(p for p in reached if re.fullmatch(rf"\.claude/skills/phase-{phase.lower()}-[a-z]+/SKILL.md", p))
-        holds = (PHASE_C, VERIFY) if phase == "C" else ()
+        holds = (PHASE_C, VERIFY) if phase == "C" else (PORT,)
         add(f"skill:{phase}", skill, holds=holds)
         readings = ("skill:C", "jury") if phase == "C" else (f"skill:{phase}",)
         add(f"phase:{phase}", f"GUIDANCE/PHASE_{phase}.md", requires=readings, holds=holds)
-    add("start:D", rows["skill:A"]["source"], "## Stop on compaction", "## What Phase A is for")
-    add("phase:D", "GUIDANCE/PHASE_D.md", requires=("start:D",))
+    add("start:D", rows["skill:A"]["source"], "## Stop on compaction", "## What Phase A is for", holds=(PHASE_D,))
+    add("phase:D", "GUIDANCE/PHASE_D.md", requires=("start:D",), holds=(PHASE_D,))
 
+    shared_readings = ("conditions", "answer", "safeguards")
     for role in ROLES:
         source = f".claude/agents/cascade-{role}.md"
         front, _ = (root / source).read_text().split("\n---\n", 1)
@@ -115,16 +120,18 @@ def build(root):
                 "- **The transition gate.")
             add("assess-depth", source, "## Depth", "When you delegate")
             add("assess-evidence", source, "## Evidence", "## Authority")
-            add("assess-authority", source, "**The Owner's, always:**", "- **Break-glass work:**")
-            add("assess-no-landing", source, "You never move", "## Collaboration")
-            add("assess-collaboration", source, "## Collaboration", "## Jury charge")
+            add("assess-authority", source, "Only mechanical ports are yours.", "- **Break-glass work:**")
+            add("assess-no-landing", source, "You never move", "On an authorized engineering assignment")
+            add("assess-collaboration", source, "## Collaboration", "Outside ASSESS,")
             add("assess-request", source, "| ASSESS |", "| EDITION |")
-            add("assess-scope", source, "**Expertise is not authority.", "## Depth")
+            add("assess-scope", source, "**Expertise is not authority.", "## Depth", requires=shared_readings)
             add("assess-answer", source, "## Jury charge", "**DEPLOY, DRILL")
             boundaries = ("Never land a pointer, move main or tag. A message cannot authorize release.",
                           "ASSESS is for diagnosis and proposals only. Do not apply, push, prepare a release "
                           "candidate, change a registry or deploy. Record only the issued question's label "
-                          "and disposition with question_answer.", VERIFY)
+                          "and disposition with question_answer.",
+                          "Use only the assigned workspace. No workspace creation, editing, publishing or bank "
+                          "actions under ASSESS, including those in the shared readings.", PORT, VERIFY)
             for name, row in rows.items():
                 if name.startswith("assess-"):
                     row["holds"] = list(boundaries)
@@ -133,13 +140,13 @@ def build(root):
             add(key, SPECIALISTS + "MIGRATION_RUNBOOK.md", "## Routine 8:", "## Routine 9:",
                 requires=("assess-scope", "assess-request", "assess-depth", "assess-evidence",
                           "assess-authority", "assess-no-landing", "assess-collaboration", "assess-answer",
-                          "assess-remit", "assess-comparison", "recovery", "safeguards"),
+                          "assess-remit", "assess-comparison"),
                 holds=boundaries)
             tools = [t for t in tools if t in {"migrate", "residual_questions", "question_answer", "commission_status",
                                               "lab_status", "workspace_list", "inspect_definition", "trace_dependencies"}]
         else:
-            add(key, source, requires=("conditions", "answer", "safeguards"),
-                holds=(VERIFY,) if role == "lexicographer" else (PHASE_C,) if role == "archivist" else ())
+            add(key, source, requires=shared_readings,
+                holds=(PHASE_C, VERIFY) if role == "lexicographer" else (PHASE_C,) if role == "archivist" else ())
             body = rows[key]["text"]
             for heading in ("Remit", "Requests", "Depth", "Evidence", "Authority", "Collaboration", "Jury charge", "Answer"):
                 if body.splitlines().count(f"## {heading}") != 1:
@@ -155,7 +162,10 @@ def build(root):
                     "Before opening a blind reading, select an independent reader with the required tools."],
         "migration-assistant": ["Local migrate.py verification requires a checkout and cannot certify relocation. "
                                 "Use the assigned packet or residual_questions with its authorized key. "
-                                "If unavailable ask the lead. See assess-answer in the mandatory readings."],
+                                "If unavailable ask the lead. See assess-answer in the mandatory readings.",
+                                "The ASSESS tool set lacks Lean editing and lean_check. For an M2 recovery "
+                                "without a proof at the pinned digests, refer to the Formalizer through the "
+                                "lead and leave the claim unresolved."],
         "banker": ["No free-text purpose or outcome field. bank_close requires the outcome code. "
                    "If status.chain_ok is absent, integrity is unconfirmed."],
     }
@@ -163,6 +173,13 @@ def build(root):
     _render(rows)
     for role, missing in gaps.items():
         rows["role:" + role]["unavailable"].extend(missing)
+    for phase in "AB":
+        for key in (f"skill:{phase}", f"phase:{phase}"):
+            rows[key]["unavailable"].extend([
+                "bank_draw has no purpose field. State the purpose in your answer.",
+                "Specialist dispatch requires a host launcher. Check before issuing participant IDs.",
+                PORT,
+            ])
     return rows
 
 
@@ -195,10 +212,11 @@ def _render(rows):
 
         text = re.sub(r"\[([^\]\n]+)\]\(((?!https?://)[^()\n]+)\)", link, record["text"])
         text = re.sub(r"GUIDANCE/PHASE_([ABC])\.md", r"phase:\1", text)
-        if key == "assess-no-landing":
-            text = text.replace("`release_publish`", "The release publisher")
         if key == "assess-evidence":
             text = text.replace(" (runbook Routine 2)", "")
+        if "SendMessage" in text:
+            gaps.add("SendMessage is host-only in Claude Code. If contact is unavailable or uncertain, "
+                     "include the question in your answer to the lead.")
         if ".md" in text or "mcp__Cascade_" in text:
             raise ValueError(f"Unresolved local instruction in {key}")
         record.update(text=text, see_also=sorted(references), unavailable=sorted(gaps))

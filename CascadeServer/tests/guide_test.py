@@ -3,7 +3,7 @@ import json
 from unittest.mock import AsyncMock, patch
 from types import SimpleNamespace
 
-from synthetic_lab import A, C, call, ok, root, run
+from synthetic_lab import A, C, call, ok, origin, root, run
 
 GD = A.GD
 CID = "B9-A02"
@@ -31,6 +31,7 @@ async def main():
             before_visit = files()
             q = "Can we mask rival theoretic dependencies? distinctQuestionToken"
             answer = await ask(rest=rest, section="ask", need=q)
+            ok("Never borrow an identity" in answer["limits"], "Visitor identity boundary")
             ok(answer["state"] == "orientation" and "distinctQuestionToken" not in json.dumps(answer)
                and [r["source"] for r in answer["topics"]] == ["GUIDANCE/INDEPENDENCE.md"],
                "Visitor gets public independence guidance without question echo")
@@ -153,16 +154,21 @@ async def main():
         ok("division" not in resp and "optional" not in resp, "A21 no division for research or a protected participant")
     eng = {"commission": "CE-92", "participant_id": "lead"}
     await ask("commission_open", rest=True, commission=eng["commission"], text="# Editable example")
+    people = {}
     ok((await ask(**LEAD, phase="E"))["state"] == "unavailable", "No phase escalation")
     for role in GD.procedures.ROLES:
         actor = await ask("participant_issue", rest=True, commission=eng["commission"], role=role)
         own = dict(eng, participant_id=actor["participant_id"])
+        people[role] = own
         direct = await ask(**own, section="recovery")
         ok(direct["id"] == "recovery" and direct == await ask(**own, need="Recover a receipt"),
            f"{role} can recover within its own assignment")
         for phase in "ABCD":
             result = await ask(**eng, role=role, phase=phase)
             specialist = await ask(**own, role=role, phase=phase, previous=direct["brief_digest"])
+            if phase == "C":
+                ok(set(specialist["phase_context"]["holds"]) <= set(specialist["holds"]),
+                   f"Combined rehearsal carries all phase C holds for {role}")
             ok(result.get("preview_only") and result["phase"] == "E"
                and result["phase_context"]["id"] == "phase:" + phase
                and result["id"] == "role:" + role and specialist.get("brief_unchanged")
@@ -170,6 +176,7 @@ async def main():
                and all(specialist[k] == result[k] for k in ("id", "digest", "holds", "unavailable"))
                and specialist["phase_context"]["digest"] == result["phase_context"]["digest"],
                f"Lead and issued specialist rehearsal {phase} {role}")
+    await discovery(eng, people)
     for query in ({"need": "my phase"}, {"need": "my role"}, {"role": "lead"}):
         ok((await ask(**eng, **query))["id"] == "entry", "Lead orientation")
     for wording in ("list workspace", "list workspaces", "workspace list", "show my workspaces",
@@ -264,6 +271,160 @@ async def main():
         session.call.assert_awaited_once_with("beam_version", {})
         ok(cold == repeated and cold["tools"][0]["arguments"] == ["field"] and "cold" in description("beam_tools"),
            "Beam on cold and warm connections")
+
+
+    await isolated_pool(eng, people)
+
+
+async def isolated_pool(lead, people):
+    """A local Git origin, twelve occupied names and independent participants."""
+    origin()
+    C.git("mirror", "update-ref", "refs/heads/main", "refs/heads/main", bare_dir=C.MIRROR)
+    pool = C.research_slots()
+    assert len(pool) == 18
+    for name in pool[:12]:
+        C.atomic_json(C.ws_meta_path(name), dict(ws=name, commission="CE-93", branch="lab/other", build_id="local"))
+    kept = {p: p.read_bytes() for p in (C.ws_meta_path(n) for n in pool[:12])}
+    # A partial checkout must not mask a later free slot.
+    with patch.object(C, "ws_gitdir", return_value=root):
+        ok(not C.unused_slot(pool[12]), "Skip unfinished Git stores")
+    with patch.object(C, "RESEARCH_SLOTS", 12):
+        accepted, why = await call("workspace_create", dict(lead, workspace="isolated"))
+        ok(not accepted and "Do not borrow" in why, "An explicit smaller pool stays bounded")
+    with patch.object(C, "hand_on", side_effect=AssertionError):
+        users = [people[role] for role in ("formalizer", "critic", "architect", "lexicographer", "banker")]
+        extra = await ask("participant_issue", commission=lead["commission"], role="formalizer", rest=True)
+        users.append(dict(lead, participant_id=extra["participant_id"]))
+        allocated = [await ask("workspace_create", **user, workspace="isolated") for user in users]
+        ok([w["ws"] for w in allocated] == pool[12:] and len({w["branch"] for w in allocated}) == len(users)
+           and all(w["created_by_participant"] == u["participant_id"] for w, u in zip(allocated, users)),
+           "Six real synthetic checkouts have unique branches and owners")
+        accepted, why = await call("workspace_create", dict(lead, workspace="isolated"))
+        ok(not accepted and "Do not borrow" in why, "Full enlarged pool defers a seventh participant")
+        resumed = await ask("workspace_create", **users[0], workspace="isolated")
+        ok(resumed["reused"] and resumed["ws"] == allocated[0]["ws"] and
+           all(p.read_bytes() == data for p, data in kept.items()), "Resume in a full pool preserves earlier work")
+
+
+async def discovery(lead, people):
+    """Use public questions first, then check named routes and role limits separately."""
+    pinned = {"commission": "CT-10", "participant_id": "lead"}
+    rev = "ab" * 20
+    await ask("commission_open", rest=True, commission=pinned["commission"], store="corpus:" + rev, text="# Pinned")
+    path = A.ED.home() / "editions" / "trial"
+    path.mkdir(parents=True)
+    (path / "EDITION.json").write_text(json.dumps({"schema": A.ED.SCHEMA, "revision": rev, "foundation_build": "fixture"}))
+    (A.ED.home() / "pinned.json").write_text(json.dumps({rev: {"state": "ok", "edition": path.name}}))
+    before = files()
+    for rest in (False, True):
+        async def query(need, who=lead, **kwargs):
+            return await ask(rest=rest, need=need, **who, **kwargs)
+
+        tasks = {
+            "workspace_create": ("get a checkout of my own that no one else is using",
+                                 "Could I have a fresh checkout for this assignment?",
+                                 "Set up a separate working copy so I can edit safely.",
+                                 "I need a workspace to myself while the others work",
+                                 "Please give me a checkout without sharing it"),
+            "migrate": ("rename a declaration", "How do I go about renaming these definitions?",
+                        "Can we change the name of a lemma in my workspace?",
+                        "Moving several theorems into another namespace"),
+            "bank_draw": ("draw independent cases", "Drawing case families from the bank",
+                          "How could I obtain a random sample of cases?",
+                          "Please select fresh families independently"),
+            "lean_verify": ("independent proof check", "Have my proofs checked independently",
+                            "How do I replay these files through the kernel?",
+                            "I need independent verification of this theorem in my checkout"),
+        }
+        for route, questions in tasks.items():
+            named = await ask(rest=rest, capability=route, **lead)
+            for need in questions:
+                response = await query(need)
+                ok(response == named and response["state"] in ("conditional", "preview"),
+                   f"Ordinary request reaches {route} for {need}", response["state"])
+            if route in ("migrate", "bank_draw"):
+                ok(named["state"] == "conditional" and not named["options"]
+                   and named["prerequisites"].get("operation") == route,
+                   "Identify the withheld operation without a call " + route)
+            if route == "lean_verify":
+                ok(named["options"][0]["supply"] == ["files", "workspace"]
+                   and named["options"][0]["template"]["arguments"] == lead,
+                   "Kernel replay needs both workspace and files")
+        for need in ("write a lesson", "prepare a lesson", "Where do I start writing lessons?",
+                     "I have to put together a new lesson", "Help me build a lesson for readers"):
+            answer = await query(need, people["teacher"])
+            ok(answer.get("id") == "role:teacher" and "lessons" in str(answer["unavailable"]),
+               "Teacher invitation and missing lessons scope for " + need, answer["state"])
+        for need in ("which declarations use a theorem", "What depends on this definition?",
+                     "Where is the lemma used?", "Show me the downstream users of this theorem",
+                     "Which other proofs refer to this?", "Who else relies on the result?",
+                     "List references to this declaration before renaming it",
+                     "What would break if I changed this theorem?", "List the lemmas using it"):
+            uses = await query(need, people["architect"], object="T.main")
+            ok(any(o.get("do", {}).get("tool") == "trace_dependencies" and
+                   o["do"]["arguments"].get("direction") == "used_by" and
+                   o["do"]["arguments"].get("name") == "T.main" for o in uses["options"]),
+               "Find users for " + need)
+        incomplete = await query("What uses this?", people["architect"])
+        ok(any(o.get("supply") == ["name"] and o["template"]["arguments"].get("direction") == "used_by"
+               for o in incomplete["options"]), "Ask for missing target without losing direction")
+        for need in ("which declarations does the theorem use?", "What is used by this theorem?",
+                     "Which proofs does this lemma rely on?", "Show the definitions it references",
+                     "What do these theorems use?", "Who is using my workspace?"):
+            forward = await query(need, people["architect"], object="T.main")
+            ok("used_by" not in str([o.get("do", {}).get("arguments") for o in forward["options"]]),
+               "No reversed direction for " + need)
+        for need, role, tool in (("an independent proof check", "formalizer", "lean_verify"),
+                                 ("seal a claim", "banker", "bank_seal"),
+                                 ("read lesson feedback", "teacher", "lesson_feedback"),
+                                 ("replaying the proof through Lean's kernel", "formalizer", "lean_verify"),
+                                 ("How should I go about sealing my claim?", "banker", "bank_seal"),
+                                 ("How can I hide the claim from readers?", "banker", "bank_seal"),
+                                 ("Where can I see reader comments on my lessons?", "teacher", "lesson_feedback"),
+                                 ("What did readers think of my lesson?", "teacher", "lesson_feedback")):
+            answer = await query(need, people[role])
+            named = await ask(rest=rest, capability=tool, **people[role])
+            ok(answer == named and answer["state"] == "unavailable" and tool in str(answer.get("unavailable"))
+               and not answer["options"], "Explain missing authority without a call: " + tool, answer["state"])
+        for need in ("do not get a new checkout", "my checkout is in use", "get my checkout back",
+                     "a new checkout failed", "someone else's checkout", "buy a checkout",
+                     "I can't create a new workspace", "Who created my new checkout?",
+                     "Can we get back to my existing workspace?", "Show me how much space my new checkout uses",
+                     "Could I get someone else's isolated checkout?", "Why did creating a workspace fail?",
+                     "I need my new workspace's status",
+                     "Did you make a new checkout?", "I need the ID of my new checkout"):
+            answer = await query(need)
+            ok("workspace_create" not in str(answer["options"]), "No allocation for " + need)
+        editing = await query("Create a file in my fresh workspace")
+        # File tool descriptions mention where to get a workspace key.
+        offered = [(o.get("do") or o["template"])["tool"] for o in editing["options"]]
+        ok("file_write" in offered and "workspace_create" not in offered,
+           "Creating a file inside a checkout does not ask for allocation", offered)
+        equivalents = await query("find equivalents in workspace files")
+        ok(equivalents["options"] and "existing" in str(equivalents["options"][0]),
+           "A checkout can be context for a different operation")
+        for need, tool in (("Renaming a lemma", "migrate"), ("Sample independent cases", "bank_draw"),
+                           ("What did readers think of my lesson?", "lesson_feedback")):
+            hidden = await query(need, people["librarian"])
+            ok(hidden["state"] == "no match" and tool not in str(hidden), "No indirect role disclosure " + tool)
+            if tool != "migrate":
+                trial = await query(need, pinned)
+                ok(trial["as_of"].get("pinned") and trial["state"] == "no match" and tool not in str(trial),
+                   "No disclosure outside the pin " + tool)
+        for tool in ("bank_seal", "lesson_feedback", "lean_verify"):
+            hidden = await ask(rest=rest, **people["librarian"], capability=tool)
+            ok(hidden["state"] == "no match" and tool not in str(hidden), "No unrelated role disclosure " + tool)
+        token = A.PRINCIPAL.set(C.Principal("t1", "oauth:Claude", [*A.me().scopes, "lessons"]))
+        try:
+            teacher = await ask(rest=rest, role="teacher", **people["teacher"])
+            feedback = await query("read lesson feedback", people["teacher"])
+            ok("lacks the lessons" not in str(teacher["unavailable"]) and feedback["state"] == "preview"
+               and feedback["prerequisites"]["section"] == "conditions", "Authorized feedback keeps the audience gate")
+            bank = await query("Responses from the blind readers of my claim", people["teacher"])
+            ok(not bank.get("prerequisites") and not bank["options"], "Bank readers are not lesson feedback")
+        finally:
+            A.PRINCIPAL.reset(token)
+    ok(files() == before, "Discovery leaves fixtures unchanged")
 
 
 run(main)

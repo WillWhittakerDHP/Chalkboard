@@ -3,9 +3,19 @@
 .work-page header {display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cddbd4;padding-bottom:12px}
 .work-page a,#catchup a {color:#106756;text-underline-offset:4px}
 .work-page h1 {font:normal clamp(42px,6vw,64px) Georgia,serif;letter-spacing:-.045em;margin:24px 0 12px}
-#work-entry {margin-bottom:12px;border:1px solid #cddbd4;border-radius:16px;background:#fffefa}
-#work-entry>a {min-height:44px;padding:10px 18px;color:#106756}
-#work-entry>details>summary {padding:10px 18px;cursor:pointer;border-top:1px solid #e5e7df}
+#work-entry {--accent:#844314;--wash:#f9e5c4;margin-bottom:24px}
+#work-entry>.banner {align-items:center;font-weight:400}
+#work-entry>.banner:hover,#work-entry>.banner:focus-visible {background:#f6d9a9}
+#work-entry .banner div {max-width:62%;position:relative}
+#work-entry .banner small {color:#70401f;font-size:16px}
+#work-entry .banner svg {width:31%;right:6%}
+#work-entry>details>summary {padding:14px 28px;cursor:pointer;color:var(--accent);font-weight:600}
+@media(max-width:540px){
+  #work-entry .banner {height:auto;min-height:126px;padding:18px}
+  #work-entry .banner small {font-size:14px}
+  #work-entry .banner svg {right:9%}
+  #work-entry>details>summary {padding:14px 18px}
+}
 #catchup,#catchup *,#outline {box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
 #catchup {background:#fffefa;border:1px solid #cddbd4;padding:clamp(10px,2vw,20px);border-radius:16px;margin-bottom:24px}
 #work-entry #catchup {border:none;margin:0}

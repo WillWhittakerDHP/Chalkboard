@@ -62,12 +62,6 @@ small { display:block; font-size:14px; color:#596562; font-weight:400; margin-to
 <h1>Cascade</h1>
 </header>
 <p id="versions">Version {{ADOPTED}}<span id="next"></span></p>
-<section id="work-entry" hidden>
-<a href="/work/">Work</a>
-<details><summary>Catch up without chat</summary>
-<section id="catchup" aria-label="Work companion"></section></details>
-<section hidden id="outline"></section>
-</section>
 <section id="companion" aria-label="Companion" data-service="off">
 <span>Companion · Conversation unavailable</span>
 <button type="button" hidden>Back to Cascade</button>
@@ -122,6 +116,29 @@ small { display:block; font-size:14px; color:#596562; font-weight:400; margin-to
   slot.append(frame);
 })();
 </script>
+<nav id="work-entry" aria-labelledby="work-title" hidden>
+<a class="banner" href="/work/" aria-labelledby="work-title" aria-describedby="work-description">
+  <div>
+    <h2 id="work-title">Work</h2>
+    <small id="work-description">See what changed and pick up where you left off</small>
+  </div>
+  <svg viewBox="0 0 210 158" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-11 105 79)">
+      <path d="M41 44v60q0 10 10 10h28M41 64q0 10 10 10h28"/>
+      <rect x="25" y="16" width="128" height="28" rx="9" fill="#fff7e7"/>
+      <rect x="74" y="60" width="108" height="28" rx="9" fill="#fff7e7"/>
+      <rect x="74" y="100" width="108" height="28" rx="9" fill="#fff7e7"/>
+      <circle cx="41" cy="30" r="5" fill="currentColor"/>
+      <circle cx="90" cy="74" r="5" fill="currentColor"/>
+      <circle cx="90" cy="114" r="5"/>
+      <path d="M56 30h71M105 74h47M105 114h57"/>
+    </g>
+  </svg>
+</a>
+<details><summary>Catch up without chat</summary>
+<section id="catchup" aria-label="Work companion"></section></details>
+<section hidden id="outline"></section>
+</nav>
 <div class="grid">
 <nav aria-labelledby="lab">
 <div class="banner">

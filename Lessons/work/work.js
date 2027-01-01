@@ -45,9 +45,13 @@
       !/[\r\n#`\[\]]|https?:|\b[a-f\d]{7,}\b|\b(?:GET|POST|HTTP|MCP|[A-Z]{1,4}-\d+|[1-5]\d\d)\b|\w+\.\w+\/|[.!?]\s/i.test(s) && s.trim();
   }
   function line(x, e) {
-    const name = plain(x.title.replace(/^[A-Z]+-\d+\s*[·—:-]?\s*/,'')) || (x.commission ? 'The commission' : 'The work item');
+    const name = plain(x.title.replace(/^[A-Z]+-\d+\s*[·—:-]?\s*/, '')
+      .replace(/^\[toolchain\] /i, '').replace(/\bMCP\b/g,'the tool interface')) || (x.commission ? 'The commission' : 'The work item');
+    if (e && e.id === x.id+':opened' && !name.endsWith('?'))
+      return 'A new issue opened for '+name.replace(/[.!]$/,'')+'.';
+    if (!e && name.endsWith('?') && !x.owner && !blocked(x)) return name;
     const what = e ? (plain(e.summary) || 'has a recorded change') :
-      (x.owner ? 'needs a decision from Will' : blocked(x) ? 'is blocked' :
+      (x.owner ? 'needs Will’s attention' : blocked(x) ? 'is blocked' :
         /review/.test(x.stage) ? 'is waiting for review' : x.restored ? 'has returned to the outline' :
         x.stage === 'unavailable' ? 'has no current status available' : active(x) ? 'remains open' : 'has a recorded outcome');
     return e && plain(e.summary) ? what : name.replace(/[.!?]$/, '') + ' ' + what + '.';
@@ -108,7 +112,8 @@
       const dest = el(modal,'div',null,'tools');
       link(dest,'Open issue',x.issue);
       let thread = false;
-      for (const l of [...(x.links||[])].sort((a,b)=>Number(!!a.previous)-Number(!!b.previous))) {
+      for (const l of [...(x.links||[])].sort((a,b)=>Number(!!a.previous)-Number(!!b.previous) ||
+          (a.role||'').localeCompare(b.role||'') || (a.provider||'').localeCompare(b.provider||''))) {
         if (!safe(l.url)) continue;
         const session = l.kind === 'thread' || (!l.kind && l.provider);
         if (session) thread = true;
@@ -169,10 +174,20 @@
       custom.hidden = range.value!=='custom';
       list.replaceChildren();
       const x = byId.get(pick.value);
-      const facts = rows.filter(y=>!y.group && !y.local && (!x || x.id===y.id));
+      const inScope = new Set(x ? [x.id] : []);
+      if (x?.group || x?.kind === 'objective') {
+        // Explicit links and display descendants participate in an objective's view.
+        const members = new Map();
+        for (const y of rows) for (const parent of [y.parent,...y.contributes]) {
+          if (!members.has(parent)) members.set(parent,[]);
+          members.get(parent).push(y.id);
+        }
+        for (const id of inScope) for (const child of members.get(id)||[]) inScope.add(child);
+      }
+      const facts = rows.filter(y=>!y.group && !y.local && (!x || inScope.has(y.id)));
       const current = facts.filter(active);
       const visible = current.filter(y=>!outline.hidden(y.id));
-      const changes = data.events.filter(e=>(!x||x.id===e.item)&&byId.has(e.item)&&within(e))
+      const changes = data.events.filter(e=>(!x||inScope.has(e.item))&&byId.has(e.item)&&within(e))
         .sort((a,b)=>b.at.localeCompare(a.at)).map(e=>({row:byId.get(e.item),event:e}));
       const sets = [changes,current.filter(y=>y.owner),current.filter(y=>blocked(y)&&!y.owner),
         visible.sort((a,b)=>Number(!!b.restored)-Number(!!a.restored)||String(b.updated).localeCompare(String(a.updated))),
@@ -187,7 +202,7 @@
       for (const entry of results.slice(0,limit)) {
         const y = entry.row || entry, e = entry.event;
         const row = button(list,selected>=5 ? y.title : line(y,e),()=>open(y.id),'line');
-        el(row,'small',[e && date(e.at),y.commission,e && y.title!==line(y,e) && y.title,
+        el(row,'small',[e && date(e.at),y.commission,(e && !line(y,e).includes(y.title) || !e && line(y,e).startsWith('The work item')) && y.title,
           !e && status(y),selected===5 && !y.role && !y.assignment && 'Assignment unknown',sources.get(y.source)?.gap && 'Source unavailable'].filter(Boolean).join(' · '));
       }
       if (limit<results.length) button(list,'Show more',()=>{limit+=20;draw();});
@@ -235,7 +250,10 @@
     } catch {
       root.textContent='Work records are unavailable. Your last visit has been preserved. ';
       button(root,'Retry',load);
+      if (!home) button(root,'Questions for Will',()=>window.WorkQuestions.open());
     }
   }
+  // Revalidate after a restored browser visit without shifting an active digest.
+  window.addEventListener('pageshow',e=>{if (e.persisted) location.reload();});
   load();
 })();

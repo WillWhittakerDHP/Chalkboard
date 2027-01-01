@@ -48,7 +48,7 @@ def title(value, default):
     # Avoid echoing destinations, access strings, reports and formatting in a heading.
     if not isinstance(value, str) or not 0 < len(value) <= 180 or not value.isprintable():
         return default
-    if re.search(r"(@|[/?&=<>\x60]|\w{32}|\.\w{2,}\b|bearer|token:|password:|secret:)", re.sub(r"(?i)\bcascadelab\.dev\b", "Cascade", value), re.I):
+    if re.search(r"(@|[/&=<>\x60]|\?(?=\S)|\w{32}|\.[a-z]\w+\b|bearer|token:|password:|secret:)", re.sub(r"(?i)\bcascadelab\.dev\b", "Cascade", value), re.I):
         return default
     return value
 
